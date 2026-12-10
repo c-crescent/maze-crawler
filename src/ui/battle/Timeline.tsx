@@ -1,7 +1,7 @@
 /** The top strip: this round's initiative order (GDD §5: shown order never changes mid-round). */
 
 import { useEffect, useRef } from "preact/hooks";
-import type { BattleState, Slot } from "../../core/battle/types";
+import type { BattleState, Slot, UnitId } from "../../core/battle/types";
 import { effMaxHp } from "../../core/battle/units";
 import { unitName } from "./names";
 
@@ -9,7 +9,12 @@ function slotKey(s: Slot): string {
   return s.kind === "unit" ? s.unit : `summons:${s.owner}`;
 }
 
-export function Timeline({ battle }: { battle: BattleState }) {
+interface Props {
+  battle: BattleState;
+  onInspect: (unit: UnitId) => void;
+}
+
+export function Timeline({ battle, onInspect }: Props) {
   const row = useRef<HTMLDivElement>(null);
   // The strip scrolls sideways on a phone: keep the acting unit's chip in view.
   useEffect(() => {
@@ -46,16 +51,19 @@ export function Timeline({ battle }: { battle: BattleState }) {
               : "advancing"
             : null;
         return (
-          <span
+          <button
+            type="button"
             key={slotKey(slot)}
             class={`chip ${u.side} ${past ? "past" : ""} ${now ? "now" : ""} ${u.alive ? "" : "dead"}`}
+            disabled={!u.alive}
+            onClick={() => onInspect(u.id)}
           >
             <b>{unitName(battle, u.id)}</b>
             <small>
               {u.alive ? `${u.hp}/${effMaxHp(u)}` : "dead"}
               {aim ? ` ${aim}` : ""}
             </small>
-          </span>
+          </button>
         );
       })}
     </div>

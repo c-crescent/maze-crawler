@@ -32,7 +32,7 @@ body {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr auto auto;
   grid-template-columns: 100%;
   font-size: 14px;
 }
@@ -53,7 +53,7 @@ body {
 }
 
 .panel {
-  grid-row: 3;
+  grid-row: 4;
   pointer-events: auto;
   height: clamp(200px, 40vh, 360px);
   overflow-y: auto;
@@ -61,17 +61,33 @@ body {
   border-top: 1px solid #2c3240;
 }
 
+/* In battle the details panel is shorter: the actions float above it. */
+.panel.battle {
+  height: clamp(150px, 26vh, 240px);
+}
+
+/* The action bar's row: a fixed height, so the board doesn't refit; longer
+   lists grow upward over the board. */
+.dock {
+  grid-row: 3;
+  grid-column: 1;
+  position: relative;
+}
+.dock.battle {
+  height: 60px;
+}
+
 @media (orientation: landscape) {
   .screen {
     grid-template-columns: 1fr min(340px, 42vw);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto 1fr auto;
   }
   .strip {
     grid-column: 1;
   }
   .panel {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
     height: auto;
     border-top: none;
     border-left: 1px solid #2c3240;
@@ -164,67 +180,169 @@ button.wide {
   border-color: #ffd75e;
   box-shadow: 0 0 0 1px #ffd75e;
 }
+button.chip {
+  min-height: 0;
+  align-items: center;
+}
+.chip:disabled,
 .chip.past,
 .chip.dead {
   opacity: 0.4;
 }
 
-/* Battle panel */
-.who {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  align-items: baseline;
-}
-.who .ap {
-  color: #ffd75e;
-  font-weight: 600;
-}
-.actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 6px;
-}
-.actions button {
+/* Floating action bar */
+.action-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 1px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  z-index: 2;
 }
-.actions i {
+.action-bar .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 480px;
+}
+.action-bar button {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+  min-height: 48px;
+  box-shadow: 0 2px 8px #000a;
+}
+.action-bar button.main {
+  min-width: 104px;
+  font-weight: 600;
+}
+.action-bar button.icon {
+  min-width: 48px;
+}
+/* Disabled buttons stay solid: they sit on top of the board. */
+:where(.action-bar) button:disabled {
+  opacity: 1;
+  color: #8b909c;
+  background: #1b1f27;
+}
+.action-bar svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.action-bar i {
   font-style: normal;
   color: #ffd75e;
   font-size: 12px;
 }
-.actions small {
+.action-bar small {
   font-size: 11px;
-  opacity: 0.9;
 }
-.preview ul {
-  margin: 0 0 6px;
-  padding-left: 18px;
+.caption {
+  margin: 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #171a21ee;
+  font-size: 13px;
+  text-align: center;
 }
-.preview p {
-  margin: 0 0 6px;
+
+/* Forecast popup, top left over the board */
+.forecast {
+  grid-row: 2;
+  grid-column: 1;
+  align-self: start;
+  justify-self: start;
+  max-width: min(230px, 70%);
+  margin: 6px;
+  padding: 6px 10px;
+  background: #171a21f2;
+  border: 1px solid #4fa3d9;
+  border-radius: 8px;
+  font-size: 13px;
+  z-index: 2;
 }
+.forecast b,
+.forecast small {
+  display: block;
+}
+.forecast small {
+  color: #ffd75e;
+}
+.forecast p {
+  margin: 3px 0 0;
+}
+
 .hint {
+  margin: 0;
   opacity: 0.8;
 }
-.confirm-row,
-.choices {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.confirm-row button {
-  flex: 1;
+.card .hint {
+  margin: 1em 0;
 }
 .log {
   font-size: 12px;
   opacity: 0.7;
   border-top: 1px solid #2c3240;
   padding-top: 6px;
+}
+
+/* Unit card */
+.unit-card {
+  border: 1px solid #4f7590;
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+.unit-card.enemy {
+  border-color: #8a4038;
+}
+.unit-card .head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.unit-card .side {
+  font-size: 12px;
+  opacity: 0.75;
+}
+.unit-card .close {
+  margin-left: auto;
+  min-width: 40px;
+}
+.unit-card p {
+  margin: 3px 0;
+}
+.unit-card dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 2px 10px;
+  margin: 6px 0;
+}
+.unit-card dl div {
+  display: flex;
+  justify-content: space-between;
+}
+.unit-card dt {
+  opacity: 0.75;
+}
+.unit-card dd {
+  margin: 0;
+  font-weight: 600;
+}
+.unit-card .note {
+  color: #ffd75e;
 }
 
 /* Maze panel */

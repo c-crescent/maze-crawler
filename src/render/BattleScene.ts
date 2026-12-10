@@ -11,6 +11,7 @@ import type { BattleEvent } from "../core/battle/commands";
 import { type HexId, hexId } from "../core/battle/hex";
 import { movePath } from "../core/battle/moves";
 import type { BattleState, Unit, UnitId } from "../core/battle/types";
+import { unitReach } from "../ui/battle/inspect";
 import { STATUS_NAMES } from "../ui/battle/names";
 import { viewSelection } from "../ui/battle/selection";
 import { BoardCamera } from "./BoardCamera";
@@ -158,7 +159,16 @@ export class BattleScene extends Phaser.Scene {
     }
 
     const sel = viewSelection(b, v.selection);
-    for (const hex of sel.targets) {
+    const inspected = b.units.find((u) => u.id === v.inspect && u.alive);
+    // Looking at another unit (not mid-pick): its reach replaces the target highlights.
+    const showReach =
+      !!inspected && inspected.id !== b.active && !sel.command && v.selection.taps.length === 0;
+    if (showReach) this.drawReach(g, b, inspected);
+    if (inspected) {
+      g.lineStyle(3, COLORS.picked, 0.8);
+      strokePoly(g, hexCorners(idToPixel(inspected.pos), HEX_SIZE - 3));
+    }
+    for (const hex of showReach ? [] : sel.targets) {
       const pts = hexCorners(idToPixel(hex), HEX_SIZE - 4);
       const color = this.colorFor(b, hex);
       g.fillStyle(color, 0.28);
@@ -177,6 +187,15 @@ export class BattleScene extends Phaser.Scene {
       g.lineStyle(4, COLORS.picked, 1);
       strokePoly(g, hexCorners(idToPixel(hex), HEX_SIZE - 3));
     }
+  }
+
+  /** The inspected unit's reach: filled where it can move, ringed where it can attack. */
+  private drawReach(g: Phaser.GameObjects.Graphics, b: BattleState, u: Unit): void {
+    const reach = unitReach(b, u);
+    g.fillStyle(COLORS.move, 0.28);
+    for (const hex of reach.move) fillPoly(g, hexCorners(idToPixel(hex), HEX_SIZE - 4));
+    g.lineStyle(2, COLORS.hostile, 0.9);
+    for (const hex of reach.attack) strokePoly(g, hexCorners(idToPixel(hex), HEX_SIZE - 7));
   }
 
   private arrow(g: Phaser.GameObjects.Graphics, from: Point, to: Point): void {

@@ -287,7 +287,15 @@ Claude's step 8 calls (fuzz bot picks a kind first with level-9 odd runs; all 20
 
 The playtest questions in TECH.md (run length, band 2 difficulty, pinch zoom, Heavy Blows, reaching level 5, Brutes against the Feral, forecasts on touch) have no specific answers recorded yet.
 
-**M1 is done.** Next: whatever the designer picks after M1 (the playtest answers above, or planning the next milestone).
+**M1 is done.**
+
+**Priorities after M1 (set by the designer, 2026-12-10): UX and battle feel.** First item: **unit inspection.** In battle, tapping or clicking any unit on the field shows its stats (today the panel only shows the unit whose turn it is). Designer's picks (all the recommended options): any tap on a unit opens its card, on top of whatever the tap does; the card takes the actions' place, or is a compact strip above a forecast; the inspected unit's move and attack reach light up; timeline chips open it too.
+
+**Unit inspection is built and passes locally (2026-12-10),** not yet tried on the phone. `src/ui/battle/inspect.ts` (card contents and reach, pure), `UnitCard.tsx`, `tests/inspect.test.ts`. Calls Claude made (for the designer to confirm or change): AP shows only for the unit now acting; reach is drawn only for a unit other than the acting one, while nothing is being picked; the panel scrolls to keep Confirm in view under the compact card. A ranged enemy's attack reach can ring most of the board.
+
+**Floating action bar and forecast popup are built and pass locally (2026-12-10),** not yet tried on the phone. Designer's calls: turn actions float above the details panel (which is shorter and scrolls); no Move button; Undo (icon), Attack, Spells, End turn (icon); Attack and Spells open a list with Cancel, even with one entry; Guard and Swap weapon are in the Attack list; only attacks (basic, Pinning Shot) are under Attack, every other ability, Raise, and shifts under Spells; the bar shows on your unit's turn and hides while another unit is inspected; bottom center of the board on desktop; the forecast is a small popup top left (like Fire Emblem) for attacks and spells that touch units; confirm by tapping the target again or with Confirm / Cancel in the bar's place; moves just show their path. This replaces the compact card strip above. `src/ui/battle/actionBar.ts`, `ActionBar.tsx`, `Forecast.tsx`.
+
+Calls Claude made (to confirm or change): Undo acts at once; End turn and Begin battle need Confirm; other commands without a popup (Guard, Raise, Snare, shifts, swaps) describe themselves in a line above Confirm; long lists wrap upward over the board's bottom row.
 
 **Build setup (decided 2026-12-10, in TECH.md):** separate seeded RNG streams (maze, events, one per battle); versioned saves, discarded on mismatch; balance checks ported to Vitest at build step 4, then the Python retired; a dev-only debug menu; phone testing via GitHub Pages builds; Phaser 4 (latest 4.x); an M1 done checklist with playtest questions. No heavy cover tile in M1.
 

@@ -9,7 +9,9 @@ import { useLayoutEffect, useRef } from "preact/hooks";
 import type { Game, View } from "../app/game";
 import { newParty } from "../core/run/rules";
 import { BuildTag } from "./BuildTag";
+import { ActionBar } from "./battle/ActionBar";
 import { BattlePanel } from "./battle/BattlePanel";
+import { Forecast } from "./battle/Forecast";
 import { Timeline } from "./battle/Timeline";
 import { GateEvent, GateOutcome } from "./GateEvent";
 import { MazeHeader, MazePanel } from "./MazePanel";
@@ -22,24 +24,28 @@ import { useView } from "./useView";
 function useInsets(ctl: Game) {
   const top = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const measure = () => {
       const root = top.current?.parentElement?.getBoundingClientRect();
       const t = top.current?.getBoundingClientRect();
       const p = panel.current?.getBoundingClientRect();
-      if (!root || !t || !p) return;
+      const d = dock.current?.getBoundingClientRect();
+      if (!root || !t || !p || !d) return;
       // The panel is on the right in landscape, at the bottom in portrait.
       const onRight = p.left > root.left + 1;
       ctl.setInsets({
         top: Math.round(t.bottom - root.top),
         right: onRight ? Math.round(root.right - p.left) : 0,
-        bottom: onRight ? 0 : Math.round(root.bottom - p.top),
+        // The action bar's row (empty in the maze) is kept clear too.
+        bottom: Math.round(root.bottom - d.top),
         left: 0,
       });
     };
     const ro = new ResizeObserver(measure);
     if (top.current) ro.observe(top.current);
     if (panel.current) ro.observe(panel.current);
+    if (dock.current) ro.observe(dock.current);
     window.addEventListener("resize", measure);
     measure();
     return () => {
@@ -47,7 +53,7 @@ function useInsets(ctl: Game) {
       window.removeEventListener("resize", measure);
     };
   }, [ctl]);
-  return { top, panel };
+  return { top, panel, dock };
 }
 
 function EndScreens({ ctl, view }: { ctl: Game; view: View }) {
@@ -89,15 +95,23 @@ function NewRunOrder({ ctl }: { ctl: Game }) {
 
 export function App({ ctl }: { ctl: Game }) {
   const view = useView(ctl);
-  const { top, panel } = useInsets(ctl);
+  const { top, panel, dock } = useInsets(ctl);
   const { battle } = view;
   return (
     <div class="screen">
       <div class="strip" ref={top}>
-        {battle ? <Timeline battle={battle} /> : <MazeHeader view={view} />}
+        {battle ? (
+          <Timeline battle={battle} onInspect={(id) => ctl.inspectUnit(id)} />
+        ) : (
+          <MazeHeader view={view} />
+        )}
         <BuildTag />
       </div>
-      <div class="panel" ref={panel}>
+      {battle ? <Forecast view={view} /> : null}
+      <div class={battle ? "dock battle" : "dock"} ref={dock}>
+        {battle ? <ActionBar ctl={ctl} view={view} /> : null}
+      </div>
+      <div class={battle ? "panel battle" : "panel"} ref={panel}>
         {battle ? <BattlePanel ctl={ctl} view={view} /> : <MazePanel ctl={ctl} view={view} />}
       </div>
       {view.screen === "run" ? <EndScreens ctl={ctl} view={view} /> : null}

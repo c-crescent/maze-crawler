@@ -7,7 +7,8 @@
 import type { BattleEvent } from "../core/battle/commands";
 import type { HexId } from "../core/battle/hex";
 import { battleRules } from "../core/battle/rules";
-import type { BattleState } from "../core/battle/types";
+import { occupant } from "../core/battle/state";
+import type { BattleState, UnitId } from "../core/battle/types";
 import type { Command, GameEvent } from "../core/commands";
 import { apply } from "../core/engine";
 import type { Dir } from "../core/maze/grid";
@@ -17,6 +18,7 @@ import { loadSession, type Session, type SessionConfig, startSession } from "../
 import type { CharacterId } from "../core/tuning";
 import type { RunState } from "../core/types";
 import { SAVE_VERSION } from "../core/version";
+import type { Menu } from "../ui/battle/actionBar";
 import { describeEvent } from "../ui/battle/describe";
 import {
   NO_SELECTION,
@@ -24,6 +26,7 @@ import {
   type TapResult,
   tapHex,
   tapOption,
+  viewSelection,
 } from "../ui/battle/selection";
 import { localSaveStore, newSeed } from "./storage";
 import { Store } from "./store";
@@ -62,6 +65,10 @@ export interface View {
   /** The battle on screen; kept after it ends until the player moves on. */
   battle: BattleState | null;
   selection: Selection;
+  /** Battle: the action list open in the floating bar. */
+  menu: Menu | null;
+  /** Battle: the unit whose card is open. */
+  inspect: UnitId | null;
   /** Maze: the door picked to walk through (tap again or Confirm). */
   mazeTarget: Dir | null;
   /** Input is locked while a batch plays. */
@@ -118,6 +125,8 @@ export class Game {
       run,
       battle: battleOf(run),
       selection: NO_SELECTION,
+      inspect: null,
+      menu: null,
       mazeTarget: null,
       playing: false,
       log: [],
@@ -182,6 +191,8 @@ export class Game {
       run: r.state,
       battle: after,
       selection: NO_SELECTION,
+      inspect: null,
+      menu: null,
       mazeTarget: null,
       playing: !!play,
       log: [...v.log, ...lines].slice(-LOG_LINES),
@@ -216,13 +227,52 @@ export class Game {
       return;
     }
     if (!v.battle) return;
+    // Any tap on a unit opens its card, on top of whatever the tap does; elsewhere closes it.
+    this.view.set({ inspect: occupant(v.battle, hex)?.id ?? null });
     this.applyTap(tapHex(v.battle, v.selection, hex));
+  }
+
+  /** A timeline chip: open that unit's card, dropping any half-made pick. */
+  inspectUnit(id: UnitId): void {
+    const v = this.view.get();
+    if (v.playing || !v.battle?.units.some((u) => u.id === id && u.alive)) return;
+    this.view.set({ inspect: id, selection: { ...v.selection, taps: [], choice: 0 } });
+  }
+
+  closeInspect(): void {
+    this.view.set({ inspect: null });
   }
 
   tapOption(id: string): void {
     const v = this.view.get();
     if (v.playing || !v.battle) return;
+    this.view.set({ inspect: null });
     this.applyTap(tapOption(v.battle, v.selection, id));
+  }
+
+  openMenu(menu: Menu): void {
+    this.view.set({ menu, selection: NO_SELECTION, inspect: null });
+  }
+
+  /** The list's Cancel: back to the main bar, dropping the pick. */
+  closeMenu(): void {
+    this.view.set({ menu: null, selection: NO_SELECTION, inspect: null });
+  }
+
+  /** Confirm's Cancel: drop the target, keeping a targeted action picked in its list. */
+  cancelPick(): void {
+    const v = this.view.get();
+    if (!v.battle) return;
+    const keep = v.selection.option && viewSelection(v.battle, v.selection).current?.needsTarget;
+    this.view.set({
+      selection: keep ? { option: v.selection.option, taps: [], choice: 0 } : NO_SELECTION,
+      inspect: null,
+    });
+  }
+
+  /** Undo takes effect at once. */
+  undo(): void {
+    this.dispatch({ type: "Battle", command: { type: "UndoMove" } });
   }
 
   chooseCommand(index: number): void {
@@ -231,7 +281,7 @@ export class Game {
   }
 
   clearSelection(): void {
-    this.view.set({ selection: NO_SELECTION });
+    this.view.set({ selection: NO_SELECTION, inspect: null });
   }
 
   /** Closes the battle results screen: back to the maze. */
@@ -318,6 +368,8 @@ export class Game {
       run: state,
       battle: battleOf(state),
       selection: NO_SELECTION,
+      inspect: null,
+      menu: null,
       mazeTarget: null,
       playing: false,
       log,
