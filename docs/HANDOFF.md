@@ -1,4 +1,4 @@
-# Handoff: GDD Session (updated 2026-12-10, after the M1 gap review)
+# Handoff: GDD Session (updated 2026-12-10, after the tech gap review)
 
 ## Where things stand
 The design phase is done for M1 and there is no code yet; M1 is ready to build (`docs/TECH.md`). Two documents hold the design:
@@ -122,6 +122,11 @@ Decided in the wider sanity check:
   - **Enemies:** Brute Warhammer/Move 3, Skirmisher Bow (range 3)/Move 4, Caster Focus/Move 4. Intents lock at deployment and never change; a dead target means "advance".
   - **Weapon crit/hit (M1 stand-ins):** Gauntlets 5/+5, Bow 5/0, Claws 10/0, Focus 0/+5, Warhammer 10/0 (was −10; Brutes hit the Feral only 28–46%, now about 38–56%). Checks pass.
   - **Other rules:** only attacks trigger counters; hides carry no hit penalty; Pounce jumps to any empty hex within 3 in line of sight (units and rubble don't block); the Feral starts with Claws in the bag; player-set party order; move undo; no retreat; statuses clear after battle; level-ups raise current HP with max HP.
+- **Tech gap review (2026-12-10; full text in TECH.md Stack, Architecture, Build order):**
+  - **Designer's picks:** Biome with TypeScript 7 (typescript-eslint only supports TypeScript up to 6.0); Preact for the HTML overlays; the debug menu only in the desktop dev build (never on Pages, so the phone has none); phone testing through Pages builds only; full battle XP kept, M1 capped at level 9, band 2 difficulty judged in playtests; pinch zoom and pan on the battle board from the start.
+  - **Defaults approved:** exact version pins (Node 22, Phaser 4.2.1, Vite 8.4, Vitest 5.1); a core tsconfig with no DOM types, and Biome bans Phaser, `Math.random`, and `Date.now` in core; whole-number percentage math (floats get `floor(15 × 1.2 × 1.5)` wrong); sfc32 RNG with hashed stream seeds; axial hex coordinates, lenient line-of-sight ties; one `legalCommands`; illegal commands return errors; save after every command with a hand-bumped `SAVE_VERSION` and the command log; typed render events; maze and fuzz tests; GitHub Actions checks and the Pages deploy on every push to `main`; phone browser basics; no images, audio, or offline mode in M1.
+  - **Plan additions:** title, party order, and battle results screens; balance-pass skill rewrite listed in build step 4.
+  - **Manual step for the designer:** set GitHub Pages' source to "GitHub Actions" in the repo settings at build step 1.
 - **Augur Omen:** a wild-magic wheel (designer asked for D&D-wild-magic craziness). Each run draws 12 segments (4 good / 4 mixed / 4 bad) from a pool of 24 (8/8/8), shown when she joins. Spins at the start of her turn, even while Stunned or Downed; stops if she dies (Classic). Effects are spells; random picks use visible units only; nothing reaches outside the battle (Call of the Hunter was cut, replaced by Starburn). Soul Swap is same-side only. Star-fall is telegraphed one turn. Conjunction gives every ally +1 AP. Fatebinder doesn't change the wheel. Talents at 10/15/20 remove bad segments or add undrawn pool segments.
 
 ## Next steps
@@ -131,8 +136,8 @@ Decided in the wider sanity check:
 3. **M1 code build** (TECH.md), **next**. ~~M1 clarifications~~ and ~~the M1 gap review~~ (done 2026-12-10, TECH.md); the trio's base abilities are drafted. The other 9 characters' base abilities join the balance pass list.
 4. **Last: narrative and relationships.** R5 bonds (parked), remaining conflicts, the Hunter's identity and the Devotion tie to it, Goal stories and endings, and _draft_ narrative fields (room names, bosses, epilogues).
 
-## Current focus (2026-12-10, after the M1 gap review)
-The design pass (items 1–9), the M1 trio's balance numbers, the M1 clarifications, and the M1 gap review are all done. All 12 character sheets are approved and R1–R4 are written; R5 waits for the narrative pass. **Next: the M1 code build, step 1 (tooling)**, when the designer says go. Work on `main`.
+## Current focus (2026-12-10, after the tech gap review)
+The design pass (items 1–9), the M1 trio's balance numbers, the M1 clarifications, the M1 gap review, and the tech gap review are all done. All 12 character sheets are approved and R1–R4 are written; R5 waits for the narrative pass. **Next: the M1 code build, step 1 (tooling)**, when the designer says go. Work on `main`.
 
 **Build setup (decided 2026-12-10, in TECH.md):** separate seeded RNG streams (maze, events, one per battle); versioned saves, discarded on mismatch; balance checks ported to Vitest at build step 4, then the Python retired; a dev-only debug menu; phone testing via GitHub Pages builds; Phaser 4 (latest 4.x); an M1 done checklist with playtest questions. No heavy cover tile in M1.
 

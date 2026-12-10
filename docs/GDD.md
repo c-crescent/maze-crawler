@@ -405,9 +405,9 @@
 - Battle visuals, audio, and UI layout: _TBD_
 
 ## 12. Technical Plan
-- **Stack (recommended):** TypeScript + Vite. Phaser 4 for the battle grid and maze rendering, and HTML/CSS overlays for menus, forecasts, and the initiative timeline. Game logic (combat rules, generation, RNG) lives in a pure-TS core with no rendering dependencies, so it can be unit-tested and uses a seeded RNG for reproducible runs.
+- **Stack (recommended):** TypeScript + Vite. Phaser 4 for the battle grid and maze rendering, and HTML/CSS overlays (Preact) for menus, forecasts, and the initiative timeline. Game logic (combat rules, generation, RNG) lives in a pure-TS core with no rendering dependencies, so it can be unit-tested and uses a seeded RNG for reproducible runs.
 - **Art (recommended):** Low-res pixel art in a muted, desaturated palette to suit the grim tone. Placeholder shapes until the systems are proven.
-- **Save system:** Suspend only. The run auto-saves when you quit, so you can't reload to undo outcomes. Saves carry a version number; until there are real players, a save from another version is discarded with a notice rather than migrated.
+- **Save system:** Suspend only. The run auto-saves after every action, so you can't reload to undo outcomes. Saves carry a version number; until there are real players, a save from another version is discarded with a notice rather than migrated.
 - **Rewind (shape approved; numbers are placeholders in `tuning.ts`):**
   - *Charges per run:* **Classic 3, Story unlimited.** Shown in the battle UI. They don't refill during a run.
   - *How far back:* to the start of any **player turn in the current round**, picked from the timeline. One rewind costs one charge.

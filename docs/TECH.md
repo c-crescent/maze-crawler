@@ -1,31 +1,78 @@
 # Maze Crawler — Technical Plan
 
-> Status: the design pass and the M1 gap review are done (2026-12-10). M1 is
-> ready to build, starting at step 1 of "Build order". See GDD §12 and §13.
+> Status: the design pass, the M1 gap review, and the tech gap review are done
+> (2026-12-10). M1 is ready to build, starting at step 1 of "Build order".
+> See GDD §12 and §13.
 
 ## Stack
-- TypeScript + Vite, Phaser 4 (latest 4.x, pinned at build step 1; maze and battle grids), HTML/CSS overlays
-  (menus, forecasts, initiative timeline), Vitest for tests.
+- TypeScript + Vite, Phaser 4 (maze and battle grids), **Preact** for the
+  HTML/CSS overlays (menus, forecasts, initiative timeline), Vitest for tests,
+  **Biome** for linting and formatting.
+- **Pinned versions:** exact pins, lockfile committed. Node 22 (`.nvmrc` and
+  `engines`; Vite 8 needs 22.12 or later), npm, Phaser 4.2.1, Vite 8.4,
+  Vitest 5.1, TypeScript 7.0, Biome 2.6. (Biome rather than ESLint because
+  typescript-eslint only supports TypeScript up to 6.0.)
+- **Strict TypeScript** everywhere (`strict`, `noUncheckedIndexedAccess`).
 - Browser on desktop and mobile from day one; touch first (tap to select,
-  tap to confirm, no hover-only info, readable on portrait phones).
+  tap to confirm, no hover-only info, readable on portrait phones). Targets:
+  current iOS Safari and Android Chrome.
+- **Phone basics:** the browser's own pinch and double-tap zoom are off (the
+  battle board has its own pinch zoom), the layout respects notch safe areas,
+  text renders at the device pixel ratio, and portrait and landscape layouts
+  both work.
+- **Nothing extra in M1:** shapes and text drawn by Phaser, no image files, no
+  audio, no offline mode.
 
 ## Architecture
 The game is a function: `apply(state, command) → { newState, events }`.
 - **Core** (`src/core/`) is pure TypeScript with no Phaser or DOM. All rules
   live here and are unit-tested.
+  - *Enforced, not just written:* core has its own tsconfig with no DOM types,
+    and Biome bans importing Phaser and calling `Math.random` or `Date.now`
+    inside `src/core/`.
+  - *Legal commands:* one `legalCommands(state)` function lists every legal
+    action. The UI highlights, the enemy AI, and the fuzz test all use it, so
+    they can't disagree.
+  - *Illegal commands* return an error and leave the state unchanged; core
+    never throws on bad input, so a UI bug can't corrupt a save.
+  - *Whole-number math:* multipliers are stored as whole percentages (triangle
+    120 / 80, divine 150, Unflinching 80, crit 200) and the result is rounded
+    down once at the end (GDD §5). Floating point would get it wrong: in
+    JavaScript, `floor(15 × 1.2 × 1.5)` gives 26, not 27.
+  - *Hex coordinates:* positions are axial (q, r). Maps are written as
+    columns × rows and converted on load. Ranges count hex distance, not
+    walking distance; attacks and spells at range 2 or more need line of
+    sight. Pathfinding costs 2 per rubble hex and passes through allies.
+  - *Line-of-sight ties:* a line that runs exactly along the edge between two
+    hexes is blocked only if both hexes block it.
 - **State** is plain, serializable data, and the seeded RNG's state is part of it.
   - *RNG streams:* separate seeded streams for maze generation, events, and
-    each battle (derived from the run seed and the room), so the same seed
-    always makes the same maze and a battle can be replayed on its own.
-  - *Suspend save* writes the state out, so a reload can't reroll an outcome.
-    Saves carry a version number; a save from another version is discarded
-    with a notice (no migrations until there are real players).
+    each battle, so the same seed always makes the same maze and a battle can
+    be replayed on its own. The generator is sfc32 (128-bit state). Each
+    stream's seed is a hash of the run seed plus the stream's name (`maze`,
+    `events`, `battle:<room>`; one battle per room, since cleared rooms stay
+    cleared). The run seed is shown as a short string.
+  - *Save after every command,* so a reload can't reroll an outcome. (Phone
+    browsers don't reliably report that a page is closing, so saving "on
+    quit" would lose progress.) One localStorage key. Saves carry
+    `SAVE_VERSION`, a number bumped by hand when the state's shape changes
+    (not the build ID, so a redeploy doesn't wipe a phone save); a save from
+    another version is discarded with a notice (no migrations until there are
+    real players). The save also holds the run seed and the command list, for
+    bug reports.
   - *Rewind* restores an earlier state snapshot; the battle's RNG stream position is part of the snapshot, so the same actions in the same order give the same results.
   - *Forecasts* run the same rules on a copy of the state, so the shown numbers
     are always the real ones.
   - *Tests* replay a seed plus a command list and check the result.
 - **Render and UI** only read the state and animate the returned `events`.
   They never change the rules.
+  - *Events* are a typed list (Moved, Attacked, Missed, Crit, Damaged,
+    StatusApplied, Knockback, Died…). The screen plays them in order and
+    ignores input until they finish. A reload mid-animation just shows the
+    final state.
+  - *Board camera:* the battle map starts fitted to the screen. Pinch to zoom
+    (from fitted up to 2×, _draft_) and drag to pan when zoomed in. A touch
+    that moves more than about 10 px is a pan, not a tap.
 - **Content** (characters, enemies, rooms, events) is TypeScript data files,
   type-checked so a typo fails the build.
 - **Tuning:** every placeholder number lives in `src/core/tuning.ts`, marked
@@ -33,11 +80,24 @@ The game is a function: `apply(state, command) → { newState, events }`.
 - **Balance tests:** the checks in `tools/balance_check.py` are ported to
   Vitest tests that read `tuning.ts` and use the real combat code; the Python
   script is then retired.
-- **Debug menu:** dev builds only, left out of release builds. Seed entry,
-  jump to any battle (band, map, enemies), grant XP or levels, reveal the map,
-  heal the party.
-- **Phone testing:** builds are deployed to GitHub Pages and opened on the
-  phone (the dev server in WSL isn't reachable from the phone by default).
+- **More tests:**
+  - *Maze test:* over 1,000 seeds, every room is reachable, there are about 17
+    rooms, the exit is in band 2, the first room past the entrance is never a
+    battle, and the room mix holds.
+  - *Fuzz test:* bots play 200 seeded runs with random legal commands. The
+    test fails on a crash, a stuck state (no legal command and no end), or a
+    save that doesn't load back to the same state.
+- **Debug menu:** the desktop dev build only (`import.meta.env.DEV`); never in
+  GitHub Pages builds, so the phone has none. Seed entry, jump to any battle
+  (band, map, enemies), grant XP or levels, reveal the map, heal the party,
+  copy the run log (seed and command list).
+- **Checks and deploy:** a GitHub Actions workflow runs on every push to
+  `main`: type check, Biome, tests, build, then deploy to GitHub Pages. Vite's
+  base path is `/maze-crawler/`. The repo is public, so Pages is free. One-time
+  manual step: the designer sets Pages' source to "GitHub Actions" in the repo
+  settings (the `gh` CLI isn't installed).
+- **Phone testing:** Pages builds only, opened on the phone (the dev server in
+  WSL isn't reachable from the phone by default).
 
 ## Folder layout
 ```
@@ -55,10 +115,11 @@ src/
     run/           run flow: start → room → result → win/lose
   content/         characters, enemies, rooms, event text
   render/          Phaser scenes: MazeScene, BattleScene
-  ui/              timeline, forecast panel, event dialog, screens
-  app/             bootstrap, screen routing, suspend save (localStorage)
+  ui/              Preact: timeline, forecast panel, event dialog, screens
+  app/             bootstrap, screen routing, save after every command (localStorage)
   debug/           dev-only debug menu
-tests/
+tests/             unit, balance, maze, and fuzz tests
+.github/workflows/ checks and the GitHub Pages deploy
 ```
 
 ## M1 scope
@@ -72,7 +133,13 @@ tests/
 - **Progression:** XP and level-ups with stat growths on every level;
   checkpoints every 5 levels. Level 5 = **subclass pick**. Growth mode:
   **Fixed** only. Talent checkpoints
-  (10, 15, 20…) are left out of M1.
+  (10, 15, 20…) are left out of M1, so **M1 caps the party at level 9**.
+  Battle XP stays at the GDD values (60 / 80): a full clear (about 11 battles
+  and the event, about 805 XP) would reach level 9, so the difficulty of band 2
+  is judged in playtests.
+- **Screens:** title (New run, Continue), party order at run start, maze,
+  battle, battle results (XP and level-ups, GDD §4), the level-5 subclass
+  screen, the event dialog, win and lose.
 - **Maze:** 5×5 generated room grid (square), 4-way movement between rooms,
   fog with adjacent peek. No corruption and no Hunter.
 - **Battle:** flat-top hex grid, initiative timeline, AP, move/attack, force triangle,
@@ -85,15 +152,24 @@ tests/
   clock, Reclaim and Scouting, divine damage sources, real art.
 
 ## Build order
-1. Tooling: project builds, empty Phaser canvas on desktop and phone (via a
-   GitHub Pages deploy), tests run.
-2. Core skeleton: RNG streams, state types, command loop, versioned save/load.
-3. Maze: generation, movement, fog.
-4. Battle rules, with the balance checks ported to Vitest.
-5. Battle screen: rendering and touch overlays; debug menu.
-6. Progression: XP, levels, level-5 subclass checkpoint.
+1. Tooling: Vite + Phaser + Preact project builds with pinned versions;
+   strict type checks, Biome, and Vitest run; the GitHub Actions workflow
+   checks and deploys to Pages; an empty Phaser canvas shows on desktop and
+   on the phone.
+2. Core skeleton: RNG streams, state types, command loop with
+   `legalCommands` and error results, versioned save after every command.
+3. Maze: generation, movement, fog; the maze test.
+4. Battle rules (hex geometry, line of sight, pathfinding, whole-number damage
+   math), with the balance checks ported to Vitest. Then retire
+   `tools/balance_check.py` and rewrite the balance-pass skill around
+   `tuning.ts` and Vitest.
+5. Battle screen: rendering, event playback, pinch zoom and pan, touch
+   overlays; the debug menu (desktop dev build).
+6. Progression: XP, levels (cap 9), the battle results screen, the level-5
+   subclass screen.
 7. One skill-check event.
-8. Win and lose screens; suspend on quit.
+8. Title screen (New run, Continue), party order, win and lose screens; the
+   fuzz test over full runs.
 
 ## M1 done checklist
 - A full run from start to the exit, with no debug tools, on desktop and on
@@ -103,10 +179,15 @@ tests/
 - Quitting mid-run and reloading resumes the same state; an old-version save
   is discarded with a notice.
 - The same seed makes the same maze.
-- All tests pass, including the ported balance checks.
+- All tests pass, including the ported balance checks, the maze test, and the
+  fuzz test.
 
 **Playtest questions**
 - Does a run take about 15–25 minutes?
+- Does band 2 feel too easy for a party at level 7–9 (M1 keeps full battle
+  XP)?
+- Do pinch zoom and pan get in the way of tapping, or does the fitted map
+  do the job on its own?
 - Does Heavy Blows (the Ironclad) matter in play?
 - Do players reach level 5 and the subclass?
 - How do Brutes fare against the Feral (hit % and threat)?
@@ -197,5 +278,6 @@ M1 gap review. Numbers marked _draft_ live in `tuning.ts`.
 - **XP:** all XP goes to the whole party; the party always shares one XP total and level (GDD §4). Battles give XP only (no other rewards).
 - **Growth:** Fixed mode; each stat's running total starts at 0.
 - **Level-ups:** current HP rises by the same amount as max HP.
+- **Level cap:** 9 in M1 (level 10 is a talent checkpoint, and talents aren't in M1). XP past the cap is kept but does nothing.
 - **Level 5:** the subclass is granted automatically, with a screen showing what it does.
 - **Difficulty:** Classic only. Losing all three characters ends the run.
