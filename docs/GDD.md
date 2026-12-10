@@ -12,7 +12,7 @@
 ## 2. Design Pillars (draft)
 1. **Every choice is informed.** Forecasts, visible initiative, and shown skill-check odds mean losses come from decisions, not hidden math.
 2. **The maze pushes back.** Corruption and the Hunter make time a resource, so dawdling is never safe.
-3. **Characters are the content.** Pre-made characters with fixed kits and hidden Goals (the Justiciar is the one exception: he states his Goal outright) make party selection both a tactical and a story choice.
+3. **Characters are the content.** Pre-made characters with fixed kits and hidden Goals (the Justiciar is the one exception: she states her Goal outright) make party selection both a tactical and a story choice.
 4. **Short runs, deep replay.** 30–60 minutes per run, with many endings to uncover across runs.
 
 ## 3. Core Loop
@@ -30,10 +30,10 @@
   | Stat | Meaning | Combat role (draft) | Skill checks (draft) |
   |---|---|---|---|
   | **Brutality** | Might | Physical damage | Force doors, break objects, intimidate |
-  | **Agility** | Speed | Initiative, hit %, evasion, crit % | Dodge traps, sneak, climb |
+  | **Agility** | Speed | Initiative, attack hit %, evasion against attacks, attack crit % | Dodge traps, sneak, climb |
   | **Dominion** | Occult compatibility | Force-aligned damage, triangle effects | Commune with occult phenomena, resist corruption |
   | **Vigor** | Constitution | Max HP, physical defense | Endure hazards, resist poison/exhaustion |
-  | **Arcana** | Knowledge | Ability potency/accuracy, occult resistance | Read lore, solve puzzles, identify items, detect secrets |
+  | **Arcana** | Knowledge | Occult attack accuracy, spell potency (shields and damage over time), occult resistance | Read lore, solve puzzles, identify items, detect secrets |
 - **In-run progression:** All four channels are used.
   - **XP and level-ups (shape approved; numbers are placeholders in `tuning.ts`):**
     - *Sources:*
@@ -56,6 +56,11 @@
       - *Random:* each stat rolls once per level (seeded) and gains +1 on a success; at least 1 stat always grows.
       - *Fixed:* each stat adds its growth % to a running total every level, and gains +1 each time the total passes 100% (the remainder carries over). There's no randomness.
     - *Max HP = the character's base HP + 2 × Vigor*, so HP grows whenever Vigor does.
+    - *Starting numbers (_draft_, checked by `tools/balance_check.py`):*
+      - **Level-1 stats total 35:** the pillar is 12, the secondary lean 9, and the other three share 14 (about 4–5 each). The lean can be any non-pillar stat.
+      - **Growths total 200%** (about 2 stat points per level): pillar about 65%, lean about 60%. A typical run (level 1 → 15) adds about 28 points.
+      - **Base HP by role:** frontline 22, middle 16, back line 14.
+      - **Move by build:** 3 heavy, 4 standard, 5 agile.
     - *Recruits* join at the party's **average level, rounded down**, and make any checkpoint picks they've passed when they join.
     - *Summons* scale with their summoner's level.
     - Levels don't carry over between runs.
@@ -66,7 +71,7 @@
     - *Each curse belongs to one character* and lasts until removed or the run ends. It leaves with its character (death or dismissal). The Penitent's *Atone* moves one to himself.
     - *Gained from:* entering a corrupted room (15%, a random party member, seeded); a failed skill check (the attempter); a shrine pact (the character who makes it).
     - *Limits:* no duplicates on one character (a repeat rolls a different curse); **at most 3 per character**. A curse that would go over the limit goes to the next character in party order, and if everyone is full, it's lost.
-    - *Removal:* rare **cleansing events** (1–2 per run, for example a holy spring or a confessor); **shrines**, for a price (coin or max HP); and an **Empowered Solace** from the Zealot, which removes one run curse from its target, in addition to its normal cleanse. Rest rooms don't remove curses.
+    - *Removal:* rare **cleansing events** (1–2 per run, for example a holy spring or a confessor); **shrines**, for a price (coin or max HP); and an **Empowered Solace** from the Zealot, which removes one run curse from its target (once per battle), in addition to its normal cleanse. Rest rooms don't remove curses.
     - *Shown* as icons on the character, on the map and in battle, with details on tap.
   - **Boons (shape approved; numbers are placeholders in `tuning.ts`):**
     - *Each boon belongs to one character*, the same as curses: **at most 3 per character**, no duplicates, and it leaves with its character. Shown as icons.
@@ -107,15 +112,18 @@
   - *Two kinds of damage:*
     | | Attacker's power | Target's defense |
     |---|---|---|
-    | **Physical** (weapon attacks, most melee) | weapon power + Brutality | Vigor + gear physical defense |
-    | **Occult** (abilities tied to a force) | ability power + Dominion | Arcana + gear occult defense |
+    | **Physical** (weapon attacks, most melee) | weapon power + Brutality (Agility for Rifle, Dual Pistols, Daggers) | Vigor + gear physical defense |
+    | **Occult** (abilities tied to a force; Wand, Focus, and Tome basic attacks) | ability power + Dominion | Arcana + gear occult defense |
   - *Damage = power − defense*, minimum 1. No random spread, so the forecast shows exact numbers. Items can add physical or occult defense.
-  - *Hit %:* physical uses 75 + 4 × (attacker Agility − target Agility); occult uses 75 + 4 × (attacker Arcana − target Agility). Add the weapon's hit modifier (§8). Then cover (light −15, heavy −30), the triangle (±15), and the target's armor weight (Medium +5, Heavy +10; see §8) apply. The result is clamped to 5–100%.
-  - *Crit %:* weapon or ability crit + Agility ÷ 2. There's no crit avoidance. **A crit deals ×2 damage.** Over 100%, the Red Crit rule applies, and a Red Crit lands two separate ×2 hits.
-  - *Triangle:* advantage gives +15 hit and ×1.2 damage; disadvantage gives −15 hit and ×0.8 damage. Dominion has no effect on the triangle; it only powers occult damage.
+  - *Attacks and spells:* an **attack** is a basic weapon attack, including Wand, Focus, and Tome attacks, counters, and anything else that uses the weapon (shots, turret fire, bot attacks). A **spell** is anything that isn't an attack: abilities, brands, summons' spells, a Hook. **Spells never miss; they can only be mitigated**, by defense, Guard, Warded, the triangle's damage multiplier, cover, and Unflinching.
+  - *Hit % (attacks only):* physical attacks use 75 + 3 × (attacker Agility − target Agility); occult attacks use 75 + 3 × (attacker Arcana − target Agility). Add the weapon's hit modifier (§8). Then cover (light −15, heavy −30), the triangle (±15), and the target's armor weight (Medium +5, Heavy +10; see §8) apply. The result is clamped to 5–100%.
+  - *Spell potency:* Arcana ÷ 4 is added to a spell's shields and damage-over-time ticks. Healing from spells stays flat (healing is limited). Summons don't gain potency; they scale with their summoner's level (§4).
+  - *Cover against spells:* light cover −2 damage, heavy cover −4, applied right after defense. Blinded's −30 hit doesn't affect spells.
+  - *Crit %:* attacks use weapon crit + Agility ÷ 2. **Spells crit only from the ability's own crit value** (no stat adds to it). There's no crit avoidance. **A crit deals ×2 damage.** Over 100%, the Red Crit rule applies, and a Red Crit lands two separate ×2 hits.
+  - *Triangle:* advantage gives +15 hit (attacks only) and ×1.2 damage; disadvantage gives −15 hit (attacks only) and ×0.8 damage. Dominion has no effect on the triangle; it only powers occult damage.
   - *Devotion:* ×1.5 damage against corrupted enemies and the Hunter.
-  - *Order:* power − defense (minimum 1) → triangle → Devotion → crit, rounded down once at the end.
-  - *Example:* the Ironclad (Machina; Brutality 12, Agility 5; fists with power 5) punches a Primal beast (Vigor 4, no defense gear, Agility 7). Damage is (5 + 12 − 4) × 1.2 = 15.6 → **15**, and a crit does 13 × 1.2 × 2 = 31.2 → **31**. Hit is 75 − 8 + 15 = **82%**. Crit is 5 ÷ 2 → **2%**.
+  - *Order:* power − defense − cover (spells only), minimum 1 → triangle → Devotion → Unflinching ×0.8 (spells against the Justiciar) → crit, rounded down once at the end.
+  - *Example:* the Ironclad (Machina; Brutality 12, Agility 5; fists with power 5) punches a Primal beast (Vigor 4, no defense gear, Agility 7). Damage is (5 + 12 − 4) × 1.2 = 15.6 → **15**, and a crit does 13 × 1.2 × 2 = 31.2 → **31**. Hit is 75 − 6 + 15 = **84%**. Crit is 5 ÷ 2 → **2%**.
 - **Turn structure (shape approved):**
   - *Rounds:* every unit acts exactly once per round, in initiative order. Fast units don't get extra turns.
   - *Initiative = Agility.* There is no roll; the order is fixed for the whole battle.
@@ -126,7 +134,7 @@
   - *No delaying:* a unit acts on its slot or ends its turn. Guard is the "wait" option.
   - *Timeline display:* shows the **next 8 turns**, across round boundaries, with a marker where a new round starts. Enemy portraits carry their intent icons.
   - *Surprise:* no side gets a free round. An ambush or a Hunter contact only changes deployment positions.
-  - *Example:* the Ironclad (Agility 5), Feral (9), and Marrow (6) against two beasts (7). The order is **Feral (9) → beast A (7) → beast B (7) → Marrow (6) → Marrow's summons → Ironclad (5)**, every round.
+  - *Example:* the Ironclad (Agility 5), Feral (12), and Marrow (5) against two beasts (7). The order is **Feral (12) → beast A (7) → beast B (7) → Ironclad (5) → Marrow (5) → Marrow's summons**, every round. The Ironclad and the Marrow tie, so party order puts the Ironclad first.
 - **Resolution:** Fire Emblem–style forecasts. Before committing, the player sees hit %, crit %, and exact damage for both sides. RNG only on hit/crit rolls.
 - **View:** Top-down grid, chosen for touch readability and simpler art.
 - **Terrain:**
@@ -134,7 +142,7 @@
     - **Fog of war** hides unexplored terrain. Any tile that comes within a unit's **sight** or a **light radius** is revealed for the rest of the battle.
     - **Sight and light** show what is happening right now. Enemy and neutral units, their actions, and their intents are only visible inside an ally's sight or an active light radius. Revealed terrain outside them stays visible but shows no units.
     - Braziers, flares, and some abilities create light radii.
-  - *Cover and line of sight:* walls and pillars block ranged attacks, and cover lowers hit %.
+  - *Cover and line of sight:* walls and pillars block ranged attacks and spells. Cover lowers attack hit % and reduces spell damage (see Combat math).
   - *Hazards:* corruption pools, fire, pits, and traps.
   - *Destructible and interactive objects:* doors, levers, collapsing pillars, braziers (e.g. light braziers to push back fog).
   - There is no elevation.
@@ -167,7 +175,7 @@
 - **Attrition:** HP carries over between rooms. **Healing is limited**, so the party's health is a resource for the whole run. No character's main role is healing, but several have limited healing capabilities (so far the Zealot's Mend brand, the Feral's stag form, and the Marrow's Dreadlord summons, self only). Healing also comes from rest rooms and scarce items. Other kits rely on lifesteal, armor, and damage prevention instead.
 - **Status effects (shape approved; numbers are placeholders in `tuning.ts`):**
   - *Two layers:* generic statuses (below) can be applied by any ability, hazard, or item. Kit-specific statuses and resources (Hunger, Fed, Pressure, Streak, Blur) live on the character sheets.
-  - *Brands use generic statuses:* Sear = Burning, Shackle = Slowed, Judgment = Exposed, Ward = Warded, Mend = Regenerating. Empower Brand changes their strength, radius, or duration.
+  - *Brands use generic statuses:* Sear = Burning, Shackle = Slowed, Judgment = Exposed, Ward = Warded, Mend = Regenerating; talent brands Zeal = Hastened, Penance = Weakened, Blind = Blinded. Brands always land (they're spells). What Empower Brand does to each is on the Zealot's sheet.
   - *Duration:* counted in rounds; it ticks down at the **end of the affected unit's own turn**. Damage and healing over time trigger at the **start** of its turn.
   - *Reapplying* refreshes the duration with no stacking. **Poisoned is the exception: it stacks** (see its row). Kit stacks like Hunger also stack.
   - *Bosses and the Hunter* aren't stunned: **Stunned lowers their Agility on their next turn** instead (see its row). Every other status works on them normally.
@@ -183,7 +191,7 @@
     | **Stunned** | Debuff | Loses its next turn. **Bosses and the Hunter:** −5 Agility on their next turn instead (lower hit, evasion, and crit; the timeline order doesn't change) | 1 turn |
     | **Exposed** | Debuff | −3 physical and occult defense | 2 rounds |
     | **Weakened** | Debuff | −3 to the power of its attacks and abilities | 2 rounds |
-    | **Blinded** | Debuff | −30 hit, and its sight radius drops to 1 | 1 round |
+    | **Blinded** | Debuff | −30 hit on attacks (spells are unaffected), and its sight radius drops to 1 | 1 round |
     | **Guarded** | Buff | +3 physical and occult defense (the Guard command) | until its next turn |
     | **Warded** | Buff | A shield that absorbs the next 8 damage | 3 rounds or until used up |
     | **Regenerating** | Buff | Heals 3 at the start of its turn (limited healing) | 3 rounds |
@@ -235,7 +243,7 @@
   - *Guarantees:* the first room past the entrance is never a battle; there's a merchant within band 1–2; every room has a rest room within 5 steps; recruit rooms go in bands 2–3 (count set with recruiting).
   - *Room shape from doors:* 1 door is a chamber, 2 in a line a corridor, 2 at a corner a bend, and 3–4 a hall or cavern.
   - *Exit clues:* events give its band or direction, and the Feral's Scouting points to it.
-- **Goal mini-mazes:** a Goal room is the entrance to a **3×3 mini-maze (about 6–8 rooms)**, made by the same generator with a themed room pool for that Goal: its own enemies and events, Goal clue events, and no merchants. The **Goal boss** waits in the room farthest from the entrance.
+- **Goal mini-mazes:** a Goal room is the entrance to a **3×3 mini-maze (about 6–8 rooms)**, made by the same generator with a themed room pool for that Goal: its own enemies and events, Goal clue events, and no merchants. The **Goal boss** waits in the room farthest from the entrance. **Exception:** the Pyreman's Goal room (*The Hoard*) is a single boss room with no mini-maze, hidden until all 5 map pieces are found.
   - *Sealed unless the character is in the party.* If the character isn't in the party (never met, not yet recruited, dismissed, or dead on Classic), the entrance is sealed and the room is a **lore room** with a codex fragment.
   - *The main maze's clock pauses inside:* corruption doesn't spread and the Hunter doesn't move. Clearing a mini-maze's rooms for XP and loot is a valid strategy; its themed enemies are the cost.
   - *Backing out:* the party can leave the way they came, until they enter the boss room. After that, it's the boss or nothing.
@@ -271,7 +279,7 @@
 
 ## 8. Items & Economy
 - **Equipment:** Each character has **1 weapon, 1 armor, and 2 accessory slots**. Gear cannot change a character's force.
-  - *Weapons* have one of **14 types**. Each character can use **2 types** (listed on their sheet), and characters who share a type can share its weapons. Every character starts with a basic weapon of the first type on their list. A weapon sets **power, crit, hit, and range**; hit is a modifier (default 0) added to hit % (§5).
+  - *Weapons* have one of **14 types**. Each character can use **2 types** (listed on their sheet), and characters who share a type can share its weapons. Every character starts with a basic weapon of the first type on their list. A weapon sets **power, crit, hit, and range**; hit is a modifier (default 0) added to hit % (§5). **Wand, Focus (Orb), and Tome** basic attacks deal **occult** damage (power + Dominion against Arcana, hit from Arcana); every other type deals physical damage. **Rifle, Dual Pistols, and Daggers** add **Agility** to power instead of Brutality; the other physical types add Brutality.
   - *Range is exact and set by type:* a weapon attacks and counters only at its listed distance.
 
     | Class | Types | Range |
@@ -287,10 +295,10 @@
     | Weight | Penalty | Requirement |
     |---|---|---|
     | Light | none | none |
-    | Medium | enemies get +5 hit % against the wearer | Vigor + Brutality ≥ _TBD_ |
-    | Heavy | enemies get +10 hit % against the wearer | Vigor + Brutality ≥ _TBD_ |
+    | Medium | enemies get +5 hit % against the wearer | Vigor + Brutality ≥ 10 (_draft_) |
+    | Heavy | enemies get +10 hit % against the wearer | Vigor + Brutality ≥ 17 (_draft_) |
 
-    The penalty is part of the hit % formula (§5) and shows in the forecast. Thresholds live in `tuning.ts`. Starting armor follows the character's pillar: **Brutality Heavy, Agility Medium, Arcana Light**. The thresholds must let every character wear their starting armor (balance pass).
+    The penalty is part of the hit % formula (§5), applies to attacks only (spells never miss), and shows in the forecast. Thresholds live in `tuning.ts`. Starting armor follows the character's pillar: **Brutality Heavy, Agility Medium, Arcana Light**. The thresholds let every character wear their starting armor; `tools/balance_check.py` checks this.
   - *Accessories* are open to everyone and hold the unusual effects: +1 Move, +AP once per battle, resistance to one status, +stat, and so on (list _TBD_).
   - *Rarity:* Common, Rare, and Relic. Relics are unique, each has one named effect, and none appears twice in a run.
   - *Cursed gear:* strong items that put a named run curse (§4) on the wearer while equipped. It counts toward the 3-curse limit, so a character with 3 curses can't equip it. Taking it off removes the curse.
@@ -326,6 +334,18 @@
   - *Maze-spawn horrors:* things the maze itself produces.
   - *Lost delvers:* other people trapped inside, human and tactical.
   - *The corrupted:* delvers or creatures twisted by corruption. They are more common in corrupted rooms.
+- **Enemy baselines (_draft_, checked by `tools/balance_check.py`):** enemies use the player stats, formulas, and armor weights.
+  - *Archetypes:*
+
+    | Archetype | Pillar / lean | Armor | Attacks |
+    |---|---|---|---|
+    | Brute | Brutality / Vigor | Heavy | physical |
+    | Skirmisher | Agility / Brutality | Medium | physical |
+    | Caster | Arcana / Dominion | Light | occult |
+  - *Stats in band b:* pillar 10 + 3(b − 1), lean 7 + 2(b − 1), others 4 + (b − 1). HP = 12 + 2(b − 1) + 2 × Vigor.
+  - *Weapon power by band:* 5 / 6 / 8 / 10, the same as the party's expected gear. **Brutes use 4 / 4 / 4 / 6**, so the back line survives three Brute hits until band 4.
+  - *Expected party level by band:* 2 / 5 / 10 / 15.
+  - *Kill-speed targets* (neutral triangle, before misses): a same-band regular dies in 2–3 player hits (4 for an off-matchup, such as the Feral against a Brute); a regular kills a back-liner in about 3 hits (never fewer than 2) and a tank in 4 or more. The caster mirror is deliberate: high Arcana resists occult attacks, so casters fall to physical attackers.
 - **Bosses:** One for each Goal (at the end of its mini-maze), plus the Hunter (see §6), which also guards the exit.
 
 ## 10. Narrative & Setting
