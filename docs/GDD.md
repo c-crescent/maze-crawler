@@ -110,7 +110,7 @@
     | **Physical** (weapon attacks, most melee) | weapon power + Brutality | Vigor + gear physical defense |
     | **Occult** (abilities tied to a force) | ability power + Dominion | Arcana + gear occult defense |
   - *Damage = power − defense*, minimum 1. No random spread, so the forecast shows exact numbers. Items can add physical or occult defense.
-  - *Hit %:* physical uses 75 + 4 × (attacker Agility − target Agility); occult uses 75 + 4 × (attacker Arcana − target Agility). Then cover (light −15, heavy −30), the triangle (±15), and the target's armor weight (Medium +5, Heavy +10; see §8) apply. The result is clamped to 5–100%.
+  - *Hit %:* physical uses 75 + 4 × (attacker Agility − target Agility); occult uses 75 + 4 × (attacker Arcana − target Agility). Add the weapon's hit modifier (§8). Then cover (light −15, heavy −30), the triangle (±15), and the target's armor weight (Medium +5, Heavy +10; see §8) apply. The result is clamped to 5–100%.
   - *Crit %:* weapon or ability crit + Agility ÷ 2. There's no crit avoidance. **A crit deals ×2 damage.** Over 100%, the Red Crit rule applies, and a Red Crit lands two separate ×2 hits.
   - *Triangle:* advantage gives +15 hit and ×1.2 damage; disadvantage gives −15 hit and ×0.8 damage. Dominion has no effect on the triangle; it only powers occult damage.
   - *Devotion:* ×1.5 damage against corrupted enemies and the Hunter.
@@ -156,7 +156,7 @@
   - *Unspent AP is lost* at the end of the turn. The **Ironclad** is the exception: he converts it into Pressure.
   - *Summons* act together in one timeline slot right after their summoner, with their own 3 AP. They don't spend the summoner's AP.
   - *Example turns:* move + attack · move + move + Guard · a 3-AP ability · attack + Guard · move three times (dash).
-- **Counterattacks:** Fire Emblem–style. A defender in range strikes back automatically, and the forecast shows the full exchange. Each unit can counter **once per round**, and further attacks against it that round go uncountered, which rewards focus fire. Because AP already allows multiple attacks, there is no speed-based doubling.
+- **Counterattacks:** Fire Emblem–style. A defender **whose weapon range matches the attacker's distance** strikes back automatically (range is exact; see §8), and the forecast shows the full exchange. Each unit can counter **once per round**, and further attacks against it that round go uncountered, which rewards focus fire. Because AP already allows multiple attacks, there is no speed-based doubling.
 - **Occult forces (4):** **Primal**, **Umbra**, and **Machina** form the advantage triangle: **Machina > Primal > Umbra > Machina**. Industry tames nature, nature's vitality burns away shadow, and shadow corrupts machines. **Devotion** sits outside the triangle and is neutral against all three. It deals bonus damage to corrupted enemies and the Hunter, and Devotion abilities cleanse debuffs, and the Zealot's **Empowered** Solace can also remove run curses (see §4). Triangle advantage changes hit and damage, and the forecast shows it. **Every enemy has a force too**, so party coverage matters in every fight. Each character has **one fixed force**, so the party you build determines your coverage.
 - **Battle maps:** Size and shape come from the room in the maze. Corridors produce narrow strip maps, while halls and caverns produce large open maps. Maze geometry directly shapes the tactics.
 - **Abilities:** Every ability costs AP, and stronger ones also have a cooldown measured in rounds. Cooldowns reset between battles.
@@ -271,7 +271,17 @@
 
 ## 8. Items & Economy
 - **Equipment:** Each character has **1 weapon, 1 armor, and 2 accessory slots**. Gear cannot change a character's force.
-  - *Weapons* have a type (gauntlets, claws and hooks, bow, imbued blade, daggers, and so on). Each character uses one or more types, and characters who share a type can share its weapons. The type list and who uses which are _TBD_ until the character sheets are final. A weapon sets **power, crit, and range** (range only where the kit uses it). Every character starts with a basic weapon of their type.
+  - *Weapons* have one of **14 types**. Each character can use **2 types** (listed on their sheet), and characters who share a type can share its weapons. Every character starts with a basic weapon of the first type on their list. A weapon sets **power, crit, hit, and range**; hit is a modifier (default 0) added to hit % (§5).
+  - *Range is exact and set by type:* a weapon attacks and counters only at its listed distance.
+
+    | Class | Types | Range |
+    |---|---|---|
+    | Melee | Gauntlets, Warhammer, Claws, Daggers, Sword & Shield, Hooks, Spear, Staff | 1 |
+    | Ranged | Dual Pistols, Wand, Focus (Orb), Tome | 2 |
+    | Long ranged | Bow, Rifle | 3 |
+
+    Bow and Rifle users can't attack or counter at 1 or 2, which is their real weakness. Some specific weapons cover more than one distance (for example, a 1–2 spear), at the cost of lower power or hit. Ability ranges are set per ability, not by the weapon.
+  - *Kits:* kit abilities work with either of a character's weapon types. Beast forms, summons, and companions use fixed stats from the sheet, not the equipped weapon.
   - *Armor* comes in three weights. Heavier armor gives more physical and occult defense but makes the wearer easier to hit:
 
     | Weight | Penalty | Requirement |
@@ -280,7 +290,7 @@
     | Medium | enemies get +5 hit % against the wearer | Vigor + Brutality ≥ _TBD_ |
     | Heavy | enemies get +10 hit % against the wearer | Vigor + Brutality ≥ _TBD_ |
 
-    The penalty is part of the hit % formula (§5) and shows in the forecast. Thresholds live in `tuning.ts`. Each character starts with armor they can wear (weight _TBD_ per character).
+    The penalty is part of the hit % formula (§5) and shows in the forecast. Thresholds live in `tuning.ts`. Starting armor follows the character's pillar: **Brutality Heavy, Agility Medium, Arcana Light**. The thresholds must let every character wear their starting armor (balance pass).
   - *Accessories* are open to everyone and hold the unusual effects: +1 Move, +AP once per battle, resistance to one status, +stat, and so on (list _TBD_).
   - *Rarity:* Common, Rare, and Relic. Relics are unique, each has one named effect, and none appears twice in a run.
   - *Cursed gear:* strong items that put a named run curse (§4) on the wearer while equipped. It counts toward the 3-curse limit, so a character with 3 curses can't equip it. Taking it off removes the curse.

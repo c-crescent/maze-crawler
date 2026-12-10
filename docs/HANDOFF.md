@@ -44,7 +44,7 @@ Every character has had a first review. #1 and #5–12 were explicitly approved.
 - **Rustmancer:** Fortress details are a draft; pronouns not set.
 - **Augur:** the Omen wheel's outcome list is TBD.
 - **Zealot:** the full brand list, what Empower Brand does to each brand, and which brands go area. Decided in design pass 9b: Empower Brand on Solace also removes one run curse.
-- **Run-curse wording (from design pass 9b):** `characters.md` Roster Analysis (line 26) still says run curses can only be moved and "only specific events remove them." Now cleansing events, shrines, and an Empowered Solace remove them; update when the sheets are next touched. Atone still moves curses.
+- **Weapons on the sheets (done 2026-12-10):** every sheet now lists 2 weapon types and a starting armor weight (by pillar); GDD §8 has the 14 types and exact ranges. The Pyreman starts with Incendiary, Piercing, and Flare and gets more rounds from talent options. Still open: the armor thresholds versus base stats (balance pass).
 - **Penitent:** possible: carrying curses (Atone) counts toward his Goal. Not decided.
 - **Move values, base HP, growths (from design pass items 2 and 8):** every sheet needs a Move value (draft: 3 heavy, 4 standard, 5 agile), a base HP (max HP = base + 2 × Vigor), and a growth % for each of the 5 stats. The Justiciar's Unflinching ("reduced max movement") now means a lower Move value; reword it when the sheets are next touched.
 - **Balance pass:** the stag's healing limit (Feral), the Blur distance (Stalker), the Dreadlord's healing amount and buff radius (Marrow), Devour's cooldown and spread radius (Obsidian).
