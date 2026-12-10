@@ -171,7 +171,7 @@ describe("action list", () => {
   it("lists the kit with reasons for what can't be used", () => {
     const { state } = ironcladTurn();
     const iron = state.units.find((u) => u.id === "ironclad") as Unit;
-    iron.ap = 1;
+    iron.ap = 0;
     const opts = battleOptions(state);
     const ids = opts.map((o) => o.id);
     expect(ids).toEqual(
@@ -261,7 +261,7 @@ describe("tap flow", () => {
 
   it("a disabled option can't be picked into effect", () => {
     const { state } = ironcladTurn();
-    (state.units.find((u) => u.id === "ironclad") as Unit).ap = 1;
+    (state.units.find((u) => u.id === "ironclad") as Unit).ap = 0;
     const v = viewSelection(state, { option: "attack", taps: [], choice: 0 });
     expect(v.current).toBeNull();
     expect(v.command).toBeNull();

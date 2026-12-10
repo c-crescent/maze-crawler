@@ -243,10 +243,10 @@ M1 gap review. Numbers marked _draft_ live in `tuning.ts`.
 - **No retreat:** every M1 battle is fought to the end (objective: defeat all).
 
 **Enemies**
-- **Count:** 3 per battle in band 1, 4 in band 2. Each is a random archetype with a random force (Primal, Umbra, Machina), basic attacks only.
+- **Count:** 3 per battle in bands 1 and 2 (band 2 was 4; changed in the 2026-12-10 difficulty pass). Each is a random archetype with a random force (Primal, Umbra, Machina), basic attacks only.
 - **Loadouts (GDD §9):** Brute Warhammer (range 1), Move 3; Skirmisher Bow (range 3), Move 4; Caster Focus (range 2), Move 4.
-- **Turns:** the usual 3 AP; they plan to **move once (1 AP), then attack (2 AP)**.
-  - *Target:* the intent locks onto a unit it can reach with one move plus its weapon range: Marked first, then whoever it can hurt most (forecast damage, ignoring hit %); ties go to the lowest HP. Minions are valid targets.
+- **Turns:** the usual 3 AP; they **spend all 3 AP: moves as needed (1 AP each) to reach the target, then every AP left on attacks**. The intent only locks on a target they can attack this turn.
+  - *Target:* the intent locks onto a unit it can attack this turn (up to two moves, keeping one attack back) within its weapon range: Marked first, then whoever it can hurt most (forecast damage, ignoring hit %); ties go to the lowest HP. Minions are valid targets.
   - *Already in reach:* it attacks without moving.
   - *Where it moves:* it prefers a hex where its target can't counter, then the nearest one.
   - *No one in reach:* the intent is "advance"; it spends all its AP moving toward the nearest party unit.

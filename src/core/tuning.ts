@@ -161,7 +161,7 @@ export const TUNING = {
   },
 
   /** GDD §5 action economy. */
-  ap: { perTurn: 3, move: 1, attack: 2, guard: 1, swapWeapon: 1 },
+  ap: { perTurn: 3, move: 1, attack: 1, guard: 1, swapWeapon: 1 },
   guard: { defense: 3 },
 
   /** GDD §8 armor. Physical defense = base + perBand × band + step. */
@@ -223,7 +223,7 @@ export const TUNING = {
   /** GDD §9 enemy baselines and TECH.md M1 loadouts. PLACEHOLDER. */
   enemies: {
     /** Enemies per battle by band (TECH.md). */
-    countByBand: { 1: 3, 2: 4 } as Record<number, number>,
+    countByBand: { 1: 3, 2: 3 } as Record<number, number>,
     archetypes: {
       brute: {
         pillar: "bru",
@@ -232,6 +232,8 @@ export const TUNING = {
         weapon: "warhammer",
         move: 3,
         hpBase: 8,
+        /** Heavy armor, thin spirit: magic is the right answer to a Brute (docs/GDD.md §9). */
+        statAdjust: { arc: -2 },
       },
       skirmisher: {
         pillar: "agi",
@@ -241,7 +243,16 @@ export const TUNING = {
         move: 4,
         hpBase: 12,
       },
-      caster: { pillar: "arc", lean: "dom", armor: "light", weapon: "focus", move: 4, hpBase: 12 },
+      caster: {
+        pillar: "arc",
+        lean: "dom",
+        armor: "light",
+        weapon: "focus",
+        move: 4,
+        hpBase: 12,
+        /** Added to the band's weapon power: Casters hit armored characters hardest (docs/GDD.md §9). */
+        powerBonus: 1,
+      },
     } as Record<
       EnemyKind,
       {
@@ -251,6 +262,8 @@ export const TUNING = {
         weapon: WeaponType;
         move: number;
         hpBase: number;
+        statAdjust?: Partial<Stats>;
+        powerBonus?: number;
       }
     >,
     /** Stats in band b: pillar 10 + 3(b − 1), lean 7 + 2(b − 1), others 4 + (b − 1). */
@@ -284,19 +297,21 @@ export const TUNING = {
 
   /** The trio's kits (docs/characters.md). Cooldowns are rounds: used in round n, ready in n + cooldown. PLACEHOLDER. */
   ironclad: {
-    heavyBlowAp: 3,
-    heavyBlowBonus: 4,
+    heavyBlowAp: 1,
+    heavyBlowBonus: 2,
     pressureCap: 6,
+    /** Pressure the Ironclad gains for each attack he makes (hits taken give 1; unspent AP gives none). */
+    pressurePerAttack: 1,
     piston: { ap: 2, perPressure: 2, knockbackDivisor: 2 },
-    haul: { ap: 2, range: 3, pull: 2, cooldown: 2 },
-    bulwark: { ap: 2, cooldown: 3 },
+    haul: { ap: 1, range: 3, pull: 2, cooldown: 2 },
+    bulwark: { ap: 1, cooldown: 3 },
     /** Juggernaut (level 5): +1 attack power per 3 Pressure, +2 at most; the Vent pushes 1 tile. */
     momentumPer: 3,
     momentumMax: 2,
     ventPush: 1,
   },
   feral: {
-    pinningShot: { ap: 2, cooldown: 2 },
+    pinningShot: { ap: 1, cooldown: 2 },
     snare: { ap: 1, range: 3, cooldown: 3, rootTurns: 2 },
     shiftAp: 1,
     forms: {
@@ -304,17 +319,17 @@ export const TUNING = {
       wolf: { mods: { agi: 2 }, move: 6, stat: "agi", hide: "medium" },
       stag: { mods: { arc: 4 }, move: 5, stat: "bru", hide: "light" },
     } as Record<FormId, { mods: Partial<Stats>; move: number; stat: Stat; hide: ArmorWeight }>,
-    roar: { ap: 2, cooldown: 2 },
-    pounce: { ap: 2, cooldown: 2, range: 3 },
-    bloom: { ap: 2, cooldown: 2, range: 3, heal: 5 },
+    roar: { ap: 1, cooldown: 2 },
+    pounce: { ap: 1, cooldown: 2, range: 3 },
+    bloom: { ap: 1, cooldown: 2, range: 3, heal: 5 },
     purify: { ap: 1, cooldown: 2, range: 3 },
   },
   marrow: {
     bloodCap: 18,
-    drain: { ap: 2, range: 3, blood: 6, percent: 50, allyHpCost: 5 },
-    hexOfRot: { ap: 2, range: 3, cooldown: 2 },
+    drain: { ap: 1, cooldown: 1, range: 3, blood: 6, percent: 50, allyHpCost: 5 },
+    hexOfRot: { ap: 1, range: 3, cooldown: 2 },
     bloodWard: { ap: 1, range: 3, cooldown: 3, blood: 6 },
-    graveGrasp: { ap: 2, range: 3, cooldown: 3, percent: 50 },
+    graveGrasp: { ap: 1, range: 3, cooldown: 3, percent: 50 },
     /** Dreadlord (level 5). */
     raiseAp: 2,
     maxMinions: 3,

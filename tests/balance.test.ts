@@ -111,11 +111,15 @@ describe.each(bands)("§9 targets, band $band (party level $level)", ({ band, le
     expect(Math.max(hits.brute ?? 0, hits.skirmisher ?? 0)).toBeLessThanOrEqual(10);
   });
 
-  it("Heavy Blows kill every regular in exactly 2 hits, with and without full Momentum", () => {
+  it("Heavy Blows (1 AP) kill Skirmishers and Casters in 2 hits and Brutes in 2–3, with and without full Momentum", () => {
     for (const kind of kinds) {
       for (const pressure of [0, TUNING.ironclad.pressureCap]) {
         const u = { ...ironclad, subclass: true, pressure };
-        expect(toKill(u, foe(kind, band)), `${kind} at ${pressure} Pressure`).toBe(2);
+        const hits = toKill(u, foe(kind, band));
+        expect(hits, `${kind} at ${pressure} Pressure`).toBeGreaterThanOrEqual(2);
+        expect(hits, `${kind} at ${pressure} Pressure`).toBeLessThanOrEqual(
+          kind === "brute" ? 3 : 2,
+        );
       }
     }
   });
@@ -188,6 +192,86 @@ describe.each(bands)("§9 targets, band $band (party level $level)", ({ band, le
     }
   });
 });
+
+describe("action economy (balance pass 2026-12-10)", () => {
+  it("only Piston Strike and Raise cost more than 1 AP, and nothing costs 3", () => {
+    const t = TUNING;
+    const costs: Record<string, number> = {
+      attack: t.ap.attack,
+      heavyBlow: t.ironclad.heavyBlowAp,
+      piston: t.ironclad.piston.ap,
+      haul: t.ironclad.haul.ap,
+      bulwark: t.ironclad.bulwark.ap,
+      pinningShot: t.feral.pinningShot.ap,
+      snare: t.feral.snare.ap,
+      roar: t.feral.roar.ap,
+      pounce: t.feral.pounce.ap,
+      bloom: t.feral.bloom.ap,
+      purify: t.feral.purify.ap,
+      drain: t.marrow.drain.ap,
+      hexOfRot: t.marrow.hexOfRot.ap,
+      bloodWard: t.marrow.bloodWard.ap,
+      graveGrasp: t.marrow.graveGrasp.ap,
+      raise: t.marrow.raiseAp,
+    };
+    const dear = Object.keys(costs).filter((k) => (costs[k] ?? 0) > 1);
+    expect(dear.sort()).toEqual(["piston", "raise"]);
+    expect(Math.max(...Object.values(costs))).toBeLessThan(3);
+  });
+});
+
+describe.each(bands)("a full enemy turn (3 attacks), band $band", ({ band, level }) => {
+  it("never kills a full-HP frontline character (Ironclad and Justiciar; Obsidian and the Ravager at band 1)", () => {
+    const tanks: CharacterId[] =
+      band <= 1 ? ["ironclad", "obsidian", "justiciar", "ravager"] : ["ironclad", "justiciar"];
+    for (const id of tanks) {
+      for (const kind of kinds) {
+        const u = hero(id, level);
+        const e = foe(kind, band);
+        const hit = attackNumbers(board(e, u), e, u).damage;
+        expect(hit * TUNING.ap.perTurn, `${kind} on ${id}`).toBeLessThan(u.maxHp);
+      }
+    }
+  });
+});
+
+describe.each(bands)(
+  "magic against armor (balance pass 2026-12-10), band $band",
+  ({ band, level }) => {
+    const magical = ids.filter((id) => attackWeapon(hero(id, level)).magical);
+    const physical = ids.filter((id) => !attackWeapon(hero(id, level)).magical);
+    const brute = foe("brute", band);
+
+    it("magical attackers kill a Brute in 2 hits and out-damage every physical attacker (Heavy Blows included)", () => {
+      expect(magical.length).toBeGreaterThan(0);
+      const bestPhysical = Math.max(
+        ...physical.map((id) => dmg({ ...hero(id, level), subclass: true }, brute)),
+      );
+      for (const id of magical) {
+        expect(toKill(hero(id, level), brute), id).toBe(2);
+        expect(dmg(hero(id, level), brute), id).toBeGreaterThan(bestPhysical);
+      }
+    });
+
+    it("physical attackers still beat magical ones against a Caster", () => {
+      const caster = foe("caster", band);
+      const worstPhysical = Math.min(...physical.map((id) => dmg(hero(id, level), caster)));
+      for (const id of magical)
+        expect(dmg(hero(id, level), caster), id).toBeLessThan(worstPhysical);
+    });
+
+    it("Casters are the fastest regular on every Medium or Heavy character (the Penitent's Arcana excepted)", () => {
+      for (const id of ids) {
+        const armor = TUNING.characters[id].armor;
+        if (armor === "light" || id === "penitent") continue;
+        const u = hero(id, level);
+        const hits = (k: EnemyKind) =>
+          hitsToKill(attackNumbers(board(foe(k, band), u), foe(k, band), u).damage, u.maxHp);
+        expect(hits("caster"), id).toBeLessThanOrEqual(Math.min(hits("brute"), hits("skirmisher")));
+      }
+    });
+  },
+);
 
 describe("enemy armor", () => {
   it("Light armor is 4 at band 1, Medium 6, Heavy 8 (GDD §8)", () => {

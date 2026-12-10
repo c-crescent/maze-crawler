@@ -163,19 +163,21 @@
 - **Action economy (shape approved; numbers are placeholders in `tuning.ts`):**
   - *AP pool:* **3 AP for every unit**, every turn. Statuses, abilities, and gear can change it; no base stat does. This includes summons.
   - *Movement:* each unit has a **Move** value on its sheet (draft: 3 heavy, 4 standard, 5 agile). **Spending 1 AP lets it move up to its Move value in tiles**, and it can do this as many times as it has AP. Difficult terrain (rubble, shallow corruption pools) costs 2 tiles of Move per tile. A move can't be split: it ends when the unit does anything else, and unused tiles are lost.
+  - *Design intent (designer, 2026-12-10):* every character should do **something interesting every turn**. At 3 AP the shape of a turn is **1 AP to move into position, 1 AP to do something cool, 1 AP to attack and reap the reward of that cool thing**. So 1 AP is the default for everything, and a **2 or 3 AP action must be very cool and impactful**, because it gives up that much of the power budget (a 2 AP action replaces the cool thing or the attack; a 3 AP action replaces the whole turn).
   - *Costs:*
     | Action | AP |
     |---|---|
     | Move (up to Move tiles) | 1 |
-    | Basic attack | 2 (3 for the Ironclad's Heavy Blows) |
-    | Ability | 2–3, set per ability (strong ones also have a cooldown) |
+    | Basic attack | 1 |
+    | Ability | 1 by default; **2 only for very strong attacks** (Piston Strike, raising a minion); nothing costs 3. Strong ones also have a cooldown |
     | Use an item | 1 |
     | Interact (door, lever, brazier) | 1 |
     | **Guard** | 1, once per turn: +3 physical and magical defense until the unit's next turn |
     | Counterattack | free, once per round |
-  - *Unspent AP is lost* at the end of the turn. The **Ironclad** is the exception: he converts it into Pressure.
+  - *Enemy turns:* an enemy has the same 3 AP and spends it all: it moves as many times as it takes (1 AP each) to reach its target, then attacks with every AP it has left. Its target is anyone it can attack this turn with at least one attack kept back. Intents show the attacks promised ("×3" adjacent, "×2" after one move, "×1" after two). Counters stay once per round, so later hits aren't countered.
+  - *Unspent AP is lost* at the end of the turn.
   - *Summons* act together in one timeline slot right after their summoner, with their own 3 AP. They don't spend the summoner's AP.
-  - *Example turns:* move + attack · move + move + Guard · a 3-AP ability · attack + Guard · move three times (dash).
+  - *Example turns:* move + attack · move + move + Guard · move + ability + attack · attack + attack + Guard · a 2-AP strong attack + attack · move three times (dash).
 - **Counterattacks:** Fire Emblem–style. A defender **whose weapon range matches the attacker's distance** strikes back automatically (range is exact; see §8), and the forecast shows the full exchange. Each unit can counter **once per round**, and further attacks against it that round go uncountered, which rewards focus fire. Because AP already allows multiple attacks, there is no speed-based doubling. **Attacks from invisibility can't be countered** (any source: Blur, abilities, items). **Only attacks trigger counters; spells never do.** Stunned units can't counter; Rooted units can. **Order:** the attack lands → reactions to the hit (the Ironclad's Pressure gain and any Vent) → the counter, if the attacker is still alive.
 - **Occult forces (4):** **Primal**, **Umbra**, and **Machina** form the advantage triangle: **Machina > Primal > Umbra > Machina**. Industry tames nature, nature's vitality burns away shadow, and shadow corrupts machines. **Devotion** sits outside the triangle and is neutral against all three. Its abilities deal **divine** damage (bonus against corrupted enemies, the Hunter, and undead), and Devotion abilities cleanse debuffs, and the Zealot's **Empowered** Solace can also remove run curses (see §4). Triangle advantage changes hit and damage, and the forecast shows it. **Every enemy has a force too**, so party coverage matters in every fight. Each character has **one fixed force**, so the party you build determines your coverage.
 - **Battle maps:** Size and shape come from the room in the maze. Corridors produce narrow strip maps, while halls and caverns produce large open maps. Maze geometry directly shapes the tactics.
@@ -369,8 +371,11 @@
     | Caster | Arcana / Dominion | Light | magical | Focus (2) | 4 |
   - *Stats in band b:* pillar 10 + 3(b − 1), lean 7 + 2(b − 1), others 4 + (b − 1). HP = 12 + 2(b − 1) + 2 × Vigor.
   - *Brutes (_draft_):* HP = 8 + 2(b − 1) + 2 × Vigor (normal lean Vigor), since Heavy armor raises their defense.
+  - *Magic and armor (designer, 2026-12-10):* a Brute has **2 less Arcana** than the formula (heavy armor, thin spirit), so magical attackers (Wand, Focus, Tome) kill it in 2 hits and out-damage every physical attacker, Heavy Blows included. Casters get **+1 weapon power**: they are the fastest regular against every Medium or Heavy character (the Penitent's Arcana excepted). Physical attackers stay the right answer to Casters. The aim: it is always correct to target the lower resistance, so neither damage type becomes universal.
+  - *Enemies per battle:* 3 in bands 1 and 2 (band 2 was 4).
   - *Weapon power by band:* 5 / 6 / 8 / 10, the same as the party's expected gear. **Brutes use 4 / 4 / 4 / 6**, so the back line survives three Brute hits until band 4.
   - *Expected party level by band:* 2 / 5 / 10 / 15.
+  - *Difficulty intent (designer, 2026-12-10):* a battle in its correct band should be on the easy side. Battles chain with no guaranteed recovery, an early run end isn't fun, and not everyone will drop a difficulty. Attrition, bosses and off-band rooms carry the challenge.
   - *Kill-speed targets* (neutral triangle, before misses): a same-band regular dies in 2–3 player hits (4 for an off-matchup, such as the Feral against a Brute); a regular kills a back-liner in about 3 hits (never fewer than 2) and a tank in 4 or more. The caster mirror is deliberate: high Arcana resists magical attacks, so casters fall to physical attackers.
 - **Bosses:** One for each Goal (at the end of its mini-maze), plus the Hunter (see §6), which also guards the exit.
 

@@ -29,6 +29,15 @@ The designer decides; Claude does the math and lays out options.
   so new failures are clearly yours. It runs `tests/balance.test.ts` and
   prints the per-band tables (damage and hits to kill).
 
+- Run `npm run sim` for the battle simulation (`tests/support/simBot.ts`):
+  a naive and a smart bot play whole M1-trio battles at levels 1/3/5/8 and
+  report win rate, party HP lost, deaths, rounds, and the Ironclad's
+  Pressure. Targets (designer, HANDOFF "Difficulty"): wins about 90% or
+  better and at most 40% HP lost in the correct band; a real player lands
+  between the bots. Judge changes that move damage, HP, AP, enemy counts or
+  enemy turns with it, and import `simulate` in a scratch test to compare
+  candidates (change `TUNING` fields, then set them back).
+
 Where the numbers live:
 - `src/core/tuning.ts`: every knob and sheet (stats, growths, weapons,
   armor, enemy archetypes, statuses, kits), each with a comment pointing at

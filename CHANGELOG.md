@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.3 - 2026-12-10
+
+Balance pass: cheaper actions, enemies that use all their AP, easier in-band battles.
+
+### Changed
+- Basic attacks cost 1 AP. Most abilities cost 1 AP too (Haul, Bulwark, Pinning Shot, Roar, Pounce, Bloom, Drain, Hex of Rot, Grave Grasp). Only Piston Strike and raising a minion cost 2. Nothing costs 3.
+- The Ironclad's Heavy Blows cost 1 AP and hit for +2 (was 3 AP, +4). He gains 1 Pressure per attack he makes and per hit he takes; unspent AP no longer gives any.
+- Drain can be used once per round.
+- Enemies spend all 3 AP: they move as many times as it takes, then attack with every AP left. Their intent shows how many attacks it promises (×1 to ×3), and they only pick targets they can attack that turn.
+- Battles in band 2 have 3 enemies (was 4). Brutes have less Arcana, so magic kills them in 2 hits. Enemy Casters hit a little harder.
+
+### Added
+- `npm run sim` plays whole battles with a naive and a smart bot and reports wins, HP lost, and deaths (developers only).
+
 ## 0.1.2 - 2026-12-10
 
 Action buttons rework.

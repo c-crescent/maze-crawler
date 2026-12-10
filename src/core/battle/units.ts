@@ -120,7 +120,7 @@ export function enemyStats(kind: EnemyKind, band: number): Stats {
   const out = {} as Stats;
   for (const st of STATS) {
     const f = st === arch.pillar ? e.pillar : st === arch.lean ? e.lean : e.other;
-    out[st] = f.base + f.perBand * (band - 1);
+    out[st] = f.base + f.perBand * (band - 1) + (arch.statAdjust?.[st] ?? 0);
   }
   return out;
 }
@@ -140,7 +140,7 @@ export function enemyUnit(kind: EnemyKind, band: number, force: Force, id: UnitI
     move: arch.move,
   });
   const power = (kind === "brute" ? e.bruteWeaponPowerByBand : e.weaponPowerByBand)[band] ?? 0;
-  u.weapon = { type: arch.weapon, power };
+  u.weapon = { type: arch.weapon, power: power + (arch.powerBonus ?? 0) };
   u.armor = { weight: arch.armor, band };
   return u;
 }

@@ -1,6 +1,7 @@
 /** The top strip: this round's initiative order (GDD §5: shown order never changes mid-round). */
 
 import { useEffect, useRef } from "preact/hooks";
+import { intendedAttacks } from "../../core/battle/ai";
 import type { BattleState, Slot, UnitId } from "../../core/battle/types";
 import { effMaxHp } from "../../core/battle/units";
 import { unitName } from "./names";
@@ -47,7 +48,7 @@ export function Timeline({ battle, onInspect }: Props) {
         const aim =
           u.side === "enemy" && u.alive && intent
             ? intent.kind === "attack"
-              ? `→ ${unitName(battle, intent.target)}`
+              ? `→ ${unitName(battle, intent.target)} ×${intendedAttacks(battle, u)}`
               : "advancing"
             : null;
         return (

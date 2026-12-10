@@ -5,6 +5,7 @@
  */
 
 import { attackCost } from "../../core/battle/actions";
+import { intendedAttacks } from "../../core/battle/ai";
 import type { HexId } from "../../core/battle/hex";
 import { attackPower, magicalDefense, onRubble, physicalDefense } from "../../core/battle/math";
 import { moveDestinations } from "../../core/battle/moves";
@@ -102,7 +103,7 @@ export function unitCard(state: BattleState, u: Unit): UnitCard {
   if (u.side === "enemy" && intent) {
     notes.push(
       intent.kind === "attack"
-        ? `Intends to attack ${unitName(state, intent.target)}`
+        ? `Intends to attack ${unitName(state, intent.target)} ×${intendedAttacks(state, u)}`
         : "Intends to advance",
     );
   }

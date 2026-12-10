@@ -7,7 +7,7 @@
 
 import { TUNING } from "../tuning";
 import { lockIntent, runEnemyTurn } from "./ai";
-import { gainPressure, heal, takeDamage } from "./combat";
+import { heal, takeDamage } from "./combat";
 import type { BattleEvent } from "./commands";
 import { getUnit, minionsOf } from "./state";
 import { clearGuardsUntil, removeStatus, tickStatuses } from "./statuses";
@@ -77,16 +77,15 @@ export function startTurn(state: BattleState, u: Unit, events: BattleEvent[]): b
   if (u.statuses.stunned) {
     removeStatus(u, "stunned", events);
     events.push({ type: "TurnSkipped", unit: u.id });
-    endTurn(state, u, events, true);
+    endTurn(u, events);
     return false;
   }
   u.ap = TUNING.ap.perTurn;
   return true;
 }
 
-/** End of a unit's turn: the Ironclad turns unspent AP into Pressure; statuses tick. */
-export function endTurn(state: BattleState, u: Unit, events: BattleEvent[], skipped = false): void {
-  if (u.alive && u.kind === "ironclad" && !skipped) gainPressure(state, u, u.ap, events);
+/** End of a unit's turn: statuses tick. */
+export function endTurn(u: Unit, events: BattleEvent[]): void {
   u.ap = 0;
   u.turn.undo = null;
   if (u.alive) tickStatuses(u, events);
@@ -122,7 +121,7 @@ export function proceed(state: BattleState, events: BattleEvent[]): void {
     if (u.side === "enemy") {
       state.active = u.id;
       runEnemyTurn(state, u, events);
-      endTurn(state, u, events);
+      endTurn(u, events);
       state.active = null;
       if (u.alive && !checkEnd(state, events)) lockIntent(state, u, events);
       continue;
@@ -150,14 +149,14 @@ export function finishTurn(state: BattleState, events: BattleEvent[]): void {
   const active = state.active ? getUnit(state, state.active) : null;
   if (summonSlot(state)) {
     if (active) {
-      endTurn(state, active, events);
+      endTurn(active, events);
       state.summonsActed.push(active.id);
       state.active = null;
     } else {
       // Ending the slot: the minions that didn't act still have their turn's start and end.
       for (const m of waitingMinions(state)) {
         clearGuardsUntil(state, m.id, events);
-        if (startTurn(state, m, events)) endTurn(state, m, events);
+        if (startTurn(state, m, events)) endTurn(m, events);
         state.summonsActed.push(m.id);
       }
     }
@@ -166,6 +165,6 @@ export function finishTurn(state: BattleState, events: BattleEvent[]): void {
     proceed(state, events);
     return;
   }
-  if (active) endTurn(state, active, events);
+  if (active) endTurn(active, events);
   proceed(state, events);
 }

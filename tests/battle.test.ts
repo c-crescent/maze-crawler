@@ -156,18 +156,21 @@ describe("attacks and counters", () => {
 });
 
 describe("the Ironclad", () => {
-  it("turns unspent AP into Pressure, and vents at the cap", () => {
+  it("gains 1 Pressure per attack he makes (none for unspent AP), and vents at the cap", () => {
     const iron = place(characterUnit("ironclad", 1), 3, 3);
     const brute = place(enemyUnit("brute", 1, "primal", "e1"), 3, 4);
-    const state = arena([iron, brute]);
-    const events: BattleEvent[] = [];
-    endTurn(state, iron, events);
-    expect(iron.pressure).toBe(3);
+    brute.maxHp = brute.hp = 500;
+    let state = arena([iron, brute]);
     iron.ap = 3;
-    endTurn(state, iron, events);
-    expect(ofType(events, "Vented")).toHaveLength(1);
+    const events: BattleEvent[] = [];
+    endTurn(iron, events);
     expect(iron.pressure).toBe(0);
-    expect(ofType(events, "Damaged").some((e) => e.unit === "e1")).toBe(true);
+    iron.pressure = TUNING.ironclad.pressureCap - 1;
+    iron.ap = 3;
+    const r = run(state, { type: "Attack", target: "e1" });
+    state = r.state;
+    expect(ofType(r.events, "Vented")).toHaveLength(1);
+    expect((state.units.find((u) => u.id === "ironclad") as Unit).pressure).toBe(0);
   });
 
   it("Piston Strike knocks back by half the Pressure; a collision hurts both units", () => {

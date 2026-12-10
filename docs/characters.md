@@ -70,16 +70,16 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 **Starting armor:** Heavy
 **Stats (_draft_):** Brutality 12 (65%) · Agility 5 (30%) · Dominion 4 (20%) · Vigor 9 (60%) · Arcana 5 (25%). Base HP 22 (40 max HP at level 1). Move 3.
 **Core mechanic — *Pressure* (numbers _draft_):**
-- **Gaining Pressure:** starts at 0 each battle. +1 for each AP left unspent at the end of his turn, and +1 for each **hit taken** (any enemy attack or spell that damages him; damage-over-time ticks don't count). A turn lost to Stun gives no Pressure.
+- **Gaining Pressure:** starts at 0 each battle. +1 for each **attack he makes** (basic attacks, not abilities or counters), and +1 for each **hit taken** (any enemy attack or spell that damages him; damage-over-time ticks don't count).
 - **Scaling:** his abilities grow stronger with current Pressure (damage, knockback, attack power, depending on the ability).
 - **Cap and vent:** the cap is **6**. Reaching it triggers an **automatic Vent** at once, even during an enemy's turn: steam hits every adjacent enemy for **spell power + Brutality** against physical defense (a spell, so it never misses; enemies only, like all area damage), and Pressure resets to 0.
-- **Heavy Blows (_draft_):** his basic attacks cost **3 AP** instead of 2. His attacks, basic attacks and counters with either weapon, have power **weapon power + Brutality + 4**: they hit hard, but cost more AP.
+- **Heavy Blows (_draft_):** his attacks, basic attacks and counters with either weapon, have power **weapon power + Brutality + 2** (1 AP like everyone's basic attack). They kill Skirmishers and Casters in 2 hits and Brutes in 2–3. _(Balance pass 2026-12-10: was 3 AP and +4; once basic attacks cost 1 AP, a 2–3 AP Heavy Blow was worse than a plain hit.)_
 - **The tension:** sit near the cap for maximum scaling and risk an uncontrolled vent, or spend Pressure deliberately first. Enemies that keep hitting him push him toward a vent, so ganging up on the Ironclad is dangerous for them. The forecast shows how much Pressure a hit will add and whether it will trigger a Vent.
 
 **Signature ability — *Piston Strike*:** A heavy blow whose damage and knockback scale with Pressure. It can be used at any level of Pressure, and **consumes it all**. **2 AP, adjacent target, no cooldown (_draft_).** Damage: **spell power + Brutality + 2 × Pressure** against physical defense; knockback: Pressure ÷ 2 tiles (0–3). It's a spell, so it never misses; crit 0. At full Pressure it one-shots a same-band Caster (a Skirmisher at bands 1–2), never a Brute.
 **Base abilities (_draft_):** spells (they never miss).
-- ***Haul:*** 2 AP, range 3 in a straight line, 2-round cooldown. A grapple piston pulls an enemy up to 2 tiles toward him; no damage. Sets up Piston Strike.
-- ***Bulwark:*** 2 AP, 3-round cooldown. Adjacent allies (minions included) become **Guarded** until his next turn. He doesn't.
+- ***Haul:*** 1 AP, range 3 in a straight line, 2-round cooldown. A grapple piston pulls an enemy up to 2 tiles toward him; no damage. Sets up Piston Strike.
+- ***Bulwark:*** 1 AP, 3-round cooldown. Adjacent allies (minions included) become **Guarded** until his next turn. He doesn't.
 **Subclasses:**
 - *A: Juggernaut.* **Momentum:** gains attack power that scales with Pressure, and venting knocks enemies into walls and hazards. _Draft:_ **+1 attack power per 3 Pressure** (+2 at most) on his attacks; the Vent pushes enemies 1 tile; a unit knocked into a wall, a pillar, the map edge, or another unit takes **spell power − 2 pure damage** (ignores defense), using the Ironclad's level (both units take it), and one knocked into a hazard suffers it. Rubble doesn't stop knockback.
 - *B: Overheat.* A lower cap that fills faster. Vents deal much more damage, but each vent also burns the Ironclad for some HP. (Numbers _TBD_; not in M1.)
@@ -216,7 +216,7 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 **Stats (_draft_):** Brutality 9 (60%) · Agility 12 (65%) · Dominion 5 (25%) · Vigor 5 (25%) · Arcana 4 (25%). Base HP 16 (26 max HP at level 1). Move 5.
 **Signature ability — *Scouting*:** An out-of-combat-exclusive ability to pick up on points of interest in the maze (how far away, which direction, etc.). It detects everything worth finding (Goal rooms, loot, rest rooms, shops, events) but gives only direction and rough distance. The Feral has no combat passive; his subclasses carry his combat identity.
 **Base abilities (_draft_):**
-- ***Pinning Shot:*** 2 AP, 2-round cooldown. An **attack** (it fires the bow, GDD §5): rolls to hit, normal bow damage and range, can be countered. On a hit, the target is **Rooted**.
+- ***Pinning Shot:*** 1 AP, 2-round cooldown. An **attack** (it fires the bow, GDD §5): rolls to hit, normal bow damage and range, can be countered. On a hit, the target is **Rooted**.
 - ***Snare:*** a spell. 1 AP, range 3, 3-round cooldown, one snare at a time. He hides a trap on an empty tile; enemy intents don't see it. The first enemy to step on it (or be pushed or pulled onto it) stops there, takes **spell power − 2 pure damage** (ignores defense), and is **Rooted for 2 rounds** (through its next turn).
 **Subclasses:**
 - *A: Wildheart.* One bonded beast companion, a bear or a wolf, decided randomly once per run when the subclass is picked.
@@ -228,9 +228,9 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 
     | Form | Stat changes | Move | Attack adds | Form ability (a spell, never misses) |
     |---|---|---|---|---|
-    | **Bear** | +2 Brutality, +4 Vigor (+8 max HP), −2 Agility | 3 | Brutality | **Roar:** 2 AP, 2-round cooldown. Adjacent enemies are Weakened for 2 rounds |
-    | **Wolf** | +2 Agility | 6 | Agility | **Pounce:** 2 AP, 2-round cooldown. Leaps to any empty hex within 3 that he can see (units and rubble don't block it; pillars and walls block sight), then bites an adjacent enemy for spell power + Agility |
-    | **Stag** | +4 Arcana | 5 | Brutality | **Bloom:** 2 AP, 2-round cooldown, range 3. Heals an ally **5** (flat). **Purify:** 1 AP, range 3, 2-round cooldown. Cleanses one debuff |
+    | **Bear** | +2 Brutality, +4 Vigor (+8 max HP), −2 Agility | 3 | Brutality | **Roar:** 1 AP, 2-round cooldown. Adjacent enemies are Weakened for 2 rounds |
+    | **Wolf** | +2 Agility | 6 | Agility | **Pounce:** 1 AP, 2-round cooldown. Leaps to any empty hex within 3 that he can see (units and rubble don't block it; pillars and walls block sight), then bites an adjacent enemy for spell power + Agility |
+    | **Stag** | +4 Arcana | 5 | Brutality | **Bloom:** 1 AP, 2-round cooldown, range 3. Heals an ally **5** (flat). **Purify:** 1 AP, range 3, 2-round cooldown. Cleanses one debuff |
   - **Bear HP:** entering the bear raises his **max HP only**; leaving keeps his current HP, capped at his normal max (no free healing).
 
 **Maze ability (out of combat) — *Reclaim*:** Purges corruption from the room he's in, returning it to normal. Its enemies weaken, and entering it no longer risks curses or boon strips. One use, recharged at rest rooms.
@@ -387,13 +387,13 @@ The subclasses are the choice of which personality dominates.
 **Undead:** the Marrow counts as undead, so divine damage does extra to it (GDD §5).
 **Signature ability — *Bloodletting*:** Summoning requires health. The Marrow drains the life from an enemy, or from an ally as a desperate option when it is low, to pay for its summons. Draining an ally also pulls out that ally's debuffs. Numbers _draft_:
 - **Blood:** a battle resource, starting at 0 and capped at **18** (3 drains). Blood and summons don't carry over between battles.
-- **Draining an enemy:** 2 AP, range 3, no cooldown; a spell, so it never misses. Damage: **half of (spell power + Dominion − magical defense)**, rounded down, minimum 0 (about half an attack, so the Marrow chooses between damage now and minions later). It gains **6 Blood**.
-- **Draining an ally:** 2 AP, range 3. The ally loses **5 HP** (never below 1), the Marrow gains **6 Blood**, and **all of the ally's debuffs** are removed.
+- **Draining an enemy:** 1 AP, range 3, 1-round cooldown (once per round); a spell, so it never misses. Damage: **half of (spell power + Dominion − magical defense)**, rounded down, minimum 0 (about half an attack, so the Marrow chooses between damage now and minions later). It gains **6 Blood**.
+- **Draining an ally:** 1 AP, range 3, same cooldown as draining an enemy. The ally loses **5 HP** (never below 1), the Marrow gains **6 Blood**, and **all of the ally's debuffs** are removed.
 - **Short on Blood:** the Marrow pays the rest with its own HP, 1 HP per Blood, never dropping below 1.
 **Base abilities (_draft_; Arcana pillar, so 3):** spells (they never miss).
-- ***Hex of Rot:*** 2 AP, range 3, 2-round cooldown. The target is **Exposed** for 2 rounds; no damage.
+- ***Hex of Rot:*** 1 AP, range 3, 2-round cooldown. The target is **Exposed** for 2 rounds; no damage.
 - ***Blood Ward:*** 1 AP, range 3, **costs 6 Blood**, 3-round cooldown. An ally becomes **Warded** for 8 + Arcana ÷ 4. Gives Blood a use before Dreadlord; the cooldown stops a drain-ally-then-ward loop that would act as unlimited healing.
-- ***Grave Grasp:*** 2 AP, range 3, 3-round cooldown. Hands grip one enemy: **Rooted** for 1 round (through its next turn) and **half of (spell power + Dominion − magical defense)** damage, rounded down, minimum 0 (4 to a band 1 Brute). The root is the point; the damage is a bonus.
+- ***Grave Grasp:*** 1 AP, range 3, 3-round cooldown. Hands grip one enemy: **Rooted** for 1 round (through its next turn) and **half of (spell power + Dominion − magical defense)** damage, rounded down, minimum 0 (4 to a band 1 Brute). The root is the point; the damage is a bonus.
 **Subclasses:**
 - *A: Dreadlord.* Summons a variety of zombies or skeletons: mindless minions. No corpse source is needed, because the maze is littered with them. **Proximity buffs:** its own summons within **2 tiles** of the Marrow gain **+2 damage** and **+2 physical and magical defense**, and each of their hits **heals the Marrow 1 HP** (limited healing). The Dreadlord is a **close-range summoner** that fights in the middle of its horde. Numbers _draft_:
   - **Raising:** 2 AP. The minion appears on an empty tile next to the Marrow and acts in its summon slot that same round. **Up to 3 minions** at once.
@@ -486,7 +486,7 @@ The subclasses are the choice of which personality dominates.
 **Weapon types:** Staff (starting weapon), Tome
 **Starting armor:** Light
 **Stats (_draft_):** Brutality 9 (60%) · Agility 5 (25%) · Dominion 5 (25%) · Vigor 4 (25%) · Arcana 12 (65%). Base HP 14 (22 max HP at level 1). Move 4.
-**Brands:** The Zealot's skills are brands cast on a unit, each lasting several turns. Brands are **spells** (GDD §5): they **always land**, cost **2 AP**, and have **range 4** (_draft_). Each applies one generic status and uses its numbers and duration; recasting refreshes the duration. Arcana ÷ 4 is added to Ward's shield and Sear's Burning tick (spell potency); Mend's healing stays flat. Brands deal no direct damage: his direct damage comes from his Staff, where his Brutality lean pays off.
+**Brands:** The Zealot's skills are brands cast on a unit, each lasting several turns. Brands are **spells** (GDD §5): they **always land**, cost **1 AP**, and have **range 4** (_draft_). Each applies one generic status and uses its numbers and duration; recasting refreshes the duration. Arcana ÷ 4 is added to Ward's shield and Sear's Burning tick (spell potency); Mend's healing stays flat. Brands deal no direct damage: his direct damage comes from his Staff, where his Brutality lean pays off.
 
 | Brand | Unlocked | Status | Empowered |
 |---|---|---|---|

@@ -58,7 +58,17 @@ describe("unit card", () => {
     expect(card.stats.map((s) => s.value)).toEqual(Object.values(brute.stats));
     expect(card.ap).toBeNull();
     expect(card.attack).toContain("Warhammer");
-    expect(card.notes).toContain("Intends to attack Ironclad");
+    expect(card.notes).toContain("Intends to attack Ironclad ×1");
+  });
+
+  it("counts the attacks an enemy's AP buys after the moves it needs", () => {
+    const { state, iron, brute } = setup();
+    const notes = () => unitCard(state, brute).notes;
+    expect(notes()).toContain("Intends to attack Ironclad ×1");
+    brute.pos = at(3, 3);
+    expect(notes()).toContain("Intends to attack Ironclad ×2");
+    brute.pos = at(3, 5);
+    expect(notes()).toContain("Intends to attack Ironclad ×3");
   });
 
   it("shows AP for the acting unit, and statuses with their effects", () => {
@@ -74,11 +84,11 @@ describe("unit card", () => {
 });
 
 describe("unit reach", () => {
-  it("attacks after a move, unless the attack takes all the AP", () => {
+  it("attacks after a move", () => {
     const { state, iron, brute } = setup();
     const far = (u: Unit) => Math.max(...unitReach(state, u).attack.map((h) => distance(u.pos, h)));
     expect(far(brute)).toBe(brute.move + 1);
-    expect(far(iron)).toBe(1);
+    expect(far(iron)).toBe(iron.move + 1);
   });
 
   it("a Rooted unit threatens only from where it stands; a Stunned one nothing", () => {

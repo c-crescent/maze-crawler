@@ -9,7 +9,17 @@
 
 import { type FormId, type MinionKind, TUNING } from "../tuning";
 import { lockIntent } from "./ai";
-import { attack, heal, knockback, loseHp, pull, setPressure, takeDamage, walk } from "./combat";
+import {
+  attack,
+  gainPressure,
+  heal,
+  knockback,
+  loseHp,
+  pull,
+  setPressure,
+  takeDamage,
+  walk,
+} from "./combat";
 import type { BattleCommand, BattleEvent } from "./commands";
 import { HEX_DIRS, type HexId, hexId, neighbors, parseHex, step, straightDir } from "./hex";
 import { lineOfSight } from "./los";
@@ -230,7 +240,7 @@ const ABILITIES: Record<AbilityId, AbilityDef> = {
   // The Marrow.
   drain: {
     ap: M.drain.ap,
-    cooldown: 0,
+    cooldown: M.drain.cooldown,
     usable: (u) => u.kind === "marrow",
     targets: (state, u) =>
       at([
@@ -450,6 +460,7 @@ export function resolveCommand(state: BattleState, cmd: BattleCommand): BattleEv
     case "Attack":
       u.ap -= attackCost(u);
       attack(state, u, getUnit(state, cmd.target), events);
+      if (u.kind === "ironclad") gainPressure(state, u, I.pressurePerAttack, events);
       break;
     case "Guard":
       u.ap -= TUNING.ap.guard;
