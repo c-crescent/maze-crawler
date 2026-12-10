@@ -1,60 +1,153 @@
-// Imports temporary unit art: `npm run art -- <folder>` (no folder: just report coverage).
-// A unit's art is named after its kind (ironclad, brute, zombie) or form (bear, wolf, stag).
-// Files match loosely: "Ironclad_v2.PNG" and "ironclad-idle.webp" both become ironclad.*.
-// Copies into public/art/units/ and writes src/render/art.generated.ts.
+// Imports temporary art: `npm run art -- <folder>` (no folder: just report coverage).
+// Files are named after what they show: a unit kind or form (ironclad, brute, bear) or an
+// ability/action (piston, guard). They match loosely: "Ironclad_v2.PNG" and "ironclad-idle.webp"
+// both become ironclad.*. The folder is searched recursively.
+// Copies into public/art/{units,abilities}/, writes src/render/art.generated.ts, and rewrites
+// the ticks in docs/ART_CHECKLIST.md.
 
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
-const outDir = join(root, "public/art/units");
 const EXT = new Set([".png", ".webp", ".jpg", ".jpeg", ".svg", ".gif"]);
 
-function union(src, name) {
+function union(file, name) {
+  const src = readFileSync(join(root, file), "utf8");
   const m = src.match(new RegExp(`export type ${name} =([^;]*);`));
-  if (!m) throw new Error(`type ${name} not found in tuning.ts`);
-  return [...m[1].matchAll(/"([a-z]+)"/g)].map((x) => x[1]);
+  if (!m) throw new Error(`type ${name} not found in ${file}`);
+  return [...m[1].matchAll(/"([a-zA-Z]+)"/g)].map((x) => x[1]);
 }
-const tuning = readFileSync(join(root, "src/core/tuning.ts"), "utf8");
-const names = ["CharacterId", "EnemyKind", "MinionKind", "FormId"].flatMap((n) => union(tuning, n));
 
-mkdirSync(outDir, { recursive: true });
-const art = {};
-for (const f of readdirSync(outDir)) {
-  if (EXT.has(extname(f).toLowerCase())) art[basename(f, extname(f))] = f;
+const characters = union("src/core/tuning.ts", "CharacterId");
+const abilityIds = union("src/core/battle/types.ts", "AbilityId");
+
+// Display names and who owns what, for the checklist. M1 plays the trio (docs/HANDOFF.md).
+const M1_CHARACTERS = ["ironclad", "feral", "marrow"];
+const OWNER = {
+  piston: "Ironclad",
+  haul: "Ironclad",
+  bulwark: "Ironclad",
+  pinningShot: "Feral",
+  snare: "Feral",
+  roar: "Feral (bear)",
+  pounce: "Feral (wolf)",
+  bloom: "Feral (stag)",
+  purify: "Feral (stag)",
+  drain: "Marrow",
+  hexOfRot: "Marrow",
+  bloodWard: "Marrow",
+  graveGrasp: "Marrow",
+  attack: "Everyone",
+  heavyBlow: "Ironclad (his attack)",
+  guard: "Everyone",
+  swapWeapon: "Feral",
+};
+const ACTIONS = ["attack", "heavyBlow", "guard", "swapWeapon"];
+
+const SECTIONS = {
+  units: [
+    ["Party (M1)", M1_CHARACTERS],
+    ["Enemies", ["brute", "skirmisher", "caster"]],
+    ["Minions (the Marrow's; their art also shows on the Raise buttons)", ["zombie", "skeleton"]],
+    ["Feral forms (their art also shows on the Shift buttons)", ["bear", "wolf", "stag"]],
+    ["Later characters (not in M1)", characters.filter((c) => !M1_CHARACTERS.includes(c))],
+  ],
+  abilities: [
+    ["Abilities (M1)", abilityIds],
+    ["Actions", ACTIONS],
+  ],
+};
+const names = (dir) => SECTIONS[dir].flatMap(([, list]) => list);
+const dirOf = (name) => (names("units").includes(name) ? "units" : "abilities");
+const allNames = [...names("units"), ...names("abilities")];
+
+function walk(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
+  );
+}
+
+const art = { units: {}, abilities: {} };
+for (const dir of ["units", "abilities"]) {
+  const out = join(root, "public/art", dir);
+  mkdirSync(out, { recursive: true });
+  for (const f of readdirSync(out)) {
+    if (EXT.has(extname(f).toLowerCase())) art[dir][basename(f, extname(f))] = f;
+  }
 }
 
 const src = process.argv[2];
 const unmatched = [];
 if (src) {
-  // Longest name first, so a name that begins with another still wins.
-  const byLength = [...names].sort((a, b) => b.length - a.length);
-  for (const f of readdirSync(src).sort()) {
-    const ext = extname(f).toLowerCase();
+  // Longest name first, so a name that begins with another still wins; case-insensitive.
+  const byLength = [...allNames].sort((a, b) => b.length - a.length);
+  for (const path of walk(src).sort()) {
+    const ext = extname(path).toLowerCase();
     if (!EXT.has(ext)) continue;
-    const stem = basename(f, extname(f)).toLowerCase();
-    const name = byLength.find((n) => stem === n || stem.startsWith(n));
+    const stem = basename(path, extname(path)).toLowerCase();
+    const name = byLength.find((n) => stem === n.toLowerCase() || stem.startsWith(n.toLowerCase()));
     if (!name) {
-      unmatched.push(f);
+      unmatched.push(basename(path));
       continue;
     }
-    copyFileSync(join(src, f), join(outDir, name + ext));
-    art[name] = name + ext;
-    console.log(`  ${f} -> ${name}${ext}`);
+    const dir = dirOf(name);
+    const old = art[dir][name];
+    if (old && old !== name + ext) rmSync(join(root, "public/art", dir, old));
+    copyFileSync(path, join(root, "public/art", dir, name + ext));
+    art[dir][name] = name + ext;
+    console.log(`  ${basename(path)} -> ${dir}/${name}${ext}`);
   }
 }
 
-const sorted = Object.fromEntries(Object.entries(art).sort(([a], [b]) => a.localeCompare(b)));
+const sort = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
+const obj = (o) => JSON.stringify(sort(o), null, 2);
 writeFileSync(
   join(root, "src/render/art.generated.ts"),
-  `// Generated by scripts/import-art.mjs (npm run art). Do not edit.\n\n/** Unit art in public/art/units/, by kind or form. A name missing here is drawn as a disc. */\nexport const UNIT_ART: Readonly<Record<string, string>> = ${JSON.stringify(sorted, null, 2)};\n`,
+  `// Generated by scripts/import-art.mjs (npm run art). Do not edit.
+
+/** Unit art in public/art/units/, by kind or form. A name missing here is drawn as a disc. */
+export const UNIT_ART: Readonly<Record<string, string>> = ${obj(art.units)};
+
+/** Ability and action art in public/art/abilities/. A name missing here keeps its text button. */
+export const ABILITY_ART: Readonly<Record<string, string>> = ${obj(art.abilities)};
+`,
 );
 
-console.log(
-  `\nWith art (${Object.keys(sorted).length}/${names.length}): ${Object.keys(sorted).join(", ") || "none"}`,
+// The checklist: ticks follow the files, so it can't drift.
+const lines = [
+  "# Temporary art checklist",
+  "",
+  "Generated by `npm run art` (scripts/import-art.mjs); the ticks follow the files in `public/art/`, so don't tick by hand.",
+  "Add art with `npm run art -- <folder>`. Name each file after the entry (`ironclad.png`, `hexOfRot.png`); extra text after the name is fine (`Ironclad_v2.png`).",
+  "Square images read best (units are drawn about 48 px across, ability buttons 54 px, both round). Anything missing falls back to the old disc or text button.",
+];
+let have = 0;
+let total = 0;
+for (const dir of ["units", "abilities"]) {
+  lines.push(
+    "",
+    `## ${dir === "units" ? "Units" : "Abilities and actions"} (\`public/art/${dir}/\`)`,
+  );
+  for (const [title, list] of SECTIONS[dir]) {
+    lines.push("", `### ${title}`, "");
+    for (const n of list) {
+      const file = art[dir][n];
+      const m1 = !title.startsWith("Later");
+      if (m1) {
+        total++;
+        if (file) have++;
+      }
+      const owner = OWNER[n] ? ` (${OWNER[n]})` : "";
+      lines.push(`- [${file ? "x" : " "}] \`${n}\`${owner}${file ? ` — ${file}` : ""}`);
+    }
+  }
+}
+lines.splice(5, 0, "", `**M1 coverage: ${have}/${total}**`);
+writeFileSync(join(root, "docs/ART_CHECKLIST.md"), `${lines.join("\n")}\n`);
+
+console.log(`\nM1 coverage: ${have}/${total}. Checklist: docs/ART_CHECKLIST.md`);
+const unknown = Object.entries(art).flatMap(([dir, o]) =>
+  Object.keys(o).filter((n) => !names(dir).includes(n)),
 );
-const missing = names.filter((n) => !sorted[n]);
-if (missing.length) console.log(`Still discs: ${missing.join(", ")}`);
 if (unmatched.length) console.log(`No match, skipped: ${unmatched.join(", ")}`);
-const stale = Object.keys(sorted).filter((n) => !names.includes(n));
-if (stale.length) console.log(`Not a unit name: ${stale.join(", ")}`);
+if (unknown.length) console.log(`Not a known name: ${unknown.join(", ")}`);

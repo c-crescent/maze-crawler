@@ -13,6 +13,7 @@ import { atRange } from "../../core/battle/state";
 import type { BattleState, StatusId, StatusState, Unit } from "../../core/battle/types";
 import { attackWeapon, effMaxHp, effMove, effStats } from "../../core/battle/units";
 import { type Force, STATS, type Stat, TUNING } from "../../core/tuning";
+import { unitArtUrl } from "./artUrl";
 import { FORM_NAMES, STATUS_NAMES, unitName, weaponName } from "./names";
 
 const STAT_NAMES: Record<Stat, string> = {
@@ -32,6 +33,8 @@ const FORCE_NAMES: Record<Force, string> = {
 
 export interface UnitCard {
   name: string;
+  /** Temporary art (npm run art), or null. */
+  art: string | null;
   side: "Ally" | "Enemy";
   force: string;
   /** HP, Move, and its own meters. */
@@ -111,6 +114,7 @@ export function unitCard(state: BattleState, u: Unit): UnitCard {
 
   return {
     name: unitName(state, u.id),
+    art: unitArtUrl(u),
     side: u.side === "party" ? "Ally" : "Enemy",
     force: FORCE_NAMES[u.force],
     vitals,

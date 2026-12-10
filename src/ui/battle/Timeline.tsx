@@ -4,6 +4,7 @@ import { useEffect, useRef } from "preact/hooks";
 import { intendedAttacks } from "../../core/battle/ai";
 import type { BattleState, Slot, UnitId } from "../../core/battle/types";
 import { effMaxHp } from "../../core/battle/units";
+import { unitArtUrl } from "./artUrl";
 import { unitName } from "./names";
 
 function slotKey(s: Slot): string {
@@ -44,6 +45,7 @@ export function Timeline({ battle, onInspect }: Props) {
         }
         const u = battle.units.find((x) => x.id === slot.unit);
         if (!u) return null;
+        const art = unitArtUrl(u);
         const intent = battle.intents[u.id];
         const aim =
           u.side === "enemy" && u.alive && intent
@@ -59,11 +61,14 @@ export function Timeline({ battle, onInspect }: Props) {
             disabled={!u.alive}
             onClick={() => onInspect(u.id)}
           >
-            <b>{unitName(battle, u.id)}</b>
-            <small>
-              {u.alive ? `${u.hp}/${effMaxHp(u)}` : "dead"}
-              {aim ? ` ${aim}` : ""}
-            </small>
+            {art ? <img class="portrait" src={art} alt="" /> : null}
+            <span class="txt">
+              <b>{unitName(battle, u.id)}</b>
+              <small>
+                {u.alive ? `${u.hp}/${effMaxHp(u)}` : "dead"}
+                {aim ? ` ${aim}` : ""}
+              </small>
+            </span>
           </button>
         );
       })}

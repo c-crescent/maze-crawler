@@ -24,6 +24,7 @@ export function UnitCardView({ card, onClose }: Props) {
   return (
     <div class={`unit-card ${side}`}>
       <div class="head">
+        {card.art ? <img class="portrait" src={card.art} alt="" /> : null}
         <b>{card.name}</b>
         <span class="side">
           {card.side} · {card.force}

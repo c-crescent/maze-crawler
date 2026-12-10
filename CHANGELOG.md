@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.5 - 2026-12-11
+
+Temporary art for abilities, and art on the unit card, timeline, and forecast.
+
+### Added
+- Ability and action buttons show art when they have it (name, AP cost, and the reason a button is blocked move to the hover text and the badge over the art). Raise buttons use the minion's art and Shift buttons the form's.
+- The unit card, the timeline chips, and the forecast popup show the same unit art; the forecast also shows the ability's art.
+- `docs/ART_CHECKLIST.md` lists every M1 unit and ability to draw (28 files) and ticks itself as files arrive. `npm run art -- <folder>` now handles both unit and ability files, searching the folder recursively.
+
 ## 0.1.4 - 2026-12-11
 
 Temporary unit art for playtests.

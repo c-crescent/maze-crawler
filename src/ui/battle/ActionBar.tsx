@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Game, View } from "../../app/game";
 import type { BattleCommand } from "../../core/battle/commands";
 import { barKind, hasForecast, menuOptions } from "./actionBar";
+import { optionArt } from "./artUrl";
 import { BlockBadge } from "./BlockBadge";
 import { previewCommand } from "./describe";
 import { STATUS_NAMES } from "./names";
@@ -69,9 +70,17 @@ function IconButton({
 }
 
 function OptionButton({ o, on, onClick }: { o: ActionOption; on: boolean; onClick: () => void }) {
+  const art = optionArt(o);
   return (
-    <button type="button" class={on ? "on" : ""} disabled={o.disabled !== null} onClick={onClick}>
-      <span>{o.label}</span>
+    <button
+      type="button"
+      class={`${on ? "on" : ""}${art ? " art" : ""}`}
+      aria-label={art ? o.label : undefined}
+      title={art ? o.label : undefined}
+      disabled={o.disabled !== null}
+      onClick={onClick}
+    >
+      {art ? <img src={art} alt="" draggable={false} /> : <span>{o.label}</span>}
       {o.disabled ? <BlockBadge reason={o.disabled} /> : o.ap !== null ? <i>{o.ap} AP</i> : null}
     </button>
   );

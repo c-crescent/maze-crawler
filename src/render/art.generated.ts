@@ -2,3 +2,6 @@
 
 /** Unit art in public/art/units/, by kind or form. A name missing here is drawn as a disc. */
 export const UNIT_ART: Readonly<Record<string, string>> = {};
+
+/** Ability and action art in public/art/abilities/. A name missing here keeps its text button. */
+export const ABILITY_ART: Readonly<Record<string, string>> = {};
