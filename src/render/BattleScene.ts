@@ -1,0 +1,439 @@
+/**
+ * The battle board (TECH.md "Screens"): hexes, tokens, intents, and the tap
+ * flow's highlights. It only reads state: each batch of events plays as short
+ * tweens (about 0.25 s each), then the board is redrawn from the final state,
+ * so a skip or a reload just shows where things ended up.
+ */
+
+import Phaser from "phaser";
+import type { Game, Playback, View } from "../app/game";
+import type { BattleEvent } from "../core/battle/commands";
+import { type HexId, hexId } from "../core/battle/hex";
+import { movePath } from "../core/battle/moves";
+import type { BattleState, Unit, UnitId } from "../core/battle/types";
+import { STATUS_NAMES } from "../ui/battle/names";
+import { viewSelection } from "../ui/battle/selection";
+import { BoardCamera } from "./BoardCamera";
+import { fillPoly, strokePoly } from "./draw";
+import { boardBounds, HEX_SIZE, hexCorners, idToPixel, type Point, pixelToHex } from "./layout";
+import { COLORS } from "./palette";
+import { TEXT_RESOLUTION, UnitSprite } from "./UnitSprite";
+
+const STEP_MS = 250;
+
+export class BattleScene extends Phaser.Scene {
+  private cam!: BoardCamera;
+  private tiles!: Phaser.GameObjects.Graphics;
+  private marks!: Phaser.GameObjects.Graphics;
+  private fx!: Phaser.GameObjects.Container;
+  private sprites = new Map<UnitId, UnitSprite>();
+  private shown: BattleState | null = null;
+  private mapKey = "";
+  private playing = false;
+
+  constructor(private ctl: Game) {
+    super({ key: "battle" });
+  }
+
+  create(): void {
+    this.tiles = this.add.graphics().setDepth(0);
+    this.marks = this.add.graphics().setDepth(1);
+    this.fx = this.add.container(0, 0).setDepth(10);
+    this.sprites = new Map();
+    this.shown = null;
+    this.mapKey = "";
+    this.playing = false;
+    this.cam = new BoardCamera(this, this.ctl, { zoomable: true, onTap: (p) => this.tap(p) });
+    this.ctl.setPlayer((events, before, after) => this.play(events, before, after));
+    const unsubscribe = this.ctl.view.subscribe((v) => this.onView(v));
+    this.events.once("shutdown", () => {
+      unsubscribe();
+      this.ctl.setPlayer(null);
+    });
+    this.onView(this.ctl.view.get());
+  }
+
+  private onView(v: View): void {
+    if (!v.battle) return;
+    if (v.battle !== this.shown && !this.playing && !v.playing) this.syncAll(v.battle);
+    this.drawMarks(v);
+  }
+
+  private tap(world: Point): void {
+    this.ctl.tapBattleHex(hexId(pixelToHex(world)));
+  }
+
+  // Drawing from state.
+
+  private syncAll(b: BattleState): void {
+    const key = `${b.room}|${b.map.shape}|${Object.keys(b.map.tiles).join(";")}`;
+    if (key !== this.mapKey) {
+      this.mapKey = key;
+      this.drawTiles(b);
+      this.cam.setBoard(boardBounds(Object.keys(b.map.tiles) as HexId[]));
+    }
+    const seen = new Set<UnitId>();
+    for (const u of b.units) {
+      seen.add(u.id);
+      let s = this.sprites.get(u.id);
+      if (!s) {
+        s = new UnitSprite(this, b, u);
+        s.container.setDepth(5);
+        this.sprites.set(u.id, s);
+      }
+      s.sync(b, u, b.active === u.id);
+    }
+    for (const [id, s] of this.sprites) {
+      if (!seen.has(id)) {
+        s.destroy();
+        this.sprites.delete(id);
+      }
+    }
+    this.shown = b;
+  }
+
+  private drawTiles(b: BattleState): void {
+    const g = this.tiles;
+    g.clear();
+    for (const [id, terrain] of Object.entries(b.map.tiles) as [HexId, string][]) {
+      const c = idToPixel(id);
+      const pts = hexCorners(c, HEX_SIZE - 1);
+      const fill =
+        terrain === "pillar" ? COLORS.pillar : terrain === "rubble" ? COLORS.rubble : COLORS.floor;
+      g.fillStyle(fill, 1);
+      fillPoly(g, pts);
+      g.lineStyle(
+        terrain === "pillar" ? 3 : 1.5,
+        terrain === "pillar" ? COLORS.pillarEdge : COLORS.floorEdge,
+        1,
+      );
+      strokePoly(g, pts);
+      if (terrain === "rubble") {
+        g.fillStyle(COLORS.rubbleDot, 1);
+        for (const [dx, dy] of [
+          [-9, -6],
+          [7, -9],
+          [10, 6],
+          [-6, 9],
+          [0, 0],
+        ] as const) {
+          g.fillCircle(c.x + dx, c.y + dy, 3);
+        }
+      }
+    }
+  }
+
+  private colorFor(b: BattleState, hex: HexId): number {
+    const active = b.units.find((u) => u.id === b.active);
+    const there = b.units.find((u) => u.alive && u.pos === hex);
+    if (!there || !active) return COLORS.move;
+    return there.side === active.side ? COLORS.friendly : COLORS.hostile;
+  }
+
+  /** Targets, picked hexes, the move path, the Snare, and enemy intents. */
+  private drawMarks(v: View): void {
+    const g = this.marks;
+    g.clear();
+    const b = v.battle;
+    if (!b || v.playing || this.playing) return;
+
+    if (b.snare) {
+      const c = idToPixel(b.snare);
+      g.lineStyle(3, COLORS.snare, 0.9);
+      strokePoly(g, [
+        { x: c.x, y: c.y - 12 },
+        { x: c.x + 12, y: c.y },
+        { x: c.x, y: c.y + 12 },
+        { x: c.x - 12, y: c.y },
+      ]);
+    }
+
+    if (b.phase === "fight") {
+      for (const u of b.units) {
+        const intent = b.intents[u.id];
+        if (!u.alive || u.side !== "enemy" || intent?.kind !== "attack") continue;
+        const target = b.units.find((t) => t.id === intent.target && t.alive);
+        if (target) this.arrow(g, idToPixel(u.pos), idToPixel(target.pos));
+      }
+    }
+
+    const sel = viewSelection(b, v.selection);
+    for (const hex of sel.targets) {
+      const pts = hexCorners(idToPixel(hex), HEX_SIZE - 4);
+      const color = this.colorFor(b, hex);
+      g.fillStyle(color, 0.28);
+      fillPoly(g, pts);
+      g.lineStyle(2, color, 0.9);
+      strokePoly(g, pts);
+    }
+    const cmd = sel.command;
+    const active = b.units.find((u) => u.id === b.active);
+    if (cmd?.type === "Move" && active) {
+      const path = [active.pos, ...movePath(b, active, cmd.to)].map((h) => idToPixel(h));
+      g.lineStyle(4, COLORS.move, 0.9);
+      strokePoly(g, path, false);
+    }
+    for (const hex of v.selection.taps) {
+      g.lineStyle(4, COLORS.picked, 1);
+      strokePoly(g, hexCorners(idToPixel(hex), HEX_SIZE - 3));
+    }
+  }
+
+  private arrow(g: Phaser.GameObjects.Graphics, from: Point, to: Point): void {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 1) return;
+    const ux = dx / len;
+    const uy = dy / len;
+    const a = { x: from.x + ux * 24, y: from.y + uy * 24 };
+    const b = { x: to.x - ux * 26, y: to.y - uy * 26 };
+    g.lineStyle(3, COLORS.intent, 0.55);
+    g.lineBetween(a.x, a.y, b.x, b.y);
+    g.fillStyle(COLORS.intent, 0.75);
+    g.fillTriangle(
+      b.x + ux * 8,
+      b.y + uy * 8,
+      b.x - ux * 6 - uy * 7,
+      b.y - uy * 6 + ux * 7,
+      b.x - ux * 6 + uy * 7,
+      b.y - uy * 6 - ux * 7,
+    );
+  }
+
+  // Playback.
+
+  private play(events: BattleEvent[], before: BattleState, after: BattleState): Playback {
+    this.playing = true;
+    this.marks.clear();
+    let skipped = false;
+    const pending = new Set<() => void>();
+    const wait = (ms: number) =>
+      new Promise<void>((resolve) => {
+        if (skipped || ms <= 0) return resolve();
+        const done = () => {
+          pending.delete(done);
+          timer.remove(false);
+          resolve();
+        };
+        const timer = this.time.delayedCall(ms, done);
+        pending.add(done);
+      });
+
+    const run = async () => {
+      if (this.shown !== before) this.syncAll(before);
+      for (const e of events) {
+        if (skipped) break;
+        await this.playEvent(e, before, after, wait);
+      }
+      if (!this.sys.isActive()) return;
+      this.tweens.killAll();
+      this.fx.removeAll(true);
+      this.playing = false;
+      this.syncAll(after);
+      this.drawMarks(this.ctl.view.get());
+    };
+    return {
+      done: run(),
+      skip: () => {
+        skipped = true;
+        for (const done of [...pending]) done();
+      },
+    };
+  }
+
+  private unitIn(b: BattleState, id: UnitId): Unit | undefined {
+    return b.units.find((u) => u.id === id);
+  }
+
+  private async playEvent(
+    e: BattleEvent,
+    before: BattleState,
+    after: BattleState,
+    wait: (ms: number) => Promise<void>,
+  ): Promise<void> {
+    const sprite = "unit" in e ? this.sprites.get(e.unit) : undefined;
+    switch (e.type) {
+      case "Moved":
+      case "Pulled":
+      case "Knockback":
+        if (sprite) this.slide(sprite, e.path, STEP_MS);
+        return wait(STEP_MS);
+      case "MoveUndone":
+        if (sprite) this.slide(sprite, [e.to], STEP_MS * 0.6);
+        return wait(STEP_MS * 0.6);
+      case "Leapt":
+        if (sprite) {
+          this.slide(sprite, [e.to], STEP_MS);
+          this.tweens.add({
+            targets: sprite.container,
+            scale: 1.25,
+            duration: STEP_MS / 2,
+            yoyo: true,
+          });
+        }
+        return wait(STEP_MS);
+      case "Swapped": {
+        const a = this.sprites.get(e.a);
+        const b = this.sprites.get(e.b);
+        const ua = this.unitIn(before, e.a);
+        const ub = this.unitIn(before, e.b);
+        if (a && ub) this.slide(a, [ub.pos], STEP_MS);
+        if (b && ua) this.slide(b, [ua.pos], STEP_MS);
+        return wait(STEP_MS);
+      }
+      case "Attacked": {
+        const a = this.sprites.get(e.attacker);
+        const t = this.sprites.get(e.target);
+        if (a && t) {
+          const c = a.container;
+          const dx = (t.container.x - c.x) * 0.3;
+          const dy = (t.container.y - c.y) * 0.3;
+          this.tweens.add({ targets: c, x: c.x + dx, y: c.y + dy, duration: 100, yoyo: true });
+          if (!e.hit) this.float(t.container, "Miss", COLORS.text, 15);
+        }
+        return wait(e.hit ? 120 : STEP_MS);
+      }
+      case "Damaged":
+        if (sprite) {
+          sprite.setHp(e.hp);
+          this.flashAt(sprite.container);
+          const text = e.crit ? `${e.amount}!` : `${e.amount}`;
+          this.float(
+            sprite.container,
+            e.amount > 0 ? `-${text}` : "0",
+            COLORS.damage,
+            e.crit ? 24 : 19,
+          );
+        }
+        return wait(STEP_MS);
+      case "Healed":
+        if (sprite) {
+          sprite.setHp(e.hp);
+          this.float(sprite.container, `+${e.amount}`, COLORS.heal, 19);
+        }
+        return wait(STEP_MS * 0.8);
+      case "HpLost":
+        if (sprite) {
+          sprite.setHp(e.hp);
+          this.float(sprite.container, `-${e.amount}`, COLORS.loss, 19);
+        }
+        return wait(STEP_MS * 0.8);
+      case "StatusApplied":
+        if (sprite) this.float(sprite.container, STATUS_NAMES[e.status], COLORS.info, 13);
+        return wait(120);
+      case "Vented":
+        if (sprite) this.float(sprite.container, "Vent!", COLORS.info, 15);
+        return wait(150);
+      case "SnareTriggered":
+        if (sprite) this.float(sprite.container, "Snare!", COLORS.info, 15);
+        return wait(150);
+      case "Shifted":
+      case "WeaponSwapped": {
+        const u = this.unitIn(after, e.unit);
+        if (sprite && u) sprite.sync(after, u, after.active === u.id);
+        return wait(150);
+      }
+      case "Died":
+      case "Crumbled":
+        if (sprite)
+          this.tweens.add({ targets: sprite.container, alpha: 0, scale: 0.6, duration: STEP_MS });
+        return wait(STEP_MS);
+      case "Raised": {
+        const u = this.unitIn(after, e.unit);
+        if (u && !this.sprites.has(u.id)) {
+          const s = new UnitSprite(this, after, u);
+          s.container.setDepth(5).setAlpha(0);
+          this.sprites.set(u.id, s);
+          this.tweens.add({ targets: s.container, alpha: 1, duration: STEP_MS });
+        }
+        return wait(STEP_MS);
+      }
+      case "RoundStarted":
+        this.banner(`Round ${e.round}`);
+        return wait(450);
+      case "TurnStarted": {
+        // Show whose turn it is while enemies act.
+        const u = this.unitIn(after, e.unit) ?? this.unitIn(before, e.unit);
+        if (u && u.side === "enemy" && sprite) {
+          this.flashAt(sprite.container, COLORS.active);
+          return wait(150);
+        }
+        return;
+      }
+      default:
+        return;
+    }
+  }
+
+  private slide(sprite: UnitSprite, path: readonly HexId[], total: number): void {
+    if (path.length === 0) return;
+    const each = total / path.length;
+    this.tweens.chain({
+      targets: sprite.container,
+      tweens: path.map((h) => {
+        const p = idToPixel(h);
+        return { x: p.x, y: p.y, duration: each, ease: "Sine.easeInOut" };
+      }),
+    });
+  }
+
+  private flashAt(at: Phaser.GameObjects.Container, color = 0xffffff): void {
+    const ring = this.add.graphics({ x: at.x, y: at.y });
+    ring.fillStyle(color, 0.8);
+    ring.fillCircle(0, 0, 22);
+    this.fx.add(ring);
+    this.tweens.add({ targets: ring, alpha: 0, duration: 220, onComplete: () => ring.destroy() });
+  }
+
+  private float(at: Phaser.GameObjects.Container, text: string, color: string, size: number): void {
+    const stacked = this.fx.list.filter(
+      (o) => o instanceof Phaser.GameObjects.Text && o.getData("at") === at,
+    );
+    const t = this.add
+      .text(at.x, at.y - 30 - stacked.length * 16, text, {
+        fontFamily: "system-ui, sans-serif",
+        fontSize: `${size}px`,
+        fontStyle: "bold",
+        color,
+        stroke: "#000000",
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5)
+      .setResolution(TEXT_RESOLUTION)
+      .setData("at", at);
+    this.fx.add(t);
+    this.tweens.add({
+      targets: t,
+      y: t.y - 26,
+      alpha: 0,
+      delay: 250,
+      duration: 650,
+      onComplete: () => t.destroy(),
+    });
+  }
+
+  private banner(text: string): void {
+    const cam = this.cameras.main;
+    const t = this.add
+      .text(cam.midPoint.x, cam.midPoint.y, text, {
+        fontFamily: "system-ui, sans-serif",
+        fontSize: "34px",
+        fontStyle: "bold",
+        color: COLORS.info,
+        stroke: "#000000",
+        strokeThickness: 6,
+      })
+      .setOrigin(0.5)
+      .setResolution(TEXT_RESOLUTION)
+      .setScale((window.devicePixelRatio || 1) / this.cam.scale);
+    this.fx.add(t);
+    this.tweens.add({
+      targets: t,
+      alpha: 0,
+      delay: 300,
+      duration: 300,
+      onComplete: () => t.destroy(),
+    });
+  }
+}

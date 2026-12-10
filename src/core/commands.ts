@@ -10,7 +10,12 @@ export type Command =
   /** Use the current rest room (once per room; designer, 2026-12-10). */
   | { type: "Rest" }
   /** Anything in the current battle. */
-  | { type: "Battle"; command: BattleCommand };
+  | { type: "Battle"; command: BattleCommand }
+  /**
+   * Stand-in until the event arrives (build step 7): leave the event room. It
+   * counts as resolved and the gate stays shut.
+   */
+  | { type: "LeaveEvent" };
 
 export type GameEvent =
   | { type: "Moved"; from: RoomId; to: RoomId; dir: Dir }
@@ -18,6 +23,7 @@ export type GameEvent =
   | { type: "BattleStarted"; room: RoomId; enteredFrom: Dir }
   | { type: "EventStarted"; room: RoomId }
   | { type: "Rested"; room: RoomId }
+  | { type: "EventLeft"; room: RoomId }
   | { type: "Battle"; event: BattleEvent }
   | { type: "BattleEnded"; room: RoomId; won: boolean }
   | { type: "RunWon" }

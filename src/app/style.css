@@ -26,10 +26,320 @@ body {
   pointer-events: none;
 }
 
-.build-tag {
+/* Layout (designer, 2026-12-10): a strip on top, a panel at the bottom
+   (on the right in landscape); the board shows through the middle. */
+.screen {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: 100%;
+  font-size: 14px;
+}
+
+.strip {
+  grid-row: 1;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 8px;
+  background: #171a21;
+  border-bottom: 1px solid #2c3240;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.panel {
+  grid-row: 3;
+  pointer-events: auto;
+  height: clamp(200px, 40vh, 360px);
+  overflow-y: auto;
+  background: #171a21;
+  border-top: 1px solid #2c3240;
+}
+
+@media (orientation: landscape) {
+  .screen {
+    grid-template-columns: 1fr min(340px, 42vw);
+    grid-template-rows: auto 1fr;
+  }
+  .strip {
+    grid-column: 1;
+  }
+  .panel {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    height: auto;
+    border-top: none;
+    border-left: 1px solid #2c3240;
+  }
+}
+
+.panel-body {
+  padding: 8px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: #262b35;
+  border: 1px solid #3a4150;
+  border-radius: 6px;
+  padding: 6px 8px;
+  min-height: 40px;
+  touch-action: manipulation;
+}
+button.on {
+  border-color: #ffd75e;
+  background: #3a3520;
+}
+button.primary {
+  background: #2f5b8a;
+  border-color: #4fa3d9;
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.45;
+}
+button.wide {
+  width: 100%;
+}
+
+.build-tag {
+  margin-left: auto;
+  flex: none;
+  font-size: 11px;
+  opacity: 0.5;
+}
+
+/* Timeline */
+.timeline {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.timeline > * {
+  flex: none;
+}
+.timeline-note {
+  min-width: 0;
+  opacity: 0.85;
+}
+.round {
+  font-weight: 700;
+  color: #ffd75e;
+}
+.chip {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.15;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid #3a4150;
+  background: #20242d;
+}
+.chip b {
   font-size: 12px;
+}
+.chip small {
+  font-size: 10px;
+  opacity: 0.8;
+}
+.chip.party {
+  border-color: #4f7590;
+}
+.chip.enemy {
+  border-color: #8a4038;
+}
+.chip.now {
+  border-color: #ffd75e;
+  box-shadow: 0 0 0 1px #ffd75e;
+}
+.chip.past,
+.chip.dead {
+  opacity: 0.4;
+}
+
+/* Battle panel */
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+.who .ap {
+  color: #ffd75e;
+  font-weight: 600;
+}
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 6px;
+}
+.actions button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 1px;
+}
+.actions i {
+  font-style: normal;
+  color: #ffd75e;
+  font-size: 12px;
+}
+.actions small {
+  font-size: 11px;
+  opacity: 0.9;
+}
+.preview ul {
+  margin: 0 0 6px;
+  padding-left: 18px;
+}
+.preview p {
+  margin: 0 0 6px;
+}
+.hint {
+  opacity: 0.8;
+}
+.confirm-row,
+.choices {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.confirm-row button {
+  flex: 1;
+}
+.log {
+  font-size: 12px;
+  opacity: 0.7;
+  border-top: 1px solid #2c3240;
+  padding-top: 6px;
+}
+
+/* Maze panel */
+.party {
+  display: grid;
+  gap: 4px;
+}
+.member {
+  display: grid;
+  grid-template-columns: 80px 80px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.member.dead {
+  opacity: 0.4;
+}
+.bar {
+  height: 6px;
+  background: #000;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  background: #5fd17a;
+}
+
+/* Overlays */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000a;
+  pointer-events: auto;
+  z-index: 10;
+}
+.card,
+.debug-card {
+  background: #1b1f27;
+  border: 1px solid #3a4150;
+  border-radius: 10px;
+  padding: 16px 20px;
+  max-width: min(420px, 90vw);
+  text-align: center;
+}
+.card h2 {
+  margin: 0 0 8px;
+}
+.notice {
+  position: fixed;
+  left: 50%;
+  top: 56px;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  z-index: 11;
+  pointer-events: auto;
+  background: #3a2a20;
+  border-color: #b0763a;
+}
+
+/* Debug menu (dev build only) */
+.debug-toggle {
+  position: fixed;
+  left: 6px;
+  top: 50%;
+  z-index: 9;
+  min-height: 28px;
+  padding: 2px 6px;
+  font-size: 11px;
   opacity: 0.6;
+}
+.debug-card {
+  text-align: left;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.debug-card h3 {
+  margin: 0;
+}
+.debug-card section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  border-top: 1px solid #2c3240;
+  padding-top: 8px;
+}
+.debug-card input,
+.debug-card select,
+.debug-card textarea {
+  font: inherit;
+  color: inherit;
+  background: #111318;
+  border: 1px solid #3a4150;
+  border-radius: 4px;
+  padding: 4px 6px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.debug-card input[type="number"] {
+  width: 4em;
+}
+.slots {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.muted {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.65;
 }

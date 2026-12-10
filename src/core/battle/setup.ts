@@ -33,6 +33,8 @@ export interface BattleSetup {
   party: readonly MemberState[];
   /** The room's stream; the battle keeps drawing from it. */
   rng: RngState;
+  /** Debug menu: these enemies instead of random ones (forces stay random). */
+  enemies?: readonly EnemyKind[];
 }
 
 const ENEMY_KINDS: EnemyKind[] = ["brute", "skirmisher", "caster"];
@@ -60,10 +62,10 @@ export function createBattle(setup: BattleSetup): { state: BattleState; events: 
     );
   });
 
-  const count = TUNING.enemies.countByBand[setup.band] ?? 3;
+  const count = setup.enemies?.length ?? TUNING.enemies.countByBand[setup.band] ?? 3;
   const enemyHexes = deployHexes(map, foeSide, count);
   for (let i = 0; i < count; i++) {
-    const kind = pick(rng, ENEMY_KINDS);
+    const kind = setup.enemies?.[i] ?? pick(rng, ENEMY_KINDS);
     const force = pick(rng, TUNING.enemies.forces);
     const e = enemyUnit(kind, setup.band, force, `e${i + 1}`);
     e.pos = enemyHexes[i] as Unit["pos"];

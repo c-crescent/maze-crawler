@@ -44,6 +44,7 @@ export const runRules: Rules<RunState, Command, GameEvent> = {
         .legalCommands(state.phase.battle)
         .map((command) => ({ type: "Battle", command }));
     }
+    if (state.phase.kind === "event") return [{ type: "LeaveEvent" }];
     if (state.phase.kind !== "maze") return [];
     const room = state.maze.rooms[state.position];
     if (!room) return [];
@@ -60,6 +61,8 @@ export const runRules: Rules<RunState, Command, GameEvent> = {
         return rest(draft);
       case "Battle":
         return battle(draft, command.command);
+      case "LeaveEvent":
+        return leaveEvent(draft);
     }
   },
 };
@@ -99,6 +102,15 @@ function rest(draft: RunState): GameEvent[] {
     m.hp = Math.min(max, m.hp + Math.floor((max * TUNING.rest.healPercent) / 100));
   }
   return [{ type: "Rested", room: draft.position }];
+}
+
+function leaveEvent(draft: RunState): GameEvent[] {
+  if (draft.phase.kind !== "event") throw new Error("leaveEvent: not in an event");
+  const room = draft.phase.room;
+  const r = draft.maze.rooms[room];
+  if (r) r.cleared = true;
+  draft.phase = { kind: "maze" };
+  return [{ type: "EventLeft", room }];
 }
 
 function startBattle(draft: RunState, room: RoomId, enteredFrom: Dir): GameEvent[] {

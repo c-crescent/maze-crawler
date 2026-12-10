@@ -71,7 +71,8 @@ export function toOffset(h: Hex): { col: number; row: number } {
 }
 
 /** Rounds fractional axial coordinates to the hex containing them (cube rounding). */
-function hexRound(fq: number, fr: number): Hex {
+/** The hex containing fractional axial coordinates (cube rounding). */
+export function hexRound(fq: number, fr: number): Hex {
   const fs = -fq - fr;
   let q = Math.round(fq);
   let r = Math.round(fr);

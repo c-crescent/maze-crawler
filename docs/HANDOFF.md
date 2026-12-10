@@ -1,4 +1,4 @@
-# Handoff: GDD Session (updated 2026-12-10, after the tech gap review)
+# Handoff: GDD Session (updated 2026-12-10, after M1 build step 5)
 
 ## Where things stand
 The design phase is done for M1 and there is no code yet; M1 is ready to build (`docs/TECH.md`). Two documents hold the design:
@@ -178,7 +178,34 @@ Calls Claude made while building (for the designer to confirm or change):
 - Enemies prefer an attack hex their target can't counter from. An enemy whose target escaped moves toward it without attacking. Intents re-aim when the party swaps during deployment.
 - Weapons stay as left at the end of a battle (the Feral keeps whichever he swapped to).
 
-**Next: step 5 (battle screen)**, when the designer says go.
+**M1 build step 5 (battle screen) is built and passes (2026-12-10).** Designer's calls (all the recommended options):
+- **Maze screen:** a simple one now (rooms, fog, tap a lit room to walk, Rest), so a Pages build plays a run end to end.
+- **Layout:** strips top and bottom. The initiative timeline runs across the top, the board fills the middle, and the actions and preview sit in a bottom panel. In landscape the panel moves to the right.
+- **Tap flow:** pick, preview, confirm. Tap an action to light its targets, tap a target to see the forecast, then Confirm or tap the same target again. Move is the default.
+- **Playback:** short tweens (about 0.25 s per event), enemy turns in order, input locked while playing, and a tap skips to the end.
+
+What's built:
+- `src/ui/battle/` holds the screen logic as pure functions, all derived from `legalCommands`: the action list with reasons for what can't be used, tap paths (Pounce is landing hex then enemy), the selection flow, previews, and log lines.
+- `src/render/` holds the Phaser scenes. The battle scene draws tiles, units, intent arrows, target highlights, and the move path, and plays the events. The maze scene draws the 5×5 map. The camera math is in `layout.ts`, with no Phaser in it.
+- `src/app/game.ts` is the controller between the session, the Preact panels, and the scenes.
+- The debug menu (dev build only, and kept out of the production build): new run from a seed, jump to a battle with a chosen map, band, and enemies, set the level, reveal the map, heal or revive, and copy the run log.
+- Tests: `tests/screen.test.ts` covers hex and pixel conversion, fit, zoom limits, pan limits, pinch, the action list, and the tap flow.
+- Checked in headless Chromium at phone portrait, phone landscape, and desktop sizes. The maze walk, deployment, Begin, a move, an ability, enemy turns, and wheel zoom all worked.
+- Not yet seen in a browser: the Victory and Defeat screens, a real two-finger pinch on a phone, the Rest button, and the event room's Leave button.
+
+Calls Claude made while building (for the designer to confirm or change):
+- **Event stand-in:** the event room has a temporary "Leave" command until step 7 builds the skill-check event, because otherwise the run gets stuck there. Leaving marks the room done; the rusted gate stays shut.
+- **Placeholder tokens:** each unit is a disc in its force's color with a short label (I, F, M; B1 and B2 when a kind repeats). Party units have a blue ring and enemies a red one.
+- A stray tap keeps the picked action and clears only its targets. Tapping a different lit target switches to it.
+- Tapping a picked action that needs no target (Guard, End turn) a second time confirms it. Tapping a picked targeted action again drops it.
+- Attack and Pinning Shot previews show the forecast (hit chance, damage, crit, counter). Other previews list what the command does, worked out on a copy of the battle and stopped before the next unit's turn, so no hidden roll leaks.
+- The log shows the last 3 lines, skips moves, and isn't saved (a reload clears it).
+- In portrait the panel has a fixed height (40% of the screen, 200–360 px), so the board doesn't refit as the preview text changes.
+- Timeline chips show each enemy's intent ("→ Marrow" or "advancing").
+- The canvas draws at the screen's full pixel density, so it is sharp on phones.
+- The debug menu's "Jump to battle" builds the fight in the current room, entered from the south.
+
+**Next: step 6 (progression)**, when the designer says go.
 
 **Build setup (decided 2026-12-10, in TECH.md):** separate seeded RNG streams (maze, events, one per battle); versioned saves, discarded on mismatch; balance checks ported to Vitest at build step 4, then the Python retired; a dev-only debug menu; phone testing via GitHub Pages builds; Phaser 4 (latest 4.x); an M1 done checklist with playtest questions. No heavy cover tile in M1.
 

@@ -165,7 +165,9 @@ tests/             unit, balance, maze, and fuzz tests
    `tools/balance_check.py` and rewrite the balance-pass skill around
    `tuning.ts` and Vitest.
 5. Battle screen: rendering, event playback, pinch zoom and pan, touch
-   overlays; the debug menu (desktop dev build).
+   overlays; the debug menu (desktop dev build). _Added by the designer
+   (2026-12-10): a simple maze screen, so a Pages build plays a run end to
+   end._
 6. Progression: XP, levels (cap 9), the battle results screen, the level-5
    subclass screen.
 7. One skill-check event.

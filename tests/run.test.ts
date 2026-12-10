@@ -135,6 +135,20 @@ describe("run in the maze", () => {
     const before = walk(run, stepFrom(target, OPPOSITE[dirs[dirs.length - 1] as Dir]));
     const r = apply(runRules, before, { type: "Move", dir: dirs[dirs.length - 1] as Dir });
     expect(r.ok && r.state.phase).toEqual({ kind: "event", room: target });
+    if (!r.ok) return;
+    expect(runRules.legalCommands(r.state)).toEqual([{ type: "LeaveEvent" }]);
+
+    // The stand-in until step 7: leaving clears the room and keeps the gate shut.
+    const left = apply(runRules, r.state, { type: "LeaveEvent" });
+    expect(left.ok && left.events).toEqual([{ type: "EventLeft", room: target }]);
+    if (!left.ok) return;
+    expect(left.state.phase.kind).toBe("maze");
+    expect(left.state.maze.rooms[target]?.cleared).toBe(true);
+    expect(left.state.maze.gate.open).toBe(false);
+    const back = dirs[dirs.length - 1] as Dir;
+    const out = apply(runRules, left.state, { type: "Move", dir: OPPOSITE[back] });
+    const again = out.ok ? apply(runRules, out.state, { type: "Move", dir: back }) : out;
+    expect(again.ok && again.state.phase.kind).toBe("maze");
   });
 
   it("rests once per rest room, and only there", () => {

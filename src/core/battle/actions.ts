@@ -292,6 +292,29 @@ const ABILITIES: Record<AbilityId, AbilityDef> = {
 
 export const ABILITY_IDS = Object.keys(ABILITIES) as AbilityId[];
 
+/**
+ * The abilities a unit has right now, usable or not (for the action panel):
+ * forms have only their own; the Feral's kit needs him out of form.
+ */
+export function kitOf(u: Unit): AbilityId[] {
+  if (u.form === "bear") return ["roar"];
+  if (u.form === "wolf") return ["pounce"];
+  if (u.form === "stag") return ["bloom", "purify"];
+  switch (u.kind) {
+    case "ironclad":
+      return ["piston", "haul", "bulwark"];
+    case "feral":
+      return ["pinningShot", "snare"];
+    case "marrow":
+      return ["drain", "hexOfRot", "bloodWard", "graveGrasp"];
+    default:
+      return [];
+  }
+}
+
+/** Abilities that act on the user's own hex with no choice of target (a button, not a tap). */
+export const SELF_ABILITIES: readonly AbilityId[] = ["bulwark", "roar"];
+
 export function abilityCost(id: AbilityId): number {
   return ABILITIES[id].ap;
 }

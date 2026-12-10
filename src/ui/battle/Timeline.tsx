@@ -1,0 +1,63 @@
+/** The top strip: this round's initiative order (GDD §5: shown order never changes mid-round). */
+
+import { useEffect, useRef } from "preact/hooks";
+import type { BattleState, Slot } from "../../core/battle/types";
+import { effMaxHp } from "../../core/battle/units";
+import { unitName } from "./names";
+
+function slotKey(s: Slot): string {
+  return s.kind === "unit" ? s.unit : `summons:${s.owner}`;
+}
+
+export function Timeline({ battle }: { battle: BattleState }) {
+  const row = useRef<HTMLDivElement>(null);
+  // The strip scrolls sideways on a phone: keep the acting unit's chip in view.
+  useEffect(() => {
+    row.current
+      ?.querySelector(".chip.now")
+      ?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  }, [battle.round, battle.slot, battle.phase]);
+  if (battle.phase === "deploy") {
+    return <div class="timeline-note">Deploy: swap places if you like, then Begin.</div>;
+  }
+  return (
+    <div class="timeline" ref={row}>
+      <span class="round">R{battle.round}</span>
+      {battle.order.map((slot, i) => {
+        const past = i < battle.slot;
+        const now = i === battle.slot;
+        if (slot.kind === "summons") {
+          return (
+            <span
+              key={slotKey(slot)}
+              class={`chip party ${past ? "past" : ""} ${now ? "now" : ""}`}
+            >
+              <b>Minions</b>
+            </span>
+          );
+        }
+        const u = battle.units.find((x) => x.id === slot.unit);
+        if (!u) return null;
+        const intent = battle.intents[u.id];
+        const aim =
+          u.side === "enemy" && u.alive && intent
+            ? intent.kind === "attack"
+              ? `→ ${unitName(battle, intent.target)}`
+              : "advancing"
+            : null;
+        return (
+          <span
+            key={slotKey(slot)}
+            class={`chip ${u.side} ${past ? "past" : ""} ${now ? "now" : ""} ${u.alive ? "" : "dead"}`}
+          >
+            <b>{unitName(battle, u.id)}</b>
+            <small>
+              {u.alive ? `${u.hp}/${effMaxHp(u)}` : "dead"}
+              {aim ? ` ${aim}` : ""}
+            </small>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
