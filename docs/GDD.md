@@ -12,7 +12,7 @@
 ## 2. Design Pillars (draft)
 1. **Every choice is informed.** Forecasts, visible initiative, and shown skill-check odds mean losses come from decisions, not hidden math.
 2. **The maze pushes back.** Corruption and the Hunter make time a resource, so dawdling is never safe.
-3. **Characters are the content.** Pre-made characters with fixed kits and hidden Goals make party selection both a tactical and a story choice.
+3. **Characters are the content.** Pre-made characters with fixed kits and hidden Goals (the Justiciar is the one exception: he states his Goal outright) make party selection both a tactical and a story choice.
 4. **Short runs, deep replay.** 30–60 minutes per run, with many endings to uncover across runs.
 
 ## 3. Core Loop
@@ -24,7 +24,6 @@
 ## 4. Party & Characters
 - **Party size:** Small adventuring party of 3–5 units, moved as a single token through the maze and deployed individually on battle maps.
 - **Characters = classes:** Each pre-made character has a fixed, unique class kit, like a Fire Emblem unit. Subclass picks at set levels branch from that kit. All names are original, not D&D's. Roster _TBD_.
-- **Stress:** Each character has a stress/sanity meter that rises from corruption, Hunter encounters, allies falling, and grim events. Stress is purely a cost: high stress causes negative quirks or breakdowns, and rest rooms and some events relieve it. Some character abilities interact with stress (for example, scaling with an ally's or enemy's stress, or relieving or inflicting it). Thresholds and effects are _TBD_.
 - **Full party (5):** When you meet a recruit with a full party, either decline them or dismiss a current member, who is gone for the rest of the run along with their Goal. There is no reserve bench.
 - **Party selection:** At the start of a run, pick 2–3 characters from the ones you've unlocked. The remaining slots (up to 5) are filled by recruiting other pre-made characters you meet in the maze.
 - **Stats (5):** Each stat drives both combat math and skill checks. The combat and skill-check uses below are drafts.
@@ -35,12 +34,12 @@
   | **Dominion** | Occult compatibility | Force-aligned damage, triangle effects | Commune with occult phenomena, resist corruption |
   | **Vigor** | Constitution | Max HP, physical defense | Endure hazards, resist poison/exhaustion |
   | **Arcana** | Knowledge | Ability potency/accuracy, occult resistance | Read lore, solve puzzles, identify items, detect secrets |
-  - **Dominion** also resists stress, since occult compatibility shields the mind. **Agility** governs hit %.
+  - **Agility** governs hit %.
 - **In-run progression:** All four channels are used.
   - XP and level-ups, with FE-style stat growths. **Every level offers a talent pick** (choose 1 of 3 from the character's pool), and the subclass is a major pick at a set level.
   - Loot and equipment found in rooms.
   - Recruiting new units in the maze to fill or replace party slots.
-  - Roguelike boons and curses as run modifiers, often with trade-offs.
+  - Roguelike boons and curses as run modifiers, often with trade-offs. A run curse can be moved between characters (the Penitent's *Atone*), but only specific events can remove one completely.
 - **Difficulty (2 tiers):**
   - *Story:* Units are Downed instead of killed. They return after battle with penalties (e.g. an injury debuff, or max-HP loss until rested). The run ends only on a full party wipe, and Goals stay open.
   - *Classic:* Permadeath for the run. A dead character's Goal is closed.
@@ -52,22 +51,26 @@
 - **Resolution:** Fire Emblem–style forecasts. Before committing, the player sees hit %, crit %, and exact damage for both sides. RNG only on hit/crit rolls.
 - **View:** Top-down grid, chosen for touch readability and simpler art.
 - **Terrain:**
-  - *Battle fog:* you only see tiles within your units' sight.
+  - *Battle fog:* There are two layers.
+    - **Fog of war** hides unexplored terrain. Any tile that comes within a unit's **sight** or a **light radius** is revealed for the rest of the battle.
+    - **Sight and light** show what is happening right now. Enemy and neutral units, their actions, and their intents are only visible inside an ally's sight or an active light radius. Revealed terrain outside them stays visible but shows no units.
+    - Braziers, flares, and some abilities create light radii.
   - *Cover and line of sight:* walls and pillars block ranged attacks, and cover lowers hit %.
   - *Hazards:* corruption pools, fire, pits, and traps.
   - *Destructible and interactive objects:* doors, levers, collapsing pillars, braziers (e.g. light braziers to push back fog).
   - There is no elevation.
 - **Positioning:** No flanking, facing, or zone-of-control bonuses. The tactics come from terrain, the force triangle, initiative order, and counter management.
-- **Enemy intents:** Like Into the Breach, each visible enemy shows its planned target or action. Enemies hidden in fog show nothing, which gives fog its tactical weight. An intent is **locked at the end of the enemy's previous turn**, so it is telegraphed a full round ahead and the player can dodge it, block it, or kill the enemy before it acts.
+- **Enemy intents:** Like Into the Breach, each visible enemy shows its planned target or action. Enemies outside sight or light show nothing, even on revealed terrain, which gives fog its tactical weight. An intent is **locked at the end of the enemy's previous turn**, so it is telegraphed a full round ahead and the player can dodge it, block it, or kill the enemy before it acts.
 - **Action economy:** Action points. Each turn a unit gets an AP pool to spend on movement (per tile) and actions (attacks, abilities, items) in any mix. Values are _TBD_.
 - **Counterattacks:** Fire Emblem–style. A defender in range strikes back automatically, and the forecast shows the full exchange. Each unit can counter **once per round**, and further attacks against it that round go uncountered, which rewards focus fire. Because AP already allows multiple attacks, there is no speed-based doubling.
-- **Occult forces (4):** **Primal**, **Umbra**, and **Machina** form the advantage triangle: **Machina > Primal > Umbra > Machina**. Industry tames nature, nature's vitality burns away shadow, and shadow corrupts machines. **Devotion** sits outside the triangle and is neutral against all three. It deals bonus damage to corrupted enemies and the Hunter, and Devotion abilities may cleanse stress. Triangle advantage changes hit and damage, and the forecast shows it. **Every enemy has a force too**, so party coverage matters in every fight. Each character has **one fixed force**, so the party you build determines your coverage.
+- **Occult forces (4):** **Primal**, **Umbra**, and **Machina** form the advantage triangle: **Machina > Primal > Umbra > Machina**. Industry tames nature, nature's vitality burns away shadow, and shadow corrupts machines. **Devotion** sits outside the triangle and is neutral against all three. It deals bonus damage to corrupted enemies and the Hunter, and Devotion abilities may cleanse curses and debuffs. Triangle advantage changes hit and damage, and the forecast shows it. **Every enemy has a force too**, so party coverage matters in every fight. Each character has **one fixed force**, so the party you build determines your coverage.
 - **Battle maps:** Size and shape come from the room in the maze. Corridors produce narrow strip maps, while halls and caverns produce large open maps. Maze geometry directly shapes the tactics.
 - **Abilities:** Every ability costs AP, and stronger ones also have a cooldown measured in rounds. Cooldowns reset between battles.
+- **Area damage hits enemies only**, never allies. Self-damage, such as Overheat's vent burn, still applies.
 - **Battle objectives:** Varied. Examples include defeat all enemies, defeat the leader, survive N rounds, protect a unit or NPC, seize an altar or tile, and escape by reaching exit tiles. Escape matters most in Hunter encounters.
-- **Battle rewards:** XP and coin, sometimes loot, plus a **pick 1 of 3** reward choice (e.g. an item, extra coin, healing, or stress relief).
+- **Battle rewards:** XP and coin, sometimes loot, plus a **pick 1 of 3** reward choice (e.g. an item, extra coin, or healing).
 - **Battle length:** 2–4 minutes for a typical fight, so a run has many battles. Goal bosses and the Hunter may run longer.
-- **Attrition:** HP carries over between rooms. **Healing is rare**, so the party's health is a resource for the whole run. It comes from rest rooms, scarce items, and the Zealot's limited blessings. Other kits rely on lifesteal, armor, and damage prevention instead.
+- **Attrition:** HP carries over between rooms. **Healing is limited**, so the party's health is a resource for the whole run. No character's main role is healing, but several have limited healing capabilities (so far the Zealot's Mend brand, the Feral's stag form, and the Marrow's Dreadlord summons, self only). Healing also comes from rest rooms and scarce items. Other kits rely on lifesteal, armor, and damage prevention instead.
 - Status effects: _TBD_
 
 ## 6. The Maze (Exploration)
@@ -88,7 +91,7 @@
 - **Encroaching threat (both forms):**
   - *Corruption* spreads from the maze edges/entrance. Each room the party moves ticks the clock. Corrupted rooms hold stronger enemies, and entering one risks picking up curses. Corrupted rooms stay passable; they get more dangerous but never block the way.
   - *The Hunter* emerges once corruption crosses a threshold. It is a powerful entity that paths toward the party across the room grid, one room per party move. Contact forces a brutal battle. The Hunter **can be killed**, but it's very hard. Escaping by reaching exit tiles is always an option. Killing it gives a large reward (secret ending or unlock _TBD_).
-  - Tuning targets: spread rate, threshold, and how the Hunter can be delayed (items, events) are _TBD_.
+  - Tuning targets: spread rate, threshold, and how the Hunter can be delayed (items, events) are _TBD_. Corruption can be held back by the Justiciar (*Unwavering*), the Feral (*Reclaim*), and the Zealot (*Vigil*); each recharges at rest rooms.
 
 ## 7. Roguelike Structure
 - **Run length:** 30–60 minutes.
@@ -135,7 +138,7 @@
 - **Goal discovery:** Goals are revealed inside the maze through clues, events, and character moments, so a first run with a character feels mysterious. Once a Goal has been discovered, it is recorded in the meta-progression codex and can be tracked in later runs (tracking UX _TBD_).
 - **One Goal per run:** Completing a Goal ends the run with that character's ending. Choosing whose Goal to pursue, or whether to simply escape, is the central dramatic decision.
 - **Roster:** 12 pre-made characters at launch. Each one combines one occult force (Machina, Primal, Umbra, Devotion) with one **pillar of power** (Brutality, Agility, Arcana), and all 4 × 3 combinations are used exactly once. Each has a unique class kit and a Goal ending. See `docs/characters.md`. M1 uses 2–3 of them.
-- **Roster (draft):** Ironclad, Pyreman, Rustmancer, Ravager, Feral, Augur, Obsidian, Stalker, Marrow, Justiciar, Penitent, Zealot. Starters: Ironclad, Feral, Marrow; none of them heals, by design. Full sheets and the web of Goal conflicts are in `docs/characters.md`.
+- **Roster (draft):** Ironclad, Pyreman, Rustmancer, Ravager, Feral, Augur, Obsidian, Stalker, Marrow, Justiciar, Penitent, Zealot. Starters: Ironclad, Feral, Marrow; only the Feral has any healing: limited, in stag form (Skinchanger). Full sheets and the web of Goal conflicts are in `docs/characters.md`.
 - **Goal independence:** No Goal depends on another character being in the party. Every Goal can be pursued with any party.
 
 ## 11. Art, Audio & UI

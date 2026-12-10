@@ -14,7 +14,7 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 | **Devotion** | #10 The Justiciar | #11 The Penitent | #12 The Zealot |
 
 **Forces:** Machina > Primal > Umbra > Machina. Devotion sits outside the triangle and is strong against corruption and the Hunter.
-**Pillars:** Brutality, Agility, and Arcana are a character's defining stat. Dominion (occult power and stress resistance) and Vigor (constitution) are secondary stats.
+**Pillars:** Brutality, Agility, and Arcana are a character's defining stat. Dominion (occult power) and Vigor (constitution) are secondary stats.
 
 ---
 
@@ -22,29 +22,36 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 
 ### Design rules
 - **No Goal depends on another character.** Every Goal can be pursued with any party.
-- **Healing is rare.** The Zealot is the only character with true healing, and even that is limited. Most sustain comes from rest rooms, scarce items, lifesteal, and damage prevention (armor, intercepts, Overpressure).
+- **Healing is limited.** No character's main role is healing, but several characters have limited healing capabilities (so far: the Zealot's Mend brand, the Feral's stag form, and the Marrow's Dreadlord summons, self only). More healing powers will be added. Most sustain comes from rest rooms, scarce items, lifesteal, and damage prevention (armor, intercepts, Overpressure).
+- **Cleansing is spread out.** In-battle debuffs can be cleansed by several kits. Run curses can only be moved (the Penitent's Atone), and only specific events remove them.
 - **The Hunter is an established character** with a fixed identity. Their real name is revealed only in the epilogue of the ending where they are killed (the Stalker's Goal).
 
 ### Role coverage
 | Role | Characters |
 |---|---|
 | Frontline / tank | Ironclad, Obsidian, Justiciar |
-| Melee damage | Ravager, Feral, Stalker, Penitent |
+| Melee damage | Ravager, Penitent |
+| Assassin (bow and daggers) | Stalker |
+| Adaptation (shifts role by terrain, companion, or form) | Feral |
 | Ranged damage | Pyreman, Zealot |
-| Caster / area | Augur, Marrow |
-| Summoner | Rustmancer, Marrow |
-| Healer (limited) | Zealot |
-| Sustain without healing | Penitent and Ravager (lifesteal), Obsidian (intercepts), Ironclad (armor) |
-| Controller | Augur, Rustmancer, Justiciar |
-| Stress manipulator | Marrow (inflicts), Penitent (feeds on pain), Zealot (cleanses) |
+| Area damage | Marrow (Wraithcaller wraiths), Rustmancer (Swarmwright bomber bots), Zealot (empowered area brands) |
+| Chaos Binder (random wheel effects) | Augur |
+| Summoner | Rustmancer (long range: builds from afar), Marrow (close range: Dreadlord buffs its nearby summons) |
+| Limited healing (never the main role) | Zealot (Chant: Mend brand), Feral (Skinchanger stag form only), Marrow (Dreadlord: summons near it heal it, self only) |
+| Sustain without healing | Penitent (lifesteal), Obsidian (intercepts), Ironclad (armor), Marrow (Bloodletting pays for summons) |
+| Controller | Augur, Rustmancer |
+| Support | Justiciar (Unyielding hallowed ground) |
+| Cleanse | Zealot (Chant: Solace), Justiciar (Unyielding ground), Marrow (Bloodletting an ally), Feral (stag form), Penitent (Atone: moves run curses) |
+| Maze utility | Feral (Scouting, Reclaim), Stalker (Light Fingers, Pickpocket), Justiciar (Unwavering), Zealot (Vigil) |
+| Vision / reveal | Pyreman (Flare ammo), Rustmancer (lantern turret), Stalker (Farshot: Signal arrow) |
 
-**Starters:** Ironclad, Feral, and Marrow are unlocked from the start. They cover Machina, Primal, and Umbra, and Brutality, Agility, and Arcana, as a tank, a striker, and a summoner. None of them heals, by design. The other nine are met in the maze.
+**Starters:** Ironclad, Feral, and Marrow are unlocked from the start. They cover Machina, Primal, and Umbra, and Brutality, Agility, and Arcana, as a tank, an adapter, and a summoner. Only the Feral has any healing: limited, in stag form (Skinchanger). The other nine are met in the maze.
 
 ### Goal web (thematic tension, no mechanical dependency)
 - **What the maze is:** Rustmancer says it's a machine to repair, Feral says it's a parasite to kill, and Zealot says it's a god to serve. These three endings reveal contradictory truths, as the GDD intends.
-- **The Hunter:** The Stalker's Goal is to kill them, and the Penitent's memory may reveal how they came to be.
-- **The maze's future:** The Feral would kill the maze and the Justiciar would contain it, while the Augur would unleash it on the world. The Rustmancer would repair it and the Zealot would serve it.
-- **Law and sin:** The Justiciar wants to put the maze itself under judgment, while the Obsidian, Stalker, and Ravager each carry guilt the Justiciar would condemn.
+- **The Hunter:** The Stalker's Goal is to kill them.
+- **The maze's future:** The Feral would kill the maze and the Justiciar would contain it, while the Augur would unleash it on the world. The Rustmancer would repair it and the Zealot would serve it. Obsidian would slay its heart or devour it, the Penitent would reverse it, and the Marrow would make it home, a city of the dead.
+- **Law and sin:** The Justiciar would put the maze itself under judgment. He condemns the Stalker's lies, the Ravager and the Marrow as abominations, and the Penitent's sect. The Penitent believes the maze is his own sin.
 
 ---
 
@@ -73,11 +80,11 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 **Goal leads:** Deeper (Goal room: *The Quiet Engine* (draft name))
 **Goal ending:** The procedure works and the pain stops forever. So does everything else: memory, fear, the rage, whatever was left of the man. The epilogue is told from a perfectly calm, empty machine that keeps walking. Was it peace or death? The game doesn't say.
 **Goal boss:** *The Anesthetist* (draft), an automaton surgeon that guards the Quiet Engine and "operates" on anyone who reaches it. Earlier patients, emptied husks, fight alongside it.
-**Conflicts with:** Penitent, who believes pain is meant to be endured and redeemed, not erased (thematic only).
+**Conflicts with:** Penitent, who shares his wish to end the pain but insists on enduring it first, and calls the machine the easy way (thematic only).
 **Availability:** Unlocked from start
 **Notes:**
 - **Pressure is his pain made mechanical:** every hit he takes builds it, and a Vent is the only scream he has.
-- His barks are not speech: hisses, whistles, grinding gears. The pitch rises with Pressure and stress.
+- His barks are not speech: hisses, whistles, grinding gears. The pitch rises with Pressure.
 - His Goal clues come through other means: notes he carries, medical schematics, and events where the party sees him suffering.
 
 ---
@@ -95,6 +102,7 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 - *Piercing:* passes through the first target, or ignores cover.
 - *Concussive:* knocks back and can **break a locked enemy intent**.
 - *Scatter:* a short-range cone with lower damage per target.
+- *Flare:* lights a radius around the impact point for 2 rounds (draft). Tiles inside are revealed for good, and enemies inside, with their intents, stay visible while it burns. Dominion scales the radius or duration.
 - More types can be found or unlocked as loot during a run.
 
 **Subclasses:**
@@ -125,10 +133,11 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 
 **Combat role:** Summoner, controller
 **Secondary lean:** Dominion
-**Signature ability — *Salvage*:** Destroyed objects and Machina enemies leave scrap on their tiles. The Rustmancer spends scrap to build clockwork minions (turrets, walls, crawlers) that act on the Rustmancer's initiative.
+**Signature ability — *Salvage*:** The Rustmancer carries a stock of scrap and assembles clockwork minions (turrets, walls, crawlers) from it at the start of every battle. Each minion costs scrap, so the stock limits how many can be fielded. The stock is fully refilled between battles. The minions act on the Rustmancer's initiative. Minions can be deployed anywhere in a long range around the Rustmancer and fight without him nearby, so he stays at the back.
+- **Lantern turret:** a stationary minion with a light radius. Enemies can destroy it. Available to both subclasses, but it suits Fortress best.
 **Subclasses:**
-- *A: Swarmwright.* Many weak crawlers; buffs for each minion on the field.
-- *B: Engineer.* One large construct that upgrades as it fights.
+- *A: Swarmwright.* Many weak crawlers; buffs for each minion on the field. Crawlers can be built as **bomber bots**, which run at an enemy and explode in a small radius, destroying themselves.
+- *B: Fortress.* Turret-focused: area damage and overwatch fire from fixed emplacements, with walls as cover. Trades mobility for zone control. _Draft details._
 
 **Personality:** Chatty, manic tinkerer and hoarder who talks to the machines more than to people.
 **Says they're here for:** Salvage, since the maze is full of strange mechanisms.
@@ -136,7 +145,7 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 **Goal leads:** Deeper (Goal room: *The Governor Engine*)
 **Goal ending:** The corruption stops and the maze runs perfectly. The Rustmancer becomes its new operator and never leaves. One of the contradictory truths about the maze.
 **Goal boss:** *The Governor*, the maze's self-repair system, which treats the party as a fault.
-**Conflicts with:** Feral, who wants the maze dead; Pyreman, who would burn the Armory the Rustmancer wants to salvage.
+**Conflicts with:** Feral, who wants the maze dead; Pyreman, who would strip the maze's mechanisms for coin, when the Rustmancer wants them kept running; Zealot, who would worship the maze rather than repair it.
 **Availability:** Recruited in maze
 
 ---
@@ -149,16 +158,16 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 
 **Combat role:** Melee damage
 **Secondary lean:** Vigor
-**Signature ability — *Frenzy*:** Each kill refunds AP and grants a stack of Frenzy (+damage, −defense). Hooks pull enemies to the Ravager. It chains through crowds but can overextend.
+**Signature ability — *Frenzy*:** Each kill grants a stack of Frenzy (+damage, −defense), and the first kill each turn refunds AP. The hook only pulls an enemy to the Ravager; it does not chain.
 **Subclasses:**
-- *A: Bloodhook.* Pulls and drags enemies into hazards and allies' reach.
-- *B: Berserker.* Frenzy never decays, but the Ravager can't stop attacking (no Wait).
+- *A: Bloodhook.* The hook can pull the Ravager to a target instead of pulling the target to her.
+- *B: Berserker.* Frenzy never decays, but the first AP of every turn must be spent moving toward the closest enemy.
 
-**Personality:** Loud and laughing, with simple appetites. More tender than they look.
-**Says they're here for:** Blood and glory.
-**Hidden Goal:** The maze took the Ravager's **pack**, kin who wandered in and never came back. Their scent is still on the walls.
+**Personality:** Speaks in an old tongue that most cannot decipher. In it for the thrill.
+**Says they're here for:** The thrill.
+**Hidden Goal:** She is in the maze searching for her **pack**, kin who wandered in and never came back. Their scent is still on the walls.
 **Goal leads:** Deeper (Goal room: *The Den*)
-**Goal ending:** The Ravager finds the pack, corrupted and feral. Two branches: they put their kin to rest, or join them in the dark.
+**Goal ending:** The Ravager finds the pack, corrupted and feral. Two branches: she puts her kin to rest, or joins them in the dark.
 **Goal boss:** *The Pack-Mother*, the Ravager's corrupted kin.
 **Conflicts with:** Justiciar, who sees the Ravager as an abomination to be judged.
 **Availability:** Recruited in maze
@@ -169,20 +178,22 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 **Concept:** Fangs of the Earth.
 **Fighting style:** Nature-based hunter relying on fangs, teeth, and adaptation to the land.
 
-**Combat role:** Melee damage, skirmisher
+**Combat role:** Adaptation
 **Secondary lean:** Balanced
-**Signature ability — *Adapt*:** Gains a passive buff based on the terrain they end their turn on: cover gives stealth, hazards give resistance, and open ground gives speed. Strikes and leaps away with no positional penalty, rewarding reading the map.
+**Signature ability — *Scouting*:** An out-of-combat-exclusive ability to pick up on points of interest in the maze (how far away, which direction, etc.). It detects everything worth finding (Goal rooms, loot, rest rooms, shops, events) but gives only direction and rough distance. The Feral has no combat passive; his subclasses carry his combat identity.
 **Subclasses:**
-- *A: Packcaller.* Summons beast companions.
-- *B: Apex.* Bonus damage and AP refund against targets that already acted this round.
+- *A: Wildheart.* One bonded beast companion, a bear or a wolf, decided randomly once per run when the subclass is picked.
+- *B: Skinchanger.* Can transform into various beasts: bear (tank), wolf (agile), or stag (spellcaster, can heal and cleanse debuffs in a limited capacity; the limit is set in the balance pass).
 
-**Personality:** Watchful and wordless, with a predator's patience. Trusts no wall.
-**Says they're here for:** Tracking prey.
+**Maze ability (out of combat) — *Reclaim*:** Purges corruption from the room he's in, returning it to normal. Its enemies weaken, and entering it no longer risks curses. One use, recharged at rest rooms.
+
+**Personality:** Calm and respectful to nature, but discerns that this maze is anything but natural.
+**Says they're here for:** The land is sick, and he's following the sickness to its source.
 **Hidden Goal:** The maze **swallowed the Feral's forest**, and its roots still drink the land outside. The Goal is to reach the *Root Heart* and sever it.
 **Goal leads:** Deeper (Goal room: *The Root Heart*)
 **Goal ending:** The maze withers and the forest returns. Anyone still inside dies with it, though the party escapes in the epilogue. Contradicts the Rustmancer's truth: here the maze was a parasite.
 **Goal boss:** *The Root Heart*, a living organ that grows walls mid-battle.
-**Conflicts with:** Rustmancer and Zealot, who both want the maze preserved.
+**Conflicts with:** Rustmancer and Zealot, who both want the maze preserved; Augur, who would spread the maze's sickness across the world; Obsidian, when the mare dominates: she would feed on the sickness instead of cutting it out.
 **Availability:** Unlocked from start
 
 ---
@@ -191,21 +202,21 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 **Concept:** Reads the entrails of dying stars.
 **Fighting style:** Gathers unparseable knowledge and power from the heavens.
 
-**Combat role:** Caster, controller, support
+**Combat role:** Chaos Binder
 **Secondary lean:** Dominion
-**Signature ability — *Omen*:** Reveals the next enemy intents beyond the locked one, two turns ahead, or rewrites one enemy's locked intent to a new target. Star-fall area attacks land on a delay.
+**Signature ability — *Omen*:** Spins a wheel at the beginning of every turn, and a random thing can happen: a mix of good and bad results across the battlefield (e.g. star-fall on a random tile, the party gaining AP, an enemy losing its turn). _The outcome list is TBD._
 **Subclasses:**
-- *A: Starseer.* Delayed area damage, plus fog and scouting reveals on the maze map.
+- *A: Starseer.* Defies fate: at the start of the turn the wheel lands on two mutually exclusive options, and the player chooses one. This replaces respinning, so the flow isn't disrupted.
 - *B: Fatebinder.* Manipulates initiative order and redirects intents.
 
-**Personality:** Serene, cryptic, and unsettlingly calm. Always seems to know a little too much.
-**Says they're here for:** A prophecy led them here.
+**Personality:** Detached and uncommunicative. She has already seen so many fates severed and rewoven that nothing feels real.
+**Says they're here for:** A prophecy led her here.
 **Hidden Goal:** The Augur has **foreseen humanity's descent into degeneracy** and judged it a blight. The maze is the cure: the Augur means to **expand it beyond its walls** and let it consume and cleanse the world.
 **Goal leads:** Deeper (Goal room: *The Observatory*, where the stars that govern the maze's bounds can be realigned)
 **Goal mechanic (approved):** This route inverts the corruption threat. Clues and events ask the party to *feed* the maze, by letting corruption spread, walking corrupted rooms, and accepting curses, to empower the ritual. As a result the Hunter arrives sooner and enemies grow stronger.
-**Goal ending:** The walls of the maze unfold across the land. The epilogue shows the world outside swallowed room by room, with the Augur watching from the Observatory, serene and certain it was mercy. Possibly the bleakest ending in the game.
-**Goal boss:** *The Last Light*, the stars themselves resisting realignment as a celestial guardian. A variant could pit the party against the Augur's own foreseen visions of the humanity they want to erase.
-**Conflicts with:** Feral, who wants the maze dead; Justiciar, who wants it contained; and Zealot, if the maze is their god, since the Augur would use it as a tool, not worship it (thematic only).
+**Goal ending:** The walls of the maze unfold across the land. The epilogue shows the world outside swallowed room by room, with the Augur watching from the Observatory. She treats it as a service but expects no appreciation. Possibly the bleakest ending in the game.
+**Goal boss:** *The Last Light*, the stars themselves resisting realignment as a celestial guardian.
+**Conflicts with:** Feral, who wants the maze dead; Justiciar, who wants it contained; Zealot, if the maze is the Zealot's god, since the Augur would use it as a tool, not worship it; Obsidian, who would kill or devour the corruption the Augur needs; Penitent, who would reverse the maze (thematic only).
 **Availability:** Recruited in maze
 
 ---
@@ -213,45 +224,51 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 # Umbra (beats Machina)
 
 ## #7 — The Obsidian · Umbra × Brutality
-**Concept:** Alive at dusk.
-**Fighting style:** Solemn knight fighting with high-class medieval weapons.
+**Concept:** Pale Rider.
+**Fighting style:** Inflicts curses on enemies through imbued weapons.
+**Who they are:** Two entities: Obsidian the Black Mare and her rider, a female knight. The knight was exiled from her kingdom after her gender was ousted, and Obsidian came to her. The pair's personalities fused, and they now speak as one. Obsidian represents famine, like the black horse of the Apocalypse. In-game the pair is treated as one character and referred to as "she."
 
-**Combat role:** Frontline, melee
+**Combat role:** Frontline, curser
 **Secondary lean:** Vigor
-**Signature ability — *Dusk Vow*:** Gets a stronger counter. Each round the Obsidian can mark one ally; attacks on that ally provoke the Obsidian's counter instead. This works around the once-per-round counter limit.
+**Signature ability — *Famine's Mark*:** Each hit curses the enemy with Hunger, which stacks and drains the enemy's AP or damage.
 **Subclasses:**
-- *A: Vowkeeper.* Protects allies: intercepts attacks and shares damage.
-- *B: Gloom Blade.* Fights stronger in fog and darkness; heavy single-target damage.
+The subclasses are the choice of which personality dominates.
+- *A: Vowkeeper.* The knight dominates: chivalrous. Protects allies and curses whoever attacks them.
+- *B: Gloom Blade.* The mare dominates: vengeful and starving. ***Devour:*** she consumes all of an enemy's Hunger stacks for burst damage that scales with the stacks, and gains a short **Fed** damage bonus. The consumed stacks then **spread**: they are split among enemies adjacent to the target, rounded down. Devour is an ability with a cooldown (draft), so chains have to be timed.
 
-**Personality:** Solemn, honor-bound, and weary. Speaks formally, as if to a court long gone.
-**Says they're here for:** A sworn quest to recover their fallen order's relic.
-**Hidden Goal:** The Obsidian **betrayed their order** and led them into the maze to die. The Goal is to reach the *Ossuary* where the order fell and face judgment.
-**Goal leads:** Deeper (Goal room: *The Ossuary*)
-**Goal ending:** The dead knights rise to judge them. The Obsidian either earns forgiveness and is released, or takes up eternal watch over the bones.
-**Goal boss:** *The Fallen Order*, a multi-unit battle against their former brothers and sisters.
-**Conflicts with:** Justiciar, who is hunting exactly this oathbreaker.
+**Personality:** The knight and the mare speak as one. The knight's side is chivalrous; the mare's is vengeful. The mare's vengeance shows in her voice and barks, not her mechanics.
+**Says they're here for:** An exile with nowhere else to go; the maze doesn't ask where she came from.
+**Hidden Goal:** Changes with the subclass. **Vowkeeper (knight):** slay the heart of the corruption. **Gloom Blade (mare):** feast on it.
+**Goal leads:** Deeper (Goal room: *The Heart of the Corruption*)
+**Goal ending:** Knight: the heart is slain and the corruption recedes; the knight rides out, fused with the mare forever. Mare: Famine devours the corruption and grows stronger, and the pair leaves the maze as something worse than what entered.
+**Goal boss:** *The Blighted Heart*, the source of the corruption, the same fight on both routes.
+**Conflicts with:** Augur, who wants the corruption to spread, not die or be eaten; Feral (Gloom Blade only), who would cut out the heart she means to eat (thematic only).
 **Availability:** Recruited in maze
 
 ---
 
 ## #8 — The Stalker · Umbra × Agility
 **Concept:** Crimson blades of grass.
-**Fighting style:** Silent assassin who prefers stealth and precise takedowns.
+**Fighting style:** Silent assassin who prefers stealth and precise takedowns, fighting with bows and daggers.
 
-**Combat role:** Skirmisher, melee damage
+**Combat role:** Assassin
 **Secondary lean:** Balanced
-**Signature ability — *Vanish*:** Becomes hidden in battle fog or cover. Enemies can't target or lock intents onto a hidden Stalker. The first attack from hidden is a guaranteed crit and doesn't provoke a counter.
+**Signature ability — *Blur*:** Becomes invisible if far enough from an enemy (the distance is set in the balance pass). Breaking Blur to attack can Red Crit: it adds crit chance, but not as much as the Pyreman's.
 **Subclasses:**
-- *A: Shade.* Re-stealths after kills; can pass through enemies.
-- *B: Butcher.* Applies bleed and stress, and finishes off wounded targets.
+- *A: Farshot.* Leans into the bow: significantly further attack range. (The signature covers the stealth.) **Signal arrow:** a shot that lights a radius around where it lands (draft: smaller radius than the Pyreman's Flare, longer range).
+- *B: Throatcutter.* Leans into the daggers: teleports from enemy to enemy.
+
+**Maze abilities (out of combat):**
+- ***Light Fingers:*** a big bonus to lockpick and trap checks, and she can open locked passages without a key.
+- ***Pickpocket:*** extra loot from events, and one extra option in post-battle reward choices (pick 1 of 4 instead of 1 of 3).
 
 **Personality:** Playful, charming, and cruel underneath. Unreliable, and lies for fun.
 **Says they're here for:** A thief after treasure.
-**Hidden Goal:** **Kill the Hunter.** Years ago the Hunter was the only one who ever caught the Stalker, and it left a mark that has been slowly spreading through them. The Goal is to find the Hunter's *Lair*, its origin room, to learn how it can be truly killed, then kill it for good.
+**Hidden Goal:** **Kill the Hunter.** Years ago the Hunter was the only one who ever caught the Stalker, and it left a mark that has been slowly spreading through her. The Goal is to find the Hunter's *Lair*, its origin room, to learn how it can be truly killed, then kill it for good.
 **Goal leads:** Other: visit the Lair, then defeat the Hunter. This is the only Goal tied to the "Hunter is killable" rule.
 **Goal ending:** The Hunter falls and the mark fades. In the epilogue the Hunter's **real name** is revealed, the only place in the game where it is.
 **Goal boss:** *The Hunter, unmasked.* A stronger form only fought on this route.
-**Conflicts with:** Penitent, whose forgotten past may be bound up with the Hunter's.
+**Conflicts with:** None.
 **Availability:** Recruited in maze
 
 ---
@@ -260,19 +277,19 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 **Concept:** Unlife architect.
 **Fighting style:** Raises the dead to do their bidding.
 
-**Combat role:** Summoner, caster, stress manipulator
+**Combat role:** Summoner, caster
 **Secondary lean:** Dominion
-**Signature ability — *Raise*:** Fallen enemies, and fallen allies on Classic, can be raised as thralls for the rest of the battle. Thralls keep their force but lose their abilities. Raising a former ally is very stressful for the party.
+**Signature ability — *Bloodletting*:** Summoning requires health. The Marrow drains the life from an enemy, or from an ally as a desperate option when it is low, to pay for its summons. Draining an ally also pulls out that ally's debuffs.
 **Subclasses:**
-- *A: Bonewright.* Builds bone walls and constructs from corpses.
-- *B: Dread.* Inflicts stress on enemies, and terror makes them flee or waste turns.
+- *A: Dreadlord.* Summons a variety of zombies or skeletons: mindless minions. No corpse source is needed, because the maze is littered with them. **Proximity buffs:** its own summons within a short radius of the Marrow (draft: 2 tiles) gain damage and defense, and heal the Marrow a little when they hit (limited healing; amount set in the balance pass). The Dreadlord is a **close-range summoner** that fights in the middle of its horde.
+- *B: Wraithcaller.* Summons wraiths, which cast **area spells**, making the Wraithcaller the party's main area caster. Draft spells: ***Wail*** (damage in a cone) and ***Grave-chill*** (damage in a radius that also slows).
 
-**Personality:** Clinical, curious, and morbidly polite. Treats death as an engineering problem.
-**Says they're here for:** Study, since the maze's dead don't stay dead.
-**Hidden Goal:** The Marrow **died long ago** and is held together only by will and stolen craft, and that is failing. The *Wellspring of Unlife* in the depths could make their unlife permanent.
+**Personality:** Talks with the dead more than the living. Gentle and melancholic.
+**Says they're here for:** The dead here are restless, and someone should listen to them.
+**Hidden Goal:** The Marrow **died long ago** and is held together only by will and stolen craft, and that is failing. The *Wellspring of Unlife* in the depths could make its unlife permanent.
 **Goal leads:** Deeper (Goal room: *The Wellspring*)
-**Goal ending:** The Marrow drinks and becomes undying. They stay to build a city of the dead inside the maze, which becomes a new power in the dark.
-**Goal boss:** *The Wellspring's Keeper*, a necromancer who drank before them and never stopped.
+**Goal ending:** The Marrow drinks and becomes undying. It stays to build a city of the dead inside the maze, which becomes a new power in the dark.
+**Goal boss:** *The Wellspring's Keeper*, a necromancer who drank before it and never stopped.
 **Conflicts with:** Justiciar and Zealot, who see unlife as an abomination.
 **Availability:** Unlocked from start
 
@@ -284,64 +301,72 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 **Concept:** Blindness of sanctity.
 **Fighting style:** Smite the weak, enforce the law.
 
-**Combat role:** Frontline, controller
+**Combat role:** Frontline, support
 **Secondary lean:** Vigor
-**Signature ability — *Sentence*:** Passes a sentence on one enemy. Until it dies, the Justiciar's attacks against it can't miss, and that enemy's intent is forced onto the Justiciar. A taunt, framed as judgment.
+**Signature ability — *Unflinching*:** Turns himself impervious to enemy spells at the cost of speed: his max movement distance is reduced. All of his features follow the Un-x-ing naming format.
 **Subclasses:**
-- *A: Inquisitor.* Bonus against corrupted enemies and the Hunter; burns away curses.
-- *B: Executioner.* Massive damage against sentenced targets below half HP.
+- *A: Unyielding.* More supportive: summons hallowed ground, which grants protection to allies. Hallowed ground also clears one debuff per turn from each ally standing on it.
+- *B: Unbending.* Becomes an avatar, granting himself significantly boosted stats.
 
-**Personality:** Rigid and righteous. Literally blindfolded, and judges by voice and deed.
-**Says they're here for:** Pursuing a fugitive.
-**Hidden Goal:** There is no fugitive. The Justiciar intends to **put the maze itself on trial** at the *Tribunal* in its depths, for every soul it has taken.
+**Maze ability (out of combat) — *Unwavering*:** Consecrates the room he's in, and corruption can't spread into it for a few moves (draft: 3). His Goal in miniature: the maze held under law. One use, recharged at rest rooms.
+
+**Personality:** Rigid and righteous. Literally blindfolded, and judges by voice and deed. He does not believe in deception: he has no reason to lie and simply states his intention outright.
+**Says they're here for:** His Goal, stated outright. He is the special case with no cover story.
+**Goal (not hidden):** The Justiciar intends to **put the maze itself on trial** at the *Tribunal* in its depths, for every soul it has taken.
 **Goal leads:** Deeper (Goal room: *The Tribunal*)
-**Goal ending:** The Justiciar binds the maze under law. Corruption is contained, but someone must stand as its warden forever, and the Justiciar does. This echoes the Hunter's origin.
+**Goal ending:** The Justiciar binds the maze under law. Corruption is contained, the maze is sealed, and the Justiciar walks out.
 **Goal boss:** *The Accused*, the maze's champion, which speaks in the voices of the dead.
-**Conflicts with:** Obsidian, Stalker, Ravager, and Marrow (thematic only).
+**Conflicts with:** Stalker, a liar, and he has no tolerance for deception (one-sided: she doesn't care about him); Ravager; Marrow; Penitent, who serves the same gods through a sect the Justiciar would condemn; Augur, who would set the maze loose instead of letting it face judgment; Zealot, who kneels to the thing he came to judge (thematic only).
 **Availability:** Recruited in maze
 
 ---
 
 ## #11 — The Penitent · Devotion × Agility
 **Concept:** Ascetic of unrealized sins.
-**Fighting style:** Salvation through pain; stronger the more hurt they are.
+**Fighting style:** Salvation through pain; stronger the more hurt he is.
 
-**Combat role:** Melee damage, stress manipulator
+**Combat role:** Melee damage, self-harm sustain (_draft_)
 **Secondary lean:** Dominion
-**Signature ability — *Mortification*:** Can spend HP instead of AP. Damage and speed scale with missing HP and with their own stress. The only character for whom stress helps; it still risks a breakdown.
+**Signature ability — *Mortification*:** Can spend HP instead of AP. Damage and speed scale with missing HP. Can be good synergy with the Marrow's Bloodletting.
 **Subclasses:**
-- *A: Flagellant.* Self-damage spreads to adjacent enemies, and they lifesteal on kills.
-- *B: Martyr.* Takes allies' damage and stress onto themself.
+- *A: Flagellant.* Self-damage spreads to adjacent enemies, and he lifesteals on kills.
+- *B: Martyr.* Can force an enemy's health to be as low as his, as a percentage of max HP.
 
-**Personality:** Quiet, kind, and self-punishing. Apologizes to the enemies they kill.
+**Maze ability (out of combat) — *Atone*:** He takes one ally's run curse onto himself. One use, recharged at rest rooms.
+
+**Personality:** Quiet, kind, and self-punishing. Apologizes to the enemies he kills.
+**Backstory:** The Penitent was a religious child, of the same gods as the Justiciar. As part of a disparate sect, he was routinely whipped as a boy. His suffering was so great that it manifested the maze, or so he thinks.
 **Says they're here for:** Pilgrimage, to atone.
-**Hidden Goal:** They **don't remember their sin**, only that it's here. The *Reliquary of Memory* holds the truth.
+**Hidden Goal:** He must continue to suffer in an attempt to reverse the maze. The *Reliquary* in the depths is where his suffering first took shape, and enduring enough there could undo it.
 **Goal leads:** Deeper (Goal room: *The Reliquary*)
-**Goal ending:** They remember. Possible reveals: the Penitent was the first delver, or the one whose wish made the maze, or the one who made the Hunter what it is (without revealing the Hunter's name).
-**Goal boss:** *The Sin*, their forgotten self.
-**Conflicts with:** Augur, who has condemned the humanity the Penitent seeks to redeem.
+**Goal ending:** His mind finally finds peace, and he cannot know if it's real or not.
+**Goal boss:** *The Sin*, his younger, whipped self given form by the maze.
+**Conflicts with:** Ironclad: both want the pain gone, but the Ironclad would cut it out with a machine. The Penitent sees that as the easy way; pain must be endured until it can be undone. Augur, who wants the maze to grow while he wants it reversed; Justiciar, who serves the same gods but would condemn the Penitent's sect; Zealot, who worships what he believes is his own sin given form (thematic only).
 **Availability:** Recruited in maze
 
 ---
 
 ## #12 — The Zealot · Devotion × Arcana
 **Concept:** Pray for submission. Pray for punishment.
-**Fighting style:** Passes judgment from afar to enforce their gods' teachings.
+**Fighting style:** Passes judgment from afar to enforce her gods' teachings (the same gods as the Justiciar and the Penitent).
 
-**Combat role:** Ranged caster, limited healer
+**Combat role:** Ranged caster
 **Secondary lean:** Dominion
-**Signature ability — *Litany*:** Each prayer either blesses or punishes. A blessing heals a small amount and removes stress from an ally; it has a long cooldown, so healing stays rare. A punishment damages an enemy and lowers its hit %. Using the same kind twice in a row strengthens it, which pushes the player to commit to one.
+**Brands:** The Zealot's skills are various types of brands that can be cast on a unit and last several turns.
+**Signature ability — *Empower Brand*:** Activate to enhance the next brand cast; the enhancement depends on the brand. Certain brands (_list TBD_), from either subclass, become **area brands** when empowered. The brand lands on the target and on every enemy in a small radius around it. Supportive brands spread to allies instead.
 **Subclasses:**
-- *A: Confessor.* Better stress cleansing and slightly stronger blessings. Still no revives.
-- *B: Scourge.* Ranged holy damage; punishments spread to nearby enemies.
+- *A: Chant.* Focuses on supportive brands, e.g. Ward (damage reduction), Mend (limited healing over time), Solace (cleanses curses and debuffs).
+- *B: Purge.* Focuses on offensive brands, e.g. Sear (damage over time), Shackle (less movement), Judgment (more damage taken).
+
+**Maze ability (out of combat) — *Vigil*:** She prays to the voice in the maze, and it quiets: the corruption clock doesn't tick for a few moves (draft: 2). She sees it as worship, not resistance. One use, recharged at rest rooms.
 
 **Personality:** Fervent, commanding, and genuinely compassionate to believers. Merciless to everyone else.
 **Says they're here for:** A missionary bringing light to the darkness.
-**Hidden Goal:** The Zealot's god speaks to them **from inside the maze**. They must reach the *Sanctum* and commune.
+**Hidden Goal:** A voice **from inside the maze** speaks to the Zealot, claiming to be one of her gods. She must reach the *Sanctum* and commune.
 **Goal leads:** Deeper (Goal room: *The Sanctum*)
 **Goal ending:** The god is the maze, or something wearing it. The Zealot becomes its prophet and leaves to spread its word. A third contradictory truth: the maze as divinity.
-**Goal boss:** *The Voice*, a test of faith in which the Zealot's own allies are briefly turned against them.
-**Conflicts with:** Feral, Rustmancer, Marrow.
+**Goal boss:** *The Voice*, a test of faith in which the Zealot's own allies are briefly turned against her.
+**Conflicts with:** Rustmancer and Augur, who would use the maze as a tool rather than worship it; Justiciar, who would put her god on trial; Penitent, who claims his suffering made her god, which is blasphemy.
 **Availability:** Recruited in maze
 
 ---
