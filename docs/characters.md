@@ -238,10 +238,47 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 **Weapon types:** Focus (Orb) (starting weapon), Staff
 **Starting armor:** Light
 **Stats (_draft_):** Brutality 4 (15%) · Agility 6 (35%) · Dominion 9 (60%) · Vigor 4 (25%) · Arcana 12 (65%). Base HP 14 (22 max HP at level 1). Move 4.
-**Signature ability — *Omen*:** Spins a wheel at the beginning of every turn, and a random thing can happen: a mix of good and bad results across the battlefield (e.g. star-fall on a random tile, the party gaining AP, an enemy losing its turn). _The outcome list is TBD._
+**Signature ability — *Omen*:** A wild-magic wheel of fate.
+- **Each run** her wheel draws **12 segments** from the Omen pool of 24 (8 good, 8 mixed, 8 bad): 4 good, 4 mixed, and 4 bad.
+- The player sees this run's wheel **when she joins the party**, and it stays on her sheet for the rest of the run.
+- At the start of **her turn**, every round, the wheel spins and the result happens before she acts. It spins even while she's Stunned or Downed, and it stops if she dies (Classic).
+- Omen effects are spells (GDD §5), so they never miss.
+- Random picks only choose units the party can see.
+- Nothing on the wheel reaches outside the current battle.
+
+**Omen pool (_draft_):**
+
+| Segment | Kind | Effect |
+|---|---|---|
+| **Conjunction** | Good | Every ally gains +1 AP on their next turn |
+| **Second Dawn** | Good | She takes another full turn right after this one (no new spin) |
+| **Moth Hex** | Good | A random visible enemy turns into a moth for 1 round: no attacks or spells, Move 1, and it keeps its HP. Bosses and the Hunter are Weakened instead |
+| **Starborn Twin** | Good | A copy of a random ally appears next to them, with 1 HP and the ally's stats and weapon. It acts in her summon slot and fades after 2 rounds |
+| **Starlight Aegis** | Good | Every ally gains Warded (absorbs 8 + Arcana ÷ 4) |
+| **Comet Ride** | Good | She teleports to any tile she can see (the player picks) |
+| **Wish** | Good | The player picks any other segment on this run's wheel, and it happens instead |
+| **Lucky Star** | Good | The next attack against each ally before her next turn misses automatically (spells still land) |
+| **Star-fall** | Mixed | A random visible tile is marked. At the start of her next turn it hits every unit within 1 tile, allies included, for 5 + Dominion against occult defense |
+| **Scatter** | Mixed | Every visible unit, on both sides, teleports to a random empty tile within 3 tiles (never into a wall or a pit) |
+| **Mirror** | Mixed | Two random visible units, from any side, swap places |
+| **Amber** | Mixed | A random visible unit is frozen in time for 1 round: it skips its turn and can't be targeted or damaged. Bosses and the Hunter get the −5 Agility version |
+| **Giant's Hour** | Mixed | A random visible unit grows huge for 2 rounds: +3 power, +3 defense, −1 Move |
+| **Soul Swap** | Mixed | Two random visible units on the same side swap HP percentages. The side is random, and bosses and the Hunter are excluded |
+| **Gravity Flip** | Mixed | Every visible unit is pushed 2 tiles straight away from her, into hazards too |
+| **Wild Surge** | Mixed | Spin twice more and apply both results. Wild Surge can't trigger itself again |
+| **Ill Omen** | Bad | She loses 1 AP this turn |
+| **Moth Self** | Bad | She becomes a moth until her next turn: no attacks or spells, Move 1 |
+| **Hex** | Bad | A random visible ally gets a random generic debuff |
+| **Starspawn** | Bad | A weak enemy (one band lower) appears on a random visible edge tile and joins the enemy timeline. It gives no loot |
+| **Blackout** | Bad | Every light radius goes out, and every ally's sight drops to 1, until her next turn |
+| **Starburn** | Bad | She's Burning for 2 rounds (3 a turn) |
+| **Shattered Orb** | Bad | She can't attack this turn |
+| **Void Pull** | Bad | She's pulled 2 tiles toward the nearest visible enemy |
+
 **Subclasses:**
-- *A: Starseer.* Defies fate: at the start of the turn the wheel lands on two mutually exclusive options, and the player chooses one. This replaces respinning, so the flow isn't disrupted.
-- *B: Fatebinder.* Manipulates initiative order and redirects intents.
+- *A: Starseer.* Defies fate: at the start of the turn the wheel lands on two different segments, and the player chooses one. This replaces respinning, so the flow isn't disrupted.
+- *B: Fatebinder.* Manipulates initiative order and redirects intents. It doesn't change the wheel.
+- **Wheel growth:** talents at levels 10, 15, and 20 reshape the wheel, by removing bad segments or adding segments from the pool that weren't drawn this run. They're drafted with the talent pass.
 
 **Personality:** Detached and uncommunicative. She has already seen so many fates severed and rewoven that nothing feels real.
 **Says they're here for:** A prophecy led her here.
