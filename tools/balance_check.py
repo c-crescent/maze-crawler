@@ -20,17 +20,40 @@ HIT_PER_POINT = 3      # §5 hit % per point of stat difference
 HIT_MIN, HIT_MAX = 5, 100
 CRIT_AGI_DIV = 2       # §5 crit % = weapon crit + Agility / 2
 TRIANGLE_HIT, TRIANGLE_DMG = 15, 1.2
-HP_PER_VIGOR = 2       # §4 max HP = base HP + 2 x Vigor
+HP_PER_VIGOR = 2       # §4 max HP = base HP + 2 x Vigor (Vigor gives HP only)
 SKILL_BASE, SKILL_PER_POINT = 40, 3     # §6
 SKILL_TIERS = {"Easy": 0, "Medium": 15, "Hard": 30, "Deadly": 45}
 ARMOR_HIT_PENALTY = {"Light": 0, "Medium": 5, "Heavy": 10}   # §8
 ARMOR_REQ = {"Light": 0, "Medium": 10, "Heavy": 17}          # Vigor + Brutality
+ARMOR_STEP = {"Light": 0, "Medium": 2, "Heavy": 4}   # §8: physical defense = 2 + 2 x band + step; no occult
+FORM_HIDE = {"Bear": "Heavy", "Wolf": "Medium", "Stag": "Light"}   # §8 natural hides (forms ignore gear)
 STAT_TOTAL_L1 = 35     # §4 level-1 stat total
 GROWTH_TOTAL = 200     # §4 growth % total
 BAND_PARTY_LEVEL = {1: 2, 2: 5, 3: 10, 4: 15}   # expected party level per band
 WEAPON_POWER = {1: 5, 2: 6, 3: 8, 4: 10}        # player and enemy weapons by band
 BRUTE_WEAPON_POWER = {1: 4, 2: 4, 3: 4, 4: 6}   # Brutes hit lighter (§9)
 ABILITY_POWER = 5      # assumed occult power for caster basic attacks
+# Ironclad kit (characters.md #1)
+HEAVY_BLOW_BONUS = 4      # Heavy Blows: 3 AP, weapon power + Brutality + 4
+MOMENTUM_MAX = 2          # Juggernaut Momentum: +1 attack power per 3 Pressure, +2 at most
+PRESSURE_CAP = 6
+PISTON_PER_PRESSURE = 2   # Piston Strike: spell power + Brutality + 2 x Pressure
+# Feral Skinchanger forms (characters.md #5): stat changes, attack stat. Forms ignore all gear.
+FORMS = {
+    "Bear": dict(mods=dict(Bru=2, Vig=4, Agi=-2), stat="Bru"),
+    "Wolf": dict(mods=dict(Agi=2), stat="Agi"),
+    "Stag": dict(mods=dict(Arc=4), stat="Bru"),
+}
+# Marrow Dreadlord (characters.md #9)
+PROXIMITY_DMG = PROXIMITY_DEF = 2
+# Stalker Blur (characters.md #8)
+AMBUSH_CRIT = 60
+
+
+def spell_power(level):
+    """§5 spell power: 5 + level / 3 (matches weapon power per band). Forms and
+    minions have no gear, so their attacks use it too."""
+    return 5 + level // 3
 
 STATS = ["Bru", "Agi", "Dom", "Vig", "Arc"]
 
@@ -82,6 +105,7 @@ def character(name, level):
     st = {s: b + math.floor(g * (level - 1) / 100)       # Fixed growth mode
           for s, b, g in zip(STATS, c["stats"], c["growth"])}
     st.update(HP=c["base_hp"] + HP_PER_VIGOR * st["Vig"], Armor=c["armor"],
+              armor_band=1 + level // 4,   # TECH.md M1 stand-in: Light = 4 + 2 x (level / 4)
               occult=c["weapon"] in OCCULT_TYPES,
               power_stat="Agi" if c["weapon"] in AGILITY_TYPES else "Bru", name=name)
     return st
@@ -92,8 +116,9 @@ def enemy(kind, band):
     st = {s: 4 + (band - 1) for s in STATS}
     st[pillar] = 10 + 3 * (band - 1)
     st[lean] = 7 + 2 * (band - 1)
-    st.update(HP=12 + 2 * (band - 1) + HP_PER_VIGOR * st["Vig"], Armor=armor,
-              occult=occult, name=kind)
+    base_hp = 8 if kind == "Brute" else 12   # §9: Heavy armor raises Brutes' defense
+    st.update(HP=base_hp + 2 * (band - 1) + HP_PER_VIGOR * st["Vig"], Armor=armor,
+              armor_band=band, occult=occult, name=kind)
     return st
 
 
@@ -103,19 +128,59 @@ def weapon_power(unit, band):
     return WEAPON_POWER[band]
 
 
+def attack_power(unit, band):
+    """Basic attack power: the Ironclad's Heavy Blows add HEAVY_BLOW_BONUS."""
+    return weapon_power(unit, band) + (HEAVY_BLOW_BONUS if unit["name"] == "Ironclad" else 0)
+
+
+def armor_defense(weight, band):
+    """§8: Light 2 + 2 x band, Medium +2, Heavy +4."""
+    return 2 + 2 * band + ARMOR_STEP[weight]
+
+
+def phys_def(u):
+    """Armor physical defense only. Forms use their hide; summons get none."""
+    weight = u.get("hide") if u.get("gearless") else u["Armor"]
+    return armor_defense(weight, u["armor_band"]) if weight else 0
+
+
+def occ_def(u):
+    """Arcana only: armor never adds occult defense."""
+    return u["Arc"]
+
+
 def attack(att, dfn, power, triangle=0):
     """Return (damage, hit %, crit %). triangle: +1 advantage, -1 disadvantage, 0 neutral."""
     if att["occult"]:
-        dmg = max(1, power + att["Dom"] - dfn["Arc"])
+        dmg = max(1, power + att["Dom"] - occ_def(dfn))
         hit = HIT_BASE + HIT_PER_POINT * (att["Arc"] - dfn["Agi"])
     else:
-        dmg = max(1, power + att[att.get("power_stat", "Bru")] - dfn["Vig"])
+        dmg = max(1, power + att[att.get("power_stat", "Bru")] - phys_def(dfn))
         hit = HIT_BASE + HIT_PER_POINT * (att["Agi"] - dfn["Agi"])
     if triangle:
         dmg = dmg * (TRIANGLE_DMG if triangle > 0 else 2 - TRIANGLE_DMG)
         hit += TRIANGLE_HIT * triangle
     hit = clamp(hit + ARMOR_HIT_PENALTY[dfn["Armor"]], HIT_MIN, HIT_MAX)
     return math.floor(dmg), hit, att["Agi"] // CRIT_AGI_DIV
+
+
+def form(level, name):
+    st = character("Feral", level)
+    for s_, v in FORMS[name]["mods"].items():
+        st[s_] += v
+    st.update(HP=st["HP"] + HP_PER_VIGOR * FORMS[name]["mods"].get("Vig", 0), Armor="Light",
+              occult=False, power_stat=FORMS[name]["stat"], name=name, gearless=True,
+              hide=FORM_HIDE[name])
+    return st
+
+
+def minion(kind, L):
+    if kind == "Zombie":
+        st = dict(HP=10 + L, Bru=4 + L // 2, Vig=3 + L // 2, Agi=2 + L // 4, Arc=2 + L // 4, power_stat="Bru")
+    else:
+        st = dict(HP=6 + L, Bru=3, Vig=2 + L // 4, Agi=5 + L // 2, Arc=2 + L // 4, power_stat="Agi")
+    st.update(Dom=0, Armor="Light", occult=False, name=kind, gearless=True)
+    return st
 
 
 def hits_to_kill(dmg, hp):
@@ -136,10 +201,11 @@ def check(ok, msg):
 
 
 def run_checks():
-    # GDD §5 worked example: Ironclad (Bru 12, Agi 5, fists 5) vs Primal beast (Vig 4, Agi 7).
-    irc = dict(Bru=12, Agi=5, Vig=9, Arc=5, Dom=4, Armor="Heavy", occult=False)
-    beast = dict(Vig=4, Agi=7, Arc=4, Armor="Light")
-    d, h, c = attack(irc, beast, 5, triangle=+1)
+    # GDD §5 worked example: Obsidian (Bru 12, Agi 5, sword 5) vs Machina construct
+    # (band 1 Light armor = 4, Agi 7), Umbra over Machina.
+    obs = dict(Bru=12, Agi=5, Vig=9, Arc=4, Dom=9, Armor="Heavy", occult=False)
+    construct = dict(Vig=4, Agi=7, Arc=4, Armor="Light", armor_band=1)
+    d, h, c = attack(obs, construct, 5, triangle=+1)
     check((d, h, c) == (15, 84, 2), f"GDD §5 example: got dmg {d}, hit {h}, crit {c}; want 15, 84, 2")
     check(math.floor(13 * 1.2 * 2) == 31, "GDD §5 example crit damage should be 31")
     # GDD §6 worked example: rusted gate, Brutality, Medium.
@@ -161,12 +227,13 @@ def run_checks():
     for b, lvl in BAND_PARTY_LEVEL.items():
         party = [character(n, lvl) for n in CHARACTERS]
         marrow, ironclad = character("Marrow", lvl), character("Ironclad", lvl)
+        iron_hits = {}
         for kind in ENEMY_ARCHETYPES:
             e = enemy(kind, b)
             for u in party:   # a same-band regular dies in 2-3 player hits (4 allowed off-matchup)
                 if u["occult"] and e["occult"]:
                     continue  # caster mirror is deliberate: high Arcana resists occult (§9)
-                k = hits_to_kill(attack(u, e, weapon_power(u, b))[0], e["HP"])
+                k = hits_to_kill(attack(u, e, attack_power(u, b))[0], e["HP"])
                 check(2 <= k <= 4, f"band {b}: {u['name']} kills {kind} in {k} hits, want 2-4")
             if not e["occult"]:   # a regular kills the back line in ~3 hits (2 at minimum)
                 k = hits_to_kill(attack(e, marrow, weapon_power(e, b))[0], marrow["HP"])
@@ -174,6 +241,61 @@ def run_checks():
                 check(k >= want, f"band {b}: {kind} kills Marrow in {k} hits, want >= {want}")
             k = hits_to_kill(attack(e, ironclad, weapon_power(e, b))[0], ironclad["HP"])
             check(k >= 4, f"band {b}: {kind} kills Ironclad in {k} hits, want >= 4")
+            iron_hits[kind] = k
+        # §8: armor gives no occult defense, so Casters are the Ironclad's counter;
+        # physical regulars still get through him in 10 hits or fewer.
+        phys = [iron_hits[k] for k in ("Brute", "Skirmisher")]
+        check(iron_hits["Caster"] < min(phys), f"band {b}: Casters should kill the Ironclad fastest {iron_hits}")
+        check(max(phys) <= 10, f"band {b}: physical regulars need > 10 hits on the Ironclad {iron_hits}")
+
+        # §5: spell power at the expected level equals weapon power for the band.
+        wp, sp = WEAPON_POWER[b], spell_power(lvl)
+        check(sp == wp, f"band {b}: spell power {sp} at level {lvl} != weapon power {wp}")
+        # Ironclad kit: Heavy Blows kill every regular in exactly 2 hits, with or without
+        # Momentum; Vent (spell power + Brutality) is below a Heavy Blow; a full-Pressure
+        # Piston Strike never one-shots a same-band Brute.
+        for kind in ENEMY_ARCHETYPES:
+            e = enemy(kind, b)
+            for mom in (0, MOMENTUM_MAX):
+                blow = attack(ironclad, e, attack_power(ironclad, b) + mom)[0]
+                k = hits_to_kill(blow, e["HP"])
+                check(k == 2, f"band {b}: Heavy Blow (+{mom} Momentum) kills {kind} in {k} hits, want 2")
+            vent = max(1, sp + ironclad["Bru"] - phys_def(e))
+            blow = attack(ironclad, e, attack_power(ironclad, b))[0]
+            check(vent < blow, f"band {b}: Vent ({vent}) should be below a Heavy Blow ({blow}) on {kind}")
+        brute = enemy("Brute", b)
+        piston = max(1, sp + ironclad["Bru"] + PISTON_PER_PRESSURE * PRESSURE_CAP - phys_def(brute))
+        check(piston < brute["HP"], f"band {b}: full-Pressure Piston ({piston}) one-shots a Brute ({brute['HP']} HP)")
+
+        # Feral forms: bear and wolf kill a same-band regular in 2-4 hits;
+        # the bear takes 4+ hits from physical regulars (Casters are its weakness).
+        for fname in ("Bear", "Wolf"):
+            f = form(lvl, fname)
+            for kind in ENEMY_ARCHETYPES:
+                e = enemy(kind, b)
+                k = hits_to_kill(attack(f, e, spell_power(lvl))[0], e["HP"])
+                check(2 <= k <= 4, f"band {b}: {fname} kills {kind} in {k} hits, want 2-4")
+                if fname == "Bear" and not e["occult"]:
+                    k = hits_to_kill(attack(e, f, weapon_power(e, b))[0], f["HP"])
+                    check(k >= 4, f"band {b}: {kind} kills the bear in {k} hits, want >= 4")
+
+        # Marrow: a drain deals less than the basic attack's expected damage (physical regulars);
+        # no buffed minion one-shots a same-band regular.
+        for kind in ("Brute", "Skirmisher"):
+            e = enemy(kind, b)
+            d, h, _ = attack(marrow, e, wp)
+            drain = max(1, (sp + marrow["Dom"] - occ_def(e)) // 2)
+            check(drain < d * h / 100, f"band {b}: drain ({drain}) >= Marrow's expected attack on {kind} ({d * h / 100:.1f})")
+        # Stalker: ambush crit stays under 100% without crit gear (weapon crit 0).
+        stalker = character("Stalker", lvl)
+        amb = stalker["Agi"] // CRIT_AGI_DIV + AMBUSH_CRIT
+        check(amb < 100, f"band {b}: Stalker ambush crit {amb}% reaches Red Crit without gear")
+        for mk in ("Zombie", "Skeleton"):
+            m = minion(mk, lvl)
+            for kind in ENEMY_ARCHETYPES:
+                e = enemy(kind, b)
+                d = attack(m, e, spell_power(lvl))[0] + PROXIMITY_DMG
+                check(d < e["HP"], f"band {b}: buffed {mk} one-shots {kind} ({d} vs {e['HP']} HP)")
 
 
 # ---------------------------------------------------------------- report
@@ -189,7 +311,7 @@ def report():
             e = enemy(kind, b)
             row = []
             for u in party:
-                d, h, _ = attack(u, e, weapon_power(u, b))
+                d, h, _ = attack(u, e, attack_power(u, b))
                 row.append(f"{u['name'][:4]} {d:>2}/{hits_to_kill(d, e['HP'])}h")
             print(f"  {kind:10} HP {e['HP']:>2}  you hit it (dmg/hits): " + " ".join(row))
             row = []

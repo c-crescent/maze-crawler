@@ -50,7 +50,7 @@ tests/
 ## M1 scope
 - **Characters:** Ironclad, Feral, Marrow, simplified (signature mechanic,
   one subclass each, no talents):
-  - Ironclad → **Juggernaut** (Pressure-scaled armor, vents knock enemies
+  - Ironclad → **Juggernaut** (Pressure-scaled attack power, vents knock enemies
     into walls and hazards)
   - Feral → **Skinchanger** (bear, wolf, stag; the stag carries the starters'
     only healing)
@@ -100,3 +100,31 @@ it isn't needed for M1.
    - 9f. ~~Boons~~ _Done 2026-12-10, in GDD §4._
 
 **Item 9 is complete. The whole design pass is done.**
+
+## M1 clarifications (2026-12-10)
+Approved by the designer. Numbers marked _draft_ live in `tuning.ts`.
+
+**Maze**
+- **Bands:** M1 uses only bands 1–2. Rooms 1–3 steps from the entrance are band 1; 4 or more steps are band 2. The exit is in band 2.
+- **Room types:** Battle, the one event, Rest, and Empty.
+- **Rest rooms:** heal each character 50% of max HP, once per room (_draft_).
+- **Exit:** no Hunter. Entering the exit room wins the run; the threat clock shows only corruption.
+- **Corruption:** corrupted rooms have enemies one band stronger and checks one tier harder. No curse roll (run curses aren't in M1).
+- **Feral maze abilities:** Reclaim is in; Scouting is left out.
+
+**Battle**
+- **Maps (_draft_):** chamber 7×7, corridor 4×10, bend an L-shape 4 tiles wide, hall 9×9. About 10% of tiles are pillars (heavy cover) or rubble (light cover). The party deploys on the side it entered from; enemies deploy on the far side.
+- **Enemies:** 3 per battle in band 1, 4 in band 2. Each is a random archetype (Brute, Skirmisher, Caster) with a random force (Primal, Umbra, Machina), basic attacks only.
+- **Enemy turns:** enemies have the usual 3 AP and plan to **move once (1 AP), then attack (2 AP)**.
+  - *Target:* the intent locks onto a unit it can reach with one move plus its weapon range: Marked first, then whoever it can hurt most; ties go to the lowest HP.
+  - *No one in reach:* the intent is "advance"; it spends all its AP moving toward the nearest party unit.
+  - *Target leaves its reach:* it moves toward the target and doesn't attack, so dodging works.
+- **Weapons:** starting weapons use power **5 + level ÷ 3** as a stand-in for loot (_draft_). Spell power uses the same formula (GDD §5), so in M1 the two match.
+- **Armor:** physical defense only (GDD §8). Player armor: Light = 4 + 2 × (level ÷ 4), Medium +2, Heavy +4, as a stand-in for loot (_draft_). Enemies use their band's value (Light 2 + 2 × band). Beast forms use their hides; summons get none.
+
+**Characters and run**
+- **Base abilities:** the trio's base abilities (characters.md) are in M1: Ironclad Haul and Bulwark; Feral Pinning Shot and Snare; Marrow Hex of Rot, Blood Ward, and Grave Grasp.
+- **Level 5:** the subclass is granted automatically, with a screen showing what it does.
+- **Difficulty:** Classic only. Losing all three characters ends the run.
+- **Rewards:** battles give XP only.
+- **The event:** the rusted gate (GDD §6). Failing costs 5 HP (_draft_).
