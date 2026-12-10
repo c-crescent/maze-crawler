@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.4 - 2026-12-11
+
+Temporary unit art for playtests.
+
+### Added
+- A unit with art shows it on the board in place of its colored disc and letter; the side ring, HP bar, and status tags stay. A shifted form shows its own art (bear, wolf, stag). Units without art are still discs.
+- `npm run art -- <folder>` imports art: it matches files to units by name (`Ironclad_v2.png` becomes `ironclad.png`), copies them to `public/art/units/`, and reports which units still have none (developers only).
+
 ## 0.1.3 - 2026-12-10
 
 Balance pass: cheaper actions, enemies that use all their AP, easier in-band battles.

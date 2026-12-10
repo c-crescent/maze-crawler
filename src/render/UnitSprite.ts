@@ -4,6 +4,7 @@ import type Phaser from "phaser";
 import type { BattleState, StatusId, Unit } from "../core/battle/types";
 import { effMaxHp } from "../core/battle/units";
 import { FORM_NAMES, unitToken } from "../ui/battle/names";
+import { unitArtKey } from "./art";
 import { idToPixel } from "./layout";
 import { COLORS, FORCE_COLORS } from "./palette";
 
@@ -31,14 +32,20 @@ export const TEXT_RESOLUTION = 3;
 export class UnitSprite {
   readonly container: Phaser.GameObjects.Container;
   private disc: Phaser.GameObjects.Graphics;
+  private art: Phaser.GameObjects.Image;
   private bar: Phaser.GameObjects.Graphics;
   private label: Phaser.GameObjects.Text;
   private tags: Phaser.GameObjects.Text;
   private maxHp = 1;
   private side: Unit["side"] = "party";
 
-  constructor(scene: Phaser.Scene, state: BattleState, u: Unit) {
+  constructor(
+    private scene: Phaser.Scene,
+    state: BattleState,
+    u: Unit,
+  ) {
     this.disc = scene.add.graphics();
+    this.art = scene.add.image(0, 0, "__DEFAULT").setVisible(false);
     this.bar = scene.add.graphics();
     this.label = scene.add
       .text(0, -1, "", {
@@ -57,7 +64,13 @@ export class UnitSprite {
       })
       .setOrigin(0.5, 0)
       .setResolution(TEXT_RESOLUTION);
-    this.container = scene.add.container(0, 0, [this.disc, this.bar, this.label, this.tags]);
+    this.container = scene.add.container(0, 0, [
+      this.disc,
+      this.art,
+      this.bar,
+      this.label,
+      this.tags,
+    ]);
     this.sync(state, u);
   }
 
@@ -76,11 +89,19 @@ export class UnitSprite {
       d.lineStyle(4, COLORS.active, 1);
       d.strokeCircle(0, 0, RADIUS + 5);
     }
-    d.fillStyle(FORCE_COLORS[u.force], 1);
-    d.fillCircle(0, 0, RADIUS);
+    const key = unitArtKey(this.scene, u);
+    if (key) {
+      // Temporary art replaces the disc and its letter; the side ring stays.
+      const img = this.art.setTexture(key).setVisible(true);
+      img.setScale(Math.min((2 * RADIUS + 6) / img.width, (2 * RADIUS + 6) / img.height));
+    } else {
+      this.art.setVisible(false);
+      d.fillStyle(FORCE_COLORS[u.force], 1);
+      d.fillCircle(0, 0, RADIUS);
+    }
     d.lineStyle(3, u.side === "party" ? COLORS.party : COLORS.enemy, 1);
     d.strokeCircle(0, 0, RADIUS);
-    this.label.setText(unitToken(state, u));
+    this.label.setText(key ? "" : unitToken(state, u));
     this.setHp(u.hp);
     const tags = (Object.keys(u.statuses) as StatusId[]).map((s) => STATUS_TAGS[s]);
     if (u.form) tags.unshift(FORM_NAMES[u.form].toUpperCase());

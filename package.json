@@ -1,7 +1,7 @@
 {
   "name": "maze-crawler",
   "private": true,
-  "version": "0.1.3",
+  "version": "0.1.4",
   "type": "module",
   "engines": {
     "node": ">=22.12.0 <23"
@@ -16,7 +16,8 @@
     "test": "vitest run",
     "balance": "BALANCE_REPORT=1 vitest run tests/balance.test.ts --silent=false",
     "sim": "SIM_REPORT=1 vitest run tests/sim.test.ts --silent=false",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "art": "node scripts/import-art.mjs"
   },
   "dependencies": {
     "phaser": "4.2.1",

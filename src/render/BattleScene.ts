@@ -14,6 +14,7 @@ import type { BattleState, Unit, UnitId } from "../core/battle/types";
 import { unitReach } from "../ui/battle/inspect";
 import { STATUS_NAMES } from "../ui/battle/names";
 import { viewSelection } from "../ui/battle/selection";
+import { loadUnitArt } from "./art";
 import { BoardCamera } from "./BoardCamera";
 import { fillPoly, strokePoly } from "./draw";
 import { boardBounds, HEX_SIZE, hexCorners, idToPixel, type Point, pixelToHex } from "./layout";
@@ -34,6 +35,10 @@ export class BattleScene extends Phaser.Scene {
 
   constructor(private ctl: Game) {
     super({ key: "battle" });
+  }
+
+  preload(): void {
+    loadUnitArt(this);
   }
 
   create(): void {
