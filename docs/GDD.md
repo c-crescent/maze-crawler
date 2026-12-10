@@ -56,7 +56,7 @@
       - *Random:* each stat rolls once per level (seeded) and gains +1 on a success; at least 1 stat always grows.
       - *Fixed:* each stat adds its growth % to a running total every level, and gains +1 each time the total passes 100% (the remainder carries over). The running total starts at 0. There's no randomness.
     - *Max HP = the character's base HP + 2 × Vigor*, so HP grows whenever Vigor does.
-    - *Starting numbers (_draft_, checked by `tools/balance_check.py`):*
+    - *Starting numbers (_draft_, checked by `tests/balance.test.ts`):*
       - **Level-1 stats total 35:** the pillar is 12, the secondary lean 9, and the other three share 14 (about 4–5 each). The lean can be any non-pillar stat.
       - **Growths total 200%** (about 2 stat points per level): pillar about 65%, lean about 60%. A typical run (level 1 → 15) adds about 28 points.
       - **Base HP by role:** frontline 22, middle 16, back line 14.
@@ -323,7 +323,7 @@
 
     Summons get no armor defense. Beast forms get a natural hide instead: **Bear as Heavy, Wolf as Medium, Stag as Light** (_draft_; the hide gives defense only, with **no hit penalty**).
 
-    The penalty is part of the hit % formula (§5), applies to attacks only (spells never miss), and shows in the forecast. Thresholds live in `tuning.ts`. Starting armor follows the character's pillar: **Brutality Heavy, Agility Medium, Arcana Light**. The thresholds let every character wear their starting armor; `tools/balance_check.py` checks this.
+    The penalty is part of the hit % formula (§5), applies to attacks only (spells never miss), and shows in the forecast. Thresholds live in `tuning.ts`. Starting armor follows the character's pillar: **Brutality Heavy, Agility Medium, Arcana Light**. The thresholds let every character wear their starting armor; `tests/balance.test.ts` checks this.
   - *Accessories* are open to everyone and hold the unusual effects: +1 Move, +AP once per battle, resistance to one status, +stat, and so on (list _TBD_).
   - *Rarity:* Common, Rare, and Relic. Relics are unique, each has one named effect, and none appears twice in a run.
   - *Cursed gear:* strong items that put a named run curse (§4) on the wearer while equipped. It counts toward the 3-curse limit, so a character with 3 curses can't equip it. Taking it off removes the curse.
@@ -359,7 +359,7 @@
   - *Maze-spawn horrors:* things the maze itself produces.
   - *Lost delvers:* other people trapped inside, human and tactical.
   - *The corrupted:* delvers or creatures twisted by corruption. They are more common in corrupted rooms.
-- **Enemy baselines (_draft_, checked by `tools/balance_check.py`):** enemies use the player stats, formulas, and armor weights.
+- **Enemy baselines (_draft_, checked by `tests/balance.test.ts`):** enemies use the player stats, formulas, and armor weights.
   - *Archetypes:*
 
     | Archetype | Pillar / lean | Armor | Attacks | Weapon (range) | Move |

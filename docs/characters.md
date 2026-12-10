@@ -15,7 +15,7 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 
 **Forces:** Machina > Primal > Umbra > Machina. Devotion sits outside the triangle; its abilities deal **divine** damage, strong against corruption, the Hunter, and undead (GDD §5).
 **Pillars:** Brutality, Agility, and Arcana are a character's defining stat. The **secondary lean** can be any other stat, pillar stats included (reworked 2026-12-10). Leans: Dominion 5 (Pyreman, Rustmancer, Augur, Obsidian, Marrow), Brutality 3 (Feral, Stalker, Zealot), Vigor 2 (Ironclad, Justiciar), Agility 1 (Ravager), Arcana 1 (Penitent).
-**Stats (GDD §4, _draft_):** level-1 stats total 35 (pillar 12, lean 9, the rest share 14); growths total 200% (pillar ~65%, lean ~60%); base HP by role (frontline 22, middle 16, back line 14); Move by build (3 heavy, 4 standard, 5 agile). Checked by `tools/balance_check.py`.
+**Stats (GDD §4, _draft_):** level-1 stats total 35 (pillar 12, lean 9, the rest share 14); growths total 200% (pillar ~65%, lean ~60%); base HP by role (frontline 22, middle 16, back line 14); Move by build (3 heavy, 4 standard, 5 agile). Checked by `tests/balance.test.ts`.
 
 ---
 

@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { characterMaxHp } from "../src/core/battle/units";
 import type { Command } from "../src/core/commands";
 import { apply, replay } from "../src/core/engine";
 import { cellView } from "../src/core/maze/fog";
 import { type Dir, OPPOSITE, type RoomId, stepFrom } from "../src/core/maze/grid";
 import type { MazeState } from "../src/core/maze/types";
+import { rollInt, streamState } from "../src/core/rng";
 import { newRun, runRules } from "../src/core/run/rules";
-import type { RunState } from "../src/core/types";
+import { TUNING } from "../src/core/tuning";
+import type { Member, RunState } from "../src/core/types";
 
 /** Directions along the shortest open path between two rooms. */
 function path(maze: MazeState, from: RoomId, to: RoomId): Dir[] {
@@ -97,13 +100,20 @@ describe("run in the maze", () => {
     const r = apply(runRules, before, { type: "Move", dir: last });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.state.phase).toEqual({ kind: "battle", room: target, enteredFrom: OPPOSITE[last] });
+    expect(r.state.phase).toMatchObject({
+      kind: "battle",
+      room: target,
+      enteredFrom: OPPOSITE[last],
+    });
     expect(r.events).toContainEqual({
       type: "BattleStarted",
       room: target,
       enteredFrom: OPPOSITE[last],
     });
-    expect(runRules.legalCommands(r.state)).toEqual([]);
+    // Deployment: swaps and Begin, wrapped as run commands.
+    const legal = runRules.legalCommands(r.state);
+    expect(legal).toContainEqual({ type: "Battle", command: { type: "Begin" } });
+    expect(legal.every((c) => c.type === "Battle")).toBe(true);
   });
 
   it("doesn't restart a cleared battle", () => {
@@ -136,6 +146,7 @@ describe("run in the maze", () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.events).toEqual([{ type: "Rested", room: target }]);
+    expect(r.state.party).toEqual(there.party);
     expect(r.state.maze.rooms[target]?.rested).toBe(true);
     expect(r.state.moves).toBe(there.moves);
     expect(apply(runRules, r.state, { type: "Rest" }).ok).toBe(false);
@@ -159,6 +170,97 @@ describe("run in the maze", () => {
     const a = replay(runRules, run, commands);
     const b = replay(runRules, newRun("REPL0001"), commands);
     expect(a.state).toEqual(b.state);
+  });
+});
+
+/** Plays the current battle with seeded random legal commands (attacks favored) until it ends. */
+function fight(state: RunState, seed: string): RunState {
+  const rng = streamState(seed, "events");
+  let s = state;
+  for (let i = 0; s.status === "active" && s.phase.kind === "battle"; i++) {
+    if (i > 3000) throw new Error("battle never ended");
+    const legal = runRules.legalCommands(s);
+    const strong = legal.filter(
+      (c) => c.type === "Battle" && (c.command.type === "Attack" || c.command.type === "Ability"),
+    );
+    const pool = strong.length > 0 && rollInt(rng, 1, 100) <= 80 ? strong : legal;
+    const r = apply(runRules, s, pool[rollInt(rng, 0, pool.length - 1)] as Command);
+    if (!r.ok) throw new Error(r.error.message);
+    s = r.state;
+  }
+  return s;
+}
+
+describe("battles in the run", () => {
+  function enterBattle(seed: string): RunState {
+    const run = newRun(seed);
+    // A battle room whose shortest path doesn't cross the exit (entering it wins the run).
+    const target = roomsOfType(run, "battle").find((room) => {
+      let at = run.position;
+      for (const dir of path(run.maze, run.position, room)) {
+        at = stepFrom(at, dir);
+        if (at === run.maze.exit) return false;
+      }
+      return true;
+    }) as RoomId;
+    const dirs = path(run.maze, run.position, target);
+    const before = walk(run, stepFrom(target, OPPOSITE[dirs[dirs.length - 1] as Dir]));
+    const r = apply(runRules, before, { type: "Move", dir: dirs[dirs.length - 1] as Dir });
+    if (!r.ok || r.state.phase.kind !== "battle") throw new Error("no battle");
+    return r.state;
+  }
+
+  it("a battle comes from the room: its band, its doors, the trio deployed on the side entered", () => {
+    const s = enterBattle("BATL0002");
+    if (s.phase.kind !== "battle") throw new Error();
+    const b = s.phase.battle;
+    expect(b.band).toBe(s.maze.rooms[s.phase.room]?.band);
+    expect(b.partySide).toBe(s.phase.enteredFrom);
+    expect(b.units.filter((u) => u.side === "party").map((u) => u.id)).toEqual(TUNING.m1Party);
+    expect(b.units.filter((u) => u.side === "enemy")).toHaveLength(
+      TUNING.enemies.countByBand[b.band] ?? 0,
+    );
+    // The same room on the same seed gives the same battle.
+    expect(enterBattle("BATL0002")).toEqual(s);
+  });
+
+  it("ends in a cleared room and a party that carries its wounds, or a lost run", () => {
+    const seen = { won: 0, lost: 0 };
+    for (let i = 0; i < 20; i++) {
+      const start = enterBattle(`BATL${String(i).padStart(4, "0")}`);
+      const end = fight(start, `fight-${i}`);
+      if (end.status === "lost") {
+        seen.lost += 1;
+        expect(end.party.members.every((m) => !m.alive && m.hp === 0)).toBe(true);
+        expect(runRules.legalCommands(end)).toEqual([]);
+        continue;
+      }
+      seen.won += 1;
+      expect(end.phase).toEqual({ kind: "maze" });
+      expect(end.maze.rooms[end.position]?.cleared).toBe(true);
+      expect(end.party.members.some((m) => m.alive)).toBe(true);
+      for (const m of end.party.members) {
+        expect(m.hp).toBeLessThanOrEqual(characterMaxHp(m.id, end.party.level));
+        expect(m.alive ? m.hp > 0 : m.hp === 0).toBe(true);
+      }
+    }
+    expect(seen.won + seen.lost).toBe(20);
+  });
+
+  it("a rest heals living members by half their max HP, never past it", () => {
+    const run = newRun("REST0001");
+    const there = walk(run, roomsOfType(run, "rest")[0] as RoomId);
+    const [a, b, c] = there.party.members as [Member, Member, Member];
+    a.hp = 1;
+    b.hp = characterMaxHp(b.id, 1) - 1;
+    c.alive = false;
+    c.hp = 0;
+    const r = apply(runRules, there, { type: "Rest" });
+    if (!r.ok) throw new Error();
+    const [a2, b2, c2] = r.state.party.members as [Member, Member, Member];
+    expect(a2.hp).toBe(1 + Math.floor(characterMaxHp(a.id, 1) / 2));
+    expect(b2.hp).toBe(characterMaxHp(b.id, 1));
+    expect(c2).toEqual(c);
   });
 });
 

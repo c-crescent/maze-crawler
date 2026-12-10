@@ -77,9 +77,10 @@ The game is a function: `apply(state, command) → { newState, events }`.
   type-checked so a typo fails the build.
 - **Tuning:** every placeholder number lives in `src/core/tuning.ts`, marked
   as a placeholder, so balance changes touch one file.
-- **Balance tests:** the checks in `tools/balance_check.py` are ported to
-  Vitest tests that read `tuning.ts` and use the real combat code; the Python
-  script is then retired.
+- **Balance tests:** `tests/balance.test.ts` reads `tuning.ts` and checks
+  the numbers with the real combat code (ported from the retired
+  `tools/balance_check.py` in build step 4). `npm run balance` also prints
+  the per-band tables.
 - **More tests:**
   - *Maze test:* over 1,000 seeds, every room is reachable, there are about 17
     rooms, the exit is in band 2, the first room past the entrance is never a
@@ -253,7 +254,7 @@ M1 gap review. Numbers marked _draft_ live in `tuning.ts`.
 **Combat rules**
 - **Damage types (GDD §5):** physical (armor), magical (Arcana; was "occult"), pure (ignores all defense, including Guard and Exposed; cover, triangle, Unflinching, and crit still apply: Snare, collisions), divine (Arcana; ×1.5 vs corrupted, the Hunter, undead; nothing deals it in M1). The Marrow and its minions are undead.
 - **Counters:** only attacks trigger them, never spells. Stunned units can't counter; Rooted units can. Order: the attack lands → Pressure gain and any Vent → the counter, if the attacker lives.
-- **Weapons:** starting weapons use power **5 + level ÷ 3** as a stand-in for loot (_draft_). Spell power uses the same formula (GDD §5), so in M1 the two match. Crit and hit by type (_draft_, checked by `tools/balance_check.py`):
+- **Weapons:** starting weapons use power **5 + level ÷ 3** as a stand-in for loot (_draft_). Spell power uses the same formula (GDD §5), so in M1 the two match. Crit and hit by type (_draft_, checked by `tests/balance.test.ts`):
 
   | Type | Crit | Hit |
   |---|---|---|

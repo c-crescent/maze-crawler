@@ -1,9 +1,25 @@
+import type { BattleCommand } from "../battle/commands";
+import { battleRules } from "../battle/rules";
+import { createBattle } from "../battle/setup";
+import { characterMaxHp, characterUnit } from "../battle/units";
 import type { Command, GameEvent } from "../commands";
 import type { Rules } from "../engine";
 import { generateMaze } from "../maze/generate";
-import { type Dir, OPPOSITE, stepFrom } from "../maze/grid";
+import { type Dir, OPPOSITE, type RoomId, stepFrom } from "../maze/grid";
 import { streamState } from "../rng";
-import type { RunState } from "../types";
+import { TUNING } from "../tuning";
+import type { Party, RunState } from "../types";
+
+/** The M1 trio at full HP with their sheet weapons (the Feral carries his Claws). */
+export function newParty(level = 1): Party {
+  return {
+    level,
+    members: TUNING.m1Party.map((id) => {
+      const u = characterUnit(id, level);
+      return { id, hp: u.maxHp, alive: true, weapon: TUNING.characters[id].weapon, spare: u.spare };
+    }),
+  };
+}
 
 export function newRun(seed: string): RunState {
   const mazeRng = streamState(seed, "maze");
@@ -15,13 +31,20 @@ export function newRun(seed: string): RunState {
     maze,
     position: maze.entrance,
     moves: 0,
+    party: newParty(),
     rng: { maze: mazeRng, events: streamState(seed, "events") },
   };
 }
 
 export const runRules: Rules<RunState, Command, GameEvent> = {
   legalCommands(state) {
-    if (state.status !== "active" || state.phase.kind !== "maze") return [];
+    if (state.status !== "active") return [];
+    if (state.phase.kind === "battle") {
+      return battleRules
+        .legalCommands(state.phase.battle)
+        .map((command) => ({ type: "Battle", command }));
+    }
+    if (state.phase.kind !== "maze") return [];
     const room = state.maze.rooms[state.position];
     if (!room) return [];
     const out: Command[] = room.doors.map((dir) => ({ type: "Move", dir }));
@@ -35,6 +58,8 @@ export const runRules: Rules<RunState, Command, GameEvent> = {
         return move(draft, command.dir);
       case "Rest":
         return rest(draft);
+      case "Battle":
+        return battle(draft, command.command);
     }
   },
 };
@@ -56,8 +81,7 @@ function move(draft: RunState, dir: Dir): GameEvent[] {
     draft.status = "won";
     events.push({ type: "RunWon" });
   } else if (room.type === "battle" && !room.cleared) {
-    draft.phase = { kind: "battle", room: to, enteredFrom: OPPOSITE[dir] };
-    events.push({ type: "BattleStarted", room: to, enteredFrom: OPPOSITE[dir] });
+    events.push(...startBattle(draft, to, OPPOSITE[dir]));
   } else if (room.type === "event" && !room.cleared) {
     draft.phase = { kind: "event", room: to };
     events.push({ type: "EventStarted", room: to });
@@ -69,6 +93,60 @@ function rest(draft: RunState): GameEvent[] {
   const room = draft.maze.rooms[draft.position];
   if (!room) throw new Error("rest: no room");
   room.rested = true;
-  // The 50% heal (TUNING.rest.healPercent) lands once the party has HP (step 4).
+  for (const m of draft.party.members) {
+    if (!m.alive) continue;
+    const max = characterMaxHp(m.id, draft.party.level);
+    m.hp = Math.min(max, m.hp + Math.floor((max * TUNING.rest.healPercent) / 100));
+  }
   return [{ type: "Rested", room: draft.position }];
+}
+
+function startBattle(draft: RunState, room: RoomId, enteredFrom: Dir): GameEvent[] {
+  const maze = draft.maze.rooms[room];
+  if (!maze) throw new Error(`battle: no room at ${room}`);
+  const { state, events } = createBattle({
+    room,
+    band: maze.band,
+    level: draft.party.level,
+    doors: maze.doors,
+    enteredFrom,
+    party: draft.party.members.filter((m) => m.alive),
+    rng: streamState(draft.seed, `battle:${room}`),
+  });
+  draft.phase = { kind: "battle", room, enteredFrom, battle: state };
+  return [
+    { type: "BattleStarted", room, enteredFrom },
+    ...events.map((event): GameEvent => ({ type: "Battle", event })),
+  ];
+}
+
+function battle(draft: RunState, command: BattleCommand): GameEvent[] {
+  const phase = draft.phase;
+  if (phase.kind !== "battle") throw new Error("battle: not in a battle");
+  const b = phase.battle;
+  const events: GameEvent[] = battleRules
+    .resolve(b, command)
+    .map((event): GameEvent => ({ type: "Battle", event }));
+  if (b.phase !== "won" && b.phase !== "lost") return events;
+
+  // Write the battle back to the party: HP (a form's extra HP doesn't outlast the battle), deaths, weapons.
+  for (const m of draft.party.members) {
+    const u = b.units.find((x) => x.id === m.id);
+    if (!u) continue;
+    m.alive = u.alive;
+    m.hp = u.alive ? Math.min(u.hp, u.maxHp) : 0;
+    if (u.weapon) m.weapon = u.weapon.type;
+    m.spare = u.spare;
+  }
+  const won = b.phase === "won";
+  events.push({ type: "BattleEnded", room: phase.room, won });
+  if (won) {
+    const room = draft.maze.rooms[phase.room];
+    if (room) room.cleared = true;
+    draft.phase = { kind: "maze" };
+  } else {
+    draft.status = "lost";
+    events.push({ type: "RunLost" });
+  }
+  return events;
 }

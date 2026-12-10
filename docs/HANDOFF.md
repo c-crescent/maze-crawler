@@ -86,7 +86,7 @@ The designer reviewed the gaps Claude listed and kept the items below. Tackle th
 - See also §14 of the GDD and the open questions at the bottom of `characters.md`.
 
 ## Balance check (2026-12-10)
-`tools/balance_check.py` applies the GDD formulas to the draft numbers and checks them: the GDD worked examples, the §4 totals, starting-armor eligibility for all 12, and the §9 kill-speed targets. Run `python3 tools/balance_check.py` (or `-q` for checks only) after any numbers change. In M1 its knobs move to `tuning.ts` and the checks become Vitest tests.
+`tools/balance_check.py` applies the GDD formulas to the draft numbers and checks them: the GDD worked examples, the §4 totals, starting-armor eligibility for all 12, and the §9 kill-speed targets. _Retired in M1 build step 4:_ the knobs now live in `src/core/tuning.ts` and the checks in `tests/balance.test.ts`; run `npm run balance` after any numbers change.
 Decided in the wider sanity check:
 - **Secondary leans reworked:** any non-pillar stat can be the lean. Pyreman Dominion, Ravager Agility, Feral Brutality, Obsidian Dominion, Stalker Brutality, Penitent Arcana, Zealot Brutality; the rest unchanged. No more "Balanced".
 - **Stats framework (GDD §4):** level-1 total 35 (pillar 12, lean 9), growths total 200%, base HP 22/16/14 by role, Move 3/4/5. M1 trio stats are on their sheets.
@@ -159,7 +159,26 @@ What's built: `src/core/tuning.ts` (maze numbers); `src/core/maze/` (grid, gener
 
 Observed over 2,000 seeds (for playtests, nothing changed): the exit is exactly 4 steps away 76% of the time; band 2 usually has 3–6 rooms; 77% of rest rooms are in band 1, because the entrance's neighbors take them; the gate's shortcut replaces a path of 3 steps in a third of mazes and 5 or more otherwise.
 
-**Next: step 4 (battle rules)**, when the designer says go.
+**M1 build step 4 (battle rules) is built and passes (2026-12-10).** Designer's calls:
+- **Bend map:** 8×8 with arms 4 wide (48 hexes).
+- **Collisions:** every knockback collides from level 1: spell power − 2 pure damage at the Ironclad's level, to both units (a wall hurts only the pushed unit).
+- **Forms:** in a form the Feral has only the form's attack and ability, Guard, Move, and Shift (no kit abilities, no weapon swap).
+- **Bloom:** can target the Feral himself.
+
+What's built, all in `src/core/battle/` and pure: hex geometry (flat-top axial), maps per room shape with pillars and rubble (always connected, deploy hexes clear), line of sight, pathfinding, the whole-number damage math, statuses, counters, the turn loop (initiative by Agility, a summon slot after a Dreadlord), the enemy AI (intents lock at deployment and after each enemy turn), forecasts, and the trio's kits. The run now carries the party (level, HP, alive, weapons); entering a battle room builds the battle from the room's `battle:<room>` stream; a win writes HP and deaths back and clears the room; a loss ends the run (Classic). Rest heals 50%. `SAVE_VERSION` is 2. Tests: `tests/board.test.ts`, `tests/battle.test.ts` (kits, statuses, AI, and 60 seeded random battles that must always end without an error), `tests/balance.test.ts` (the Python checks, ported; its tables match the old script's for all four bands), and run tests for battles in the run. `tools/balance_check.py` is deleted; the balance-pass skill now uses `tuning.ts` and `npm run balance`.
+
+Calls Claude made while building (for the designer to confirm or change):
+- A status put on a unit during its own turn ticks at that turn's end, following the Snare text ("Rooted for 2 rounds, through its next turn"). So Blood Ward on the Marrow herself gives 2 more rounds of Ward, not 3.
+- Defense isn't floored at 0 (Exposed can take it below 0), and every hit does at least 1 damage.
+- Haul pulls without collision damage.
+- Blood Ward needs real Blood; only Raise pays a Blood shortfall in HP.
+- Pressure comes only from hits that cost HP (a hit the Ward absorbs gives none).
+- Bulwark and Roar need at least one unit to affect; Bloom only targets wounded allies; Drain can't target the Marrow herself.
+- A Snare is sprung by enemies only, also when knocked back or pulled onto it.
+- Enemies prefer an attack hex their target can't counter from. An enemy whose target escaped moves toward it without attacking. Intents re-aim when the party swaps during deployment.
+- Weapons stay as left at the end of a battle (the Feral keeps whichever he swapped to).
+
+**Next: step 5 (battle screen)**, when the designer says go.
 
 **Build setup (decided 2026-12-10, in TECH.md):** separate seeded RNG streams (maze, events, one per battle); versioned saves, discarded on mismatch; balance checks ported to Vitest at build step 4, then the Python retired; a dev-only debug menu; phone testing via GitHub Pages builds; Phaser 4 (latest 4.x); an M1 done checklist with playtest questions. No heavy cover tile in M1.
 
