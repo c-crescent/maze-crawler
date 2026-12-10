@@ -1,4 +1,4 @@
-# Handoff: GDD Session (updated 2026-12-10)
+# Handoff: GDD Session (updated 2026-12-10, after the class review checklist pass)
 
 ## Where things stand
 The project is still in the design phase; there is no code yet. Two documents hold the design:
@@ -45,6 +45,7 @@ Every character has had a first review. #1 and #5–12 were explicitly approved.
 - **Augur:** the Omen wheel's outcome list is TBD.
 - **Zealot:** the full brand list, what Empower Brand does to each brand, and which brands go area.
 - **Penitent:** possible: carrying curses (Atone) counts toward his Goal. Not decided.
+- **Move values, base HP, growths (from design pass items 2 and 8):** every sheet needs a Move value (draft: 3 heavy, 4 standard, 5 agile), a base HP (max HP = base + 2 × Vigor), and a growth % for each of the 5 stats. The Justiciar's Unflinching ("reduced max movement") now means a lower Move value; reword it when the sheets are next touched.
 - **Balance pass:** the stag's healing limit (Feral), the Blur distance (Stalker), the Dreadlord's healing amount and buff radius (Marrow), Devour's cooldown and spread radius (Obsidian).
 - The intro note at the top of `characters.md` (line 5) still says every field is a Claude draft; update it once #2–4 are confirmed.
 
@@ -68,23 +69,32 @@ The designer reviewed the gaps Claude listed and kept the items below. Tackle th
 - [x] **R1. Make one-sided conflicts mutual (or drop them).** _Done 2026-12-10: Ironclad/Penitent (same goal, different method; he calls the machine the easy way), Augur/Feral, Augur/Justiciar, Augur/Obsidian, and Augur/Penitent are now mutual. Justiciar → Stalker stays one-sided by choice._
 - [x] **R2. Add missing conflicts.** _Done 2026-12-10: Zealot/Justiciar, Zealot/Penitent (mutual), and Feral/Obsidian (Gloom Blade only)._
 - [x] **R3. Fix stale text.** _Done 2026-12-10: Rustmancer/Pyreman reason updated; Feral and Marrow removed from the Zealot's line (their lines toward her stay one-sided); Law and sin rewritten; Obsidian, Penitent, and Marrow added to The maze's future._
-- [ ] **R4. Connect isolated characters.** The Stalker (no conflicts of her own), the Pyreman (one weak conflict), Obsidian, and the Ravager (one each) barely connect. Unused links: the Marrow talks to the dead and the Ravager's pack is corrupted kin; the Ironclad wants a machine brain and the Rustmancer sees the maze as a machine; Devotion is strong against the Hunter, but no Devotion character has a tie to the Hunter.
-- [ ] **R5. Add positive relationships.** The web is only conflicts: no bonds, mentors, or rivals-turned-allies. Camp conversations will need positive pairs.
+- [ ] **R4. Connect isolated characters.** _Decided 2026-12-10, **not yet written to characters.md** (the designer paused here). Apply these exact edits, then tick R4:_
+  - _Marrow conflicts, add: "Ravager, who means to put her corrupted pack to rest when the Marrow would welcome them into its city of the dead."_
+  - _Ravager conflicts, add: "Marrow, who would keep her corrupted pack in its city of the dead when she means to put them to rest."_
+  - _Ironclad, new field after Conflicts: "**Bonds:** Rustmancer, who is fascinated by his machinery, offers to help build the machine brain, and listens to his steam as if it were speech."_
+  - _Rustmancer, new field after Conflicts: "**Bonds:** Ironclad, whose machinery the Rustmancer finds fascinating. The Rustmancer would help build the machine brain and understands the steam."_
+  - _Pyreman conflicts, add: "Augur, who trusts fate where he trusts odds."_ _Augur conflicts, add before "(thematic only)": "Pyreman, who trusts odds where she trusts fate."_
+  - _Fix: the Rustmancer's Salvage text says "fight without him nearby, so he stays at the back"; the Rustmancer's pronouns aren't set. Change it to "fight without the Rustmancer nearby, so the Rustmancer can stay at the back."_
+  - _A Devotion tie to the Hunter waits on the Hunter's identity. The Stalker keeps "None" by choice._
+  - Original item: The Stalker (no conflicts of her own), the Pyreman (one weak conflict), Obsidian, and the Ravager (one each) barely connect. Unused links: the Marrow talks to the dead and the Ravager's pack is corrupted kin; the Ironclad wants a machine brain and the Rustmancer sees the maze as a machine; Devotion is strong against the Hunter, but no Devotion character has a tie to the Hunter.
+- [ ] **R5. Add positive relationships.** The web is only conflicts: no bonds, mentors, or rivals-turned-allies. Camp conversations will need positive pairs. _Started in R4: the Ironclad–Rustmancer bond, which adds a **Bonds:** field to the sheets._
 
 ## Open items (beyond the character review)
-- The Hunter's identity (designer to decide).
-- Hit, damage, and crit formulas built on the 5 stats (Brutality, Agility, Dominion, Vigor, Arcana).
-- AP values; rules for how corruption spreads and when the Hunter triggers; room mix and maze generation.
-- The status effects list; how recruiting works; which events remove run curses.
+- The Hunter's identity (designer to decide). A Devotion character's tie to the Hunter waits on this decision.
+- How recruiting works; which events remove run curses.
 - Battle visuals, audio, UI layout, and the count of rewinds per run.
 - See also §14 of the GDD and the open questions at the bottom of `characters.md`.
 
 ## Next steps
 1. Get the designer's explicit approval of #2 Pyreman, #3 Rustmancer, and #4 Ravager (paste each full sheet, with questions at the bottom).
 2. Settle the leftover character items above.
-   - Work through the **Class review checklist** one item at a time, when the designer picks one.
+   - **Class review checklist:** N3, N4, N6, N7, N8, O1, O3, R1, R2, and R3 were done on 2026-12-10, top to bottom. **Resume at R4:** its decisions are approved in substance but not yet written to characters.md (see the R4 item). Confirm with the designer, apply them, then do R5.
 3. Then go back to the open systems (formulas, AP, corruption tuning).
 4. After that, plan M1: the thin full loop described in §13 of the GDD.
+
+## Current focus (2026-12-10, later)
+The designer set the characters aside and moved to planning the rest of the game. The M1 scaffolding plan is approved and written to `docs/TECH.md` (M1: Ironclad/Juggernaut, Feral/Skinchanger, Marrow/Dreadlord; subclass at level 5; checkpoints every 5 levels, talents at 10, 15, 20…). **No code until the design pass is done.** The design pass runs through the list in TECH.md "Design pass", one topic at a time. Item 1 (combat math) is done and written to GDD §5 (Agility no longer feeds AP/movement). Item 2 (AP economy) is done too: 3 AP, Move value per AP spent, Guard. Item 3 (initiative) is done: rounds, initiative = Agility, 8-turn timeline. Item 4 (skill checks) is done: 40 + 3 × stat − tier, 5–100%, player picks the attempter. Item 5 (maze generation) is done: 11×11, center entrance, 12 Goal rooms leading to 3×3 Goal mini-mazes (sealed unless the character is in the party), the Hunter guards the exit. Item 6 (corruption and the Hunter) is done: spreads outward from the center, 1 room per move plus neighbor spread after 5 moves, Hunter leaves the exit at move 16, retreats after escapes (8 moves), damage carries over, joins the exit battle at round 3. Item 7 (status effects) is done: 13 generic statuses in GDD §5, kit statuses stay on sheets, brands map onto generic statuses, Poisoned stacks to 10, bosses take −5 Agility instead of Stun. Item 8 (progression) is done: rising curve 50 + 10/level, cap 20, typical run ≈ level 15, full XP to everyone, Growth mode Random/Fixed chosen per run (M1: Fixed), max HP = base + 2 × Vigor. **The M1 design pass (items 1–8) is complete.** Character items above (R4, approval of #2–4) are still waiting.
 
 ## To resume
 Tell Claude: *"Read docs/HANDOFF.md and continue from Next steps."*
