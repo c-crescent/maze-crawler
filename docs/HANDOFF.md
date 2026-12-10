@@ -274,7 +274,20 @@ Calls Claude made while building (for the designer to confirm or change):
 - Back on the New run order card returns to the title and keeps the old run.
 - All text is placeholder (narrative comes last).
 
-**Next: the M1 done checklist (TECH.md) and playtesting on the phone via the Pages build**, when the designer says go.
+Step 8 was committed as b180c49 and pushed by the designer.
+
+**M1 done checklist: passed (2026-12-10).** The designer tested the Pages build on the phone and reports that everything works as expected:
+- [x] A full run from start to the exit, with no debug tools, on desktop and on a phone (GitHub Pages build).
+- [x] Losing all three characters shows the lose screen; reaching the exit shows the win screen.
+- [x] Quitting mid-run and reloading resumes the same state; an old-version save is discarded with a notice.
+- [x] The same seed makes the same maze (also covered by the maze test).
+- [x] All tests pass, including the ported balance checks, the maze test, and the fuzz test (249 tests, on the designer's machine and Claude's).
+
+Claude's step 8 calls (fuzz bot picks a kind first with level-9 odd runs; all 200 fuzz runs in `npm run check`; reordering isn't a move and the fallen can be reordered; the app opens on the title; Back on the order card keeps the old run; one Defeat summary for battle and gate losses) stand as built, under the designer's "all works as expected".
+
+The playtest questions in TECH.md (run length, band 2 difficulty, pinch zoom, Heavy Blows, reaching level 5, Brutes against the Feral, forecasts on touch) have no specific answers recorded yet.
+
+**M1 is done.** Next: whatever the designer picks after M1 (the playtest answers above, or planning the next milestone).
 
 **Build setup (decided 2026-12-10, in TECH.md):** separate seeded RNG streams (maze, events, one per battle); versioned saves, discarded on mismatch; balance checks ported to Vitest at build step 4, then the Python retired; a dev-only debug menu; phone testing via GitHub Pages builds; Phaser 4 (latest 4.x); an M1 done checklist with playtest questions. No heavy cover tile in M1.
 
