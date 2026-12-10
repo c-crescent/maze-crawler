@@ -15,7 +15,7 @@ The game is a function: `apply(state, command) → { newState, events }`.
   live here and are unit-tested.
 - **State** is plain, serializable data, and the seeded RNG's state is part of it.
   - *Suspend save* writes the state out, so a reload can't reroll an outcome.
-  - *Rewind* restores an earlier state snapshot; since the RNG is seeded, nothing rerolls.
+  - *Rewind* restores an earlier state snapshot; the battle's RNG stream position is part of the snapshot, so the same actions in the same order give the same results.
   - *Forecasts* run the same rules on a copy of the state, so the shown numbers
     are always the real ones.
   - *Tests* replay a seed plus a command list and check the result.
@@ -91,5 +91,12 @@ tests/
 
 **The design pass for M1 is complete (items 1–8).** Only item 9 remains, and
 it isn't needed for M1.
-9. Later, not M1: recruiting, run-curse removal events, rewind count,
-   equipment slots, consumables and keys.
+9. Later, not M1:
+   - 9a. ~~Recruiting~~ _Done 2026-12-10, in GDD §6._
+   - 9b. ~~Run curses~~ _Done 2026-12-10, in GDD §4._
+   - 9c. ~~Rewind~~ _Done 2026-12-10, in GDD §12._
+   - 9d. ~~Equipment slots~~ _Done 2026-12-10, in GDD §8._
+   - 9e. ~~Consumables and keys~~ _Done 2026-12-10, in GDD §8._
+   - 9f. ~~Boons~~ _Done 2026-12-10, in GDD §4._
+
+**Item 9 is complete. The whole design pass is done.**

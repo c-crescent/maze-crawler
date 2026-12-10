@@ -61,7 +61,40 @@
     - Levels don't carry over between runs.
   - Loot and equipment found in rooms.
   - Recruiting new units in the maze to fill or replace party slots.
-  - Roguelike boons and curses as run modifiers, often with trade-offs. A run curse can be moved between characters (the Penitent's *Atone*), but only specific events can remove one completely.
+  - **Boons and curses** are run modifiers, often with trade-offs. Boons and run curses are both described below.
+  - **Run curses (shape approved; numbers are placeholders in `tuning.ts`):**
+    - *Each curse belongs to one character* and lasts until removed or the run ends. It leaves with its character (death or dismissal). The Penitent's *Atone* moves one to himself.
+    - *Gained from:* entering a corrupted room (15%, a random party member, seeded); a failed skill check (the attempter); a shrine pact (the character who makes it).
+    - *Limits:* no duplicates on one character (a repeat rolls a different curse); **at most 3 per character**. A curse that would go over the limit goes to the next character in party order, and if everyone is full, it's lost.
+    - *Removal:* rare **cleansing events** (1–2 per run, for example a holy spring or a confessor); **shrines**, for a price (coin or max HP); and an **Empowered Solace** from the Zealot, which removes one run curse from its target, in addition to its normal cleanse. Rest rooms don't remove curses.
+    - *Shown* as icons on the character, on the map and in battle, with details on tap.
+  - **Boons (shape approved; numbers are placeholders in `tuning.ts`):**
+    - *Each boon belongs to one character*, the same as curses: **at most 3 per character**, no duplicates, and it leaves with its character. Shown as icons.
+    - *Gained from:* a **shrine pact** (see 3 boons and pick 1; the pact maker also gets a random run curse, so a character with 3 curses can't make a pact); **rare events** (a boon with no cost, 1–2 per run); and sometimes a **battle reward**, where one of the pick 1 of 3 options is a boon (rate _TBD_) and the player gives it to any party member with a free boon slot.
+    - *Lost:* entering a corrupted room makes a **separate 15% roll (seeded)**, apart from the curse roll, that strips one boon from a random party member who has one. If nobody has a boon, nothing happens. Nothing else removes boons.
+    - *Draft boon table:*
+
+      | Boon | Effect |
+      |---|---|
+      | Hale | +10% max HP |
+      | Fleet | +1 Move |
+      | Steadfast | Starts each battle Warded for 1 round |
+      | Keen | +10 crit |
+      | Blessed | Healing received ×1.5 |
+      | Unseen | Enemies prefer other targets |
+      | Venomous | Physical hits apply 1 Poisoned stack |
+      | Lucky | +15 check odds |
+
+      | Curse | Effect |
+      |---|---|
+      | **Withering** | −10% max HP |
+      | **Leaden** | −1 Move |
+      | **Dread** | Starts each battle Exposed for 1 round |
+      | **Ill-starred** | −10 crit chance |
+      | **Hollow** | Healing received is halved |
+      | **Marked** | Enemies prefer this character when choosing intents |
+      | **Rot** | Starts each battle with 2 stacks of Poisoned |
+      | **Clouded** | −15 on this character's skill-check odds |
 - **Difficulty (2 tiers):**
   - *Story:* Units are Downed instead of killed. They return after battle with penalties (e.g. an injury debuff, or max-HP loss until rested). The run ends only on a full party wipe, and Goals stay open.
   - *Classic:* Permadeath for the run. A dead character's Goal is closed.
@@ -77,7 +110,7 @@
     | **Physical** (weapon attacks, most melee) | weapon power + Brutality | Vigor + gear physical defense |
     | **Occult** (abilities tied to a force) | ability power + Dominion | Arcana + gear occult defense |
   - *Damage = power − defense*, minimum 1. No random spread, so the forecast shows exact numbers. Items can add physical or occult defense.
-  - *Hit %:* physical uses 75 + 4 × (attacker Agility − target Agility); occult uses 75 + 4 × (attacker Arcana − target Agility). Then cover (light −15, heavy −30) and the triangle (±15) apply. The result is clamped to 5–100%.
+  - *Hit %:* physical uses 75 + 4 × (attacker Agility − target Agility); occult uses 75 + 4 × (attacker Arcana − target Agility). Then cover (light −15, heavy −30), the triangle (±15), and the target's armor weight (Medium +5, Heavy +10; see §8) apply. The result is clamped to 5–100%.
   - *Crit %:* weapon or ability crit + Agility ÷ 2. There's no crit avoidance. **A crit deals ×2 damage.** Over 100%, the Red Crit rule applies, and a Red Crit lands two separate ×2 hits.
   - *Triangle:* advantage gives +15 hit and ×1.2 damage; disadvantage gives −15 hit and ×0.8 damage. Dominion has no effect on the triangle; it only powers occult damage.
   - *Devotion:* ×1.5 damage against corrupted enemies and the Hunter.
@@ -124,7 +157,7 @@
   - *Summons* act together in one timeline slot right after their summoner, with their own 3 AP. They don't spend the summoner's AP.
   - *Example turns:* move + attack · move + move + Guard · a 3-AP ability · attack + Guard · move three times (dash).
 - **Counterattacks:** Fire Emblem–style. A defender in range strikes back automatically, and the forecast shows the full exchange. Each unit can counter **once per round**, and further attacks against it that round go uncountered, which rewards focus fire. Because AP already allows multiple attacks, there is no speed-based doubling.
-- **Occult forces (4):** **Primal**, **Umbra**, and **Machina** form the advantage triangle: **Machina > Primal > Umbra > Machina**. Industry tames nature, nature's vitality burns away shadow, and shadow corrupts machines. **Devotion** sits outside the triangle and is neutral against all three. It deals bonus damage to corrupted enemies and the Hunter, and Devotion abilities may cleanse curses and debuffs. Triangle advantage changes hit and damage, and the forecast shows it. **Every enemy has a force too**, so party coverage matters in every fight. Each character has **one fixed force**, so the party you build determines your coverage.
+- **Occult forces (4):** **Primal**, **Umbra**, and **Machina** form the advantage triangle: **Machina > Primal > Umbra > Machina**. Industry tames nature, nature's vitality burns away shadow, and shadow corrupts machines. **Devotion** sits outside the triangle and is neutral against all three. It deals bonus damage to corrupted enemies and the Hunter, and Devotion abilities cleanse debuffs, and the Zealot's **Empowered** Solace can also remove run curses (see §4). Triangle advantage changes hit and damage, and the forecast shows it. **Every enemy has a force too**, so party coverage matters in every fight. Each character has **one fixed force**, so the party you build determines your coverage.
 - **Battle maps:** Size and shape come from the room in the maze. Corridors produce narrow strip maps, while halls and caverns produce large open maps. Maze geometry directly shapes the tactics.
 - **Abilities:** Every ability costs AP, and stronger ones also have a cooldown measured in rounds. Cooldowns reset between battles.
 - **Area damage hits enemies only**, never allies. Self-damage, such as Overheat's vent burn, still applies.
@@ -169,7 +202,7 @@
   - *Rest / camp:* heal, and sometimes trigger conversations between characters that reveal Goal clues.
   - *Merchant / shrine:* buy gear with currency, or make a pact for a boon that comes with a curse or cost.
   - *Traps & puzzles:* hazard rooms, secret doors, and locked passages that need keys.
-  - *Recruit:* a pre-made character is met (possibly combined with an event or battle).
+  - *Recruit:* a pre-made character met in the maze (see *Recruiting*).
   - *Goal rooms:* the entrance to each character's **Goal mini-maze**, which ends in that Goal's boss and its ending. Sealed (a lore room) when the character isn't in the party.
 - **Skill checks (shape approved; numbers are placeholders in `tuning.ts`):**
   - *Odds = 40 + 3 × stat − difficulty penalty*, clamped to **5–100%**.
@@ -206,6 +239,17 @@
   - *Sealed unless the character is in the party.* If the character isn't in the party (never met, not yet recruited, dismissed, or dead on Classic), the entrance is sealed and the room is a **lore room** with a codex fragment.
   - *The main maze's clock pauses inside:* corruption doesn't spread and the Hunter doesn't move. Clearing a mini-maze's rooms for XP and loot is a valid strategy; its themed enemies are the cost.
   - *Backing out:* the party can leave the way they came, until they enter the boss room. After that, it's the boss or nothing.
+- **Recruiting (shape approved; numbers are placeholders in `tuning.ts`):**
+  - *Pool:* **any of the 12 characters not in the starting party**, locked or unlocked, **all equally likely**. Chosen when the maze is generated.
+  - *Count:* **4–5 recruit rooms per run**, in bands 2–3.
+  - *Meeting types, mixed:* **talk** (an event, no risk); **rescue** (a battle with a "protect the unit" objective, and if they die, they're lost); **persuade** (a skill check, and on a failure they refuse, with the usual failure cost).
+  - *One try:* a failed rescue or persuade check loses the recruit for the run.
+  - *Joining:* they join at the party's average level, rounded down, and introduce themselves with their "Says they're here for" line. Their hidden Goal is discovered in play.
+  - *Full party:* decline, or dismiss a current member (gone for the run, with their Goal).
+  - *Declining:* they **wait in their room**, so the party can come back later with space.
+  - *Corruption:* if corruption reaches a recruit's room before the party does, the recruit is **gone from the run**. The room becomes a normal corrupted room.
+  - *Unlocking:* **entering a recruit's room counts as meeting them** and unlocks a locked character for future runs, whether they join, are declined, refuse, or die in a failed rescue. A recruit lost to corruption before the party arrives was never met, so they stay locked.
+  - *Conflicts never block recruiting.* Characters with conflicting Goals join without trouble; the tension shows up in camp conversations and barks.
 - **Encroaching threat (shape approved; numbers are placeholders in `tuning.ts`):**
   - *Corruption* starts at the entrance (the center) and **spreads outward, behind the party**. Goal rooms (band 4) are reached last, so pursuing a Goal means pushing through corruption.
   - *Spread:* each room move corrupts **1 random frontier room** (a room connected by a door to a corrupted one). Also, **5 moves after a room is corrupted, it corrupts all its door-connected neighbors**, so the spread speeds up as the run goes on. Resting in a rest room counts as a move for the clock. Battles and events don't tick it, and it pauses inside Goal mini-mazes.
@@ -226,11 +270,46 @@
 - Randomization (loot, encounters, events): _TBD_
 
 ## 8. Items & Economy
-- **Equipment:** Each character has full slots: weapon, armor, and accessories (slot count _TBD_). Gear cannot change a character's force.
+- **Equipment:** Each character has **1 weapon, 1 armor, and 2 accessory slots**. Gear cannot change a character's force.
+  - *Weapons* have a type (gauntlets, claws and hooks, bow, imbued blade, daggers, and so on). Each character uses one or more types, and characters who share a type can share its weapons. The type list and who uses which are _TBD_ until the character sheets are final. A weapon sets **power, crit, and range** (range only where the kit uses it). Every character starts with a basic weapon of their type.
+  - *Armor* comes in three weights. Heavier armor gives more physical and occult defense but makes the wearer easier to hit:
+
+    | Weight | Penalty | Requirement |
+    |---|---|---|
+    | Light | none | none |
+    | Medium | enemies get +5 hit % against the wearer | Vigor + Brutality ≥ _TBD_ |
+    | Heavy | enemies get +10 hit % against the wearer | Vigor + Brutality ≥ _TBD_ |
+
+    The penalty is part of the hit % formula (§5) and shows in the forecast. Thresholds live in `tuning.ts`. Each character starts with armor they can wear (weight _TBD_ per character).
+  - *Accessories* are open to everyone and hold the unusual effects: +1 Move, +AP once per battle, resistance to one status, +stat, and so on (list _TBD_).
+  - *Rarity:* Common, Rare, and Relic. Relics are unique, each has one named effect, and none appears twice in a run.
+  - *Cursed gear:* strong items that put a named run curse (§4) on the wearer while equipped. It counts toward the 3-curse limit, so a character with 3 curses can't equip it. Taking it off removes the curse.
+  - *Swapping:* free outside battle. In battle, swapping one item between a character and the bag costs 1 AP. Items can't be handed to allies.
+  - *Party bag:* unequipped gear goes into a shared bag with no size limit. Merchants buy gear for half its price.
+  - *Death or dismissal:* all of the character's gear goes into the bag, including the weapon, which can be sold or used by another character of the same type.
+  - *Run end:* gear is lost. Starting items from meta perks are the only gear that carries in.
 - **Currencies:**
   - *Coin* is earned and spent during a run at merchants. It is lost when the run ends.
   - A separate *meta currency* (name _TBD_) carries over between runs and buys small perks.
-- Consumables and keys: _TBD_
+- **Consumables:** single-use and always identified.
+  - *Categories* (examples _TBD_):
+
+    | Category | Effect |
+    |---|---|
+    | Healing | Salve: heal a flat 15 HP (number in `tuning.ts`) |
+    | Cleanse | Remove one debuff status |
+    | Tonic | Apply a buff status (Warded, Regenerating…) |
+    | Throwable | Damage or a debuff at range 4 (fire flask → Burning, net → Slowed) |
+    | Maze utility | Reveal nearby rooms, delay the Hunter, and so on |
+  - *Using:* 1 AP in battle (§5), on self or an adjacent ally; throwables work at range. Free outside battle.
+  - *Belts:* each character has a **belt with 3 slots, one item per slot** (no stacking). In battle, a character can only use what's on their own belt.
+  - *Overflow:* extra consumables go into the party bag (no limit). They can be moved onto a belt only outside battle.
+  - *Death or dismissal:* the character's belt items go into the bag, the same as gear.
+  - *Sources:* battle loot, the pick 1 of 3, treasure rooms, and merchants.
+- **Keys:** generic keys open any locked door and are used up. They have their own party counter and don't take belt space.
+  - *Locked doors need a key*, with no pick or force check. The exception is the Stalker's **Light Fingers**: the Stalker opens locked doors without using a key, and it still helps with locks and traps inside events.
+  - *Behind locks:* treasure rooms, shortcuts, and some events.
+- **Run end:** gear, consumables, and keys are lost, except starting items from meta perks.
 
 ## 9. Enemies & Bosses
 - **Factions (2–3), each with distinct tactics.** Draft concepts:
@@ -272,7 +351,12 @@
 ## 12. Technical Plan
 - **Stack (recommended):** TypeScript + Vite. Phaser 3 for the battle grid and maze rendering, and HTML/CSS overlays for menus, forecasts, and the initiative timeline. Game logic (combat rules, generation, RNG) lives in a pure-TS core with no rendering dependencies, so it can be unit-tested and uses a seeded RNG for reproducible runs.
 - **Art (recommended):** Low-res pixel art in a muted, desaturated palette to suit the grim tone. Placeholder shapes until the systems are proven.
-- **Save system:** Suspend only. The run auto-saves when you quit, so you can't reload to undo outcomes. Battles also have a **limited rewind**, a few uses per run (count _TBD_, possibly more on Story), that lets you undo recent turns. Because the RNG is seeded, rewinding never rerolls an outcome.
+- **Save system:** Suspend only. The run auto-saves when you quit, so you can't reload to undo outcomes.
+- **Rewind (shape approved; numbers are placeholders in `tuning.ts`):**
+  - *Charges per run:* **Classic 3, Story unlimited.** Shown in the battle UI. They don't refill during a run.
+  - *How far back:* to the start of any **player turn in the current round**, picked from the timeline. One rewind costs one charge.
+  - *Battles only,* in **every battle**, including Goal bosses and the Hunter. Maze moves, events, and skill checks can't be rewound.
+  - *RNG:* one **sequential seeded stream** per battle. Rewinding restores the stream to that point, so repeating the same actions in the same order gives the same results. Doing something different first shifts which roll each action gets. This is accepted: on Story, unlimited rewinds let a player retry until the odds go their way.
 - Architecture notes: see `docs/TECH.md`.
 
 ## 13. Scope & Milestones
@@ -281,6 +365,5 @@
 
 ## 14. Open Questions
 - Names for the three occult forces, and which characters align with which.
-- Recruiting rules: how recruits are found and how often.
 - The 10–12 characters and their Goals.
-- Art direction details, audio, and save/resume.
+- Art direction details and audio.
