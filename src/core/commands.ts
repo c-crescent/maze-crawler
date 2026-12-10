@@ -1,8 +1,18 @@
-/**
- * Player actions as data, and what they report back for the screen to play.
- * Both lists start empty: build step 3 adds maze movement, step 4 battle actions.
- */
+/** Player actions as data, and what they report back for the screen to play. */
 
-export type Command = never;
+import type { Dir, RoomId } from "./maze/grid";
+import type { RoomType } from "./maze/types";
 
-export type GameEvent = never;
+export type Command =
+  /** Walk through an open door of the current room. */
+  | { type: "Move"; dir: Dir }
+  /** Use the current rest room (once per room; designer, 2026-12-10). */
+  | { type: "Rest" };
+
+export type GameEvent =
+  | { type: "Moved"; from: RoomId; to: RoomId; dir: Dir }
+  | { type: "RoomEntered"; room: RoomId; roomType: RoomType; firstVisit: boolean }
+  | { type: "BattleStarted"; room: RoomId; enteredFrom: Dir }
+  | { type: "EventStarted"; room: RoomId }
+  | { type: "Rested"; room: RoomId }
+  | { type: "RunWon" };

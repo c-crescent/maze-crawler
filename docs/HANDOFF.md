@@ -149,7 +149,17 @@ The design pass (items 1–9), the M1 trio's balance numbers, the M1 clarificati
 - `src/core/types.ts`, `commands.ts`, `run/rules.ts`: `RunState` (seed, status, maze and events streams) and `newRun`. The command and event lists are empty until step 3; tests drive the engine with a toy dice game (`tests/toy-rules.ts`).
 - Not wired into the page yet; the title screen (step 8) will start and continue runs.
 
-**Next: step 3 (maze: generation, movement, fog; the maze test)**, when the designer says go.
+**M1 build step 3 (maze) is built and passes (2026-12-10).** Designer's calls (all the recommended options):
+- **Entrance:** at most 2 doors, and every room next to it is non-battle (Empty first, then Rest; the event room may also land there).
+- **Rusted gate:** it shuts the possible door that saves the most steps (never on the entrance). The event room is the end nearer the entrance. Bands are fixed at generation, with the gate counted as shut.
+- **Resting:** a Rest command, once per rest room, so the party can come back later. The 50% heal lands once the party has HP (step 4).
+- **Exit:** a random band-2 room. Entering it wins.
+
+What's built: `src/core/tuning.ts` (maze numbers); `src/core/maze/` (grid, generator, fog). The generator grows a tree, adds 2 loop doors, places the gate, sets bands, picks the exit, and assigns room types; a layout that breaks a rule is retried from the same stream. Fog shows visited rooms; rooms behind their doors (the gate included) show as outlines with no type. Commands: Move and Rest. Entering an uncleared battle or the event switches the run to a battle or event phase (with the side the party entered from). Those phases have no commands until steps 4 and 7. The maze test checks 1,000 seeds.
+
+Observed over 2,000 seeds (for playtests, nothing changed): the exit is exactly 4 steps away 76% of the time; band 2 usually has 3–6 rooms; 77% of rest rooms are in band 1, because the entrance's neighbors take them; the gate's shortcut replaces a path of 3 steps in a third of mazes and 5 or more otherwise.
+
+**Next: step 4 (battle rules)**, when the designer says go.
 
 **Build setup (decided 2026-12-10, in TECH.md):** separate seeded RNG streams (maze, events, one per battle); versioned saves, discarded on mismatch; balance checks ported to Vitest at build step 4, then the Python retired; a dev-only debug menu; phone testing via GitHub Pages builds; Phaser 4 (latest 4.x); an M1 done checklist with playtest questions. No heavy cover tile in M1.
 

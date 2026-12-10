@@ -76,12 +76,12 @@ describe("engine", () => {
     expect(result.state.rollsLeft).toBe(0);
   });
 
-  it("starts a real run with its own maze and events streams", () => {
+  it("starts a real run with its own maze and events streams, as JSON-safe data", () => {
     const run = newRun("RUN00001");
     expect(run.status).toBe("active");
     expect(run.rng.maze).not.toEqual(run.rng.events);
     expect(newRun("RUN00001")).toEqual(run);
     expect(JSON.parse(JSON.stringify(run))).toEqual(run);
-    expect(runRules.legalCommands(run)).toEqual([]);
+    expect(runRules.legalCommands(run).length).toBeGreaterThan(0);
   });
 });
