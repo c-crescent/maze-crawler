@@ -31,9 +31,9 @@
   |---|---|---|---|
   | **Brutality** | Might | Physical damage | Force doors, break objects, intimidate |
   | **Agility** | Speed | Initiative, attack hit %, evasion against attacks, attack crit % | Dodge traps, sneak, climb |
-  | **Dominion** | Occult compatibility | Force-aligned damage, triangle effects | Commune with occult phenomena, resist corruption |
+  | **Dominion** | Occult compatibility | Magical damage | Commune with occult phenomena, resist corruption |
   | **Vigor** | Constitution | Max HP | Endure hazards, resist poison/exhaustion |
-  | **Arcana** | Knowledge | Occult attack accuracy, spell potency (shields and damage over time), occult resistance | Read lore, solve puzzles, identify items, detect secrets |
+  | **Arcana** | Knowledge | Magical attack accuracy, spell potency (shields and damage over time), magical and divine resistance | Read lore, solve puzzles, identify items, detect secrets |
 - **In-run progression:** All four channels are used.
   - **XP and level-ups (shape approved; numbers are placeholders in `tuning.ts`):**
     - *Sources:*
@@ -42,8 +42,8 @@
       | Battle, band 1 / 2 / 3 / 4 | 60 / 80 / 100 / 120 |
       | Goal boss (any mini-maze) | 250 |
       | Escaping the Hunter / killing it | 50 / 500 |
-      | Event, passed skill check | 25, to the attempter only |
-    - *Everyone in the party gets the full battle XP*: it isn't split, and there's no last-hit bonus. On Story difficulty, Downed units still get it.
+      | Event, passed skill check | 25, to the whole party |
+    - *The party levels together:* every member always has the same XP and level. All XP (battles, events, bosses) goes to the whole party in full; it isn't split, and there's no last-hit bonus. On Story difficulty, Downed units still get it.
     - *Curve:* going from level *n* to *n + 1* costs **50 + 10 × (n − 1)** XP (50, 60, 70...). **Level cap: 20.**
       | Level | XP for that level | Total XP | Roughly when (about 18 battles per run) |
       |---|---|---|---|
@@ -54,14 +54,14 @@
     - *Every level-up gives stat growths. Every 5th level is a checkpoint:* level 5 is the subclass pick, and 10, 15, and 20 each offer a talent pick (choose 1 of 3 from the character's pool). Level-ups and checkpoint picks happen on the battle results screen.
     - *Stat growths:* each character has a growth % for each of the 5 stats. A **Growth mode** setting, chosen at the start of each run and locked for that run, decides how they apply:
       - *Random:* each stat rolls once per level (seeded) and gains +1 on a success; at least 1 stat always grows.
-      - *Fixed:* each stat adds its growth % to a running total every level, and gains +1 each time the total passes 100% (the remainder carries over). There's no randomness.
+      - *Fixed:* each stat adds its growth % to a running total every level, and gains +1 each time the total passes 100% (the remainder carries over). The running total starts at 0. There's no randomness.
     - *Max HP = the character's base HP + 2 × Vigor*, so HP grows whenever Vigor does.
     - *Starting numbers (_draft_, checked by `tools/balance_check.py`):*
       - **Level-1 stats total 35:** the pillar is 12, the secondary lean 9, and the other three share 14 (about 4–5 each). The lean can be any non-pillar stat.
       - **Growths total 200%** (about 2 stat points per level): pillar about 65%, lean about 60%. A typical run (level 1 → 15) adds about 28 points.
       - **Base HP by role:** frontline 22, middle 16, back line 14.
       - **Move by build:** 3 heavy, 4 standard, 5 agile.
-    - *Recruits* join at the party's **average level, rounded down**, and make any checkpoint picks they've passed when they join.
+    - *Recruits* join at the party's shared level and XP, and make any checkpoint picks they've passed when they join.
     - *Summons* scale with their summoner's level.
     - Levels don't carry over between runs.
   - Loot and equipment found in rooms.
@@ -109,22 +109,31 @@
 - **Red Crits (crit chance above 100%):** Crit chance is not capped at 100%. When it exceeds 100%, the hit is a guaranteed crit, and the **excess % is rolled as a chance for a separate, additional crit**. For example, 140% crit chance means a guaranteed crit plus a 40% chance of a second crit. Landing both is a **Red Crit**, and the forecast shows it in red. The second crit is a **separate crit hit**: the attack deals its crit damage twice, as two distinct hits. Each hit applies on-hit effects and can trigger anything that reacts to crits (such as Pyreman's Streak). Any character with enough crit sources can reach this, but the Pyreman's kit is built around it.
 - **Combat math (shape approved; every number is a placeholder in `tuning.ts`):**
   - *Scale:* small numbers, like Fire Emblem: stats around 5–30, HP around 20–60, hits for 5–25.
-  - *Two kinds of damage. Attacks scale with the weapon; spells scale with level.* **Spell power = 5 + level ÷ 3**, rounded down (_draft_; 5 / 6 / 8 / 10 at levels 2 / 5 / 10 / 15, the same as weapon power per band).
+  - *Two sources, four damage types.* Every hit comes from an **attack** or a **spell** (see below), and separately it has one of four **damage types**:
+    | Type | Reduced by | Used by |
+    |---|---|---|
+    | **Physical** | armor physical defense | most weapons, beast forms, minions, Piston Strike, Vent |
+    | **Magical** | Arcana (armor adds none) | Wand, Focus, and Tome attacks; Caster enemies; the Marrow's drains and Grave Grasp |
+    | **Pure** | nothing | fixed-damage spells: Snare, Juggernaut collisions |
+    | **Divine** | Arcana | Devotion abilities (brands, hallowed ground); ×1.5 against corrupted enemies, the Hunter, and undead |
+
+    **Pure damage is never reduced or changed:** no defense, Guard, cover, triangle, or Unflinching. Warded shields still absorb it. **Undead** are the Marrow, its minions, and undead enemies. Divine power per ability is set with the Devotion kits (_TBD_; nothing in M1 deals divine damage).
+  - *Attacks scale with the weapon; spells scale with level.* **Spell power = 5 + level ÷ 3**, rounded down (_draft_; 5 / 6 / 8 / 10 at levels 2 / 5 / 10 / 15, the same as weapon power per band).
     | | Attacks | Spells | Target's defense |
     |---|---|---|---|
     | **Physical** | weapon power + Brutality (Agility for Rifle, Dual Pistols, Daggers) | spell power + Brutality | armor physical defense |
-    | **Occult** | weapon power + Dominion (Wand, Focus, Tome) | spell power + Dominion | Arcana (armor adds none) |
+    | **Magical** | weapon power + Dominion (Wand, Focus, Tome) | spell power + Dominion | Arcana (armor adds none) |
 
-    **Beast forms and summons have no gear, so their attacks use spell power** as their natural weapon. Spells that deal fixed damage use **spell power − 2**, ignoring defense (Snare, Juggernaut collisions; _draft_). Status ticks such as Burning don't use spell power (Arcana ÷ 4 already adds to them).
-  - *Damage = power − defense*, minimum 1. No random spread, so the forecast shows exact numbers. Items can add physical or occult defense.
+    **Beast forms and summons have no gear, so their attacks use spell power** as their natural weapon. Spells that deal fixed damage deal **pure** damage equal to **spell power − 2** (Snare, Juggernaut collisions; _draft_). Status ticks such as Burning don't use spell power (Arcana ÷ 4 already adds to them).
+  - *Damage = power − defense*, minimum 1. No random spread, so the forecast shows exact numbers. Items can add physical or magical defense.
   - *Attacks and spells:* an **attack** is a basic weapon attack, including Wand, Focus, and Tome attacks, counters, and anything else that uses the weapon (shots, turret fire, bot attacks). A **spell** is anything that isn't an attack: abilities, brands, summons' spells, a Hook. **Spells never miss; they can only be mitigated**, by defense, Guard, Warded, the triangle's damage multiplier, cover, and Unflinching.
-  - *Hit % (attacks only):* physical attacks use 75 + 3 × (attacker Agility − target Agility); occult attacks use 75 + 3 × (attacker Arcana − target Agility). Add the weapon's hit modifier (§8). Then cover (light −15, heavy −30), the triangle (±15), and the target's armor weight (Medium +5, Heavy +10; see §8) apply. The result is clamped to 5–100%.
+  - *Hit % (attacks only):* physical attacks use 75 + 3 × (attacker Agility − target Agility); magical attacks use 75 + 3 × (attacker Arcana − target Agility). Add the weapon's hit modifier (§8). Then cover (light −15, heavy −30), the triangle (±15), and the target's armor weight (Medium +5, Heavy +10; see §8) apply. The result is clamped to 5–100%.
   - *Spell potency:* Arcana ÷ 4 is added to a spell's shields and damage-over-time ticks. Healing from spells stays flat (healing is limited). Summons don't gain potency; they scale with their summoner's level (§4).
   - *Cover against spells:* light cover −2 damage, heavy cover −4, applied right after defense. Blinded's −30 hit doesn't affect spells.
   - *Crit %:* attacks use weapon crit + Agility ÷ 2. **Spells crit only from the ability's own crit value** (no stat adds to it). There's no crit avoidance. **A crit deals ×2 damage.** Over 100%, the Red Crit rule applies, and a Red Crit lands two separate ×2 hits.
-  - *Triangle:* advantage gives +15 hit (attacks only) and ×1.2 damage; disadvantage gives −15 hit (attacks only) and ×0.8 damage. Dominion has no effect on the triangle; it only powers occult damage.
-  - *Devotion:* ×1.5 damage against corrupted enemies and the Hunter.
-  - *Order:* power − defense − cover (spells only), minimum 1 → triangle → Devotion → Unflinching ×0.8 (spells against the Justiciar) → crit, rounded down once at the end.
+  - *Triangle:* advantage gives +15 hit (attacks only) and ×1.2 damage; disadvantage gives −15 hit (attacks only) and ×0.8 damage. Dominion has no effect on the triangle; it only powers magical damage.
+  - *Divine:* ×1.5 damage against corrupted enemies, the Hunter, and undead. This replaces the old Devotion force bonus: Devotion weapon attacks deal plain physical or magical damage.
+  - *Order:* power − defense − cover (spells only), minimum 1 → triangle → divine bonus → Unflinching ×0.8 (spells against the Justiciar) → crit, rounded down once at the end. Pure damage skips every step except crit.
   - *Example:* the Obsidian (Umbra; Brutality 12, Agility 5; sword with power 5) strikes a Machina construct (band 1 Light armor, physical defense 4, Agility 7). Damage is (5 + 12 − 4) × 1.2 = 15.6 → **15**, and a crit does 13 × 1.2 × 2 = 31.2 → **31**. Hit is 75 − 6 + 15 = **84%**. Crit is 5 ÷ 2 → **2%**.
 - **Turn structure (shape approved):**
   - *Rounds:* every unit acts exactly once per round, in initiative order. Fast units don't get extra turns.
@@ -138,18 +147,19 @@
   - *Surprise:* no side gets a free round. An ambush or a Hunter contact only changes deployment positions.
   - *Example:* the Ironclad (Agility 5), Feral (12), and Marrow (5) against two beasts (7). The order is **Feral (12) → beast A (7) → beast B (7) → Ironclad (5) → Marrow (5) → Marrow's summons**, every round. The Ironclad and the Marrow tie, so party order puts the Ironclad first.
 - **Resolution:** Fire Emblem–style forecasts. Before committing, the player sees hit %, crit %, and exact damage for both sides. RNG only on hit/crit rolls.
-- **View:** Top-down grid, chosen for touch readability and simpler art.
+- **View:** Top-down **flat-top hex grid**, chosen for touch readability and simpler art. (The maze map stays a square grid of rooms; only battle maps are hexes.)
+- **Hex geometry:** every hex has **6 neighbors**; "adjacent" means those 6. Ranges and distances count hex steps. A "straight line" (Haul, Pounce, knockback) runs in one of the 6 hex directions. Battle maps keep their columns × rows sizes on the hex layout.
 - **Terrain:**
   - *Battle fog:* There are two layers.
     - **Fog of war** hides unexplored terrain. Any tile that comes within a unit's **sight** or a **light radius** is revealed for the rest of the battle.
     - **Sight and light** show what is happening right now. Enemy and neutral units, their actions, and their intents are only visible inside an ally's sight or an active light radius. Revealed terrain outside them stays visible but shows no units.
     - Braziers, flares, and some abilities create light radii.
-  - *Cover and line of sight:* walls and pillars block ranged attacks and spells. Cover lowers attack hit % and reduces spell damage (see Combat math).
+  - *Cover and line of sight:* walls and pillars block line of sight for ranged attacks and spells; units and rubble don't. **Cover is tile-based:** a unit standing on rubble has **light cover** against every attack and spell, melee included. Pillars only block sight; no M1 tile gives heavy cover (the value stays for later tiles). Cover lowers attack hit % and reduces spell damage (see Combat math).
   - *Hazards:* corruption pools, fire, pits, and traps.
   - *Destructible and interactive objects:* doors, levers, collapsing pillars, braziers (e.g. light braziers to push back fog).
   - There is no elevation.
 - **Positioning:** No flanking, facing, or zone-of-control bonuses. The tactics come from terrain, the force triangle, initiative order, and counter management.
-- **Enemy intents:** Like Into the Breach, each visible enemy shows its planned target or action. Enemies outside sight or light show nothing, even on revealed terrain, which gives fog its tactical weight. An intent is **locked at the end of the enemy's previous turn**, so it is telegraphed a full round ahead and the player can dodge it, block it, or kill the enemy before it acts.
+- **Enemy intents:** Like Into the Breach, each visible enemy shows its planned target or action. Enemies outside sight or light show nothing, even on revealed terrain, which gives fog its tactical weight. An intent is **locked at the end of the enemy's previous turn**, so it is telegraphed a full round ahead and the player can dodge it, block it, or kill the enemy before it acts. **First intents lock at deployment**, so round 1 is telegraphed too. **A shown intent never changes:** if its target dies before the enemy acts, the enemy moves toward the nearest party unit and doesn't attack.
 - **Action economy (shape approved; numbers are placeholders in `tuning.ts`):**
   - *AP pool:* **3 AP for every unit**, every turn. Statuses, abilities, and gear can change it; no base stat does. This includes summons.
   - *Movement:* each unit has a **Move** value on its sheet (draft: 3 heavy, 4 standard, 5 agile). **Spending 1 AP lets it move up to its Move value in tiles**, and it can do this as many times as it has AP. Difficult terrain (rubble, shallow corruption pools) costs 2 tiles of Move per tile. A move can't be split: it ends when the unit does anything else, and unused tiles are lost.
@@ -161,13 +171,13 @@
     | Ability | 2–3, set per ability (strong ones also have a cooldown) |
     | Use an item | 1 |
     | Interact (door, lever, brazier) | 1 |
-    | **Guard** | 1, once per turn: +3 physical and occult defense until the unit's next turn |
+    | **Guard** | 1, once per turn: +3 physical and magical defense until the unit's next turn |
     | Counterattack | free, once per round |
   - *Unspent AP is lost* at the end of the turn. The **Ironclad** is the exception: he converts it into Pressure.
   - *Summons* act together in one timeline slot right after their summoner, with their own 3 AP. They don't spend the summoner's AP.
   - *Example turns:* move + attack · move + move + Guard · a 3-AP ability · attack + Guard · move three times (dash).
-- **Counterattacks:** Fire Emblem–style. A defender **whose weapon range matches the attacker's distance** strikes back automatically (range is exact; see §8), and the forecast shows the full exchange. Each unit can counter **once per round**, and further attacks against it that round go uncountered, which rewards focus fire. Because AP already allows multiple attacks, there is no speed-based doubling. **Attacks from invisibility can't be countered** (any source: Blur, abilities, items).
-- **Occult forces (4):** **Primal**, **Umbra**, and **Machina** form the advantage triangle: **Machina > Primal > Umbra > Machina**. Industry tames nature, nature's vitality burns away shadow, and shadow corrupts machines. **Devotion** sits outside the triangle and is neutral against all three. It deals bonus damage to corrupted enemies and the Hunter, and Devotion abilities cleanse debuffs, and the Zealot's **Empowered** Solace can also remove run curses (see §4). Triangle advantage changes hit and damage, and the forecast shows it. **Every enemy has a force too**, so party coverage matters in every fight. Each character has **one fixed force**, so the party you build determines your coverage.
+- **Counterattacks:** Fire Emblem–style. A defender **whose weapon range matches the attacker's distance** strikes back automatically (range is exact; see §8), and the forecast shows the full exchange. Each unit can counter **once per round**, and further attacks against it that round go uncountered, which rewards focus fire. Because AP already allows multiple attacks, there is no speed-based doubling. **Attacks from invisibility can't be countered** (any source: Blur, abilities, items). **Only attacks trigger counters; spells never do.** Stunned units can't counter; Rooted units can. **Order:** the attack lands → reactions to the hit (the Ironclad's Pressure gain and any Vent) → the counter, if the attacker is still alive.
+- **Occult forces (4):** **Primal**, **Umbra**, and **Machina** form the advantage triangle: **Machina > Primal > Umbra > Machina**. Industry tames nature, nature's vitality burns away shadow, and shadow corrupts machines. **Devotion** sits outside the triangle and is neutral against all three. Its abilities deal **divine** damage (bonus against corrupted enemies, the Hunter, and undead), and Devotion abilities cleanse debuffs, and the Zealot's **Empowered** Solace can also remove run curses (see §4). Triangle advantage changes hit and damage, and the forecast shows it. **Every enemy has a force too**, so party coverage matters in every fight. Each character has **one fixed force**, so the party you build determines your coverage.
 - **Battle maps:** Size and shape come from the room in the maze. Corridors produce narrow strip maps, while halls and caverns produce large open maps. Maze geometry directly shapes the tactics.
 - **Abilities:** Every ability costs AP, and stronger ones also have a cooldown measured in rounds. Cooldowns reset between battles.
 - **Area damage hits enemies only**, never allies. Self-damage, such as Overheat's vent burn, still applies. **Exception:** the Augur's Star-fall (Omen) hits everyone in its area, allies included; it's telegraphed a turn ahead.
@@ -191,10 +201,10 @@
     | **Slowed** | Debuff | −2 Move (minimum 1) | 2 rounds |
     | **Rooted** | Debuff | Can't move, but can still act | 1 round |
     | **Stunned** | Debuff | Loses its next turn. **Bosses and the Hunter:** −5 Agility on their next turn instead (lower hit, evasion, and crit; the timeline order doesn't change) | 1 turn |
-    | **Exposed** | Debuff | −3 physical and occult defense | 2 rounds |
+    | **Exposed** | Debuff | −3 physical and magical defense | 2 rounds |
     | **Weakened** | Debuff | −3 to the power of its attacks and abilities | 2 rounds |
     | **Blinded** | Debuff | −30 hit on attacks (spells are unaffected), and its sight radius drops to 1 | 1 round |
-    | **Guarded** | Buff | +3 physical and occult defense (the Guard command) | until its next turn |
+    | **Guarded** | Buff | +3 physical and magical defense (the Guard command) | until its next turn |
     | **Warded** | Buff | A shield that absorbs the next 8 damage | 3 rounds or until used up |
     | **Regenerating** | Buff | Heals 3 at the start of its turn (limited healing) | 3 rounds |
     | **Hastened** | Buff | +2 Move | 2 rounds |
@@ -254,7 +264,7 @@
   - *Count:* **4–5 recruit rooms per run**, in bands 2–3.
   - *Meeting types, mixed:* **talk** (an event, no risk); **rescue** (a battle with a "protect the unit" objective, and if they die, they're lost); **persuade** (a skill check, and on a failure they refuse, with the usual failure cost).
   - *One try:* a failed rescue or persuade check loses the recruit for the run.
-  - *Joining:* they join at the party's average level, rounded down, and introduce themselves with their "Says they're here for" line. Their hidden Goal is discovered in play.
+  - *Joining:* they join at the party's shared level and XP, and introduce themselves with their "Says they're here for" line. Their hidden Goal is discovered in play.
   - *Full party:* decline, or dismiss a current member (gone for the run, with their Goal).
   - *Declining:* they **wait in their room**, so the party can come back later with space.
   - *Corruption:* if corruption reaches a recruit's room before the party does, the recruit is **gone from the run**. The room becomes a normal corrupted room.
@@ -281,7 +291,7 @@
 
 ## 8. Items & Economy
 - **Equipment:** Each character has **1 weapon, 1 armor, and 2 accessory slots**. Gear cannot change a character's force.
-  - *Weapons* have one of **14 types**. Each character can use **2 types** (listed on their sheet), and characters who share a type can share its weapons. Every character starts with a basic weapon of the first type on their list. A weapon sets **power, crit, hit, and range**; hit is a modifier (default 0) added to hit % (§5). **Wand, Focus (Orb), and Tome** basic attacks deal **occult** damage (power + Dominion against Arcana, hit from Arcana); every other type deals physical damage. **Rifle, Dual Pistols, and Daggers** add **Agility** to power instead of Brutality; the other physical types add Brutality.
+  - *Weapons* have one of **14 types**. Each character can use **2 types** (listed on their sheet), and characters who share a type can share its weapons. Every character starts with a basic weapon of the first type on their list. A weapon sets **power, crit, hit, and range**; hit is a modifier (default 0) added to hit % (§5). **Wand, Focus (Orb), and Tome** basic attacks deal **magical** damage (power + Dominion against Arcana, hit from Arcana); every other type deals physical damage. Crit and hit by type: M1 stand-in values are in `docs/TECH.md`. **Rifle, Dual Pistols, and Daggers** add **Agility** to power instead of Brutality; the other physical types add Brutality.
   - *Range is exact and set by type:* a weapon attacks and counters only at its listed distance.
 
     | Class | Types | Range |
@@ -309,9 +319,9 @@
     | 3 | 8 | 10 | 12 |
     | 4 | 10 | 12 | 14 |
 
-    An armor piece carries its band's value; enemies use their band's value. **Armor never adds occult defense.** Spellcasters are the counter to heavily armored units.
+    An armor piece carries its band's value; enemies use their band's value. **Armor never adds magical defense.** Spellcasters are the counter to heavily armored units.
 
-    Summons get no armor defense. Beast forms get a natural hide instead: **Bear as Heavy, Wolf as Medium, Stag as Light** (_draft_; the hide gives defense only, and whether it also carries the hit penalty is _TBD_).
+    Summons get no armor defense. Beast forms get a natural hide instead: **Bear as Heavy, Wolf as Medium, Stag as Light** (_draft_; the hide gives defense only, with **no hit penalty**).
 
     The penalty is part of the hit % formula (§5), applies to attacks only (spells never miss), and shows in the forecast. Thresholds live in `tuning.ts`. Starting armor follows the character's pillar: **Brutality Heavy, Agility Medium, Arcana Light**. The thresholds let every character wear their starting armor; `tools/balance_check.py` checks this.
   - *Accessories* are open to everyone and hold the unusual effects: +1 Move, +AP once per battle, resistance to one status, +stat, and so on (list _TBD_).
@@ -352,16 +362,16 @@
 - **Enemy baselines (_draft_, checked by `tools/balance_check.py`):** enemies use the player stats, formulas, and armor weights.
   - *Archetypes:*
 
-    | Archetype | Pillar / lean | Armor | Attacks |
-    |---|---|---|---|
-    | Brute | Brutality / Vigor | Heavy | physical |
-    | Skirmisher | Agility / Brutality | Medium | physical |
-    | Caster | Arcana / Dominion | Light | occult |
+    | Archetype | Pillar / lean | Armor | Attacks | Weapon (range) | Move |
+    |---|---|---|---|---|---|
+    | Brute | Brutality / Vigor | Heavy | physical | Warhammer (1) | 3 |
+    | Skirmisher | Agility / Brutality | Medium | physical | Bow (3) | 4 |
+    | Caster | Arcana / Dominion | Light | magical | Focus (2) | 4 |
   - *Stats in band b:* pillar 10 + 3(b − 1), lean 7 + 2(b − 1), others 4 + (b − 1). HP = 12 + 2(b − 1) + 2 × Vigor.
   - *Brutes (_draft_):* HP = 8 + 2(b − 1) + 2 × Vigor (normal lean Vigor), since Heavy armor raises their defense.
   - *Weapon power by band:* 5 / 6 / 8 / 10, the same as the party's expected gear. **Brutes use 4 / 4 / 4 / 6**, so the back line survives three Brute hits until band 4.
   - *Expected party level by band:* 2 / 5 / 10 / 15.
-  - *Kill-speed targets* (neutral triangle, before misses): a same-band regular dies in 2–3 player hits (4 for an off-matchup, such as the Feral against a Brute); a regular kills a back-liner in about 3 hits (never fewer than 2) and a tank in 4 or more. The caster mirror is deliberate: high Arcana resists occult attacks, so casters fall to physical attackers.
+  - *Kill-speed targets* (neutral triangle, before misses): a same-band regular dies in 2–3 player hits (4 for an off-matchup, such as the Feral against a Brute); a regular kills a back-liner in about 3 hits (never fewer than 2) and a tank in 4 or more. The caster mirror is deliberate: high Arcana resists magical attacks, so casters fall to physical attackers.
 - **Bosses:** One for each Goal (at the end of its mini-maze), plus the Hunter (see §6), which also guards the exit.
 
 ## 10. Narrative & Setting
@@ -406,10 +416,11 @@
 - Architecture notes: see `docs/TECH.md`.
 
 ## 13. Scope & Milestones
-- **M1: Thin full loop (vertical slice).** A tiny generated room grid; movement plus the threat clock; one battle type (initiative, forecasts, triangle) with 2–3 placeholder classes; one skill-check event; win and lose screens. Placeholder art. Detailed scope and build order: see `docs/TECH.md`.
+- **M1: Thin full loop (vertical slice).** A 5×5 generated room grid with movement (no corruption or Hunter); hex battles (initiative, forecasts, triangle) with the starting trio (Ironclad, Feral, Marrow); one skill-check event; win and lose screens. Placeholder art. Detailed scope and build order: see `docs/TECH.md`.
 - M2+: _TBD_
 
 ## 14. Open Questions
-- Names for the three occult forces, and which characters align with which.
-- The 10–12 characters and their Goals.
-- Art direction details and audio.
+- The Hunter's identity (the designer will decide; a Devotion character's tie to the Hunter waits on it).
+- Divine damage power per ability (with the Devotion kits).
+- Art direction details, audio, and battle UI layout.
+- M2+ scope.
