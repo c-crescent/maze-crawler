@@ -3,6 +3,7 @@
 import type { BattleCommand, BattleEvent } from "./battle/commands";
 import type { Dir, RoomId } from "./maze/grid";
 import type { RoomType } from "./maze/types";
+import type { CharacterId, Stat } from "./tuning";
 
 export type Command =
   /** Walk through an open door of the current room. */
@@ -11,11 +12,14 @@ export type Command =
   | { type: "Rest" }
   /** Anything in the current battle. */
   | { type: "Battle"; command: BattleCommand }
-  /**
-   * Stand-in until the event arrives (build step 7): leave the event room. It
-   * counts as resolved and the gate stays shut.
-   */
-  | { type: "LeaveEvent" }
+  /** Try the event's skill check with this living member (one try per event). */
+  | { type: "AttemptCheck"; member: CharacterId }
+  /** Leave the event without a roll; it stays open to come back to (designer, 2026-12-10). */
+  | { type: "WalkAway" }
+  /** Open the event again while standing in its room after walking away. */
+  | { type: "OpenEvent" }
+  /** Close the skill-check outcome card. */
+  | { type: "CloseOutcome" }
   /** Close the battle results screen and go back to the maze. */
   | { type: "CloseResults" };
 
@@ -25,7 +29,21 @@ export type GameEvent =
   | { type: "BattleStarted"; room: RoomId; enteredFrom: Dir }
   | { type: "EventStarted"; room: RoomId }
   | { type: "Rested"; room: RoomId }
-  | { type: "EventLeft"; room: RoomId }
+  | { type: "EventWalkedAway"; room: RoomId }
+  | {
+      type: "CheckRolled";
+      room: RoomId;
+      member: CharacterId;
+      stat: Stat;
+      odds: number;
+      roll: number;
+      success: boolean;
+    }
+  | { type: "GateOpened"; room: RoomId; dir: Dir }
+  /** HP lost outside battle (a failed check). */
+  | { type: "MemberHurt"; member: CharacterId; amount: number; hp: number }
+  | { type: "MemberDied"; member: CharacterId }
+  | { type: "OutcomeClosed"; room: RoomId }
   | { type: "Battle"; event: BattleEvent }
   | { type: "BattleEnded"; room: RoomId; won: boolean }
   | { type: "XpGained"; amount: number; total: number }

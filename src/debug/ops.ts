@@ -77,6 +77,23 @@ export function setLevel(ctl: Game, level: number): void {
   );
 }
 
+/** Puts the party in the event room with the gate's event open; it can be tried again. */
+export function goToEvent(ctl: Game): void {
+  doctor(
+    ctl,
+    (run) => {
+      const id = run.maze.gate.room;
+      const room = run.maze.rooms[id];
+      if (!room) return;
+      room.visited = true;
+      room.cleared = false;
+      run.position = id;
+      run.phase = { kind: "event", room: id };
+    },
+    "at the rusted gate",
+  );
+}
+
 export function revealMap(ctl: Game): void {
   doctor(
     ctl,

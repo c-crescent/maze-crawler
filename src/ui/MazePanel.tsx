@@ -1,13 +1,13 @@
 /** The maze screen's panel: the party, the room, and walking on (designer, 2026-12-10: a simple M1 maze screen). */
 
 import type { Game, View } from "../app/game";
+import { DIR_NAMES } from "../content/gate";
 import { characterMaxHp } from "../core/battle/units";
 import { cellView } from "../core/maze/fog";
-import { type Dir, stepFrom } from "../core/maze/grid";
+import { stepFrom } from "../core/maze/grid";
 import { TUNING } from "../core/tuning";
 import { XpBar } from "./XpBar";
 
-const DIR_NAMES: Record<Dir, string> = { N: "north", E: "east", S: "south", W: "west" };
 const ROOM_NAMES = {
   entrance: "the entrance",
   exit: "the exit",
@@ -38,6 +38,7 @@ export function MazePanel({ ctl, view }: { ctl: Game; view: View }) {
   const room = run.maze.rooms[run.position];
   const legal = ctl.legalCommands();
   const canRest = legal.some((c) => c.type === "Rest");
+  const canOpenEvent = legal.some((c) => c.type === "OpenEvent");
 
   let target: string | null = null;
   if (view.mazeTarget) {
@@ -62,18 +63,7 @@ export function MazePanel({ ctl, view }: { ctl: Game; view: View }) {
           );
         })}
       </div>
-      {run.phase.kind === "event" ? (
-        <div class="preview">
-          <p>The event room. Events arrive in build step 7; for now the party can only move on.</p>
-          <button
-            type="button"
-            class="primary"
-            onClick={() => ctl.dispatch({ type: "LeaveEvent" })}
-          >
-            Leave
-          </button>
-        </div>
-      ) : (
+      {run.phase.kind !== "maze" ? null : (
         <div class="preview">
           <p class="hint">
             {room ? `You're in ${ROOM_NAMES[room.type]}.` : ""}{" "}
@@ -95,6 +85,11 @@ export function MazePanel({ ctl, view }: { ctl: Game; view: View }) {
                   Cancel
                 </button>
               </>
+            ) : null}
+            {canOpenEvent ? (
+              <button type="button" onClick={() => ctl.dispatch({ type: "OpenEvent" })}>
+                Look at the gate
+              </button>
             ) : null}
             {canRest ? (
               <button type="button" onClick={() => ctl.dispatch({ type: "Rest" })}>

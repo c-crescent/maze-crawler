@@ -11,6 +11,7 @@ import type { Game, View } from "../app/game";
 import { BuildTag } from "./BuildTag";
 import { BattlePanel } from "./battle/BattlePanel";
 import { Timeline } from "./battle/Timeline";
+import { GateEvent, GateOutcome } from "./GateEvent";
 import { MazeHeader, MazePanel } from "./MazePanel";
 import { Results } from "./Results";
 import { useView } from "./useView";
@@ -66,6 +67,8 @@ function EndScreens({ ctl, view }: { ctl: Game; view: View }) {
     </button>
   );
   if (run.phase.kind === "results") return <Results ctl={ctl} view={view} />;
+  if (run.phase.kind === "event") return <GateEvent ctl={ctl} view={view} />;
+  if (run.phase.kind === "outcome") return <GateOutcome ctl={ctl} view={view} />;
   if (battle?.phase === "lost" || run.status === "lost") {
     return (
       <Overlay title="Defeat">

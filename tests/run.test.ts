@@ -7,8 +7,9 @@ import { type Dir, OPPOSITE, type RoomId, stepFrom } from "../src/core/maze/grid
 import type { MazeState } from "../src/core/maze/types";
 import { battleXp, levelForXp } from "../src/core/progress/xp";
 import { rollInt, streamState } from "../src/core/rng";
+import { gateOdds } from "../src/core/run/event";
 import { newRun, runRules } from "../src/core/run/rules";
-import { TUNING } from "../src/core/tuning";
+import { type CharacterId, TUNING } from "../src/core/tuning";
 import type { Member, RunState } from "../src/core/types";
 
 /** Directions along the shortest open path between two rooms. */
@@ -38,7 +39,7 @@ function path(maze: MazeState, from: RoomId, to: RoomId): Dir[] {
   return dirs;
 }
 
-/** Clears battles and the event on the way so the walk isn't stopped (steps 4 and 7 do this for real). */
+/** Clears battles and the event on the way so the walk isn't stopped. */
 function walk(state: RunState, to: RoomId): RunState {
   let s = state;
   for (const dir of path(s.maze, s.position, to)) {
@@ -127,29 +128,6 @@ describe("run in the maze", () => {
     if (!away.ok) throw new Error();
     const r = apply(runRules, away.state, { type: "Move", dir: OPPOSITE[back] });
     expect(r.ok && r.state.phase.kind).toBe("maze");
-  });
-
-  it("starts the event in the event room", () => {
-    const run = newRun("EVNT0001");
-    const target = run.maze.gate.room;
-    const dirs = path(run.maze, run.position, target);
-    const before = walk(run, stepFrom(target, OPPOSITE[dirs[dirs.length - 1] as Dir]));
-    const r = apply(runRules, before, { type: "Move", dir: dirs[dirs.length - 1] as Dir });
-    expect(r.ok && r.state.phase).toEqual({ kind: "event", room: target });
-    if (!r.ok) return;
-    expect(runRules.legalCommands(r.state)).toEqual([{ type: "LeaveEvent" }]);
-
-    // The stand-in until step 7: leaving clears the room and keeps the gate shut.
-    const left = apply(runRules, r.state, { type: "LeaveEvent" });
-    expect(left.ok && left.events).toEqual([{ type: "EventLeft", room: target }]);
-    if (!left.ok) return;
-    expect(left.state.phase.kind).toBe("maze");
-    expect(left.state.maze.rooms[target]?.cleared).toBe(true);
-    expect(left.state.maze.gate.open).toBe(false);
-    const back = dirs[dirs.length - 1] as Dir;
-    const out = apply(runRules, left.state, { type: "Move", dir: OPPOSITE[back] });
-    const again = out.ok ? apply(runRules, out.state, { type: "Move", dir: back }) : out;
-    expect(again.ok && again.state.phase.kind).toBe("maze");
   });
 
   it("rests once per rest room, and only there", () => {
@@ -364,5 +342,198 @@ describe("fog", () => {
       kind: "visited",
       gate: OPPOSITE[gate.dir],
     });
+  });
+});
+
+/** A run standing in the event room with the event open, entered by its last step. */
+function atGate(seed: string): { state: RunState; entered: Dir } {
+  const run = newRun(seed);
+  const target = run.maze.gate.room;
+  const dirs = path(run.maze, run.position, target);
+  const entered = dirs[dirs.length - 1] as Dir;
+  const before = walk(run, stepFrom(target, OPPOSITE[entered]));
+  const r = apply(runRules, before, { type: "Move", dir: entered });
+  if (!r.ok) throw new Error(r.error.message);
+  return { state: r.state, entered };
+}
+
+function ok(state: RunState, cmd: Command): { state: RunState; events: GameEvent[] } {
+  const r = apply(runRules, state, cmd);
+  if (!r.ok) throw new Error(`${r.error.code}: ${r.error.message}`);
+  return r;
+}
+
+/** Tries the gate on many seeds until `want` comes up (each seed's roll is fixed). */
+function attemptUntil(want: boolean, member: CharacterId = "ironclad") {
+  for (let i = 0; i < 200; i++) {
+    const { state } = atGate(`GATE${String(i).padStart(4, "0")}`);
+    const r = ok(state, { type: "AttemptCheck", member });
+    if (r.state.phase.kind === "outcome" && r.state.phase.success === want)
+      return { before: state, ...r };
+  }
+  throw new Error(`no seed gave success=${want}`);
+}
+
+describe("the rusted gate (step 7)", () => {
+  it("starts in the event room and offers each living member, plus walking away", () => {
+    const { state } = atGate("EVNT0001");
+    expect(state.phase).toEqual({ kind: "event", room: state.maze.gate.room });
+    expect(runRules.legalCommands(state)).toEqual([
+      ...TUNING.m1Party.map((member) => ({ type: "AttemptCheck", member })),
+      { type: "WalkAway" },
+    ]);
+    const marrow = state.party.members[2] as Member;
+    marrow.alive = false;
+    marrow.hp = 0;
+    expect(runRules.legalCommands(state)).not.toContainEqual({
+      type: "AttemptCheck",
+      member: "marrow",
+    });
+    expect(apply(runRules, state, { type: "AttemptCheck", member: "marrow" }).ok).toBe(false);
+  });
+
+  it("odds are Brutality, Medium, at the party's level", () => {
+    // Ironclad Brutality 12 at level 1: 40 + 36 − 15 = 61% (GDD §6's worked example).
+    expect(gateOdds("ironclad", 1)).toBe(61);
+    for (const id of TUNING.m1Party) {
+      expect(gateOdds(id, 5)).toBeGreaterThanOrEqual(gateOdds(id, 1));
+    }
+  });
+
+  it("walking away rolls nothing and the event can be opened again", () => {
+    const { state, entered } = atGate("EVNT0001");
+    const room = state.maze.gate.room;
+    const away = ok(state, { type: "WalkAway" });
+    expect(away.events).toEqual([{ type: "EventWalkedAway", room }]);
+    expect(away.state.phase).toEqual({ kind: "maze" });
+    expect(away.state.rng).toEqual(state.rng);
+    expect(away.state.maze.rooms[room]?.cleared).toBe(false);
+    expect(runRules.legalCommands(away.state)).toContainEqual({ type: "OpenEvent" });
+    const reopened = ok(away.state, { type: "OpenEvent" });
+    expect(reopened.state.phase).toEqual({ kind: "event", room });
+    // Leaving and coming back opens it too.
+    const out = ok(away.state, { type: "Move", dir: OPPOSITE[entered] });
+    expect(runRules.legalCommands(out.state)).not.toContainEqual({ type: "OpenEvent" });
+    const back = ok(out.state, { type: "Move", dir: entered });
+    expect(back.state.phase).toEqual({ kind: "event", room });
+  });
+
+  it("the roll is fixed by the saved stream: every attempter gets the same roll", () => {
+    const { state } = atGate("EVNT0001");
+    const rolls = TUNING.m1Party.map((member) => {
+      const r = ok(state, { type: "AttemptCheck", member });
+      return r.state.phase.kind === "outcome" ? r.state.phase.roll : -1;
+    });
+    expect(new Set(rolls).size).toBe(1);
+  });
+
+  it("success opens the gate both ways, gives the party XP, and shows a saved outcome", () => {
+    const { before, state, events } = attemptUntil(true);
+    const { gate } = state.maze;
+    const room = gate.room;
+    const other = stepFrom(room, gate.dir);
+    expect(gate.open).toBe(true);
+    expect(state.maze.rooms[room]?.doors).toContain(gate.dir);
+    expect(state.maze.rooms[other]?.doors).toContain(OPPOSITE[gate.dir]);
+    for (const id of [room, other]) {
+      const doors = state.maze.rooms[id]?.doors ?? [];
+      expect(doors).toEqual(["N", "E", "S", "W"].filter((d) => doors.includes(d as Dir)));
+    }
+    expect(state.maze.rooms[room]?.cleared).toBe(true);
+    expect(state.party.xp).toBe(before.party.xp + TUNING.gate.xp);
+    const odds = gateOdds("ironclad", 1);
+    expect(state.phase).toMatchObject({
+      kind: "outcome",
+      room,
+      member: "ironclad",
+      stat: "bru",
+      odds,
+      success: true,
+      hpLost: 0,
+      died: false,
+      xp: TUNING.gate.xp,
+      fromLevel: 1,
+      toLevel: 1,
+    });
+    if (state.phase.kind !== "outcome") return;
+    expect(state.phase.roll).toBeLessThanOrEqual(odds);
+    expect(events.map((e) => e.type)).toEqual(["CheckRolled", "GateOpened", "XpGained"]);
+    expect(state.party.members).toEqual(before.party.members);
+
+    expect(runRules.legalCommands(state)).toEqual([{ type: "CloseOutcome" }]);
+    const closed = ok(state, { type: "CloseOutcome" });
+    expect(closed.events).toEqual([{ type: "OutcomeClosed", room }]);
+    expect(closed.state.phase).toEqual({ kind: "maze" });
+    expect(runRules.legalCommands(closed.state)).toContainEqual({ type: "Move", dir: gate.dir });
+    expect(runRules.legalCommands(closed.state)).not.toContainEqual({ type: "OpenEvent" });
+    // The shortcut can be walked through.
+    const through = ok(closed.state, { type: "Move", dir: gate.dir });
+    expect(through.state.position).toBe(other);
+  });
+
+  it("failure costs the attempter HP, keeps the gate shut, and is the one try", () => {
+    const { before, state, events } = attemptUntil(false);
+    const room = state.maze.gate.room;
+    const hp = (before.party.members[0] as Member).hp;
+    expect((state.party.members[0] as Member).hp).toBe(hp - TUNING.gate.failHp);
+    expect(state.maze.gate.open).toBe(false);
+    expect(state.party.xp).toBe(before.party.xp);
+    expect(state.phase).toMatchObject({
+      kind: "outcome",
+      success: false,
+      hpLost: TUNING.gate.failHp,
+      died: false,
+      xp: 0,
+    });
+    if (state.phase.kind !== "outcome") return;
+    expect(state.phase.roll).toBeGreaterThan(state.phase.odds);
+    expect(events.map((e) => e.type)).toEqual(["CheckRolled", "MemberHurt"]);
+    const closed = ok(state, { type: "CloseOutcome" });
+    expect(closed.state.maze.rooms[room]?.cleared).toBe(true);
+    expect(runRules.legalCommands(closed.state)).not.toContainEqual({ type: "OpenEvent" });
+  });
+
+  it("a failure can kill; if it kills the last one standing, closing the card loses the run", () => {
+    for (let i = 0; i < 200; i++) {
+      const { state } = atGate(`GATE${String(i).padStart(4, "0")}`);
+      const [iron, feral, marrow] = state.party.members as [Member, Member, Member];
+      iron.hp = 3;
+      const r = ok(state, { type: "AttemptCheck", member: "ironclad" });
+      if (r.state.phase.kind !== "outcome" || r.state.phase.success) continue;
+      expect(r.state.phase).toMatchObject({ hpLost: 3, died: true });
+      expect(r.events.map((e) => e.type)).toEqual(["CheckRolled", "MemberHurt", "MemberDied"]);
+      expect(r.state.party.members[0]).toMatchObject({ hp: 0, alive: false });
+      expect(ok(r.state, { type: "CloseOutcome" }).state.status).toBe("active");
+
+      for (const m of [feral, marrow]) {
+        m.alive = false;
+        m.hp = 0;
+      }
+      const last = ok(state, { type: "AttemptCheck", member: "ironclad" });
+      expect(last.state.status).toBe("active");
+      const closed = ok(last.state, { type: "CloseOutcome" });
+      expect(closed.events).toEqual([
+        { type: "OutcomeClosed", room: state.maze.gate.room },
+        { type: "RunLost" },
+      ]);
+      expect(closed.state.status).toBe("lost");
+      expect(runRules.legalCommands(closed.state)).toEqual([]);
+      return;
+    }
+    throw new Error("no failing seed");
+  });
+
+  it("a success that levels up reports the levels", () => {
+    const { before } = attemptUntil(true);
+    const s = structuredClone(before);
+    s.party.xp = 49; // 49 + 25 passes the 50 that level 2 costs.
+    const r = ok(s, { type: "AttemptCheck", member: "ironclad" });
+    expect(r.state.phase).toMatchObject({ success: true, fromLevel: 1, toLevel: 2 });
+    expect(r.events.map((e) => e.type)).toEqual([
+      "CheckRolled",
+      "GateOpened",
+      "XpGained",
+      "LeveledUp",
+    ]);
   });
 });

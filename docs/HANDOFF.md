@@ -1,4 +1,4 @@
-# Handoff: GDD Session (updated 2026-12-10, after M1 build step 6)
+# Handoff: GDD Session (updated 2026-12-10, after M1 build step 7)
 
 ## Where things stand
 The design phase is done for M1 and there is no code yet; M1 is ready to build (`docs/TECH.md`). Two documents hold the design:
@@ -168,12 +168,12 @@ Observed over 2,000 seeds (for playtests, nothing changed): the exit is exactly 
 What's built, all in `src/core/battle/` and pure: hex geometry (flat-top axial), maps per room shape with pillars and rubble (always connected, deploy hexes clear), line of sight, pathfinding, the whole-number damage math, statuses, counters, the turn loop (initiative by Agility, a summon slot after a Dreadlord), the enemy AI (intents lock at deployment and after each enemy turn), forecasts, and the trio's kits. The run now carries the party (level, HP, alive, weapons); entering a battle room builds the battle from the room's `battle:<room>` stream; a win writes HP and deaths back and clears the room; a loss ends the run (Classic). Rest heals 50%. `SAVE_VERSION` is 2. Tests: `tests/board.test.ts`, `tests/battle.test.ts` (kits, statuses, AI, and 60 seeded random battles that must always end without an error), `tests/balance.test.ts` (the Python checks, ported; its tables match the old script's for all four bands), and run tests for battles in the run. `tools/balance_check.py` is deleted; the balance-pass skill now uses `tuning.ts` and `npm run balance`.
 
 Calls Claude made while building (for the designer to confirm or change):
-- A status put on a unit during its own turn ticks at that turn's end, following the Snare text ("Rooted for 2 rounds, through its next turn"). So Blood Ward on the Marrow herself gives 2 more rounds of Ward, not 3.
+- A status put on a unit during its own turn ticks at that turn's end, following the Snare text ("Rooted for 2 rounds, through its next turn"). So Blood Ward on the Marrow itself gives 2 more rounds of Ward, not 3.
 - Defense isn't floored at 0 (Exposed can take it below 0). **Designer changed (B3, 2026-12-10):** there is no minimum damage; a hit can do 0 (never less). A 0-damage hit still counts as a hit (on-hit effects and the minion heal-on-hit still happen) but gives no Pressure.
 - Haul pulls without collision damage.
 - Blood Ward needs real Blood; only Raise pays a Blood shortfall in HP.
 - Pressure comes only from hits that cost HP (a hit the Ward absorbs gives none).
-- Bulwark and Roar need at least one unit to affect; Bloom only targets wounded allies; Drain can't target the Marrow herself.
+- Bulwark and Roar need at least one unit to affect; Bloom only targets wounded allies; Drain can't target the Marrow itself.
 - A Snare is sprung by enemies only, also when knocked back or pulled onto it.
 - Enemies prefer an attack hex their target can't counter from. An enemy whose target escaped moves toward it without attacking. Intents re-aim when the party swaps during deployment.
 - Weapons stay as left at the end of a battle (the Feral keeps whichever he swapped to).
@@ -194,7 +194,7 @@ What's built:
 - Not yet seen in a browser: the Victory and Defeat screens, a real two-finger pinch on a phone, the Rest button, and the event room's Leave button.
 
 Calls Claude made while building (for the designer to confirm or change):
-- **Event stand-in:** the event room has a temporary "Leave" command until step 7 builds the skill-check event, because otherwise the run gets stuck there. Leaving marks the room done; the rusted gate stays shut.
+- **Event stand-in:** the event room had a temporary "Leave" command until step 7. Step 7 replaced it with the rusted gate.
 - **Placeholder tokens:** each unit is a disc in its force's color with a short label (I, F, M; B1 and B2 when a kind repeats). Party units have a blue ring and enemies a red one.
 - A stray tap keeps the picked action and clears only its targets. Tapping a different lit target switches to it.
 - Tapping a picked action that needs no target (Guard, End turn) a second time confirms it. Tapping a picked targeted action again drops it.
@@ -225,9 +225,33 @@ Calls Claude made while building (for the designer to confirm or change):
 - Fallen characters don't appear on the results or subclass cards.
 - The results screen shows "Level 9, the most there is for now" at the cap. **Designer changed (U2):** no XP bar at the cap, on the results card or in the maze strip.
 
-Observed (for the designer): Fixed growth with running totals starting at 0 bunches the gains. Over levels 2–9 the trio gain 0 stat points at levels 2, 4, and 7, and 4–5 points at level 5 (every 25% stat crosses 100% there). Starting the totals at 50% instead gives 1–3 points almost every level and about the same total (14–15 from 0, 15–16 from 50). Not changed; TECH.md says the totals start at 0.
+Observed (for the designer): Fixed growth with running totals starting at 0 bunches the gains. Over levels 2–9 the trio gain 0 stat points at levels 2, 4, and 7, and 4–5 points at level 5 (every 25% stat crosses 100% there). Starting the totals at 50% instead gives 1–3 points almost every level and about the same total (14–15 from 0, 15–16 from 50). **Designer's call (step 6 call R, option R2, 2026-12-10):** keep the totals starting at 0, as TECH.md says. The bunching stays.
 
-**Next: step 7 (one skill-check event)**, when the designer says go.
+**M1 build step 7 (one skill-check event: the rusted gate) is built and passes (2026-12-10).** Designer's calls:
+- **Walk away:** you can come back. Walking away leaves the room not done, and the gate can be tried later.
+- **Failure HP:** can kill. A failure costs the attempter 5 HP (_draft_), and that can take them to 0. If it kills the last one standing, the run is lost.
+- **Outcome:** a saved outcome card, like the battle results: the roll, XP, the XP bar, level-up gains, and the subclass card at level 5. Continue goes back to the maze; a reload comes back to the card.
+- **Roll shown:** the card shows the roll, e.g. "rolled 67, needed 61 or less".
+
+What's built:
+- `tuning.ts` `gate`: Brutality, Medium, 25 XP, failHp 5 (_draft_). `checks/odds.ts` `rollCheck` rolls 1–100 from the `events` stream; success is roll ≤ odds. At level 1: Ironclad 61%, Feral 52%, Marrow 37%.
+- `src/core/run/event.ts`: `AttemptCheck {member}`, `WalkAway`, `OpenEvent` (reopen the gate after walking away), `CloseOutcome`. A new run phase `outcome` holds the roll, HP lost, death, and the levels before and after. `gainXp` moved to `run/party.ts`.
+- Success opens the gate: the door is added to both rooms, so the maze gains a loop. Any try marks the room done (one try).
+- Events: `CheckRolled`, `GateOpened`, `MemberHurt`, `MemberDied`, `EventWalkedAway`, `OutcomeClosed`. The old `LeaveEvent` is gone. `SAVE_VERSION` is 4.
+- UI: `src/ui/GateEvent.tsx` (the gate card and the outcome card), `src/content/gate.ts` (placeholder text). `Results.tsx` was split into shared pieces (XP summary, level-up gains, subclass card) that both cards use. The maze shows a "Look at the gate" button in the gate room after walking away.
+- The debug menu's "Go to the gate" puts the party at the gate with the event reset.
+- Tests: 8 new in `tests/run.test.ts` (legal commands, odds, walk away and come back, the same roll for anyone, success and the shortcut walk, failure, death losing the run, a level-up from the gate). 234 tests pass.
+- Checked in headless Chromium (phone portrait and landscape): the gate card, walk away and come back, a failure (Feral rolled 96, 26 → 21 HP), a reload back to the failure card, a success (Ironclad rolled 41 against 61, +25 XP), the open north door on the map with the room done, the "3 HP: a failure kills" warning, and a Marrow success that leveled the party to 2. No page errors.
+
+Calls Claude made while building (for the designer to confirm or change):
+- Pick, then confirm: no one is picked at first; the button reads "X tries (N%)". The best odds get a "best" tag, and anyone a failure would kill gets a red warning.
+- After walking away, the gate is reopened with a "Look at the gate" button in that room, not by walking back in.
+- A failed try marks the room done, and the gate can't be tried again.
+- If the last one standing dies at the gate, the loss comes when Continue is pressed, after the outcome card.
+- On short (landscape) screens the three attempters sit side by side so the buttons stay in view.
+- All the gate's text is placeholder (narrative comes last).
+
+**Next: step 8 (title screen, party order, win and lose screens, fuzz test)**, when the designer says go.
 
 **Build setup (decided 2026-12-10, in TECH.md):** separate seeded RNG streams (maze, events, one per battle); versioned saves, discarded on mismatch; balance checks ported to Vitest at build step 4, then the Python retired; a dev-only debug menu; phone testing via GitHub Pages builds; Phaser 4 (latest 4.x); an M1 done checklist with playtest questions. No heavy cover tile in M1.
 

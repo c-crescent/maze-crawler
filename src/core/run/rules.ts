@@ -6,10 +6,12 @@ import type { Command, GameEvent } from "../commands";
 import type { Rules } from "../engine";
 import { generateMaze } from "../maze/generate";
 import { type Dir, OPPOSITE, type RoomId, stepFrom } from "../maze/grid";
-import { battleXp, levelForXp, reachesSubclass, xpForLevel } from "../progress/xp";
+import { battleXp, xpForLevel } from "../progress/xp";
 import { streamState } from "../rng";
 import { TUNING } from "../tuning";
 import type { Party, RunState } from "../types";
+import { attemptCheck, closeOutcome, openEvent, walkAway } from "./event";
+import { gainXp } from "./party";
 
 /** The M1 trio at full HP with their sheet weapons (the Feral carries his Claws). */
 export function newParty(level = 1): Party {
@@ -46,13 +48,20 @@ export const runRules: Rules<RunState, Command, GameEvent> = {
         .legalCommands(state.phase.battle)
         .map((command) => ({ type: "Battle", command }));
     }
-    if (state.phase.kind === "event") return [{ type: "LeaveEvent" }];
+    if (state.phase.kind === "event") {
+      const tries: Command[] = state.party.members
+        .filter((m) => m.alive)
+        .map((m) => ({ type: "AttemptCheck", member: m.id }));
+      return [...tries, { type: "WalkAway" }];
+    }
     if (state.phase.kind === "results") return [{ type: "CloseResults" }];
+    if (state.phase.kind === "outcome") return [{ type: "CloseOutcome" }];
     if (state.phase.kind !== "maze") return [];
     const room = state.maze.rooms[state.position];
     if (!room) return [];
     const out: Command[] = room.doors.map((dir) => ({ type: "Move", dir }));
     if (room.type === "rest" && !room.rested) out.push({ type: "Rest" });
+    if (room.type === "event" && !room.cleared) out.push({ type: "OpenEvent" });
     return out;
   },
 
@@ -64,8 +73,14 @@ export const runRules: Rules<RunState, Command, GameEvent> = {
         return rest(draft);
       case "Battle":
         return battle(draft, command.command);
-      case "LeaveEvent":
-        return leaveEvent(draft);
+      case "AttemptCheck":
+        return attemptCheck(draft, command.member);
+      case "WalkAway":
+        return walkAway(draft);
+      case "OpenEvent":
+        return openEvent(draft);
+      case "CloseOutcome":
+        return closeOutcome(draft);
       case "CloseResults":
         return closeResults(draft);
     }
@@ -109,36 +124,11 @@ function rest(draft: RunState): GameEvent[] {
   return [{ type: "Rested", room: draft.position }];
 }
 
-function leaveEvent(draft: RunState): GameEvent[] {
-  if (draft.phase.kind !== "event") throw new Error("leaveEvent: not in an event");
-  const room = draft.phase.room;
-  const r = draft.maze.rooms[room];
-  if (r) r.cleared = true;
-  draft.phase = { kind: "maze" };
-  return [{ type: "EventLeft", room }];
-}
-
 function closeResults(draft: RunState): GameEvent[] {
   if (draft.phase.kind !== "results") throw new Error("closeResults: no results showing");
   const room = draft.phase.room;
   draft.phase = { kind: "maze" };
   return [{ type: "ResultsClosed", room }];
-}
-
-/** Gives the whole party XP; a level-up raises current HP by the max HP gained (TECH.md). */
-export function gainXp(draft: RunState, amount: number): GameEvent[] {
-  const party = draft.party;
-  const from = party.level;
-  party.xp += amount;
-  const to = levelForXp(party.xp);
-  const events: GameEvent[] = [{ type: "XpGained", amount, total: party.xp }];
-  if (to === from) return events;
-  for (const m of party.members) {
-    if (m.alive) m.hp += characterMaxHp(m.id, to) - characterMaxHp(m.id, from);
-  }
-  party.level = to;
-  events.push({ type: "LeveledUp", from, to, subclass: reachesSubclass(from, to) });
-  return events;
 }
 
 function startBattle(draft: RunState, room: RoomId, enteredFrom: Dir): GameEvent[] {

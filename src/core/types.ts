@@ -8,19 +8,38 @@ import type { BattleState } from "./battle/types";
 import type { Dir, RoomId } from "./maze/grid";
 import type { MazeState } from "./maze/types";
 import type { RngState } from "./rng";
-import type { CharacterId, WeaponType } from "./tuning";
+import type { CharacterId, Stat, WeaponType } from "./tuning";
 
 export type RunStatus = "active" | "won" | "lost";
 
-/**
- * What the run is waiting on. The event (step 7) has no commands yet, so a run
- * that enters it stops there for now.
- */
+/** What the run is waiting on. */
 export type Phase =
   | { kind: "maze" }
   /** `enteredFrom`: the side of the room the party came in by (it deploys there). */
   | { kind: "battle"; room: RoomId; enteredFrom: Dir; battle: BattleState }
+  /** The rusted gate's choice: who tries, or walk away. */
   | { kind: "event"; room: RoomId }
+  /**
+   * After a skill-check roll (designer, 2026-12-10: a saved card, like the
+   * battle results). `CloseOutcome` goes back to the maze, or to the lose
+   * screen if the attempt killed the last living character.
+   */
+  | {
+      kind: "outcome";
+      room: RoomId;
+      member: CharacterId;
+      stat: Stat;
+      odds: number;
+      roll: number;
+      success: boolean;
+      /** HP the attempter lost (0 on a success). */
+      hpLost: number;
+      died: boolean;
+      /** XP the party gained, and the levels before and after it. */
+      xp: number;
+      fromLevel: number;
+      toLevel: number;
+    }
   /**
    * After a won battle (designer, 2026-12-10: a saved phase): the battle
    * results screen. `CloseResults` goes back to the maze. The levels are the

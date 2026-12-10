@@ -10,7 +10,8 @@ import {
   xpProgress,
   xpToNext,
 } from "../src/core/progress/xp";
-import { gainXp, newParty, newRun } from "../src/core/run/rules";
+import { gainXp } from "../src/core/run/party";
+import { newParty, newRun } from "../src/core/run/rules";
 import { STATS, TUNING } from "../src/core/tuning";
 import type { Member } from "../src/core/types";
 

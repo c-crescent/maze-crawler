@@ -115,6 +115,15 @@ export const TUNING = {
     /** Each character heals this % of max HP, once per rest room. PLACEHOLDER. */
     healPercent: 50,
   },
+  /** The rusted gate, M1's one event (TECH.md; GDD §6 skill checks). */
+  gate: {
+    stat: "bru",
+    tier: "medium",
+    /** XP to the whole party when the gate opens. */
+    xp: 25,
+    /** HP the attempter loses on a failure; it can kill (designer, 2026-12-10). PLACEHOLDER. */
+    failHp: 5,
+  },
 
   /** GDD §4. */
   hpPerVigor: 2,

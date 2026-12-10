@@ -329,6 +329,65 @@ button.wide {
 .results > button {
   margin-top: 12px;
 }
+
+/* The rusted gate */
+.event .outcomes {
+  text-align: left;
+  margin: 6px 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+.attempters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0;
+}
+.attempter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  text-align: left;
+}
+.attempter.picked {
+  border-color: #ffd75e;
+  background: #3a3520;
+}
+.attempter .odds {
+  margin-left: auto;
+  font-weight: 600;
+}
+.attempter .tag {
+  font-size: 11px;
+  color: #ffd75e;
+  border: 1px solid #ffd75e;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+.attempter .warn {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: #ff8a7a;
+}
+.event .confirm-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 10px;
+}
+/* Short (landscape phone) screens: the attempters side by side, so the buttons stay in view. */
+@media (max-height: 500px) {
+  .event .outcomes {
+    margin: 2px 0;
+  }
+  .attempters {
+    flex-direction: row;
+  }
+  .attempter {
+    flex: 1;
+  }
+}
 .notice {
   position: fixed;
   left: 50%;

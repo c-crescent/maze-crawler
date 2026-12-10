@@ -6,7 +6,15 @@ import type { Game } from "../app/game";
 import type { RoomShape } from "../core/maze/grid";
 import type { EnemyKind } from "../core/tuning";
 import { TUNING } from "../core/tuning";
-import { healParty, jumpToBattle, revealMap, runWithSeed, SHAPE_DOORS, setLevel } from "./ops";
+import {
+  goToEvent,
+  healParty,
+  jumpToBattle,
+  revealMap,
+  runWithSeed,
+  SHAPE_DOORS,
+  setLevel,
+} from "./ops";
 
 type Slot = EnemyKind | "random" | "none";
 const SLOT_CHOICES: Slot[] = ["none", "random", "brute", "skirmisher", "caster"];
@@ -130,6 +138,9 @@ function Menu({ ctl, close }: { ctl: Game; close: () => void }) {
       <section>
         <button type="button" onClick={done(() => revealMap(ctl))}>
           Reveal map
+        </button>
+        <button type="button" onClick={done(() => goToEvent(ctl))}>
+          Go to the gate
         </button>
         <button type="button" onClick={done(() => healParty(ctl, false))}>
           Heal party
