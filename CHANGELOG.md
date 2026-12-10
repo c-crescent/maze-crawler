@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.6 - 2026-12-11
+
+Temporary art: the first 11 unit images, circle crops, and a resizing importer.
+
+### Added
+- The first temporary art: the Ironclad, Feral, Marrow, the three enemies, both minions, and the bear, wolf, and stag forms.
+- `npm run art` trims each image to a square from its middle and shrinks it to 256 px (`--resize` does the same to files already in `public/art/`). A file it replaces is set aside in `public/art/_replaced/` instead of deleted. A Windows path pasted from Explorer works in WSL. Needs `sharp` (developers only).
+
+### Changed
+- Board tokens show their art cropped to a circle inside the side ring, like the buttons, card, timeline, and forecast.
+- The art is bigger on the forecast popup (60 px) and the unit card (72 px).
+- The unit card takes only the height it needs; the history log starts right under it and fills the rest of the panel.
+
 ## 0.1.5 - 2026-12-11
 
 Temporary art for abilities, and art on the unit card, timeline, and forecast.

@@ -91,9 +91,9 @@ export class UnitSprite {
     }
     const key = unitArtKey(this.scene, u);
     if (key) {
-      // Temporary art replaces the disc and its letter; the side ring stays.
+      // Temporary art replaces the disc and its letter, cropped to a circle inside the side ring.
       const img = this.art.setTexture(key).setVisible(true);
-      img.setScale(Math.min((2 * RADIUS + 6) / img.width, (2 * RADIUS + 6) / img.height));
+      img.setScale((2 * RADIUS) / img.width);
     } else {
       this.art.setVisible(false);
       d.fillStyle(FORCE_COLORS[u.force], 1);
