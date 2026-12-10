@@ -116,12 +116,12 @@ Decided in the wider sanity check:
 - **M1 gap review (2026-12-10; full answers in TECH.md "M1 clarifications"):**
   - **Hex battle grid:** flat-top hexes, battle maps only (the maze stays square), same map sizes; 6 neighbors, hex-step ranges, 6 straight-line directions.
   - **Cover is tile-based:** rubble gives light cover against everything, melee included; pillars only block sight; nothing in M1 gives heavy cover.
-  - **Four damage types (designer's rule):** every hit is an attack or a spell, and has one damage type: physical (armor), magical (Arcana; "occult damage" renamed), pure (never reduced: Snare, collisions), divine (Arcana; ×1.5 vs corrupted, the Hunter, undead; replaces the Devotion force bonus). The Marrow and its minions are undead. Divine power per ability is TBD with the Devotion kits.
+  - **Four damage types (designer's rule):** every hit is an attack or a spell, and has one damage type: physical (armor), magical (Arcana; "occult damage" renamed), pure (ignores all defense, Guard and Exposed included; cover, triangle, Unflinching, crit still apply: Snare, collisions), divine (Arcana; ×1.5 vs corrupted, the Hunter, undead; replaces the Devotion force bonus). The Marrow and its minions are undead. Divine power per ability is TBD with the Devotion kits.
   - **Party XP is shared:** all XP goes to the whole party and the party always levels together (event XP was attempter-only); recruits join at the shared level.
   - **No corruption in M1.** Rooms ~17 on the 5×5; cleared rooms stay cleared; the rusted gate opens a shortcut.
   - **Enemies:** Brute Warhammer/Move 3, Skirmisher Bow (range 3)/Move 4, Caster Focus/Move 4. Intents lock at deployment and never change; a dead target means "advance".
-  - **Weapon crit/hit (M1 stand-ins):** Gauntlets 5/+5, Bow 5/0, Claws 10/0, Focus 0/+5, Warhammer 10/−10. Checks pass; Warhammer Brutes now hit the Feral only 28–46%.
-  - **Other rules:** only attacks trigger counters; hides carry no hit penalty; Pounce leaps over units; the Feral starts with Claws in the bag; player-set party order; move undo; no retreat; statuses clear after battle; level-ups raise current HP with max HP.
+  - **Weapon crit/hit (M1 stand-ins):** Gauntlets 5/+5, Bow 5/0, Claws 10/0, Focus 0/+5, Warhammer 10/0 (was −10; Brutes hit the Feral only 28–46%, now about 38–56%). Checks pass.
+  - **Other rules:** only attacks trigger counters; hides carry no hit penalty; Pounce jumps to any empty hex within 3 in line of sight (units and rubble don't block); the Feral starts with Claws in the bag; player-set party order; move undo; no retreat; statuses clear after battle; level-ups raise current HP with max HP.
 - **Augur Omen:** a wild-magic wheel (designer asked for D&D-wild-magic craziness). Each run draws 12 segments (4 good / 4 mixed / 4 bad) from a pool of 24 (8/8/8), shown when she joins. Spins at the start of her turn, even while Stunned or Downed; stops if she dies (Classic). Effects are spells; random picks use visible units only; nothing reaches outside the battle (Call of the Hunter was cut, replaced by Starburn). Soul Swap is same-side only. Star-fall is telegraphed one turn. Conjunction gives every ally +1 AP. Fatebinder doesn't change the wheel. Talents at 10/15/20 remove bad segments or add undrawn pool segments.
 
 ## Next steps
@@ -134,7 +134,7 @@ Decided in the wider sanity check:
 ## Current focus (2026-12-10, after the M1 gap review)
 The design pass (items 1–9), the M1 trio's balance numbers, the M1 clarifications, and the M1 gap review are all done. All 12 character sheets are approved and R1–R4 are written; R5 waits for the narrative pass. **Next: the M1 code build, step 1 (tooling)**, when the designer says go. Work on `main`.
 
-Suggested at the gap review but not yet decided (raise them at build step 1): separate seeded RNG streams (maze, events, one per battle); porting `balance_check.py` to Vitest and retiring the Python script; a debug menu (seed entry, jump to battle, grant XP, reveal the map); phone testing from WSL (`vite --host` plus port forwarding, or GitHub Pages); Phaser 3 vs Phaser 4; save versioning; an M1 "done" checklist with playtest questions (Heavy Blows, reaching level 5, Brutes vs the Feral).
+**Build setup (decided 2026-12-10, in TECH.md):** separate seeded RNG streams (maze, events, one per battle); versioned saves, discarded on mismatch; balance checks ported to Vitest at build step 4, then the Python retired; a dev-only debug menu; phone testing via GitHub Pages builds; Phaser 4 (latest 4.x); an M1 done checklist with playtest questions. No heavy cover tile in M1.
 
 ## To resume
 Tell Claude: *"Read docs/HANDOFF.md and continue from Next steps."*

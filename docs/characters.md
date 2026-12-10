@@ -81,7 +81,7 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 - ***Haul:*** 2 AP, range 3 in a straight line, 2-round cooldown. A grapple piston pulls an enemy up to 2 tiles toward him; no damage. Sets up Piston Strike.
 - ***Bulwark:*** 2 AP, 3-round cooldown. Adjacent allies (minions included) become **Guarded** until his next turn. He doesn't.
 **Subclasses:**
-- *A: Juggernaut.* **Momentum:** gains attack power that scales with Pressure, and venting knocks enemies into walls and hazards. _Draft:_ **+1 attack power per 3 Pressure** (+2 at most) on his attacks; the Vent pushes enemies 1 tile; a unit knocked into a wall, a pillar, the map edge, or another unit takes **spell power − 2 pure damage** (never reduced), using the Ironclad's level (both units take it), and one knocked into a hazard suffers it. Rubble doesn't stop knockback.
+- *A: Juggernaut.* **Momentum:** gains attack power that scales with Pressure, and venting knocks enemies into walls and hazards. _Draft:_ **+1 attack power per 3 Pressure** (+2 at most) on his attacks; the Vent pushes enemies 1 tile; a unit knocked into a wall, a pillar, the map edge, or another unit takes **spell power − 2 pure damage** (ignores defense), using the Ironclad's level (both units take it), and one knocked into a hazard suffers it. Rubble doesn't stop knockback.
 - *B: Overheat.* A lower cap that fills faster. Vents deal much more damage, but each vent also burns the Ironclad for some HP. (Numbers _TBD_; not in M1.)
 
 **Personality:** **Mute** and in constant, silent pain. The machinery grafted onto his body never stops hurting, and he can't voice it. The "muted rage" is pain with no outlet. He is controlled and enduring, with flashes of violence when the pressure gets too high.
@@ -217,7 +217,7 @@ The roster has **12 characters**. Each one combines one **occult force** with on
 **Signature ability — *Scouting*:** An out-of-combat-exclusive ability to pick up on points of interest in the maze (how far away, which direction, etc.). It detects everything worth finding (Goal rooms, loot, rest rooms, shops, events) but gives only direction and rough distance. The Feral has no combat passive; his subclasses carry his combat identity.
 **Base abilities (_draft_):**
 - ***Pinning Shot:*** 2 AP, 2-round cooldown. An **attack** (it fires the bow, GDD §5): rolls to hit, normal bow damage and range, can be countered. On a hit, the target is **Rooted**.
-- ***Snare:*** a spell. 1 AP, range 3, 3-round cooldown, one snare at a time. He hides a trap on an empty tile; enemy intents don't see it. The first enemy to step on it (or be pushed or pulled onto it) stops there, takes **spell power − 2 pure damage** (never reduced), and is **Rooted for 2 rounds** (through its next turn).
+- ***Snare:*** a spell. 1 AP, range 3, 3-round cooldown, one snare at a time. He hides a trap on an empty tile; enemy intents don't see it. The first enemy to step on it (or be pushed or pulled onto it) stops there, takes **spell power − 2 pure damage** (ignores defense), and is **Rooted for 2 rounds** (through its next turn).
 **Subclasses:**
 - *A: Wildheart.* One bonded beast companion, a bear or a wolf, decided randomly once per run when the subclass is picked.
 - *B: Skinchanger.* Can transform into various beasts: bear (tank), wolf (agile), or stag (spellcaster, can heal and cleanse debuffs in a limited capacity). Numbers _draft_:
@@ -229,7 +229,7 @@ The roster has **12 characters**. Each one combines one **occult force** with on
     | Form | Stat changes | Move | Attack adds | Form ability (a spell, never misses) |
     |---|---|---|---|---|
     | **Bear** | +2 Brutality, +4 Vigor (+8 max HP), −2 Agility | 3 | Brutality | **Roar:** 2 AP, 2-round cooldown. Adjacent enemies are Weakened for 2 rounds |
-    | **Wolf** | +2 Agility | 6 | Agility | **Pounce:** 2 AP, 2-round cooldown. Leaps up to 3 hexes in a straight line, over units and rubble (not pillars), lands on an empty hex, and bites an adjacent enemy for spell power + Agility |
+    | **Wolf** | +2 Agility | 6 | Agility | **Pounce:** 2 AP, 2-round cooldown. Leaps to any empty hex within 3 that he can see (units and rubble don't block it; pillars and walls block sight), then bites an adjacent enemy for spell power + Agility |
     | **Stag** | +4 Arcana | 5 | Brutality | **Bloom:** 2 AP, 2-round cooldown, range 3. Heals an ally **5** (flat). **Purify:** 1 AP, range 3, 2-round cooldown. Cleanses one debuff |
   - **Bear HP:** entering the bear raises his **max HP only**; leaving keeps his current HP, capped at his normal max (no free healing).
 

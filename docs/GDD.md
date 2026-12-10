@@ -114,10 +114,10 @@
     |---|---|---|
     | **Physical** | armor physical defense | most weapons, beast forms, minions, Piston Strike, Vent |
     | **Magical** | Arcana (armor adds none) | Wand, Focus, and Tome attacks; Caster enemies; the Marrow's drains and Grave Grasp |
-    | **Pure** | nothing | fixed-damage spells: Snare, Juggernaut collisions |
+    | **Pure** | nothing (ignores all defense) | fixed-damage spells: Snare, Juggernaut collisions |
     | **Divine** | Arcana | Devotion abilities (brands, hallowed ground); ×1.5 against corrupted enemies, the Hunter, and undead |
 
-    **Pure damage is never reduced or changed:** no defense, Guard, cover, triangle, or Unflinching. Warded shields still absorb it. **Undead** are the Marrow, its minions, and undead enemies. Divine power per ability is set with the Devotion kits (_TBD_; nothing in M1 deals divine damage).
+    **Pure damage ignores the target's whole defense number:** armor, Arcana, and every defense buff or debuff (Guard, Exposed, the Dreadlord's minion bonus). Everything else still applies: cover against spells, the triangle, Unflinching, crit, and Warded shields. **Undead** are the Marrow, its minions, and undead enemies. Divine power per ability is set with the Devotion kits (_TBD_; nothing in M1 deals divine damage).
   - *Attacks scale with the weapon; spells scale with level.* **Spell power = 5 + level ÷ 3**, rounded down (_draft_; 5 / 6 / 8 / 10 at levels 2 / 5 / 10 / 15, the same as weapon power per band).
     | | Attacks | Spells | Target's defense |
     |---|---|---|---|
@@ -133,7 +133,7 @@
   - *Crit %:* attacks use weapon crit + Agility ÷ 2. **Spells crit only from the ability's own crit value** (no stat adds to it). There's no crit avoidance. **A crit deals ×2 damage.** Over 100%, the Red Crit rule applies, and a Red Crit lands two separate ×2 hits.
   - *Triangle:* advantage gives +15 hit (attacks only) and ×1.2 damage; disadvantage gives −15 hit (attacks only) and ×0.8 damage. Dominion has no effect on the triangle; it only powers magical damage.
   - *Divine:* ×1.5 damage against corrupted enemies, the Hunter, and undead. This replaces the old Devotion force bonus: Devotion weapon attacks deal plain physical or magical damage.
-  - *Order:* power − defense − cover (spells only), minimum 1 → triangle → divine bonus → Unflinching ×0.8 (spells against the Justiciar) → crit, rounded down once at the end. Pure damage skips every step except crit.
+  - *Order:* power − defense − cover (spells only), minimum 1 → triangle → divine bonus → Unflinching ×0.8 (spells against the Justiciar) → crit, rounded down once at the end. Pure damage skips only the defense step (it isn't divine, so no divine bonus).
   - *Example:* the Obsidian (Umbra; Brutality 12, Agility 5; sword with power 5) strikes a Machina construct (band 1 Light armor, physical defense 4, Agility 7). Damage is (5 + 12 − 4) × 1.2 = 15.6 → **15**, and a crit does 13 × 1.2 × 2 = 31.2 → **31**. Hit is 75 − 6 + 15 = **84%**. Crit is 5 ÷ 2 → **2%**.
 - **Turn structure (shape approved):**
   - *Rounds:* every unit acts exactly once per round, in initiative order. Fast units don't get extra turns.
@@ -148,7 +148,7 @@
   - *Example:* the Ironclad (Agility 5), Feral (12), and Marrow (5) against two beasts (7). The order is **Feral (12) → beast A (7) → beast B (7) → Ironclad (5) → Marrow (5) → Marrow's summons**, every round. The Ironclad and the Marrow tie, so party order puts the Ironclad first.
 - **Resolution:** Fire Emblem–style forecasts. Before committing, the player sees hit %, crit %, and exact damage for both sides. RNG only on hit/crit rolls.
 - **View:** Top-down **flat-top hex grid**, chosen for touch readability and simpler art. (The maze map stays a square grid of rooms; only battle maps are hexes.)
-- **Hex geometry:** every hex has **6 neighbors**; "adjacent" means those 6. Ranges and distances count hex steps. A "straight line" (Haul, Pounce, knockback) runs in one of the 6 hex directions. Battle maps keep their columns × rows sizes on the hex layout.
+- **Hex geometry:** every hex has **6 neighbors**; "adjacent" means those 6. Ranges and distances count hex steps. A "straight line" (Haul, knockback) runs in one of the 6 hex directions. Battle maps keep their columns × rows sizes on the hex layout.
 - **Terrain:**
   - *Battle fog:* There are two layers.
     - **Fog of war** hides unexplored terrain. Any tile that comes within a unit's **sight** or a **light radius** is revealed for the rest of the battle.
@@ -405,14 +405,14 @@
 - Battle visuals, audio, and UI layout: _TBD_
 
 ## 12. Technical Plan
-- **Stack (recommended):** TypeScript + Vite. Phaser 3 for the battle grid and maze rendering, and HTML/CSS overlays for menus, forecasts, and the initiative timeline. Game logic (combat rules, generation, RNG) lives in a pure-TS core with no rendering dependencies, so it can be unit-tested and uses a seeded RNG for reproducible runs.
+- **Stack (recommended):** TypeScript + Vite. Phaser 4 for the battle grid and maze rendering, and HTML/CSS overlays for menus, forecasts, and the initiative timeline. Game logic (combat rules, generation, RNG) lives in a pure-TS core with no rendering dependencies, so it can be unit-tested and uses a seeded RNG for reproducible runs.
 - **Art (recommended):** Low-res pixel art in a muted, desaturated palette to suit the grim tone. Placeholder shapes until the systems are proven.
-- **Save system:** Suspend only. The run auto-saves when you quit, so you can't reload to undo outcomes.
+- **Save system:** Suspend only. The run auto-saves when you quit, so you can't reload to undo outcomes. Saves carry a version number; until there are real players, a save from another version is discarded with a notice rather than migrated.
 - **Rewind (shape approved; numbers are placeholders in `tuning.ts`):**
   - *Charges per run:* **Classic 3, Story unlimited.** Shown in the battle UI. They don't refill during a run.
   - *How far back:* to the start of any **player turn in the current round**, picked from the timeline. One rewind costs one charge.
   - *Battles only,* in **every battle**, including Goal bosses and the Hunter. Maze moves, events, and skill checks can't be rewound.
-  - *RNG:* one **sequential seeded stream** per battle. Rewinding restores the stream to that point, so repeating the same actions in the same order gives the same results. Doing something different first shifts which roll each action gets. This is accepted: on Story, unlimited rewinds let a player retry until the odds go their way.
+  - *RNG:* separate seeded streams for maze generation, events, and each battle (derived from the run seed and the room), so the same seed always makes the same maze. Within a battle, one **sequential seeded stream**. Rewinding restores the stream to that point, so repeating the same actions in the same order gives the same results. Doing something different first shifts which roll each action gets. This is accepted: on Story, unlimited rewinds let a player retry until the odds go their way.
 - Architecture notes: see `docs/TECH.md`.
 
 ## 13. Scope & Milestones

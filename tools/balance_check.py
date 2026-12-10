@@ -80,7 +80,7 @@ AGILITY_TYPES = {"Rifle", "Dual Pistols", "Daggers"}   # everything else physica
 # §8 weapon crit and hit modifier by type (M1 stand-ins; types not listed are crit 0, hit 0).
 WEAPON_STATS = {
     "Gauntlets": dict(crit=5, hit=5),
-    "Warhammer": dict(crit=10, hit=-10),
+    "Warhammer": dict(crit=10, hit=0),
     "Claws":     dict(crit=10, hit=0),
     "Bow":       dict(crit=5, hit=0),
     "Focus":     dict(crit=0, hit=5),

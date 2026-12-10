@@ -4,7 +4,7 @@
 > ready to build, starting at step 1 of "Build order". See GDD §12 and §13.
 
 ## Stack
-- TypeScript + Vite, Phaser 3 (maze and battle grids), HTML/CSS overlays
+- TypeScript + Vite, Phaser 4 (latest 4.x, pinned at build step 1; maze and battle grids), HTML/CSS overlays
   (menus, forecasts, initiative timeline), Vitest for tests.
 - Browser on desktop and mobile from day one; touch first (tap to select,
   tap to confirm, no hover-only info, readable on portrait phones).
@@ -14,7 +14,12 @@ The game is a function: `apply(state, command) → { newState, events }`.
 - **Core** (`src/core/`) is pure TypeScript with no Phaser or DOM. All rules
   live here and are unit-tested.
 - **State** is plain, serializable data, and the seeded RNG's state is part of it.
+  - *RNG streams:* separate seeded streams for maze generation, events, and
+    each battle (derived from the run seed and the room), so the same seed
+    always makes the same maze and a battle can be replayed on its own.
   - *Suspend save* writes the state out, so a reload can't reroll an outcome.
+    Saves carry a version number; a save from another version is discarded
+    with a notice (no migrations until there are real players).
   - *Rewind* restores an earlier state snapshot; the battle's RNG stream position is part of the snapshot, so the same actions in the same order give the same results.
   - *Forecasts* run the same rules on a copy of the state, so the shown numbers
     are always the real ones.
@@ -25,6 +30,14 @@ The game is a function: `apply(state, command) → { newState, events }`.
   type-checked so a typo fails the build.
 - **Tuning:** every placeholder number lives in `src/core/tuning.ts`, marked
   as a placeholder, so balance changes touch one file.
+- **Balance tests:** the checks in `tools/balance_check.py` are ported to
+  Vitest tests that read `tuning.ts` and use the real combat code; the Python
+  script is then retired.
+- **Debug menu:** dev builds only, left out of release builds. Seed entry,
+  jump to any battle (band, map, enemies), grant XP or levels, reveal the map,
+  heal the party.
+- **Phone testing:** builds are deployed to GitHub Pages and opened on the
+  phone (the dev server in WSL isn't reachable from the phone by default).
 
 ## Folder layout
 ```
@@ -34,7 +47,7 @@ src/
     tuning.ts      all placeholder numbers
     types.ts       RunState, BattleState, Unit, Room…
     commands.ts    player actions as data
-    maze/          generation, movement, fog + adjacent peek, threat clock
+    maze/          generation, movement, fog + adjacent peek (threat clock after M1)
     battle/        grid, initiative, AP, actions, triangle, counters,
                    forecast, intents, enemy AI, objectives
     checks/        skill-check odds and rolls
@@ -44,6 +57,7 @@ src/
   render/          Phaser scenes: MazeScene, BattleScene
   ui/              timeline, forecast panel, event dialog, screens
   app/             bootstrap, screen routing, suspend save (localStorage)
+  debug/           dev-only debug menu
 tests/
 ```
 
@@ -71,14 +85,32 @@ tests/
   clock, Reclaim and Scouting, divine damage sources, real art.
 
 ## Build order
-1. Tooling: project builds, empty Phaser canvas on desktop and phone, tests run.
-2. Core skeleton: RNG, state types, command loop, save/load.
+1. Tooling: project builds, empty Phaser canvas on desktop and phone (via a
+   GitHub Pages deploy), tests run.
+2. Core skeleton: RNG streams, state types, command loop, versioned save/load.
 3. Maze: generation, movement, fog.
-4. Battle rules.
-5. Battle screen: rendering and touch overlays.
+4. Battle rules, with the balance checks ported to Vitest.
+5. Battle screen: rendering and touch overlays; debug menu.
 6. Progression: XP, levels, level-5 subclass checkpoint.
 7. One skill-check event.
 8. Win and lose screens; suspend on quit.
+
+## M1 done checklist
+- A full run from start to the exit, with no debug tools, on desktop and on
+  a phone (GitHub Pages build).
+- Losing all three characters shows the lose screen; reaching the exit shows
+  the win screen.
+- Quitting mid-run and reloading resumes the same state; an old-version save
+  is discarded with a notice.
+- The same seed makes the same maze.
+- All tests pass, including the ported balance checks.
+
+**Playtest questions**
+- Does a run take about 15–25 minutes?
+- Does Heavy Blows (the Ironclad) matter in play?
+- Do players reach level 5 and the subclass?
+- How do Brutes fare against the Feral (hit % and threat)?
+- Are forecasts readable and easy to use on touch?
 
 ## Design pass (must be settled before code)
 1. ~~Combat math~~ _Done 2026-12-10, in GDD §5._
@@ -138,7 +170,7 @@ M1 gap review. Numbers marked _draft_ live in `tuning.ts`.
   - *First intents* lock at deployment. *If the target dies* before the enemy acts, it moves toward the nearest party unit and doesn't attack; a shown intent never changes.
 
 **Combat rules**
-- **Damage types (GDD §5):** physical (armor), magical (Arcana; was "occult"), pure (never reduced: Snare, collisions), divine (Arcana; ×1.5 vs corrupted, the Hunter, undead; nothing deals it in M1). The Marrow and its minions are undead.
+- **Damage types (GDD §5):** physical (armor), magical (Arcana; was "occult"), pure (ignores all defense, including Guard and Exposed; cover, triangle, Unflinching, and crit still apply: Snare, collisions), divine (Arcana; ×1.5 vs corrupted, the Hunter, undead; nothing deals it in M1). The Marrow and its minions are undead.
 - **Counters:** only attacks trigger them, never spells. Stunned units can't counter; Rooted units can. Order: the attack lands → Pressure gain and any Vent → the counter, if the attacker lives.
 - **Weapons:** starting weapons use power **5 + level ÷ 3** as a stand-in for loot (_draft_). Spell power uses the same formula (GDD §5), so in M1 the two match. Crit and hit by type (_draft_, checked by `tools/balance_check.py`):
 
@@ -148,14 +180,14 @@ M1 gap review. Numbers marked _draft_ live in `tuning.ts`.
   | Bow (Feral; Skirmisher) | 5 | 0 |
   | Claws (the Feral's spare) | 10 | 0 |
   | Focus (Marrow; Caster) | 0 | +5 |
-  | Warhammer (Brute) | 10 | −10 |
+  | Warhammer (Brute) | 10 | 0 |
 - **The Feral's Claws:** he starts with basic Claws in the party bag; swapping in battle costs 1 AP (GDD §8).
 - **Armor:** physical defense only (GDD §8). Player armor: Light = 4 + 2 × (level ÷ 4), Medium +2, Heavy +4, as a stand-in for loot (_draft_). Enemies use their band's value (Light 2 + 2 × band). Beast forms use their hides (no hit penalty); summons get none.
 - **Forced movement:** Haul, knockback, and Pounce work on Rooted units, and a unit pushed or pulled onto a Snare triggers it.
 - **Collisions:** walls, pillars, the map edge, and other units stop knockback and deal the collision damage (pure); rubble doesn't. M1 has no hazards.
 - **Stun and Pressure:** a Stunned Ironclad gains no Pressure from his skipped turn.
 - **Minions:** Umbra and undead, targetable, counter at range 1, act in the order the player picks, and crumble if the Marrow dies.
-- **Pounce:** leaps up to 3 hexes in a straight line over units and rubble (not pillars), lands on an empty hex, and bites an adjacent enemy.
+- **Pounce:** leaps to any empty hex within 3 steps that is in line of sight (units and rubble don't block; pillars and walls do), then bites an adjacent enemy.
 - **Blinded:** only the −30 hit applies in M1 (no battle fog, so the sight part does nothing).
 - **After battle:** all statuses, shields, forms, Blood, Pressure, and minions end. HP carries over.
 
