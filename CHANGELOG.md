@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.1.2 - 2026-12-10
+
+Action buttons rework.
+
+### Changed
+- The action buttons fan out in arcs from End turn, in the bottom right corner of the board (middle right in landscape). Attack, Spells, and Undo share the first arc; longer lists spill onto an outer arc. All buttons are the same small size.
+- In the Attack and Spells lists, and when confirming, Cancel takes End turn's place. Guard is an ordinary button on the arc.
+- End turn is tapped twice on its button instead of using Confirm. Tapping anywhere else cancels.
+- In portrait, the buttons float over the bottom of the board instead of having a row of their own. The board fills the width, and the details panel is taller, so more of the unit card shows.
+- The acting unit's AP shows as gem pips on its card instead of a number. They empty as AP is spent and refill on Undo.
+- The battle log has its own box under the unit card and scrolls back through the last 200 lines.
+- A button that can't be used shows an icon for why instead of text: a crossed bolt (not enough AP), a crossed crosshair (no target), an hourglass with the rounds left (cooldown), a crossed drop (not enough Blood), a check (already used this turn), a lock (other requirement). Hover or a screen reader gives the full reason.
+
+### Added
+- In portrait, an eye button in the bottom left corner of the board hides the action buttons so you can tap the board beneath them.
+
+### Fixed
+- In landscape, the battle panel fills the full height again.
+
 ## 0.1.1 - 2026-12-10
 
 UX and battle feel.

@@ -33,8 +33,10 @@ export interface UnitCard {
   name: string;
   side: "Ally" | "Enemy";
   force: string;
-  /** HP, Move, AP while it is acting, and its own meters. */
+  /** HP, Move, and its own meters. */
   vitals: string[];
+  /** The acting unit's AP, drawn as pips (null: it isn't acting). */
+  ap: { left: number; total: number } | null;
   stats: { name: string; value: number }[];
   defense: string;
   attack: string;
@@ -81,8 +83,6 @@ export function unitCard(state: BattleState, u: Unit): UnitCard {
   const w = attackWeapon(u);
 
   const vitals = [`HP ${u.hp}/${effMaxHp(u)}`, `Move ${effMove(u)}`];
-  // Units that aren't acting hold no AP, so showing 0 would mislead.
-  if (state.active === u.id) vitals.push(`AP ${u.ap}`);
   if (u.kind === "ironclad") vitals.push(`Pressure ${u.pressure}`);
   if (u.kind === "marrow") vitals.push(`Blood ${u.blood}`);
   if (u.form) vitals.push(`${FORM_NAMES[u.form]} form`);
@@ -113,6 +113,8 @@ export function unitCard(state: BattleState, u: Unit): UnitCard {
     side: u.side === "party" ? "Ally" : "Enemy",
     force: FORCE_NAMES[u.force],
     vitals,
+    // Units that aren't acting hold no AP, so empty pips would mislead.
+    ap: state.active === u.id ? { left: u.ap, total: Math.max(u.ap, TUNING.ap.perTurn) } : null,
     stats: STATS.map((s) => ({ name: STAT_NAMES[s], value: stats[s] })),
     defense: `Defense: ${physicalDefense(state, u)} physical · ${magicalDefense(state, u)} magical`,
     attack,

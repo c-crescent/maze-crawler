@@ -80,7 +80,7 @@ export interface View {
   insets: Insets;
 }
 
-const LOG_LINES = 40;
+const LOG_LINES = 200;
 
 const config: SessionConfig<RunState, Command, GameEvent> = {
   rules: runRules,

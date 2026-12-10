@@ -56,7 +56,7 @@ describe("unit card", () => {
     const card = unitCard(state, brute);
     expect(card.side).toBe("Enemy");
     expect(card.stats.map((s) => s.value)).toEqual(Object.values(brute.stats));
-    expect(card.vitals.some((v) => v.startsWith("AP"))).toBe(false);
+    expect(card.ap).toBeNull();
     expect(card.attack).toContain("Warhammer");
     expect(card.notes).toContain("Intends to attack Ironclad");
   });
@@ -66,7 +66,9 @@ describe("unit card", () => {
     iron.ap = 3;
     iron.statuses.exposed = { turns: 2 };
     const card = unitCard(state, iron);
-    expect(card.vitals).toContain("AP 3");
+    expect(card.ap).toEqual({ left: 3, total: 3 });
+    iron.ap = 1;
+    expect(unitCard(state, iron).ap).toEqual({ left: 1, total: 3 });
     expect(card.statuses).toEqual([{ name: "Exposed", effect: "Defense −3 · 2 rounds" }]);
   });
 });
@@ -114,8 +116,11 @@ describe("action bar", () => {
     expect(barKind(state, idle)).toBe("main");
     expect(barKind(state, { ...idle, inspect: brute.id })).toBe("hidden");
     expect(barKind(state, { ...idle, inspect: iron.id })).toBe("main");
-    const picked = { option: "endTurn", taps: [], choice: 0 };
+    const picked = { option: "guard", taps: [], choice: 0 };
     expect(barKind(state, { ...idle, selection: picked })).toBe("confirm");
+    // End turn is tapped twice on its own button instead.
+    const ending = { option: "endTurn", taps: [], choice: 0 };
+    expect(barKind(state, { ...idle, selection: ending })).toBe("main");
     const targeting = { option: "attack", taps: [], choice: 0 };
     expect(barKind(state, { selection: targeting, inspect: brute.id, menu: "attack" })).toBe(
       "menu",

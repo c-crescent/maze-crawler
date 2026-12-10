@@ -297,6 +297,8 @@ The playtest questions in TECH.md (run length, band 2 difficulty, pinch zoom, He
 
 Calls Claude made (to confirm or change): Undo acts at once; End turn and Begin battle need Confirm; other commands without a popup (Guard, Raise, Snare, shifts, swaps) describe themselves in a line above Confirm; long lists wrap upward over the board's bottom row.
 
+**Action bar rework is released as 0.1.2 (2026-12-10),** not yet tried on the phone: buttons fan out from End turn, Cancel takes its place in menus, portrait buttons float over the board with an eye button to hide them, and unavailable buttons show reason icons (`blocked.ts`, `BlockBadge.tsx`). See CHANGELOG.
+
 **Build setup (decided 2026-12-10, in TECH.md):** separate seeded RNG streams (maze, events, one per battle); versioned saves, discarded on mismatch; balance checks ported to Vitest at build step 4, then the Python retired; a dev-only debug menu; phone testing via GitHub Pages builds; Phaser 4 (latest 4.x); an M1 done checklist with playtest questions. No heavy cover tile in M1.
 
 ## To resume

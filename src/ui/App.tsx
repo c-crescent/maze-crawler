@@ -34,11 +34,12 @@ function useInsets(ctl: Game) {
       if (!root || !t || !p || !d) return;
       // The panel is on the right in landscape, at the bottom in portrait.
       const onRight = p.left > root.left + 1;
+      // The action buttons' space (empty in the maze) is kept clear too: a column
+      // beside the panel in landscape, a row above it in portrait.
       ctl.setInsets({
         top: Math.round(t.bottom - root.top),
-        right: onRight ? Math.round(root.right - p.left) : 0,
-        // The action bar's row (empty in the maze) is kept clear too.
-        bottom: Math.round(root.bottom - d.top),
+        right: onRight ? Math.round(root.right - d.left) : 0,
+        bottom: onRight ? 0 : Math.round(root.bottom - d.top),
         left: 0,
       });
     };

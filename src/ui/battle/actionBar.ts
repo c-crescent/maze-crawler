@@ -1,7 +1,8 @@
 /**
  * The floating action bar's logic (designer, 2026-12-10): undo, Attack, Spells,
  * end turn; Attack and Spells open a list with Cancel; a picked command shows
- * Confirm and Cancel instead. Pure (no DOM), so tests can use it.
+ * Confirm and Cancel instead, except End turn, which is tapped twice.
+ * Pure (no DOM), so tests can use it.
  */
 
 import type { BattleCommand } from "../../core/battle/commands";
@@ -35,7 +36,9 @@ export interface BarInput {
 }
 
 export function barKind(state: BattleState, v: BarInput): BarKind {
-  if (viewSelection(state, v.selection).command) return "confirm";
+  const command = viewSelection(state, v.selection).command;
+  // End turn confirms on its own button, so the bar stays as it is.
+  if (command && command.type !== "EndTurn") return "confirm";
   // Looking at another unit with nothing being picked: the bar gets out of the way.
   const idle = v.selection.option === null && v.selection.taps.length === 0;
   if (idle && v.inspect !== null && v.inspect !== state.active) return "hidden";
