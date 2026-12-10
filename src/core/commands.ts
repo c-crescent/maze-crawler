@@ -21,7 +21,12 @@ export type Command =
   /** Close the skill-check outcome card. */
   | { type: "CloseOutcome" }
   /** Close the battle results screen and go back to the maze. */
-  | { type: "CloseResults" };
+  | { type: "CloseResults" }
+  /**
+   * Reorder the party (TECH.md: set at run start, changed outside battle; the
+   * designer, 2026-12-10: from the maze). All members, the fallen included.
+   */
+  | { type: "SetPartyOrder"; order: CharacterId[] };
 
 export type GameEvent =
   | { type: "Moved"; from: RoomId; to: RoomId; dir: Dir }
@@ -50,5 +55,6 @@ export type GameEvent =
   /** Current HP rose with max HP for the living (TECH.md). `subclass`: the level-5 checkpoint was passed. */
   | { type: "LeveledUp"; from: number; to: number; subclass: boolean }
   | { type: "ResultsClosed"; room: RoomId }
+  | { type: "PartyOrderSet"; order: CharacterId[] }
   | { type: "RunWon" }
   | { type: "RunLost" };

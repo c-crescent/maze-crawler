@@ -12,7 +12,9 @@ import type { Command, GameEvent } from "../core/commands";
 import { apply } from "../core/engine";
 import type { Dir } from "../core/maze/grid";
 import { newRun, runRules } from "../core/run/rules";
+import type { SaveStore } from "../core/session";
 import { loadSession, type Session, type SessionConfig, startSession } from "../core/session";
+import type { CharacterId } from "../core/tuning";
 import type { RunState } from "../core/types";
 import { SAVE_VERSION } from "../core/version";
 import { describeEvent } from "../ui/battle/describe";
@@ -43,7 +45,19 @@ export interface Insets {
   left: number;
 }
 
+/**
+ * Which screen is up (TECH.md "Screens"). The app always opens on the title;
+ * `order` is the party order screen before a new run starts; `run` is the maze
+ * and battles, with the run's own cards over them.
+ */
+export type Screen = "title" | "order" | "run";
+
 export interface View {
+  screen: Screen;
+  /** A run is in storage (not just the stand-in run the title draws over). */
+  saved: boolean;
+  /** The party order card is open over the maze. */
+  ordering: boolean;
   run: RunState;
   /** The battle on screen; kept after it ends until the player moves on. */
   battle: BattleState | null;
@@ -67,6 +81,9 @@ const config: SessionConfig<RunState, Command, GameEvent> = {
   version: SAVE_VERSION,
 };
 
+/** For the stand-in run behind the title when nothing is saved: it is never written. */
+const NO_STORE: SaveStore = { read: () => null, write: () => {}, clear: () => {} };
+
 function battleOf(run: RunState): BattleState | null {
   return run.phase.kind === "battle" ? run.phase.battle : null;
 }
@@ -89,11 +106,15 @@ export class Game {
             ? "Your saved run was from an older build and was cleared."
             : "Your saved run couldn't be read and was cleared.";
       }
+      // Nothing to continue: a stand-in run for the board behind the title, not saved.
       const seed = newSeed();
-      this.session = startSession(config, seed, newRun(seed));
+      this.session = startSession({ ...config, store: NO_STORE }, seed, newRun(seed));
     }
     const run = this.session.state;
     this.view = new Store<View>({
+      screen: "title",
+      saved: loaded.kind === "loaded",
+      ordering: false,
       run,
       battle: battleOf(run),
       selection: NO_SELECTION,
@@ -240,7 +261,46 @@ export class Game {
     return this.session.legalCommands();
   }
 
-  // New runs (the end screen, and the debug menu's doctored states).
+  // Screens (designer, 2026-12-10): the title, the party order, and the run.
+
+  /** The title's Continue: only for a saved run that hasn't ended. */
+  get canContinue(): boolean {
+    const v = this.view.get();
+    return v.saved && v.run.status === "active";
+  }
+
+  continueRun(): void {
+    if (this.canContinue) this.view.set({ screen: "run" });
+  }
+
+  /** The title's New run (confirmed first if a run would be lost): on to the party order. */
+  chooseOrder(): void {
+    this.view.set({ screen: "order", notice: null });
+  }
+
+  toTitle(): void {
+    this.view.set({ screen: "title", ordering: false });
+  }
+
+  /** Starts a new run in the order picked (the old save is replaced only now). */
+  beginRun(order: CharacterId[]): void {
+    const seed = newSeed();
+    this.restart(seed, newRun(seed, order));
+  }
+
+  /** Opens or closes the party order card in the maze. */
+  setOrdering(open: boolean): void {
+    this.view.set({ ordering: open && this.view.get().run.phase.kind === "maze" });
+  }
+
+  /** The party order card's Done: sends the new order if it changed. */
+  setPartyOrder(order: CharacterId[]): void {
+    const now = this.view.get().run.party.members.map((m) => m.id);
+    if (order.some((id, i) => id !== now[i])) this.dispatch({ type: "SetPartyOrder", order });
+    this.view.set({ ordering: false });
+  }
+
+  // New runs (the debug menu's doctored states).
 
   newRun(seed = newSeed()): void {
     this.restart(seed, newRun(seed));
@@ -252,6 +312,9 @@ export class Game {
     this.playback = null;
     this.session = startSession(config, seed, state);
     this.view.set({
+      screen: "run",
+      saved: true,
+      ordering: false,
       run: state,
       battle: battleOf(state),
       selection: NO_SELECTION,

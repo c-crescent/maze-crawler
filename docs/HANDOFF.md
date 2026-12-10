@@ -1,4 +1,4 @@
-# Handoff: GDD Session (updated 2026-12-10, after M1 build step 7)
+# Handoff: GDD Session (updated 2026-12-10, after M1 build step 8)
 
 ## Where things stand
 The design phase is done for M1 and there is no code yet; M1 is ready to build (`docs/TECH.md`). Two documents hold the design:
@@ -251,7 +251,30 @@ Calls Claude made while building (for the designer to confirm or change):
 - On short (landscape) screens the three attempters sit side by side so the buttons stay in view.
 - All the gate's text is placeholder (narrative comes last).
 
-**Next: step 8 (title screen, party order, win and lose screens, fuzz test)**, when the designer says go.
+**M1 build step 8 (title screen, party order, win and lose screens, the fuzz test) is built and passes (2026-12-10).** Designer's calls:
+- **New run over a saved run:** confirm first: "Start a new run? Your current run will be lost." with Start a new run / Cancel.
+- **Reordering:** tap two characters to swap them.
+- **Changing the order mid-run:** a "Party order" button in the maze panel, only in the maze (not in battle, at the gate, or on a card).
+- **End screens:** a summary, then back to the title. The summary shows won or lost, moves, rooms explored, battles won, level, who survived and who fell, and the seed. One button, "Back to title"; the title then offers only New run.
+
+What's built:
+- Core: a `SetPartyOrder {order}` command (event `PartyOrderSet`), legal in the maze for every ordering but the current one. It takes all three, the fallen included, and doesn't count as a move. `newRun(seed, order)` and `newParty(level, order)` take a starting order. `run/summary.ts` `runSummary(state)` builds the end summary.
+- App: screens `title`, `order` (New run's party order), and `run`. The app always opens on the title. Continue shows "Level N · M moves" and only appears for a saved run that is still going. New run → the order card ("New run: party order", Start the run / Back) → a new seed. The stand-in run behind the title is never saved, so a fresh visit leaves no save.
+- UI: `src/ui/Title.tsx`, `src/ui/PartyOrder.tsx` (shared by New run and the maze button; each row shows the place, name, Agility, and HP or "fallen"), `src/ui/RunEnd.tsx` ("You found the exit" or "Defeat", the summary, Back to title). A battle loss and a death at the gate both use RunEnd.
+- Fuzz test (`tests/fuzz.test.ts`): 200 seeded runs with random legal commands, in 8 batches of 25. After every command the save must load back to the same state. It fails on a crash, a refused command, a stuck state (no legal command and no end), or more than 8000 commands. At the end of a run: no legal commands, and replaying the save's commands from the start gives the same state. A last test checks that, across the runs, wins, losses, won and lost battles, level-ups, rests, walking away, the gate opening, gate damage, and party reorders all happened.
+- Tests: 15 new (party order, the run summary, the fuzz test). 249 tests pass.
+- Checked in headless Chromium (phone portrait and landscape): first visit shows only New run and leaves no save; swapping on the order card; the saved start order; Party order from the maze, saved as one command; reload → title with Continue; New run's confirm card (Cancel and Start); Back from the order card keeps the old run; walking into the exit → the win summary → Back to title → only New run; a death at the gate with the last one standing → Defeat with the summary; an ended save gives a title with only New run. Both cards fit a 390px-tall landscape screen. No page errors.
+
+Calls Claude made while building (for the designer to confirm or change):
+- The fuzz bot first picks a kind of command (move, rest, a battle command type...), then one of that kind; odd-numbered runs start at level 9. Picking among all commands evenly, the bots lost every run in the first battle and never tested the rest.
+- The fuzz test adds about 30 seconds to `npm run check` (each save carries the whole command list, so checking the save after every command is slow).
+- The app always opens on the title, even mid-run.
+- Reordering doesn't count as a move, and the fallen can be reordered.
+- The order card shows Agility and HP, and a hint: 1st starts a battle in the middle of the party's side, and the higher one acts first on an Agility tie.
+- Back on the New run order card returns to the title and keeps the old run.
+- All text is placeholder (narrative comes last).
+
+**Next: the M1 done checklist (TECH.md) and playtesting on the phone via the Pages build**, when the designer says go.
 
 **Build setup (decided 2026-12-10, in TECH.md):** separate seeded RNG streams (maze, events, one per battle); versioned saves, discarded on mismatch; balance checks ported to Vitest at build step 4, then the Python retired; a dev-only debug menu; phone testing via GitHub Pages builds; Phaser 4 (latest 4.x); an M1 done checklist with playtest questions. No heavy cover tile in M1.
 

@@ -39,6 +39,7 @@ export function MazePanel({ ctl, view }: { ctl: Game; view: View }) {
   const legal = ctl.legalCommands();
   const canRest = legal.some((c) => c.type === "Rest");
   const canOpenEvent = legal.some((c) => c.type === "OpenEvent");
+  const canReorder = legal.some((c) => c.type === "SetPartyOrder");
 
   let target: string | null = null;
   if (view.mazeTarget) {
@@ -94,6 +95,11 @@ export function MazePanel({ ctl, view }: { ctl: Game; view: View }) {
             {canRest ? (
               <button type="button" onClick={() => ctl.dispatch({ type: "Rest" })}>
                 Rest (heal {TUNING.rest.healPercent}%, once)
+              </button>
+            ) : null}
+            {canReorder && !view.mazeTarget ? (
+              <button type="button" onClick={() => ctl.setOrdering(true)}>
+                Party order
               </button>
             ) : null}
           </div>

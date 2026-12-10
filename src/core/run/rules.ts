@@ -8,24 +8,42 @@ import { generateMaze } from "../maze/generate";
 import { type Dir, OPPOSITE, type RoomId, stepFrom } from "../maze/grid";
 import { battleXp, xpForLevel } from "../progress/xp";
 import { streamState } from "../rng";
-import { TUNING } from "../tuning";
-import type { Party, RunState } from "../types";
+import { type CharacterId, TUNING } from "../tuning";
+import type { Member, Party, RunState } from "../types";
 import { attemptCheck, closeOutcome, openEvent, walkAway } from "./event";
 import { gainXp } from "./party";
 
-/** The M1 trio at full HP with their sheet weapons (the Feral carries his Claws). */
-export function newParty(level = 1): Party {
+/** True when `order` lists exactly the ids in `ids`, each once. */
+export function isOrderOf(order: readonly CharacterId[], ids: readonly CharacterId[]): boolean {
+  return order.length === ids.length && ids.every((id) => order.includes(id));
+}
+
+/** Every ordering of `ids` (3! = 6 for the trio). */
+export function orderings(ids: readonly CharacterId[]): CharacterId[][] {
+  if (ids.length <= 1) return [[...ids]];
+  return ids.flatMap((id, i) =>
+    orderings([...ids.slice(0, i), ...ids.slice(i + 1)]).map((rest) => [id, ...rest]),
+  );
+}
+
+/**
+ * The M1 trio at full HP with their sheet weapons (the Feral carries his
+ * Claws), in `order` (the default party order if left out).
+ */
+export function newParty(level = 1, order: readonly CharacterId[] = TUNING.m1Party): Party {
+  if (!isOrderOf(order, TUNING.m1Party)) throw new Error(`newParty: bad order ${order.join(",")}`);
   return {
     level,
     xp: xpForLevel(level),
-    members: TUNING.m1Party.map((id) => {
+    members: order.map((id) => {
       const u = characterUnit(id, level);
       return { id, hp: u.maxHp, alive: true, weapon: TUNING.characters[id].weapon, spare: u.spare };
     }),
   };
 }
 
-export function newRun(seed: string): RunState {
+/** A new run; `order` is the party order picked at the start (TECH.md). */
+export function newRun(seed: string, order?: readonly CharacterId[]): RunState {
   const mazeRng = streamState(seed, "maze");
   const maze = generateMaze(mazeRng);
   return {
@@ -35,7 +53,7 @@ export function newRun(seed: string): RunState {
     maze,
     position: maze.entrance,
     moves: 0,
-    party: newParty(),
+    party: newParty(1, order),
     rng: { maze: mazeRng, events: streamState(seed, "events") },
   };
 }
@@ -62,6 +80,10 @@ export const runRules: Rules<RunState, Command, GameEvent> = {
     const out: Command[] = room.doors.map((dir) => ({ type: "Move", dir }));
     if (room.type === "rest" && !room.rested) out.push({ type: "Rest" });
     if (room.type === "event" && !room.cleared) out.push({ type: "OpenEvent" });
+    const ids = state.party.members.map((m) => m.id);
+    for (const order of orderings(ids)) {
+      if (order.some((id, i) => id !== ids[i])) out.push({ type: "SetPartyOrder", order });
+    }
     return out;
   },
 
@@ -83,6 +105,8 @@ export const runRules: Rules<RunState, Command, GameEvent> = {
         return closeOutcome(draft);
       case "CloseResults":
         return closeResults(draft);
+      case "SetPartyOrder":
+        return setPartyOrder(draft, command.order);
     }
   },
 };
@@ -122,6 +146,19 @@ function rest(draft: RunState): GameEvent[] {
     m.hp = Math.min(max, m.hp + Math.floor((max * TUNING.rest.healPercent) / 100));
   }
   return [{ type: "Rested", room: draft.position }];
+}
+
+function setPartyOrder(draft: RunState, order: CharacterId[]): GameEvent[] {
+  const members = draft.party.members;
+  if (
+    !isOrderOf(
+      order,
+      members.map((m) => m.id),
+    )
+  )
+    throw new Error("setPartyOrder: bad order");
+  draft.party.members = order.map((id) => members.find((m) => m.id === id) as Member);
+  return [{ type: "PartyOrderSet", order: [...order] }];
 }
 
 function closeResults(draft: RunState): GameEvent[] {

@@ -5,15 +5,18 @@
  * insets so the board camera fits the clear area.
  */
 
-import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import type { Game, View } from "../app/game";
+import { newParty } from "../core/run/rules";
 import { BuildTag } from "./BuildTag";
 import { BattlePanel } from "./battle/BattlePanel";
 import { Timeline } from "./battle/Timeline";
 import { GateEvent, GateOutcome } from "./GateEvent";
 import { MazeHeader, MazePanel } from "./MazePanel";
+import { PartyOrder } from "./PartyOrder";
 import { Results } from "./Results";
+import { RunEnd } from "./RunEnd";
+import { Title } from "./Title";
 import { useView } from "./useView";
 
 function useInsets(ctl: Game) {
@@ -47,47 +50,41 @@ function useInsets(ctl: Game) {
   return { top, panel };
 }
 
-function Overlay({ title, children }: { title: string; children?: ComponentChildren }) {
-  return (
-    <div class="overlay">
-      <div class="card">
-        <h2>{title}</h2>
-        {children}
-      </div>
-    </div>
-  );
-}
-
 function EndScreens({ ctl, view }: { ctl: Game; view: View }) {
   const { battle, run } = view;
   if (view.playing) return null;
-  const newRun = (
-    <button type="button" class="primary" onClick={() => ctl.newRun()}>
-      New run
-    </button>
-  );
   if (run.phase.kind === "results") return <Results ctl={ctl} view={view} />;
   if (run.phase.kind === "event") return <GateEvent ctl={ctl} view={view} />;
   if (run.phase.kind === "outcome") return <GateOutcome ctl={ctl} view={view} />;
-  if (battle?.phase === "lost" || run.status === "lost") {
+  if (battle?.phase === "lost" || run.status !== "active") return <RunEnd ctl={ctl} view={view} />;
+  if (view.ordering) {
     return (
-      <Overlay title="Defeat">
-        <p>The party has fallen. The run is over.</p>
-        {newRun}
-      </Overlay>
-    );
-  }
-  if (run.status === "won") {
-    return (
-      <Overlay title="You found the exit">
-        <p>
-          The run is won in {run.moves} moves, at level {run.party.level}.
-        </p>
-        {newRun}
-      </Overlay>
+      <PartyOrder
+        title="Party order"
+        members={run.party.members}
+        level={run.party.level}
+        doneLabel="Done"
+        onDone={(order) => ctl.setPartyOrder(order)}
+        onCancel={() => ctl.setOrdering(false)}
+      />
     );
   }
   return null;
+}
+
+/** Before a new run: the party order, from the default order (TECH.md). */
+function NewRunOrder({ ctl }: { ctl: Game }) {
+  const party = newParty();
+  return (
+    <PartyOrder
+      title="New run: party order"
+      members={party.members}
+      level={party.level}
+      doneLabel="Start the run"
+      onDone={(order) => ctl.beginRun(order)}
+      onCancel={() => ctl.toTitle()}
+    />
+  );
 }
 
 export function App({ ctl }: { ctl: Game }) {
@@ -103,7 +100,14 @@ export function App({ ctl }: { ctl: Game }) {
       <div class="panel" ref={panel}>
         {battle ? <BattlePanel ctl={ctl} view={view} /> : <MazePanel ctl={ctl} view={view} />}
       </div>
-      <EndScreens ctl={ctl} view={view} />
+      {view.screen === "run" ? <EndScreens ctl={ctl} view={view} /> : null}
+      {view.screen === "title" ? <Title ctl={ctl} view={view} /> : null}
+      {view.screen === "order" ? (
+        <>
+          <Title ctl={ctl} view={view} />
+          <NewRunOrder ctl={ctl} />
+        </>
+      ) : null}
       {view.notice ? (
         <button type="button" class="notice" onClick={() => ctl.dismissNotice()}>
           {view.notice} <small>(tap to close)</small>

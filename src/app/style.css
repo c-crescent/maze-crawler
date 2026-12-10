@@ -455,3 +455,100 @@ button.wide {
   font-size: 12px;
   opacity: 0.65;
 }
+
+/* Title screen (step 8) */
+.title-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: #12141a;
+  pointer-events: auto;
+  z-index: 9;
+}
+.title-screen h1 {
+  margin: 0;
+  font-size: 40px;
+  letter-spacing: 1px;
+}
+.title-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(280px, 80vw);
+}
+.title-buttons button {
+  padding: 14px;
+  font-size: 18px;
+}
+.title-buttons small {
+  display: block;
+  font-size: 13px;
+  font-weight: normal;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
+/* Party order card (step 8) */
+.order-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+.order-row {
+  display: grid;
+  grid-template-columns: 3em 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  padding: 12px;
+}
+.order-row .place {
+  color: #9aa3b5;
+}
+.order-row.picked {
+  border-color: #ffd75e;
+  background: #3a3423;
+}
+.order-row.dead {
+  opacity: 0.6;
+}
+.card .hint.small {
+  font-size: 13px;
+}
+
+/* Win and lose summary (step 8) */
+.summary {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 16px;
+  justify-content: center;
+  text-align: left;
+  margin: 12px 0;
+}
+.summary dt {
+  color: #9aa3b5;
+}
+.summary dd {
+  margin: 0;
+}
+.summary .seed {
+  font-family: monospace;
+}
+
+@media (max-height: 500px) {
+  .order-rows {
+    flex-direction: row;
+  }
+  .order-row {
+    flex: 1;
+    grid-template-columns: auto 1fr;
+  }
+  .run-end .summary {
+    grid-template-columns: auto auto auto auto;
+  }
+}

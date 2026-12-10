@@ -9,6 +9,7 @@ import { battleXp, levelForXp } from "../src/core/progress/xp";
 import { rollInt, streamState } from "../src/core/rng";
 import { gateOdds } from "../src/core/run/event";
 import { newRun, runRules } from "../src/core/run/rules";
+import { runSummary } from "../src/core/run/summary";
 import { type CharacterId, TUNING } from "../src/core/tuning";
 import type { Member, RunState } from "../src/core/types";
 
@@ -64,7 +65,8 @@ describe("run in the maze", () => {
     expect(run.position).toBe(run.maze.entrance);
     expect(run.phase).toEqual({ kind: "maze" });
     const doors = run.maze.rooms[run.maze.entrance]?.doors ?? [];
-    expect(runRules.legalCommands(run)).toEqual(doors.map((dir) => ({ type: "Move", dir })));
+    const moves = runRules.legalCommands(run).filter((c) => c.type === "Move");
+    expect(moves).toEqual(doors.map((dir) => ({ type: "Move", dir })));
     expect(newRun("MOVE0001")).toEqual(run);
   });
 
@@ -535,5 +537,109 @@ describe("the rusted gate (step 7)", () => {
       "XpGained",
       "LeveledUp",
     ]);
+  });
+});
+
+describe("party order (step 8)", () => {
+  const ids = (s: RunState) => s.party.members.map((m) => m.id);
+
+  it("a new run takes the order picked at the start; a bad order is refused", () => {
+    expect(ids(newRun("ORDER000"))).toEqual(TUNING.m1Party);
+    expect(ids(newRun("ORDER000", ["marrow", "ironclad", "feral"]))).toEqual([
+      "marrow",
+      "ironclad",
+      "feral",
+    ]);
+    expect(() => newRun("ORDER000", ["marrow", "marrow", "feral"])).toThrow();
+    expect(() => newRun("ORDER000", ["marrow", "feral"])).toThrow();
+  });
+
+  it("the order is only for the run's start: the maze, its streams and the party are the same", () => {
+    const a = newRun("ORDER001");
+    const b = newRun("ORDER001", ["feral", "marrow", "ironclad"]);
+    expect(b.maze).toEqual(a.maze);
+    expect(b.rng).toEqual(a.rng);
+    expect([...b.party.members].sort((x, y) => x.id.localeCompare(y.id))).toEqual(
+      [...a.party.members].sort((x, y) => x.id.localeCompare(y.id)),
+    );
+  });
+
+  it("in the maze, every other ordering is legal; it reorders members, fallen and all", () => {
+    const s = structuredClone(newRun("ORDER002"));
+    const orders = runRules
+      .legalCommands(s)
+      .flatMap((c) => (c.type === "SetPartyOrder" ? [c.order] : []));
+    expect(orders).toHaveLength(5);
+    expect(orders).not.toContainEqual(ids(s));
+    const marrow = s.party.members.find((m) => m.id === "marrow") as Member;
+    marrow.alive = false;
+    marrow.hp = 0;
+    const r = ok(s, { type: "SetPartyOrder", order: ["marrow", "feral", "ironclad"] });
+    expect(ids(r.state)).toEqual(["marrow", "feral", "ironclad"]);
+    expect(r.state.party.members[0]).toEqual(marrow);
+    expect(r.events).toEqual([{ type: "PartyOrderSet", order: ["marrow", "feral", "ironclad"] }]);
+    expect(r.state.moves).toBe(s.moves);
+  });
+
+  it("can't be changed outside the maze phase", () => {
+    const { state } = atGate("ORDER003");
+    expect(runRules.legalCommands(state).some((c) => c.type === "SetPartyOrder")).toBe(false);
+    const r = apply(runRules, state, {
+      type: "SetPartyOrder",
+      order: ["marrow", "feral", "ironclad"],
+    });
+    expect(r.ok).toBe(false);
+  });
+
+  it("deploys the party in its order", () => {
+    // Walk into the same battle once per order: the deploy hexes go to the members in order.
+    const order: CharacterId[] = ["marrow", "feral", "ironclad"];
+    const start = newRun("ORDER004");
+    const room = roomsOfType(start, "battle")[0] as RoomId;
+    const enter = (s0: RunState) => {
+      const dirs = path(s0.maze, s0.position, room);
+      const last = dirs.pop() as Dir;
+      let s = s0;
+      for (const dir of dirs) s = walk(s, stepFrom(s.position, dir));
+      return ok(s, { type: "Move", dir: last }).state;
+    };
+    const b1 = enter(start);
+    const b2 = enter(newRun("ORDER004", order));
+    if (b1.phase.kind !== "battle" || b2.phase.kind !== "battle") throw new Error("no battle");
+    const hexOf = (s: RunState, id: CharacterId) =>
+      s.phase.kind === "battle" ? s.phase.battle.units.find((u) => u.id === id)?.pos : undefined;
+    expect(hexOf(b1, "ironclad")).toBeDefined();
+    // The first in order gets the first deploy hex either way.
+    expect(hexOf(b2, "marrow")).toBe(hexOf(b1, "ironclad"));
+    expect(hexOf(b2, "ironclad")).toBe(hexOf(b1, "marrow"));
+  });
+});
+
+describe("run summary (step 8)", () => {
+  it("counts rooms, battles, moves, level, and who survived and who fell, in party order", () => {
+    const s = structuredClone(newRun("SUMMARY0", ["feral", "ironclad", "marrow"]));
+    const sum0 = runSummary(s);
+    expect(sum0).toMatchObject({
+      status: "active",
+      seed: "SUMMARY0",
+      moves: 0,
+      level: 1,
+      roomsVisited: 1,
+      battlesWon: 0,
+      survived: ["feral", "ironclad", "marrow"],
+      fell: [],
+    });
+    expect(sum0.roomsTotal).toBe(Object.keys(s.maze.rooms).length);
+    expect(sum0.battlesTotal).toBe(roomsOfType(s, "battle").length);
+    const won = roomsOfType(s, "battle")[0] as RoomId;
+    (s.maze.rooms[won] as { cleared: boolean }).cleared = true;
+    (s.party.members[1] as Member).alive = false;
+    s.status = "lost";
+    expect(runSummary(s)).toMatchObject({
+      status: "lost",
+      battlesWon: 1,
+      survived: ["feral", "marrow"],
+      fell: ["ironclad"],
+    });
   });
 });
