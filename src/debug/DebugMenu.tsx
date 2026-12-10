@@ -109,7 +109,7 @@ function Menu({ ctl, close }: { ctl: Game; close: () => void }) {
           <input
             type="number"
             min={1}
-            max={10}
+            max={TUNING.levelCap}
             value={level}
             onInput={(e) => setLevelInput(Number((e.target as HTMLInputElement).value))}
           />
@@ -117,9 +117,9 @@ function Menu({ ctl, close }: { ctl: Game; close: () => void }) {
         <button
           type="button"
           onClick={() =>
-            level >= 1 && level <= 10
+            level >= 1 && level <= TUNING.levelCap
               ? done(() => setLevel(ctl, level))()
-              : setMessage("Level 1 to 10.")
+              : setMessage(`Level 1 to ${TUNING.levelCap}.`)
           }
         >
           Set level

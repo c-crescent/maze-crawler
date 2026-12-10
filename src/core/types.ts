@@ -20,7 +20,13 @@ export type Phase =
   | { kind: "maze" }
   /** `enteredFrom`: the side of the room the party came in by (it deploys there). */
   | { kind: "battle"; room: RoomId; enteredFrom: Dir; battle: BattleState }
-  | { kind: "event"; room: RoomId };
+  | { kind: "event"; room: RoomId }
+  /**
+   * After a won battle (designer, 2026-12-10: a saved phase): the battle
+   * results screen. `CloseResults` goes back to the maze. The levels are the
+   * party's before and after the battle's XP.
+   */
+  | { kind: "results"; room: RoomId; xp: number; fromLevel: number; toLevel: number };
 
 /** A party member between battles. Classic only (TECH.md): the dead stay dead for the run. */
 export interface Member {
@@ -33,8 +39,10 @@ export interface Member {
 }
 
 export interface Party {
-  /** The shared level (GDD §4); XP and level-ups arrive in build step 6. */
+  /** The shared level (GDD §4), at most the cap. */
   level: number;
+  /** The shared XP total; past the cap it is kept but does nothing (TECH.md). */
+  xp: number;
   /** In party order (it sets deployment). */
   members: Member[];
 }

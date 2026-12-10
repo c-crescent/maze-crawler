@@ -122,6 +122,14 @@ export const TUNING = {
   bandPartyLevel: { 1: 2, 2: 5, 3: 10, 4: 15 } as Record<number, number>,
   /** M1 caps the party here (TECH.md). */
   levelCap: 9,
+  /** GDD §4 XP. PLACEHOLDER. */
+  xp: {
+    /** A won battle, by band; the whole party gets it in full. */
+    battle: { 1: 60, 2: 80, 3: 100, 4: 120 } as Record<number, number>,
+    /** Going from level n to n + 1 costs base + step × (n − 1): 50, 60, 70… */
+    levelBase: 50,
+    levelStep: 10,
+  },
 
   /** GDD §5 combat math. Percentages are whole numbers (120 = ×1.2). PLACEHOLDER. */
   combat: {

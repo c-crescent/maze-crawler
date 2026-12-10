@@ -10,6 +10,7 @@ import { createBattle } from "../core/battle/setup";
 import { characterMaxHp, effMaxHp } from "../core/battle/units";
 import { cloneState } from "../core/engine";
 import type { Dir, RoomShape } from "../core/maze/grid";
+import { xpForLevel } from "../core/progress/xp";
 import { streamState } from "../core/rng";
 import { newParty, newRun } from "../core/run/rules";
 import { normalizeSeed } from "../core/seed";
@@ -63,12 +64,13 @@ export function jumpToBattle(
   ctl.restart(ctl.seed, run, [`Debug: ${opts.shape}, band ${opts.band}, ${enemies.join(", ")}`]);
 }
 
-/** Sets the shared level; the living are healed to the new max. A battle in progress keeps its units. */
+/** Sets the shared level and the XP that buys it; the living are healed to the new max. A battle in progress keeps its units. */
 export function setLevel(ctl: Game, level: number): void {
   doctor(
     ctl,
     (run) => {
       run.party.level = level;
+      run.party.xp = xpForLevel(level);
       for (const m of run.party.members) if (m.alive) m.hp = characterMaxHp(m.id, level);
     },
     `level ${level}`,

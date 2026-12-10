@@ -1,4 +1,4 @@
-# Handoff: GDD Session (updated 2026-12-10, after M1 build step 5)
+# Handoff: GDD Session (updated 2026-12-10, after M1 build step 6)
 
 ## Where things stand
 The design phase is done for M1 and there is no code yet; M1 is ready to build (`docs/TECH.md`). Two documents hold the design:
@@ -169,7 +169,7 @@ What's built, all in `src/core/battle/` and pure: hex geometry (flat-top axial),
 
 Calls Claude made while building (for the designer to confirm or change):
 - A status put on a unit during its own turn ticks at that turn's end, following the Snare text ("Rooted for 2 rounds, through its next turn"). So Blood Ward on the Marrow herself gives 2 more rounds of Ward, not 3.
-- Defense isn't floored at 0 (Exposed can take it below 0), and every hit does at least 1 damage.
+- Defense isn't floored at 0 (Exposed can take it below 0). **Designer changed (B3, 2026-12-10):** there is no minimum damage; a hit can do 0 (never less). A 0-damage hit still counts as a hit (on-hit effects and the minion heal-on-hit still happen) but gives no Pressure.
 - Haul pulls without collision damage.
 - Blood Ward needs real Blood; only Raise pays a Blood shortfall in HP.
 - Pressure comes only from hits that cost HP (a hit the Ward absorbs gives none).
@@ -205,7 +205,29 @@ Calls Claude made while building (for the designer to confirm or change):
 - The canvas draws at the screen's full pixel density, so it is sharp on phones.
 - The debug menu's "Jump to battle" builds the fight in the current room, entered from the south.
 
-**Next: step 6 (progression)**, when the designer says go.
+**M1 build step 6 (progression) is built and passes (2026-12-10).** Designer's calls:
+- **Results:** a saved run phase. A won battle puts the run in a `results` phase holding the XP and the levels before and after; the `CloseResults` command goes back to the maze. A reload comes back to the results screen.
+- **Subclass screen:** one card listing all three subclasses, shown after the results card when the party passes level 5.
+- **Results detail:** gains only: XP gained, an XP bar, and on a level-up each living character's stats that grew and their new max HP (several level-ups in one battle are combined).
+- **XP display:** the maze screen's top strip shows the level and a thin XP bar. The battle screen is unchanged.
+
+What's built:
+- `src/core/progress/xp.ts`: the XP curve (50 + 10 × (n − 1)), the level for a total (capped at 9), battle XP by band (60 / 80 / 100 / 120, in `tuning.ts`), progress within a level, level gains, and the subclass checkpoint.
+- The party carries `xp`. A won battle gives the battle's band XP to the whole party; a level-up raises the living's current HP by the max HP gained; the dead stay at 0. XP past the cap is kept and does nothing. `SAVE_VERSION` is 3.
+- Events: `XpGained`, `LeveledUp` (with a `subclass` flag), `ResultsClosed`.
+- `src/ui/Results.tsx`, `XpBar.tsx`, and `subclasses.ts` (the subclass text, with numbers read from `tuning.ts`).
+- The debug menu's Set level also sets the XP that level needs, and is capped at 9.
+- Tests: `tests/progress.test.ts` (the curve against the GDD table, the cap, gains, HP on level-up, the subclass flag); `tests/run.test.ts` checks a won battle's results phase, its events, and `CloseResults`.
+- Checked in headless Chromium (phone portrait and landscape): a real band-2 win at level 4 showed +80 XP, "Level up! 4 → 5", each character's gains, the subclass card, a reload back to the results, then the maze at Lv 5 with HP raised. A no-level-up results card showed the XP bar part filled. No page errors.
+
+Calls Claude made while building (for the designer to confirm or change):
+- XP is by the battle's own band (the same as the room's in a real run; a debug battle uses the band picked).
+- Fallen characters don't appear on the results or subclass cards.
+- The results screen shows "Level 9, the most there is for now" at the cap. **Designer changed (U2):** no XP bar at the cap, on the results card or in the maze strip.
+
+Observed (for the designer): Fixed growth with running totals starting at 0 bunches the gains. Over levels 2–9 the trio gain 0 stat points at levels 2, 4, and 7, and 4–5 points at level 5 (every 25% stat crosses 100% there). Starting the totals at 50% instead gives 1–3 points almost every level and about the same total (14–15 from 0, 15–16 from 50). Not changed; TECH.md says the totals start at 0.
+
+**Next: step 7 (one skill-check event)**, when the designer says go.
 
 **Build setup (decided 2026-12-10, in TECH.md):** separate seeded RNG streams (maze, events, one per battle); versioned saves, discarded on mismatch; balance checks ported to Vitest at build step 4, then the Python retired; a dev-only debug menu; phone testing via GitHub Pages builds; Phaser 4 (latest 4.x); an M1 done checklist with playtest questions. No heavy cover tile in M1.
 

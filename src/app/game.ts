@@ -213,11 +213,12 @@ export class Game {
     this.view.set({ selection: NO_SELECTION });
   }
 
-  /** After a won battle: back to the maze. */
-  leaveBattle(): void {
+  /** Closes the battle results screen: back to the maze. */
+  closeResults(): void {
     const v = this.view.get();
-    if (v.playing || !v.battle || battleOf(v.run)) return;
-    this.view.set({ battle: null, log: [] });
+    if (v.playing || v.run.phase.kind !== "results") return;
+    this.dispatch({ type: "CloseResults" });
+    this.view.set({ log: [] });
   }
 
   // Maze input.

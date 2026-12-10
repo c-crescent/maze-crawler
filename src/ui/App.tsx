@@ -12,6 +12,7 @@ import { BuildTag } from "./BuildTag";
 import { BattlePanel } from "./battle/BattlePanel";
 import { Timeline } from "./battle/Timeline";
 import { MazeHeader, MazePanel } from "./MazePanel";
+import { Results } from "./Results";
 import { useView } from "./useView";
 
 function useInsets(ctl: Game) {
@@ -64,16 +65,7 @@ function EndScreens({ ctl, view }: { ctl: Game; view: View }) {
       New run
     </button>
   );
-  if (battle?.phase === "won") {
-    return (
-      <Overlay title="Victory">
-        <p>The room is clear.</p>
-        <button type="button" class="primary" onClick={() => ctl.leaveBattle()}>
-          Continue
-        </button>
-      </Overlay>
-    );
-  }
+  if (run.phase.kind === "results") return <Results ctl={ctl} view={view} />;
   if (battle?.phase === "lost" || run.status === "lost") {
     return (
       <Overlay title="Defeat">

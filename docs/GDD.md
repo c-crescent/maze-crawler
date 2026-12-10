@@ -125,7 +125,7 @@
     | **Magical** | weapon power + Dominion (Wand, Focus, Tome) | spell power + Dominion | Arcana (armor adds none) |
 
     **Beast forms and summons have no gear, so their attacks use spell power** as their natural weapon. Spells that deal fixed damage deal **pure** damage equal to **spell power − 2** (Snare, Juggernaut collisions; _draft_). Status ticks such as Burning don't use spell power (Arcana ÷ 4 already adds to them).
-  - *Damage = power − defense*, minimum 1. No random spread, so the forecast shows exact numbers. Items can add physical or magical defense.
+  - *Damage = power − defense*, minimum 0: a hit can do no damage. No random spread, so the forecast shows exact numbers. Items can add physical or magical defense.
   - *Attacks and spells:* an **attack** is a basic weapon attack, including Wand, Focus, and Tome attacks, counters, and anything else that uses the weapon (shots, turret fire, bot attacks). A **spell** is anything that isn't an attack: abilities, brands, summons' spells, a Hook. **Spells never miss; they can only be mitigated**, by defense, Guard, Warded, the triangle's damage multiplier, cover, and Unflinching.
   - *Hit % (attacks only):* physical attacks use 75 + 3 × (attacker Agility − target Agility); magical attacks use 75 + 3 × (attacker Arcana − target Agility). Add the weapon's hit modifier (§8). Then cover (light −15, heavy −30), the triangle (±15), and the target's armor weight (Medium +5, Heavy +10; see §8) apply. The result is clamped to 5–100%.
   - *Spell potency:* Arcana ÷ 4 is added to a spell's shields and damage-over-time ticks. Healing from spells stays flat (healing is limited). Summons don't gain potency; they scale with their summoner's level (§4).
@@ -133,7 +133,7 @@
   - *Crit %:* attacks use weapon crit + Agility ÷ 2. **Spells crit only from the ability's own crit value** (no stat adds to it). There's no crit avoidance. **A crit deals ×2 damage.** Over 100%, the Red Crit rule applies, and a Red Crit lands two separate ×2 hits.
   - *Triangle:* advantage gives +15 hit (attacks only) and ×1.2 damage; disadvantage gives −15 hit (attacks only) and ×0.8 damage. Dominion has no effect on the triangle; it only powers magical damage.
   - *Divine:* ×1.5 damage against corrupted enemies, the Hunter, and undead. This replaces the old Devotion force bonus: Devotion weapon attacks deal plain physical or magical damage.
-  - *Order:* power − defense − cover (spells only), minimum 1 → triangle → divine bonus → Unflinching ×0.8 (spells against the Justiciar) → crit, rounded down once at the end. Pure damage skips only the defense step (it isn't divine, so no divine bonus).
+  - *Order:* power − defense − cover (spells only), minimum 0 → triangle → divine bonus → Unflinching ×0.8 (spells against the Justiciar) → crit, rounded down once at the end. Pure damage skips only the defense step (it isn't divine, so no divine bonus).
   - *Example:* the Obsidian (Umbra; Brutality 12, Agility 5; sword with power 5) strikes a Machina construct (band 1 Light armor, physical defense 4, Agility 7). Damage is (5 + 12 − 4) × 1.2 = 15.6 → **15**, and a crit does 13 × 1.2 × 2 = 31.2 → **31**. Hit is 75 − 6 + 15 = **84%**. Crit is 5 ÷ 2 → **2%**.
 - **Turn structure (shape approved):**
   - *Rounds:* every unit acts exactly once per round, in initiative order. Fast units don't get extra turns.

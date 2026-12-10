@@ -387,13 +387,13 @@ The subclasses are the choice of which personality dominates.
 **Undead:** the Marrow counts as undead, so divine damage does extra to it (GDD §5).
 **Signature ability — *Bloodletting*:** Summoning requires health. The Marrow drains the life from an enemy, or from an ally as a desperate option when it is low, to pay for its summons. Draining an ally also pulls out that ally's debuffs. Numbers _draft_:
 - **Blood:** a battle resource, starting at 0 and capped at **18** (3 drains). Blood and summons don't carry over between battles.
-- **Draining an enemy:** 2 AP, range 3, no cooldown; a spell, so it never misses. Damage: **half of (spell power + Dominion − magical defense)**, rounded down, minimum 1 (about half an attack, so the Marrow chooses between damage now and minions later). It gains **6 Blood**.
+- **Draining an enemy:** 2 AP, range 3, no cooldown; a spell, so it never misses. Damage: **half of (spell power + Dominion − magical defense)**, rounded down, minimum 0 (about half an attack, so the Marrow chooses between damage now and minions later). It gains **6 Blood**.
 - **Draining an ally:** 2 AP, range 3. The ally loses **5 HP** (never below 1), the Marrow gains **6 Blood**, and **all of the ally's debuffs** are removed.
 - **Short on Blood:** the Marrow pays the rest with its own HP, 1 HP per Blood, never dropping below 1.
 **Base abilities (_draft_; Arcana pillar, so 3):** spells (they never miss).
 - ***Hex of Rot:*** 2 AP, range 3, 2-round cooldown. The target is **Exposed** for 2 rounds; no damage.
 - ***Blood Ward:*** 1 AP, range 3, **costs 6 Blood**, 3-round cooldown. An ally becomes **Warded** for 8 + Arcana ÷ 4. Gives Blood a use before Dreadlord; the cooldown stops a drain-ally-then-ward loop that would act as unlimited healing.
-- ***Grave Grasp:*** 2 AP, range 3, 3-round cooldown. Hands grip one enemy: **Rooted** for 1 round (through its next turn) and **half of (spell power + Dominion − magical defense)** damage, rounded down, minimum 1 (4 to a band 1 Brute). The root is the point; the damage is a bonus.
+- ***Grave Grasp:*** 2 AP, range 3, 3-round cooldown. Hands grip one enemy: **Rooted** for 1 round (through its next turn) and **half of (spell power + Dominion − magical defense)** damage, rounded down, minimum 0 (4 to a band 1 Brute). The root is the point; the damage is a bonus.
 **Subclasses:**
 - *A: Dreadlord.* Summons a variety of zombies or skeletons: mindless minions. No corpse source is needed, because the maze is littered with them. **Proximity buffs:** its own summons within **2 tiles** of the Marrow gain **+2 damage** and **+2 physical and magical defense**, and each of their hits **heals the Marrow 1 HP** (limited healing). The Dreadlord is a **close-range summoner** that fights in the middle of its horde. Numbers _draft_:
   - **Raising:** 2 AP. The minion appears on an empty tile next to the Marrow and acts in its summon slot that same round. **Up to 3 minions** at once.

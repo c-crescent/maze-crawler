@@ -110,10 +110,11 @@ interface DamageInput {
 }
 
 function damagePair(d: DamageInput, critPercent: number): { damage: number; critDamage: number } {
-  const base = Math.max(1, d.power - (d.defense ?? 0) - d.cover);
+  // No minimum: a hit can do 0 damage (designer's call B3), never less.
+  const base = Math.max(0, d.power - (d.defense ?? 0) - d.cover);
   return {
-    damage: Math.max(1, scaleDamage(base, d.percents)),
-    critDamage: Math.max(1, scaleDamage(base, [...d.percents, critPercent])),
+    damage: scaleDamage(base, d.percents),
+    critDamage: scaleDamage(base, [...d.percents, critPercent]),
   };
 }
 

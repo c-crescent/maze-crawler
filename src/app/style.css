@@ -253,6 +253,32 @@ button.wide {
   background: #5fd17a;
 }
 
+/* XP */
+.maze-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.maze-header .level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.xp-bar {
+  display: inline-block;
+  width: 64px;
+}
+.xp-bar span {
+  background: #ffd75e;
+}
+.results .xp-bar {
+  display: block;
+  width: auto;
+  margin: 6px 0 2px;
+}
+
 /* Overlays */
 .overlay {
   position: fixed;
@@ -275,6 +301,33 @@ button.wide {
 }
 .card h2 {
   margin: 0 0 8px;
+}
+.results {
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.results h3 {
+  margin: 10px 0 2px;
+  font-size: 15px;
+}
+.results .level-up {
+  color: #ffd75e;
+}
+.gains {
+  text-align: left;
+  border-top: 1px solid #2c3240;
+  padding-top: 4px;
+}
+.gains p {
+  margin: 2px 0;
+}
+.gains ul {
+  margin: 4px 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+.results > button {
+  margin-top: 12px;
 }
 .notice {
   position: fixed;

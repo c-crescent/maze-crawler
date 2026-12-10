@@ -129,6 +129,20 @@ describe("attacks and counters", () => {
     expect(ofType(events, "Attacked")).toHaveLength(1);
   });
 
+  it("a hit can do 0 damage: no minimum of 1 (designer's call B3)", () => {
+    const feral = sureHit(place(characterUnit("feral", 1), 3, 0));
+    const brute = place(enemyUnit("brute", 1, "primal", "e1"), 3, 3);
+    brute.armor = { weight: "heavy", band: 4 };
+    brute.stats = { ...brute.stats, arc: 99 };
+    const state = arena([feral, brute]);
+    const n = attackNumbers(state, feral, brute);
+    expect([n.damage, n.critDamage]).toEqual([0, 0]);
+    const { events } = run(state, { type: "Attack", target: "e1" });
+    const hits = ofType(events, "Damaged");
+    expect(hits.length).toBeGreaterThan(0);
+    for (const d of hits) expect([d.amount, d.hp]).toEqual([0, brute.maxHp]);
+  });
+
   it("the forecast shows the counter the attack would draw", () => {
     const iron = place(characterUnit("ironclad", 1), 3, 3);
     const brute = place(enemyUnit("brute", 1, "primal", "e1"), 3, 4);

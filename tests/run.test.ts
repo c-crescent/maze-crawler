@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { characterMaxHp } from "../src/core/battle/units";
-import type { Command } from "../src/core/commands";
+import type { Command, GameEvent } from "../src/core/commands";
 import { apply, replay } from "../src/core/engine";
 import { cellView } from "../src/core/maze/fog";
 import { type Dir, OPPOSITE, type RoomId, stepFrom } from "../src/core/maze/grid";
 import type { MazeState } from "../src/core/maze/types";
+import { battleXp, levelForXp } from "../src/core/progress/xp";
 import { rollInt, streamState } from "../src/core/rng";
 import { newRun, runRules } from "../src/core/run/rules";
 import { TUNING } from "../src/core/tuning";
@@ -250,15 +251,64 @@ describe("battles in the run", () => {
         continue;
       }
       seen.won += 1;
-      expect(end.phase).toEqual({ kind: "maze" });
+      // A win shows the results (a saved phase): the band's XP to the whole party.
+      const band = start.phase.kind === "battle" ? start.phase.battle.band : 0;
+      const xp = battleXp(band);
+      expect(end.phase).toEqual({
+        kind: "results",
+        room: end.position,
+        xp,
+        fromLevel: 1,
+        toLevel: levelForXp(xp),
+      });
+      expect(end.party.xp).toBe(xp);
+      expect(end.party.level).toBe(levelForXp(xp));
       expect(end.maze.rooms[end.position]?.cleared).toBe(true);
       expect(end.party.members.some((m) => m.alive)).toBe(true);
       for (const m of end.party.members) {
         expect(m.hp).toBeLessThanOrEqual(characterMaxHp(m.id, end.party.level));
         expect(m.alive ? m.hp > 0 : m.hp === 0).toBe(true);
       }
+      // Closing them is the only thing to do, and it goes back to the maze.
+      expect(runRules.legalCommands(end)).toEqual([{ type: "CloseResults" }]);
+      const closed = apply(runRules, end, { type: "CloseResults" });
+      if (!closed.ok) throw new Error(closed.error.message);
+      expect(closed.state.phase).toEqual({ kind: "maze" });
+      expect(closed.events).toEqual([{ type: "ResultsClosed", room: end.position }]);
     }
+    expect(seen.won).toBeGreaterThan(0);
     expect(seen.won + seen.lost).toBe(20);
+  });
+
+  it("a won battle's events report the XP and the level-up", () => {
+    for (let i = 0; i < 20; i++) {
+      const start = enterBattle(`BATL${String(i).padStart(4, "0")}`);
+      let s = start;
+      const rng = streamState(`fight-${i}`, "events");
+      let last: GameEvent[] = [];
+      for (let n = 0; s.status === "active" && s.phase.kind === "battle"; n++) {
+        if (n > 3000) throw new Error("battle never ended");
+        const legal = runRules.legalCommands(s);
+        const strong = legal.filter(
+          (c) =>
+            c.type === "Battle" && (c.command.type === "Attack" || c.command.type === "Ability"),
+        );
+        const pool = strong.length > 0 && rollInt(rng, 1, 100) <= 80 ? strong : legal;
+        const r = apply(runRules, s, pool[rollInt(rng, 0, pool.length - 1)] as Command);
+        if (!r.ok) throw new Error(r.error.message);
+        s = r.state;
+        last = r.events;
+      }
+      if (s.status !== "active") continue;
+      const tail = last.filter((e) => e.type !== "Battle");
+      expect(tail).toEqual([
+        { type: "BattleEnded", room: s.position, won: true },
+        { type: "XpGained", amount: s.party.xp, total: s.party.xp },
+        { type: "LeveledUp", from: 1, to: s.party.level, subclass: false },
+      ]);
+      return;
+    }
+    throw new Error("no seed won a battle");
   });
 
   it("a rest heals living members by half their max HP, never past it", () => {

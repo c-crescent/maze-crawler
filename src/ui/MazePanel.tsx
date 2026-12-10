@@ -5,6 +5,7 @@ import { characterMaxHp } from "../core/battle/units";
 import { cellView } from "../core/maze/fog";
 import { type Dir, stepFrom } from "../core/maze/grid";
 import { TUNING } from "../core/tuning";
+import { XpBar } from "./XpBar";
 
 const DIR_NAMES: Record<Dir, string> = { N: "north", E: "east", S: "south", W: "west" };
 const ROOM_NAMES = {
@@ -21,8 +22,13 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export function MazeHeader({ view }: { view: View }) {
   const room = view.run.maze.rooms[view.run.position];
   return (
-    <div class="timeline-note">
-      Maze · band {room?.band ?? 1} · level {view.run.party.level} · {view.run.moves} moves
+    <div class="timeline-note maze-header">
+      <span>
+        Maze · band {room?.band ?? 1} · {view.run.moves} moves
+      </span>
+      <span class="level">
+        Lv {view.run.party.level} <XpBar xp={view.run.party.xp} />
+      </span>
     </div>
   );
 }

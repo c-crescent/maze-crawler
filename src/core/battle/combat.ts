@@ -30,7 +30,7 @@ export function takeDamage(
   events: BattleEvent[],
   opts: DamageOptions,
 ): number {
-  if (!u.alive || amount <= 0) return 0;
+  if (!u.alive || amount < 0) return 0;
   let absorbed = 0;
   const ward = u.statuses.warded;
   if (ward) {

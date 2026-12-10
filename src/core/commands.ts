@@ -15,7 +15,9 @@ export type Command =
    * Stand-in until the event arrives (build step 7): leave the event room. It
    * counts as resolved and the gate stays shut.
    */
-  | { type: "LeaveEvent" };
+  | { type: "LeaveEvent" }
+  /** Close the battle results screen and go back to the maze. */
+  | { type: "CloseResults" };
 
 export type GameEvent =
   | { type: "Moved"; from: RoomId; to: RoomId; dir: Dir }
@@ -26,5 +28,9 @@ export type GameEvent =
   | { type: "EventLeft"; room: RoomId }
   | { type: "Battle"; event: BattleEvent }
   | { type: "BattleEnded"; room: RoomId; won: boolean }
+  | { type: "XpGained"; amount: number; total: number }
+  /** Current HP rose with max HP for the living (TECH.md). `subclass`: the level-5 checkpoint was passed. */
+  | { type: "LeveledUp"; from: number; to: number; subclass: boolean }
+  | { type: "ResultsClosed"; room: RoomId }
   | { type: "RunWon" }
   | { type: "RunLost" };
