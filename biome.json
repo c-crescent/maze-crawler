@@ -1,0 +1,44 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": ["**", "!**/dist", "!**/node_modules", "!docs", "!tools", "!.claude", "!**/*.md"]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "linter": {
+    "enabled": true,
+    "rules": { "preset": "recommended" }
+  },
+  "overrides": [
+    {
+      "includes": ["src/core/**"],
+      "plugins": ["./biome/core-no-nondeterminism.grit"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "phaser": "src/core must not depend on Phaser.",
+                  "preact": "src/core must not depend on the UI."
+                },
+                "patterns": [
+                  {
+                    "group": ["**/render/**", "**/ui/**", "**/app/**", "**/debug/**", "preact/*"],
+                    "message": "src/core must not import render, UI, app, or debug code."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

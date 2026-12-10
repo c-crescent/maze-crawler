@@ -1,0 +1,10 @@
+language js
+
+or {
+  `Math.random($args)`,
+  `Date.now($args)`,
+  `new Date($args)`,
+  `performance.now($args)`
+} as $call where {
+  register_diagnostic(span=$call, message="src/core must be deterministic: use the seeded RNG streams and pass time in as data.")
+}
