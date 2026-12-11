@@ -5,11 +5,10 @@
 #
 # The design follows his token art (public/art/units/brute.png): a tall bucket helm, lank dark
 # hair, a bare, scarred, corpse-pale torso with broken arrow shafts in his back, an iron
-# pauldron and vambrace on the far arm only, a wide studded iron girdle over a brown skirt. In
-# the game he carries a warhammer, so the token's blade is a crude two-handed maul, hanging
-# from his near hand with its head on the floor.
+# pauldron and vambrace on the far arm only, a wide studded iron girdle over a brown skirt, and
+# the token's big blade: a broad, chipped sword hanging point-down from his near hand.
 #
-# Everything is drawn in cell coordinates (48×48, feet at y 44, anchor [24, 46]). Each part is
+# Everything is drawn in cell coordinates (48×48 plus PAD on the left, feet at y 44). Each part is
 # cropped to its pixels and placed at its crop offset, plus the frame's shift for that part.
 import json
 import math
@@ -37,18 +36,28 @@ PALETTE = {
 }
 
 
+# Extra cell width on the left, for the sword reaching out behind him. Drawing still uses the
+# 48-wide cell's coordinates; x runs from -PAD.
+PAD = 8
+
+
 class Canvas:
-    def __init__(s, w=48, h=48):
+    def __init__(s, w=48 + PAD, h=48):
         s.w, s.h, s.g, s.record = w, h, [["."] * w for _ in range(h)], None
 
+    def xs(s):
+        """The x range to scan, in drawing coordinates."""
+        return range(-PAD, s.w - PAD)
+
     def set(s, x, y, c):
-        x, y = round(x), round(y)
+        x, y = round(x) + PAD, round(y)
         if 0 <= x < s.w and 0 <= y < s.h:
             s.g[y][x] = c
             if s.record is not None and c != ".":
                 s.record.add((x, y))
 
     def get(s, x, y):
+        x += PAD
         return s.g[y][x] if 0 <= x < s.w and 0 <= y < s.h else "."
 
     def rows(s, y0, x0, lines):
@@ -103,7 +112,7 @@ def capsule(cv, ax, ay, bx, by, radius, color):
     dx, dy = bx - ax, by - ay
     length = math.hypot(dx, dy) or 1.0
     for y in range(cv.h):
-        for x in range(cv.w):
+        for x in cv.xs():
             t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (length * length)))
             px, py = ax + t * dx, ay + t * dy
             if math.hypot(x - px, y - py) <= radius:
@@ -287,11 +296,11 @@ def far_arm(name):
     return save(F, name)
 
 
-# ---------------------------------------------------------------- near arm and the maul
-MAUL = {
-    # shoulder, elbow, fist, hammer angle (clockwise from straight up, toward the head), haft
-    # length past the fist to the head center
-    "rest": ((14, 17), (11, 24), (10.5, 30.5), 193, 10.5),
+# ---------------------------------------------------------------- near arm and the sword
+SWORD = {
+    # shoulder, elbow, fist, blade angle (clockwise from straight up, toward the point), blade
+    # length past the crossguard
+    "rest": ((14, 17), (11, 24), (10.5, 30.5), 224, 17.0),
 }
 
 
@@ -300,36 +309,42 @@ def toward(degrees):
     return (math.sin(r), -math.cos(r))
 
 
-def maul_arm(name, pose):
-    (sx, sy), (ex, ey), (fx, fy), angle, reach = MAUL[pose]
+def sword_arm(name, pose):
+    (sx, sy), (ex, ey), (fx, fy), angle, length = SWORD[pose]
     hdx, hdy = toward(angle)
-    pnx, pny = -hdy, hdx
+    pnx, pny = -hdy, hdx  # across the blade; positive is its lit edge (toward the light)
     A = Canvas()
     A.record = set()
-    hx, hy = fx + hdx * reach, fy + hdy * reach
-    px, py = fx - hdx * 3.5, fy - hdy * 3.5
+    G = 4.0  # the crossguard, this far past the fist
 
-    def haft(t, s):
-        c = "M" if s < 0.3 else "L"
-        if abs(t - 0.6) < 0.06:
-            c = "b"  # an iron band
-        return c
+    def along(x, y):
+        rx, ry = x - fx, y - fy
+        return rx * hdx + ry * hdy, rx * pnx + ry * pny
 
-    capsule(A, px, py, hx, hy, 1.4, haft)
     for y in range(A.h):
-        for x in range(A.w):
-            rx, ry = x - hx, y - hy
-            u, v = rx * hdx + ry * hdy, rx * pnx + ry * pny  # u along the haft, v across
-            # a crude block of iron, wider than it is deep, chipped corners
-            if abs(u) <= 3.4 and abs(v) <= 5.0 and not (abs(u) > 2.6 and abs(v) > 4.2):
-                c = "c" if v > 2.0 else ("b" if v > -2.5 else "a")
-                if u < -2.4:
-                    c = "d" if v > -1 else "c"   # the lit top face
-                if abs(u) < 1 and abs(v + 1) < 1:
-                    c = "o"                      # rust
+        for x in A.xs():
+            u, v = along(x, y)
+            # a broad, heavy blade, cleaver-cut at the point: the back edge runs straight, the
+            # cutting edge slants in over the last few pixels
+            tip = G + length
+            half = 3.2
+            if G < u <= tip and -half <= v <= half and not (v > -half + (tip - u) * 1.6):
+                c = "d" if v > 1.6 else ("c" if v > -0.4 else ("b" if v > -1.8 else "a"))
+                if v > 2.2 and u < tip - 2:
+                    c = "w" if (u - G) % 5 < 2 else "d"   # the honed edge glints
+                if (abs(u - (G + 5.5)) < 1.0 and -1.6 < v < 0.4) or (abs(u - (G + 9)) < 0.7 and v < -1):
+                    c = "o"                               # rust on the flat
+                if (abs(u - (G + 7)) < 0.8 and v > 2.0) or (abs(u - (G + 3.5)) < 0.6 and v < -2.2):
+                    continue                              # chips knocked out of the edges
                 A.set(x, y, c)
-    maul, A.record = A.record, set()
-    # the bare arm: a heavy shoulder, the forearm, a fist around the haft
+            elif G - 1.2 < u <= G and abs(v) <= 4.6:      # the crossguard
+                A.set(x, y, "c" if u > G - 0.6 and v > -2 else ("b" if v > -2 else "a"))
+            elif -4.0 < u <= G - 1.2 and abs(v) <= 1.0:   # the grip, wrapped in leather
+                A.set(x, y, "M" if v > 0 else "L")
+            elif -5.6 < u <= -4.0 and abs(v) <= 1.6:      # the pommel
+                A.set(x, y, "d" if v > 0 else "b")
+    blade, A.record = A.record, set()
+    # the bare arm: a heavy shoulder, the forearm, a fist around the grip
     capsule(A, sx, sy, ex, ey, 3.4, lambda t, s: shade(-s, SKIN))
     capsule(A, sx + 0.5, sy, sx - 0.5, sy + 2, 3.8, lambda t, s: shade(-s - 0.8, SKIN))  # deltoid
     capsule(A, ex, ey, fx, fy - 1, 3.1, lambda t, s: shade(-s, SKIN))
@@ -344,7 +359,7 @@ def maul_arm(name, pose):
     A.set(12, 21, "r")
     arm, A.record = A.record, None
     A.outline()
-    A.outline(only=maul)
+    A.outline(only=blade)
     A.outline(only=arm)
     return save(A, name)
 
@@ -355,7 +370,7 @@ torso("torso")
 hair("hair")
 arrows("arrows")
 far_arm("farm")
-maul_arm("arm_rest", "rest")
+sword_arm("arm_rest", "rest")
 
 
 def frame(name, duration, arm_pose="rest", legs_part="legs", shift=(0, 0)):
@@ -373,8 +388,8 @@ FRAMES = [frame("idle_0", 400)]
 TAGS = [("idle", "idle_0", "idle_0")]
 
 spec = {
-    "cell": [48, 48],
-    "anchor": [24, 46],
+    "cell": [48 + PAD, 48],
+    "anchor": [24 + PAD, 46],
     "palette": PALETTE,
     "frames": FRAMES,
     "tags": [{"name": n, "from": a, "to": b, "direction": "forward"} for n, a, b in TAGS],

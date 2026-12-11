@@ -22,8 +22,8 @@ export const UNIT_SPRITES: Readonly<Record<string, UnitSpriteInfo>> = {
   brute: {
     image: "brute.png",
     atlas: "brute.json",
-    cell: [48, 48],
-    anchor: [24, 46],
+    cell: [56, 48],
+    anchor: [32, 46],
     tags: ["idle"],
     impactMs: {},
   },

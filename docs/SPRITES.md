@@ -210,28 +210,31 @@ token skips any it lacks.
   far arm has the only armor above the belt, a layered iron pauldron and a
   rusted vambrace. A wide studded iron girdle sits over a brown skirt with
   a front flap; below it, bare legs in leather wraps and iron-shod boots.
-  The token holds a blade, but in the game a Brute fights with a warhammer,
-  so he carries a crude two-handed maul: a plain haft with an iron band and
-  a rusty block head. In the base pose he is turned toward his facing, like
-  the Ironclad, the maul hanging from his near hand with its head resting
-  on the floor beside his front foot.
-- **Cell:** 48×48, anchor [24, 46], figure about 40 px tall (the arrows
-  reach a little higher).
+  He swings a big sword, as in the token (designer, 2026-12-11; a first
+  try gave him a maul to match his in-game warhammer): a broad, heavy
+  blade, cleaver-cut at the point, with a honed edge that glints, rust on
+  the flat and chips knocked out of both edges. In the base pose he is
+  turned toward his facing, like the Ironclad, the sword hanging from his
+  near hand and angled down and back behind him (224° clockwise from
+  straight up), its point near the floor.
+- **Cell:** 56×48 with the anchor at [32, 46], like the warhammer Ironclad,
+  since the blade reaches past the 48 px cell on the left. The figure is
+  about 40 px tall (the arrows reach a little higher).
 - **Palette:** 15 colors, the full GBA budget. The outline 1 (a warm
   near-black), pale skin 4 (dark, base, light, pale), dark iron 4 (it also
   colors the hair), rust 1, blood 2 (dark, fresh), leather and cloth 2 (the
-  skirt, the wraps, the haft and arrow shafts), and a shine. The iron is
+  skirt, the wraps, the sword's grip and the arrow shafts), and a shine. The iron is
   darker and duller than the Ironclad's silver, so the two never read as
   each other. Palette swaps for other enemies can recolor the skin, cloth
   and iron without redrawing.
 - **How the frames are made:** `sprites/brute/draw.py`, in the same way as
   the Ironclad's: parts for the legs, torso (with the helm, girdle and
-  skirt), hair, arrows, far arm, and the near arm with the maul. The maul
-  arm's pose is a few numbers (shoulder, elbow, fist, the maul's angle and
-  reach), ready for the other frames.
+  skirt), hair, arrows, far arm, and the near arm with the sword. The
+  sword arm's pose is a few numbers (shoulder, elbow, fist, the blade's
+  angle and length), ready for the other frames.
 - **Frames:** only `idle_0` so far. The plan is the same five tags as the
-  Ironclad (idle, walk, attack, hit, guard), with the attack a two-handed
-  overhead smash. Until the rest are drawn, a Brute stands still on the
+  Ironclad (idle, walk, attack, hit, guard), with the attack a big swing of
+  the sword. Until the rest are drawn, a Brute stands still on the
   board in this pose.
 
 ## Build order (each gate needs your OK before the next step)

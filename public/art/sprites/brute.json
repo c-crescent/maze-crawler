@@ -4,7 +4,7 @@
       "frame": {
         "x": 1,
         "y": 1,
-        "w": 48,
+        "w": 56,
         "h": 48
       },
       "rotated": false,
@@ -12,11 +12,11 @@
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 48,
+        "w": 56,
         "h": 48
       },
       "sourceSize": {
-        "w": 48,
+        "w": 56,
         "h": 48
       },
       "duration": 400
@@ -28,11 +28,11 @@
     "image": "brute.png",
     "format": "RGBA8888",
     "size": {
-      "w": 50,
+      "w": 58,
       "h": 50
     },
     "scale": "1",
-    "pixels": "f3bc94d1",
+    "pixels": "1ada6683",
     "frameTags": [
       {
         "name": "idle",
