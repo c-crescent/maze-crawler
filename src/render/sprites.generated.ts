@@ -30,10 +30,10 @@ export const UNIT_SPRITES: Readonly<Record<string, UnitSpriteInfo>> = {
   caster: {
     image: "caster.png",
     atlas: "caster.json",
-    cell: [48, 48],
+    cell: [60, 48],
     anchor: [24, 46],
-    tags: ["idle"],
-    impactMs: {},
+    tags: ["idle", "walk", "attack", "hit", "guard"],
+    impactMs: { attack: 750 },
   },
   ironclad: {
     image: "ironclad.png",

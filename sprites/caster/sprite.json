@@ -1,5 +1,5 @@
 {
-  "cell": [48, 48],
+  "cell": [60, 48],
   "anchor": [24, 46],
   "palette": {
     "k": "#141019",
@@ -28,13 +28,214 @@
         ["left_rest", 7, 11],
         ["right_rest", 29, 11]
       ]
+    },
+    {
+      "name": "idle_1",
+      "duration": 300,
+      "layers": [
+        ["cloak", 12, 16],
+        ["robe", 16, 27],
+        ["torso", 13, 2],
+        ["left_rest2", 8, 14],
+        ["right_rest", 29, 12]
+      ]
+    },
+    {
+      "name": "idle_2",
+      "duration": 300,
+      "layers": [
+        ["cloak", 12, 16],
+        ["robe", 16, 27],
+        ["torso", 13, 2],
+        ["eyes_hot", 23, 9],
+        ["left_rest", 7, 12],
+        ["right_hot", 29, 11]
+      ]
+    },
+    {
+      "name": "walk_0",
+      "duration": 160,
+      "layers": [
+        ["cloak", 12, 15],
+        ["robe_left", 15, 27],
+        ["torso", 13, 1],
+        ["left_rest", 7, 11],
+        ["right_rest", 29, 11]
+      ]
+    },
+    {
+      "name": "walk_1",
+      "duration": 160,
+      "layers": [
+        ["cloak", 12, 16],
+        ["robe", 16, 27],
+        ["torso", 13, 2],
+        ["left_rest2", 8, 14],
+        ["right_rest", 29, 12]
+      ]
+    },
+    {
+      "name": "walk_2",
+      "duration": 160,
+      "layers": [
+        ["cloak", 12, 15],
+        ["robe_right", 17, 27],
+        ["torso", 13, 1],
+        ["left_rest", 7, 11],
+        ["right_rest", 29, 11]
+      ]
+    },
+    {
+      "name": "walk_3",
+      "duration": 160,
+      "layers": [
+        ["cloak", 12, 16],
+        ["robe", 16, 27],
+        ["torso", 13, 2],
+        ["left_rest2", 8, 14],
+        ["right_rest", 29, 12]
+      ]
+    },
+    {
+      "name": "attack_0",
+      "duration": 160,
+      "layers": [
+        ["cloak", 12, 14],
+        ["robe", 16, 27],
+        ["torso", 13, 0],
+        ["left_raise", 9, 4],
+        ["right_raise", 29, 0]
+      ]
+    },
+    {
+      "name": "attack_1",
+      "duration": 220,
+      "layers": [
+        ["cloak", 12, 15],
+        ["arc_a", 12, 0],
+        ["robe", 16, 27],
+        ["torso", 13, 1],
+        ["eyes_hot", 23, 8],
+        ["left_raise", 9, 5],
+        ["right_raise", 29, 1]
+      ]
+    },
+    {
+      "name": "attack_2",
+      "duration": 90,
+      "layers": [
+        ["cloak", 12, 16],
+        ["arc_b", 12, 1],
+        ["robe", 16, 27],
+        ["torso", 13, 2],
+        ["eyes_hot", 23, 9],
+        ["left_raise", 9, 6],
+        ["right_raise", 29, 2]
+      ]
+    },
+    {
+      "name": "attack_3",
+      "duration": 220,
+      "layers": [
+        ["cloak", 12, 15],
+        ["arc_a", 12, 0],
+        ["robe", 16, 27],
+        ["torso", 13, 1],
+        ["eyes_hot", 23, 8],
+        ["left_raise", 9, 5],
+        ["right_raise", 29, 1]
+      ]
+    },
+    {
+      "name": "attack_4",
+      "duration": 60,
+      "layers": [
+        ["cloak", 13, 15],
+        ["robe", 16, 27],
+        ["torso", 14, 1],
+        ["eyes_hot", 24, 8],
+        ["left_thrust", 15, 15],
+        ["right_thrust", 30, 12],
+        ["bolt", 47, 15]
+      ]
+    },
+    {
+      "name": "attack_5",
+      "duration": 260,
+      "layers": [
+        ["cloak", 13, 15],
+        ["robe", 16, 27],
+        ["torso", 14, 1],
+        ["left_thrust", 15, 15],
+        ["right_thrust", 30, 12],
+        ["bolt_hit", 47, 14]
+      ]
+    },
+    {
+      "name": "attack_6",
+      "duration": 200,
+      "layers": [
+        ["cloak", 12, 15],
+        ["robe", 16, 27],
+        ["torso", 13, 1],
+        ["left_recover", 10, 15],
+        ["right_recover", 29, 14]
+      ]
+    },
+    {
+      "name": "hit_0",
+      "duration": 300,
+      "layers": [
+        ["cloak", 10, 16],
+        ["robe", 16, 27],
+        ["torso", 11, 2],
+        ["left_flinch", 10, 17],
+        ["right_flinch", 27, 17]
+      ]
+    },
+    {
+      "name": "guard_0",
+      "duration": 400,
+      "layers": [
+        ["cloak", 12, 17],
+        ["robe_crouch", 15, 29],
+        ["torso", 13, 3],
+        ["left_ward", 14, 16],
+        ["right_ward", 29, 11],
+        ["ward", 40, 11]
+      ]
     }
   ],
   "tags": [
     {
       "name": "idle",
       "from": "idle_0",
-      "to": "idle_0",
+      "to": "idle_2",
+      "direction": "forward"
+    },
+    {
+      "name": "walk",
+      "from": "walk_0",
+      "to": "walk_3",
+      "direction": "forward"
+    },
+    {
+      "name": "attack",
+      "from": "attack_0",
+      "to": "attack_6",
+      "direction": "forward",
+      "impact": "attack_5"
+    },
+    {
+      "name": "hit",
+      "from": "hit_0",
+      "to": "hit_0",
+      "direction": "forward"
+    },
+    {
+      "name": "guard",
+      "from": "guard_0",
+      "to": "guard_0",
       "direction": "forward"
     }
   ]

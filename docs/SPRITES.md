@@ -9,8 +9,8 @@
 > next, the Brute first (see "Brute spec"): the designer approved its base
 > pose with a sword (gate 1) and all 16 frames (gate 2), and it already
 > plays on the battle board. The Skirmisher (see "Skirmisher spec") passed
-> gates 1 and 2 too. The Caster (see "Caster spec") waits at gate 1: design,
-> palette and base pose.
+> gates 1 and 2 too. The Caster (see "Caster spec") passed gate 1 and has
+> all 16 frames, waiting at gate 2.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -310,8 +310,9 @@ token skips any it lacks.
 - **Base pose:** the same as the Skirmisher's (the designer's reference):
   nearly facing us, standing straight up, his head over the gap between
   his feet, both arms out from his sides with the hands raised, palms up.
-- **Cell:** 48×48, anchor [24, 46], figure about 43 px tall with the
-  hood's peak.
+- **Cell:** 60×48, anchor [24, 46]: 12 extra columns on the right for the
+  bolt he hurls toward the target (`pad_right` in `sprites/pixel.py`). The
+  figure is about 43 px tall with the hood's peak.
 - **Palette:** 14 colors. The outline 1 (also the eye sockets), bone 3,
   hood and dark plate 2, purple robe 2, gold 2, rust cloak 2, and the
   lightning's violet and white core.
@@ -319,9 +320,18 @@ token skips any it lacks.
   helpers in `sprites/pixel.py`: parts for the cloak, the robe with his
   boots under its hem, the torso (chest, belt, amulet, pauldrons, head),
   and each arm, its pose a shoulder, elbow and hand.
-- **Frames:** only `idle_0` so far; the plan is the same five tags, with
-  the attack calling lightning between his hands and hurling it. Until
-  then a Caster stands still on the board in this pose.
+- **Frames: 16**, the same tags and timings as the others. Idle breathes
+  1 px, the sparks off his hand flicker, and the orb and his eyes flare on
+  the out-breath. Walk glides, the robe's hem swaying from side to side
+  over his boots. Attack flings both hands up, lightning leaping between
+  them over his head (as in the token) and held for three frames,
+  flickering and shaking 1 px with the eyes blazing, then drives both hands
+  at the target and hurls a forked bolt from the orb out past the edge of
+  his cell, flashing white where it strikes (impact frame `attack_5`,
+  750 ms in). Hit rocks him back with his hands pulled in and the orb
+  dimmed. Guard sinks low behind a curved shield of violet light with
+  three runes in it, held up by both hands. Status: all frames drawn,
+  waiting at gate 2.
 
 ## Build order (each gate needs your OK before the next step)
 0. **Measure.** Done (2026-12-11); see "Step 0 results".

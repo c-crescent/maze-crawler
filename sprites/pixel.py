@@ -8,13 +8,15 @@ import subprocess
 
 
 class Unit:
-    """One sprite folder: its palette, cell padding, and the parts written so far."""
+    """One sprite folder: its palette, cell padding (extra columns on the left and on the right,
+    for a weapon or a spell reaching out), and the parts written so far."""
 
-    def __init__(self, folder, palette, pad=0):
-        self.dir, self.palette, self.pad, self.written = folder, palette, pad, {}
+    def __init__(self, folder, palette, pad=0, pad_right=0):
+        self.dir, self.palette, self.written = folder, palette, {}
+        self.pad, self.pad_right = pad, pad_right
 
     def canvas(self):
-        return Canvas(self.pad)
+        return Canvas(self.pad, 48 + self.pad_right)
 
     def save(self, canvas, name):
         """Writes the part cropped to its pixels; returns its offset in the cell."""
@@ -50,7 +52,7 @@ class Unit:
             if file.endswith(".txt") and file[:-4] not in self.written:
                 os.remove(os.path.join(parts, file))
         spec = {
-            "cell": [48 + self.pad, 48],
+            "cell": [48 + self.pad + self.pad_right, 48],
             "anchor": [24 + self.pad, 46],
             "palette": self.palette,
             "frames": frames,
@@ -66,8 +68,8 @@ class Unit:
 
 
 class Canvas:
-    """A cell-sized grid (48×48 plus `pad` columns on the left). Drawing uses the 48-wide cell's
-    coordinates, so x runs from -pad."""
+    """A cell-sized grid (48×48, plus `pad` columns on the left and any added to `w`). Drawing
+    uses the 48-wide cell's coordinates, so x runs from -pad."""
 
     def __init__(s, pad=0, w=48, h=48):
         s.pad, s.w, s.h = pad, w + pad, h
