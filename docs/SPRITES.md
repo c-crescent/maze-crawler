@@ -5,7 +5,9 @@
 > approved. Step 2 passed gate 2: all 16 frames. Step 3 passed gate 3: the
 > Ironclad plays its animations on the battle board. Step 4 is done: it
 > shipped in 0.2.1. The Ironclad's warhammer variant (see "Weapon variants")
-> passed gate 1 and has all 16 frames, waiting at gate 2.
+> passed gate 1 and has all 16 frames, waiting at gate 2. The enemies are
+> next, the Brute first (see "Brute spec"): its design, palette and base pose
+> wait at gate 1.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -197,6 +199,40 @@ token skips any it lacks.
   Warhammer as his spare and can swap to it for 1 AP, like the Feral's
   Claws (TECH.md). A run saved before that keeps him without one until a
   new run.
+
+## Brute spec (first enemy)
+- **Design (2026-12-11, from the Brute's token art):** a hulking man, bare
+  to the waist, under a tall flat-topped bucket helm with an eye slit and
+  breathing holes. Lank dark hair spills from under the helm. His chest and
+  belly are corpse-pale, scarred, and bleeding from fresh gashes, and three
+  broken arrow shafts stick out of his back and shoulders, two still
+  fletched: they make his silhouette as the Ironclad's spikes make his. His
+  far arm has the only armor above the belt, a layered iron pauldron and a
+  rusted vambrace. A wide studded iron girdle sits over a brown skirt with
+  a front flap; below it, bare legs in leather wraps and iron-shod boots.
+  The token holds a blade, but in the game a Brute fights with a warhammer,
+  so he carries a crude two-handed maul: a plain haft with an iron band and
+  a rusty block head. In the base pose he is turned toward his facing, like
+  the Ironclad, the maul hanging from his near hand with its head resting
+  on the floor beside his front foot.
+- **Cell:** 48×48, anchor [24, 46], figure about 40 px tall (the arrows
+  reach a little higher).
+- **Palette:** 15 colors, the full GBA budget. The outline 1 (a warm
+  near-black), pale skin 4 (dark, base, light, pale), dark iron 4 (it also
+  colors the hair), rust 1, blood 2 (dark, fresh), leather and cloth 2 (the
+  skirt, the wraps, the haft and arrow shafts), and a shine. The iron is
+  darker and duller than the Ironclad's silver, so the two never read as
+  each other. Palette swaps for other enemies can recolor the skin, cloth
+  and iron without redrawing.
+- **How the frames are made:** `sprites/brute/draw.py`, in the same way as
+  the Ironclad's: parts for the legs, torso (with the helm, girdle and
+  skirt), hair, arrows, far arm, and the near arm with the maul. The maul
+  arm's pose is a few numbers (shoulder, elbow, fist, the maul's angle and
+  reach), ready for the other frames.
+- **Frames:** only `idle_0` so far. The plan is the same five tags as the
+  Ironclad (idle, walk, attack, hit, guard), with the attack a two-handed
+  overhead smash. Until the rest are drawn, a Brute stands still on the
+  board in this pose.
 
 ## Build order (each gate needs your OK before the next step)
 0. **Measure.** Done (2026-12-11); see "Step 0 results".
