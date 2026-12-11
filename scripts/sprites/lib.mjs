@@ -364,7 +364,7 @@ export function generatedModule(units) {
         .map((t) => `${t.name}: ${t.impactMs}`)
         .join(", ");
       return [
-        `  ${u.unit}: {`,
+        `  ${/^[A-Za-z_$][\w$]*$/.test(u.unit) ? u.unit : JSON.stringify(u.unit)}: {`,
         `    image: "${u.unit}.png",`,
         `    atlas: "${u.unit}.json",`,
         `    cell: [${u.cell[0]}, ${u.cell[1]}],`,
@@ -391,7 +391,10 @@ export interface UnitSpriteInfo {
   impactMs: Readonly<Record<string, number>>;
 }
 
-/** Animated sprites by unit kind or form (docs/SPRITES.md). A name missing here keeps its token art. */
+/**
+ * Animated sprites by name (docs/SPRITES.md): a form, a kind with a weapon ("ironclad-warhammer"),
+ * or a kind. A unit with none of its names here keeps its token art.
+ */
 export const UNIT_SPRITES: Readonly<Record<string, UnitSpriteInfo>> = {
 ${body}
 };

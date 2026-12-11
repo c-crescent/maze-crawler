@@ -86,9 +86,13 @@ function makeHalo(scene: Phaser.Scene, name: string): void {
   out.refresh();
 }
 
-/** The sprite this unit draws with (its form's, else its kind's), if that sheet has loaded. */
+/**
+ * The sprite this unit draws with, if that sheet has loaded: its form's, else its kind's with the
+ * weapon in hand ("ironclad-warhammer"), else its kind's.
+ */
 export function unitSpriteName(scene: Phaser.Scene, u: Unit): string | null {
-  for (const name of [u.form, u.kind]) {
+  const armed = u.weapon ? `${u.kind}-${u.weapon.type}` : null;
+  for (const name of [u.form, armed, u.kind]) {
     if (name && UNIT_SPRITES[name] && scene.textures.exists(haloKey(name))) return name;
   }
   return null;

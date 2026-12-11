@@ -184,17 +184,21 @@ export class UnitSprite {
 
   /** Milliseconds from the start of its attack to the blow landing (0 without one). */
   get impactMs(): number {
-    return this.spriteName ? (spriteInfo(this.spriteName).impactMs.attack ?? 0) : 0;
+    if (!this.spriteName || !this.figure?.anims.exists("attack")) return 0;
+    return spriteInfo(this.spriteName).impactMs.attack ?? 0;
   }
 
+  /** Plays an animation, if this sheet has it (a sheet still being drawn may have only some). */
   play(anim: Anim, loop = false): void {
-    this.figure?.anims.play({ key: anim, repeat: loop ? -1 : 0 });
+    if (this.figure?.anims.exists(anim))
+      this.figure.anims.play({ key: anim, repeat: loop ? -1 : 0 });
   }
 
   /** The resting pose: braced behind the shield while guarding anyone, else breathing. */
   rest(): void {
-    const anim: Anim = this.guarding ? "guard" : "idle";
-    this.figure?.anims.play({ key: anim, repeat: -1 }, true);
+    const f = this.figure;
+    const anim: Anim = this.guarding && f?.anims.exists("guard") ? "guard" : "idle";
+    if (f?.anims.exists(anim)) f.anims.play({ key: anim, repeat: -1 }, true);
   }
 
   setGuarding(on: boolean): void {

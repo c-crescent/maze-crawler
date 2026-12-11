@@ -1,4 +1,5 @@
-# Draws the Ironclad (docs/SPRITES.md): writes parts/*.txt and sprite.json next to this file.
+# Draws the Ironclad (docs/SPRITES.md): writes parts/*.txt and sprite.json next to this file,
+# and the same for his warhammer variant in ../ironclad-warhammer/ (it shares the body parts).
 # Run it with `python3 sprites/ironclad/draw.py` (it formats sprite.json with the repo's biome),
 # then `npm run sprites`. The written grids are what the build reads; this script is how they
 # were made, so edit here and rerun rather than
@@ -12,7 +13,7 @@ import os
 import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PARTS = os.path.join(HERE, "parts")
+UNIT_DIR = HERE  # the unit being written; save() writes into its parts/
 
 PALETTE = {
     "k": "#17141c",  # outline
@@ -74,8 +75,9 @@ def save(canvas, name):
     xs = [x for x in range(canvas.w) if any(canvas.g[y][x] != "." for y in range(canvas.h))]
     x0, y0 = min(xs), min(ys)
     text = "\n".join("".join(r[x0 : max(xs) + 1]) for r in canvas.g[y0 : max(ys) + 1]) + "\n"
-    os.makedirs(PARTS, exist_ok=True)
-    with open(os.path.join(PARTS, f"{name}.txt"), "w") as f:
+    parts = os.path.join(UNIT_DIR, "parts")
+    os.makedirs(parts, exist_ok=True)
+    with open(os.path.join(parts, f"{name}.txt"), "w") as f:
         f.write(text)
     written[name] = (x0, y0)
     return x0, y0
@@ -474,22 +476,118 @@ TAGS = [("idle", "idle_0", "idle_2"), ("walk", "walk_0", "walk_3"),
         ("attack", "attack_0", "attack_6"), ("hit", "hit_0", "hit_0"),
         ("guard", "guard_0", "guard_0")]
 
-# Drop part files this run didn't write, so renamed parts don't linger.
-for file in os.listdir(PARTS):
-    if file.endswith(".txt") and file[:-4] not in written:
-        os.remove(os.path.join(PARTS, file))
 
-spec = {
-    "cell": [48, 48],
-    "anchor": [24, 46],
-    "palette": PALETTE,
-    "frames": FRAMES,
-    "tags": [{"name": n, "from": a, "to": b, "direction": "forward",
-              **({"impact": IMPACT[n]} if n in IMPACT else {})} for n, a, b in TAGS],
+
+def write_unit(frames, tags, impacts):
+    """Writes sprite.json for the unit in UNIT_DIR and drops part files this run didn't write."""
+    parts = os.path.join(UNIT_DIR, "parts")
+    for file in os.listdir(parts):
+        if file.endswith(".txt") and file[:-4] not in written:
+            os.remove(os.path.join(parts, file))
+    spec = {
+        "cell": [48, 48],
+        "anchor": [24, 46],
+        "palette": PALETTE,
+        "frames": frames,
+        "tags": [{"name": n, "from": a, "to": b, "direction": "forward",
+                  **({"impact": impacts[n]} if n in impacts else {})} for n, a, b in tags],
+    }
+    path = os.path.join(UNIT_DIR, "sprite.json")
+    with open(path, "w") as f:
+        f.write(json.dumps(spec, indent=2) + "\n")
+    # The repo's formatter has the last word on layout (`npm run lint` checks it).
+    subprocess.run(["npx", "biome", "format", "--write", path], cwd=HERE, check=True,
+                   capture_output=True)
+    print(f"{os.path.basename(UNIT_DIR)}: {len(written)} parts, {len(frames)} frames")
+
+
+write_unit(FRAMES, TAGS, IMPACT)
+
+
+# ================================================================ the warhammer variant
+# With the warhammer he has a normal armored hand (the giant gauntlet is the other weapon) and
+# still carries the shield, so the hammer is one-handed. Same body, legs and shield as above.
+HAMMER = {
+    # fist, haft direction (toward the head), haft length past the fist to the head's center
+    "rest": ((13.0, 28.0), (0.0, -1.0), 19.0),   # held upright, head above the near shoulder
 }
-with open(os.path.join(HERE, "sprite.json"), "w") as f:
-    f.write(json.dumps(spec, indent=2) + "\n")
-# The repo's formatter has the last word on layout (`npm run lint` checks it).
-subprocess.run(["npx", "biome", "format", "--write", os.path.join(HERE, "sprite.json")],
-               cwd=HERE, check=True, capture_output=True)
-print(f"ironclad: {len(written)} parts, {len(FRAMES)} frames")
+
+
+def hammer_arm(name, pose):
+    (fx, fy), (hdx, hdy), reach = HAMMER[pose]
+    length = math.hypot(hdx, hdy)
+    hdx, hdy = hdx / length, hdy / length
+    pnx, pny = -hdy, hdx  # across the haft
+    A = Canvas()
+    ex, ey = fx - 3.0, fy + 3.0  # elbow under the shoulder; a short forearm out to the fist
+    capsule(A, SHOULDER[0], SHOULDER[1], ex - 1, ey, 2.5,
+            lambda t, s: shade(s, ((-1.5, "c"), (-0.5, "d"), (1.5, "b"), (9, "a"))))
+    A.rows(15, 4, [                       # pauldron
+        "      kkkkkk",
+        "    kkcdddcbkk",
+        "   kcdwwddccbk",
+        "   kcddddcccbak",
+        "   kaaaaaaaaaak",
+        "   kcddddccbbak",
+        "   kbcccccbbaak",
+        "    kaaaaaaaak",
+    ])
+    A.rows(18, 15, [" kkkk ", "kcddbk", "kdwdak", "kcdbak", "kbbaak", " kkkk "])  # rondel
+    # The hammer: a leather-wrapped haft with steel bands, and a heavy head across its top.
+    A.record = set()
+    hx, hy = fx + hdx * reach, fy + hdy * reach  # head center
+    px, py = fx - hdx * 4.5, fy - hdy * 4.5      # pommel end
+
+    def haft(t, s):
+        c = "M" if s < 0.6 else "L"
+        if abs(t * reach - reach * 0.55) < 0.8 or t > 0.93:
+            c = "c" if s < 0.2 else "b"  # steel band, and the collar under the head
+        return c
+
+    capsule(A, px, py, hx, hy, 1.6, haft)
+    A.set(round(px - hdx * 1.4), round(py - hdy * 1.4), "c")  # pommel cap
+    for y in range(A.h):
+        for x in range(A.w):
+            rx, ry = x - hx, y - hy
+            u, v = rx * hdx + ry * hdy, rx * pnx + ry * pny  # u along the haft, v across
+            # a maul's block head across the haft, flat striking faces at both ends
+            if abs(u) <= 4.0 and abs(v) <= 6.6 and not (abs(u) > 3.2 and abs(v) > 5.8):
+                c = "w" if (u < -2.6 and v > -3) else ("d" if u < -1.2 else ("c" if u < 1.6 else "b"))
+                if abs(v) > 5.4:
+                    c = "b" if u < 0 else "a"   # the striking faces
+                elif abs(v) > 4.4:
+                    c = "a"                     # a dark band before each face
+                if abs(v) < 0.8 and abs(u) < 2.2:
+                    c = "g" if abs(u) < 1.0 else "r"  # a red rune glowing through the steel
+                A.set(x, y, c)
+    hammer, A.record = A.record, set()
+    # forearm and a normal-sized fist closed around the haft
+    capsule(A, ex, ey, fx, fy, 2.6,
+            lambda t, s: "b" if t > 0.85 else shade(s, ((-1.2, "d"), (0.8, "c"), (9, "b"))))
+    A.rows(round(fy) - 2, round(fx) - 2, [
+        " cdc ",
+        "cddcb",
+        "kckck",
+        "cbcba",
+        " bba ",
+    ])
+    hand, A.record = A.record, None
+    A.outline()
+    A.outline(only=hammer)
+    A.outline(only=hand)
+    return save(A, name)
+
+
+UNIT_DIR = os.path.join(os.path.dirname(HERE), "ironclad-warhammer")
+written.clear()
+shield("shield")
+far_arm("farm")
+torso("torso")
+legs("legs")
+for pose in HAMMER:
+    hammer_arm(f"arm_{pose}", pose)
+write_unit(
+    [frame("idle_0", 400, arm_pose="rest")],
+    [("idle", "idle_0", "idle_0")],
+    {},
+)

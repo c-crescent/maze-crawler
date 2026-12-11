@@ -14,7 +14,10 @@ export interface UnitSpriteInfo {
   impactMs: Readonly<Record<string, number>>;
 }
 
-/** Animated sprites by unit kind or form (docs/SPRITES.md). A name missing here keeps its token art. */
+/**
+ * Animated sprites by name (docs/SPRITES.md): a form, a kind with a weapon ("ironclad-warhammer"),
+ * or a kind. A unit with none of its names here keeps its token art.
+ */
 export const UNIT_SPRITES: Readonly<Record<string, UnitSpriteInfo>> = {
   ironclad: {
     image: "ironclad.png",
@@ -23,5 +26,13 @@ export const UNIT_SPRITES: Readonly<Record<string, UnitSpriteInfo>> = {
     anchor: [24, 46],
     tags: ["idle", "walk", "attack", "hit", "guard"],
     impactMs: { attack: 750 },
+  },
+  "ironclad-warhammer": {
+    image: "ironclad-warhammer.png",
+    atlas: "ironclad-warhammer.json",
+    cell: [48, 48],
+    anchor: [24, 46],
+    tags: ["idle"],
+    impactMs: {},
   },
 };

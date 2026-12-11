@@ -209,6 +209,8 @@ describe("packing and the atlas", () => {
     const src = generatedModule([u]);
     expect(src).toContain('test: {\n    image: "test.png",');
     expect(src).toContain('tags: ["idle"],');
+    // A name that isn't a plain identifier is quoted.
+    expect(generatedModule([compileUnit("a-b", spec(), PARTS)])).toContain('  "a-b": {');
   });
 });
 
