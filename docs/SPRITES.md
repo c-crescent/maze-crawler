@@ -260,8 +260,9 @@ token skips any it lacks.
   his back, three arrows showing over his far shoulder. He carries a
   recurve bow of dark wood with bone barbs along its back.
 - **Base pose (revised 2026-12-11 to the designer's reference, an
-  FE-style archer used for the pose only):** he nearly faces us, feet
-  planted apart, both arms held out from his sides. His front hand holds
+  FE-style archer used for the pose only):** he nearly faces us,
+  standing straight up, his legs straight and parallel, both arms held out
+  from his sides. His front hand holds
   the bow upright at his side, its top tip rising past his head and the
   string toward him; the other hand holds an arrow pointing out and a
   little down, a barbed bone head on it. The first try (turned to the

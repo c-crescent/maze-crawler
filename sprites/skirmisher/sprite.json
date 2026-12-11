@@ -24,8 +24,8 @@
       "layers": [
         ["quiver", 26, 6],
         ["hair", 20, 11],
-        ["legs", 16, 29],
-        ["torso", 16, 1],
+        ["legs", 17, 29],
+        ["torso", 17, 1],
         ["ear", 14, 3],
         ["arrow_rest", 2, 15],
         ["arm_rest", 28, 4]

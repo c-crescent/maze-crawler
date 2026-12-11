@@ -7,7 +7,7 @@
 # one glowing yellow eye showing, long pointed ears, a long olive leather coat, studded and
 # spiked leather bracers, and a dark recurve bow with barbs along its back.
 #
-# The pose follows the designer's reference (2026-12-11): nearly facing us, feet planted apart,
+# The pose follows the designer's reference (2026-12-11): nearly facing us, standing straight up,
 # both arms out from his sides, the bow upright in his front hand and an arrow in the other.
 #
 # Drawn in cell coordinates (48×48, feet at y 44, anchor [24, 46]).
@@ -40,7 +40,7 @@ U = Unit(os.path.dirname(os.path.abspath(__file__)), PALETTE)
 
 # ---------------------------------------------------------------- legs
 def legs(name, near=(0, 0), far=(0, 0)):
-    """Straight legs planted apart, dark trousers and knee-high boots. near/far: (foot shift,
+    """Straight, parallel legs, dark trousers and knee-high boots. near/far: (foot shift,
     foot lift)."""
     L = U.canvas()
     top = 29
@@ -63,10 +63,10 @@ def legs(name, near=(0, 0), far=(0, 0)):
                 L.set(x, y, c)
 
     ny, fy = 42 - near[1], 42 - far[1]
-    leg((19, 23), (17 + near[0], 21 + near[0]), ny, True)
-    leg((25, 29), (27 + far[0], 31 + far[0]), fy, False)
-    L.rows(ny + 1, 16 + near[0], ["NMMMMM", "MMLLLL"])
-    L.rows(fy + 1, 27 + far[0], ["MMMMLL", "LLLLLL"])
+    leg((18, 22), (18 + near[0], 22 + near[0]), ny, True)
+    leg((25, 29), (25 + far[0], 29 + far[0]), fy, False)
+    L.rows(ny + 1, 17 + near[0], ["NMMMMM", "MMLLLL"])
+    L.rows(fy + 1, 25 + far[0], ["MMMMLL", "LLLLLL"])
     L.outline()
     return U.save(L, name)
 
@@ -78,7 +78,7 @@ def torso(name):
     # skirts split at the front with the legs between them
     rows = {y: (17 + (y - 17) // 4, 30 - (y - 17) // 4) for y in range(17, 27)}
     for y in range(27, 38):
-        rows[y] = (19 - (y - 27) // 3, 28 + (y - 27) // 3)
+        rows[y] = (19 - (y - 27) // 5, 28 + (y - 27) // 5)
     for y, (l, r) in rows.items():
         for x in range(l, r + 1):
             u = (x - l) / max(1, r - l)
