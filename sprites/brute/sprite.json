@@ -1,6 +1,6 @@
 {
-  "cell": [56, 48],
-  "anchor": [32, 46],
+  "cell": [58, 48],
+  "anchor": [34, 46],
   "palette": {
     "k": "#1a1216",
     "A": "#4b3640",
@@ -23,12 +23,194 @@
       "name": "idle_0",
       "duration": 400,
       "layers": [
-        ["arrows", 16, 4],
-        ["farm", 39, 12],
-        ["legs", 19, 33],
-        ["torso", 21, 3],
-        ["hair", 27, 14],
-        ["arm_rest", 5, 14]
+        ["arrows", 18, 4],
+        ["farm", 41, 12],
+        ["legs", 21, 33],
+        ["torso", 23, 3],
+        ["hair", 29, 14],
+        ["arm_rest", 8, 14]
+      ]
+    },
+    {
+      "name": "idle_1",
+      "duration": 300,
+      "layers": [
+        ["arrows", 18, 5],
+        ["farm", 41, 13],
+        ["legs", 21, 33],
+        ["torso", 23, 4],
+        ["hair", 29, 15],
+        ["arm_rest", 8, 15]
+      ]
+    },
+    {
+      "name": "idle_2",
+      "duration": 300,
+      "layers": [
+        ["arrows", 18, 5],
+        ["farm", 41, 13],
+        ["legs", 21, 33],
+        ["torso", 23, 4],
+        ["hair", 29, 15],
+        ["arm_rest", 8, 15]
+      ]
+    },
+    {
+      "name": "walk_0",
+      "duration": 160,
+      "layers": [
+        ["arrows", 18, 5],
+        ["farm", 41, 13],
+        ["legs_stride_near", 24, 33],
+        ["torso", 23, 4],
+        ["hair", 29, 15],
+        ["arm_swayback", 5, 15]
+      ]
+    },
+    {
+      "name": "walk_1",
+      "duration": 160,
+      "layers": [
+        ["arrows", 18, 4],
+        ["farm", 41, 12],
+        ["legs_lift_far", 22, 33],
+        ["torso", 23, 3],
+        ["hair", 29, 14],
+        ["arm_rest", 8, 14]
+      ]
+    },
+    {
+      "name": "walk_2",
+      "duration": 160,
+      "layers": [
+        ["arrows", 18, 5],
+        ["farm", 41, 13],
+        ["legs_stride_far", 18, 33],
+        ["torso", 23, 4],
+        ["hair", 29, 15],
+        ["arm_sway", 10, 15]
+      ]
+    },
+    {
+      "name": "walk_3",
+      "duration": 160,
+      "layers": [
+        ["arrows", 18, 4],
+        ["farm", 41, 12],
+        ["legs_lift_near", 20, 33],
+        ["torso", 23, 3],
+        ["hair", 29, 14],
+        ["arm_rest", 8, 14]
+      ]
+    },
+    {
+      "name": "attack_0",
+      "duration": 160,
+      "layers": [
+        ["arrows", 17, 4],
+        ["farm", 40, 12],
+        ["legs", 21, 33],
+        ["torso", 22, 3],
+        ["hair", 28, 14],
+        ["arm_raise", 1, 4]
+      ]
+    },
+    {
+      "name": "attack_1",
+      "duration": 220,
+      "layers": [
+        ["arrows", 17, 5],
+        ["farm", 40, 13],
+        ["legs_brace", 19, 33],
+        ["torso", 22, 4],
+        ["hair", 28, 15],
+        ["arm_raise", 1, 5]
+      ]
+    },
+    {
+      "name": "attack_2",
+      "duration": 90,
+      "layers": [
+        ["arrows", 18, 5],
+        ["farm", 41, 13],
+        ["legs_brace", 19, 33],
+        ["torso", 23, 4],
+        ["hair", 29, 15],
+        ["arm_raise", 2, 5]
+      ]
+    },
+    {
+      "name": "attack_3",
+      "duration": 220,
+      "layers": [
+        ["arrows", 17, 5],
+        ["farm", 40, 13],
+        ["legs_brace", 19, 33],
+        ["torso", 22, 4],
+        ["hair", 28, 15],
+        ["arm_raise", 1, 5]
+      ]
+    },
+    {
+      "name": "attack_4",
+      "duration": 60,
+      "layers": [
+        ["arrows", 19, 5],
+        ["farm", 42, 13],
+        ["legs_lunge", 24, 33],
+        ["torso", 24, 4],
+        ["hair", 30, 15],
+        ["smear", 13, 1],
+        ["arm_swing", 22, 1]
+      ]
+    },
+    {
+      "name": "attack_5",
+      "duration": 260,
+      "layers": [
+        ["arrows", 20, 5],
+        ["farm", 43, 13],
+        ["legs_lunge", 24, 33],
+        ["torso", 25, 4],
+        ["hair", 31, 15],
+        ["arm_slash", 23, 15],
+        ["cut", 46, 1]
+      ]
+    },
+    {
+      "name": "attack_6",
+      "duration": 200,
+      "layers": [
+        ["arrows", 19, 4],
+        ["farm", 42, 12],
+        ["legs", 21, 33],
+        ["torso", 24, 3],
+        ["hair", 30, 14],
+        ["arm_recover", 21, 14]
+      ]
+    },
+    {
+      "name": "hit_0",
+      "duration": 300,
+      "layers": [
+        ["arrows", 16, 5],
+        ["farm", 39, 13],
+        ["legs_brace", 19, 33],
+        ["torso", 21, 4],
+        ["hair", 27, 15],
+        ["arm_flinch", 2, 15]
+      ]
+    },
+    {
+      "name": "guard_0",
+      "duration": 400,
+      "layers": [
+        ["arrows", 18, 6],
+        ["farm", 41, 14],
+        ["legs_crouch", 19, 35],
+        ["torso", 23, 5],
+        ["hair", 29, 16],
+        ["arm_parry", 20, 8]
       ]
     }
   ],
@@ -36,7 +218,32 @@
     {
       "name": "idle",
       "from": "idle_0",
-      "to": "idle_0",
+      "to": "idle_2",
+      "direction": "forward"
+    },
+    {
+      "name": "walk",
+      "from": "walk_0",
+      "to": "walk_3",
+      "direction": "forward"
+    },
+    {
+      "name": "attack",
+      "from": "attack_0",
+      "to": "attack_6",
+      "direction": "forward",
+      "impact": "attack_5"
+    },
+    {
+      "name": "hit",
+      "from": "hit_0",
+      "to": "hit_0",
+      "direction": "forward"
+    },
+    {
+      "name": "guard",
+      "from": "guard_0",
+      "to": "guard_0",
       "direction": "forward"
     }
   ]

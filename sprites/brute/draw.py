@@ -38,7 +38,7 @@ PALETTE = {
 
 # Extra cell width on the left, for the sword reaching out behind him. Drawing still uses the
 # 48-wide cell's coordinates; x runs from -PAD.
-PAD = 8
+PAD = 10
 
 
 class Canvas:
@@ -124,16 +124,18 @@ SKIN = ((-1.6, "D"), (-0.3, "C"), (1.4, "B"), (9, "A"))
 
 
 # ---------------------------------------------------------------- legs
-def legs(name, near=(0, 0), far=(0, 0)):
-    """Leather-wrapped legs in iron-shod boots. near/far: (foot shift in x, foot lift in y)."""
+def legs(name, near=(0, 0), far=(0, 0), crouch=0):
+    """Leather-wrapped legs in iron-shod boots. near/far: (foot shift in x, foot lift in y).
+    crouch: hips this much lower, knees out."""
     L = Canvas()
-    top = 33
+    top = 33 + crouch
 
     def leg(hip, foot, foot_y, lit):
         for y in range(top, foot_y + 1):
             t = (y - top) / max(1, foot_y - top)
-            l = round(hip[0] + (foot[0] - hip[0]) * t)
-            r = round(hip[1] + (foot[1] - hip[1]) * t)
+            bend = math.sin(t * math.pi) * crouch * (-0.6 if lit else 0.6)
+            l = round(hip[0] + (foot[0] - hip[0]) * t + bend)
+            r = round(hip[1] + (foot[1] - hip[1]) * t + bend)
             for x in range(l, r + 1):
                 u = (x - l) / max(1, r - l)
                 c = ("C" if lit else "B") if u < 0.35 else ("B" if lit else "A")
@@ -300,7 +302,15 @@ def far_arm(name):
 SWORD = {
     # shoulder, elbow, fist, blade angle (clockwise from straight up, toward the point), blade
     # length past the crossguard
-    "rest": ((14, 17), (11, 24), (10.5, 30.5), 224, 17.0),
+    "rest": ((14, 17), (11, 23.5), (10.5, 29.5), 224, 16.0),
+    "sway": ((14, 17), (11.5, 23.5), (11.5, 29.5), 216, 16.0),      # walking, swung forward
+    "swayback": ((14, 17), (10.5, 24), (9.5, 30), 232, 16.0),     # walking, swung back
+    "raise": ((14, 17), (8, 19), (11, 12), 293, 16.0),            # cocked back over his shoulder
+    "swing": ((15, 16), (20, 13), (26, 12), 62, 16.0),            # coming over the top
+    "slash": ((15, 17), (20, 23), (25, 27), 132, 16.0),           # cut through, out in front
+    "recover": ((14, 17), (14, 24), (17, 29), 140, 16.0),         # point dropping to the floor
+    "flinch": ((14, 17), (10, 23.5), (9, 29.5), 236, 16.0),       # knocked back
+    "parry": ((14, 17), (16, 26), (22, 25), 8, 16.0),             # blade raised across his front
 }
 
 
@@ -355,44 +365,134 @@ def sword_arm(name, pose):
         "CBCBA",
         " BBA ",
     ])
-    A.set(12, 20, "e")
-    A.set(12, 21, "r")
+    bx, by = sx + (ex - sx) * 0.45 - 1, sy + (ey - sy) * 0.45  # a gash on the upper arm
+    A.set(bx, by, "e")
+    A.set(bx, by + 1, "r")
     arm, A.record = A.record, None
     A.outline()
     A.outline(only=blade)
     A.outline(only=arm)
-    return save(A, name)
+    save(A, name)
+    return (fx + hdx * (G + length), fy + hdy * (G + length))  # the point
+
+
+# ---------------------------------------------------------------- effects
+def overlay(name, pixels):
+    """A small part drawn over others: pixels are (x, y, color) in cell coordinates."""
+    O = Canvas()
+    for x, y, c in pixels:
+        O.set(x, y, c)
+    return save(O, name)
+
+
+def smear(name, start, end, pivot):
+    """Speed arcs trailing the blade over the top of the swing."""
+    px0, py0 = pivot
+    a0 = math.atan2(start[1] - py0, start[0] - px0)
+    a1 = math.atan2(end[1] - py0, end[0] - px0)
+    if a1 < a0:
+        a1 += 2 * math.pi
+    r = math.hypot(end[0] - px0, end[1] - py0) * 0.6  # mid-blade, so the arc stays in the cell
+    px = []
+    for dr, c, begin in ((-4, "c", 0.4), (-2, "d", 0.25), (0, "w", 0.1), (2, "d", 0.3)):
+        steps = 48
+        for i in range(steps):
+            t = begin + (1 - begin) * i / steps
+            if i % 8 == 7:
+                continue  # broken lines read as motion
+            a = a0 + (a1 - a0) * t
+            px.append((px0 + (r + dr) * math.cos(a), py0 + (r + dr) * math.sin(a), c))
+    return overlay(name, [(x, y, c) for x, y, c in px if y < 44 and x < 47])
+
+
+def cut(name, pivot, a0, a1, r):
+    """The blow landing: a bright crescent where the blade has just cut (from a0 to a1 degrees,
+    clockwise from straight right, around the shoulder), thickest in the middle, and sparks."""
+    px0, py0 = pivot
+    px = []
+    steps = 40
+    for i in range(steps + 1):
+        t = i / steps
+        a = math.radians(a0 + (a1 - a0) * t)
+        thick = round(2.6 * math.sin(t * math.pi))
+        for d in range(-thick, 1):
+            c = "w" if d > -thick or thick == 0 else "d"
+            if t < 0.15 or t > 0.85:
+                c = "c"
+            px.append((px0 + (r + d) * math.cos(a), py0 + (r + d) * math.sin(a), c))
+    ex, ey = px0 + r * math.cos(math.radians(a1)), py0 + r * math.sin(math.radians(a1))
+    px += [(ex + 2, ey - 1, "w"), (ex + 3, ey - 3, "d"), (ex + 4, ey, "c"), (ex - 1, ey + 2, "d")]
+    return overlay(name, [(x, y, c) for x, y, c in px if -PAD <= x < 46 and 0 <= y < 46])
 
 
 # ---------------------------------------------------------------- draw the parts
 legs("legs")
+legs("legs_stride_near", near=(3, 0), far=(-3, 0))
+legs("legs_lift_far", near=(1, 0), far=(-1, 3))
+legs("legs_stride_far", near=(-3, 0), far=(3, 0))
+legs("legs_lift_near", near=(-1, 3), far=(1, 0))
+legs("legs_lunge", near=(3, 0), far=(-2, 0))
+legs("legs_brace", near=(-2, 0), far=(2, 0))
+legs("legs_crouch", near=(-2, 0), far=(2, 0), crouch=2)
 torso("torso")
 hair("hair")
 arrows("arrows")
 far_arm("farm")
-sword_arm("arm_rest", "rest")
+points = {pose: sword_arm(f"arm_{pose}", pose) for pose in SWORD}
+smear("smear", points["raise"], points["swing"], (16, 14))
+cut("cut", (16, 15), -40, 40, 25)
 
 
-def frame(name, duration, arm_pose="rest", legs_part="legs", shift=(0, 0)):
-    """shift moves everything above the legs: the body's bob and lean."""
+def frame(name, duration, arm_pose="rest", legs_part="legs", shift=(0, 0), extra=(),
+          behind=()):
+    """shift moves everything above the legs: the body's bob and lean. `behind` parts go under
+    the sword arm, `extra` over everything."""
     sx, sy = shift
     layers = []
     for part, moves in (("arrows", True), ("farm", True), (legs_part, False), ("torso", True),
-                        ("hair", True), (f"arm_{arm_pose}", True)):
+                        ("hair", True), *((p, True) for p in behind),
+                        (f"arm_{arm_pose}", True), *((p, True) for p in extra)):
         x, y = written[part]
         layers.append([part, x + (sx if moves else 0), y + (sy if moves else 0)])
     return {"name": name, "duration": duration, "layers": layers}
 
 
-FRAMES = [frame("idle_0", 400)]
-TAGS = [("idle", "idle_0", "idle_0")]
+FRAMES = [
+    # idle: a slow, heavy breath, 1 px
+    frame("idle_0", 400),
+    frame("idle_1", 300, shift=(0, 1)),
+    frame("idle_2", 300, shift=(0, 1)),
+    # walk: a heavy stomp, the body dropping on each contact, the sword swinging with the stride
+    frame("walk_0", 160, "swayback", "legs_stride_near", shift=(0, 1)),
+    frame("walk_1", 160, "rest", "legs_lift_far"),
+    frame("walk_2", 160, "sway", "legs_stride_far", shift=(0, 1)),
+    frame("walk_3", 160, "rest", "legs_lift_near"),
+    # attack: the sword cocked back over his shoulder, held while he strains (shaking 1 px),
+    # whipped over the top, cut down through the target, and its point dropped to the floor
+    frame("attack_0", 160, "raise", shift=(-1, 0)),
+    frame("attack_1", 220, "raise", "legs_brace", shift=(-1, 1)),
+    frame("attack_2", 90, "raise", "legs_brace", shift=(0, 1)),
+    frame("attack_3", 220, "raise", "legs_brace", shift=(-1, 1)),
+    frame("attack_4", 60, "swing", "legs_lunge", shift=(1, 1), behind=["smear"]),
+    frame("attack_5", 260, "slash", "legs_lunge", shift=(2, 1), extra=["cut"]),
+    frame("attack_6", 200, "recover", shift=(1, 0)),
+    # hit: rocked back, the sword knocked behind him
+    frame("hit_0", 300, "flinch", "legs_brace", shift=(-2, 1)),
+    # guard: crouched, the blade raised flat across his front
+    frame("guard_0", 400, "parry", "legs_crouch", shift=(0, 2)),
+]
+IMPACT = {"attack": "attack_5"}  # where the blade lands: the game times the target's hit to it
+TAGS = [("idle", "idle_0", "idle_2"), ("walk", "walk_0", "walk_3"),
+        ("attack", "attack_0", "attack_6"), ("hit", "hit_0", "hit_0"),
+        ("guard", "guard_0", "guard_0")]
 
 spec = {
     "cell": [48 + PAD, 48],
     "anchor": [24 + PAD, 46],
     "palette": PALETTE,
     "frames": FRAMES,
-    "tags": [{"name": n, "from": a, "to": b, "direction": "forward"} for n, a, b in TAGS],
+    "tags": [{"name": n, "from": a, "to": b, "direction": "forward",
+              **({"impact": IMPACT[n]} if n in IMPACT else {})} for n, a, b in TAGS],
 }
 path = os.path.join(HERE, "sprite.json")
 with open(path, "w") as f:

@@ -6,8 +6,8 @@
 > Ironclad plays its animations on the battle board. Step 4 is done: it
 > shipped in 0.2.1. The Ironclad's warhammer variant (see "Weapon variants")
 > passed gate 1 and has all 16 frames, waiting at gate 2. The enemies are
-> next, the Brute first (see "Brute spec"): its design, palette and base pose
-> wait at gate 1.
+> next, the Brute first (see "Brute spec"): the designer approved its base
+> pose with a sword (gate 1), and all 16 frames wait at gate 2.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -217,8 +217,8 @@ token skips any it lacks.
   turned toward his facing, like the Ironclad, the sword hanging from his
   near hand and angled down and back behind him (224° clockwise from
   straight up), its point near the floor.
-- **Cell:** 56×48 with the anchor at [32, 46], like the warhammer Ironclad,
-  since the blade reaches past the 48 px cell on the left. The figure is
+- **Cell:** 58×48 with the anchor at [34, 46], since the blade reaches past
+  the 48 px cell on the left (furthest in the attack's wind-up). The figure is
   about 40 px tall (the arrows reach a little higher).
 - **Palette:** 15 colors, the full GBA budget. The outline 1 (a warm
   near-black), pale skin 4 (dark, base, light, pale), dark iron 4 (it also
@@ -232,10 +232,20 @@ token skips any it lacks.
   skirt), hair, arrows, far arm, and the near arm with the sword. The
   sword arm's pose is a few numbers (shoulder, elbow, fist, the blade's
   angle and length), ready for the other frames.
-- **Frames:** only `idle_0` so far. The plan is the same five tags as the
-  Ironclad (idle, walk, attack, hit, guard), with the attack a big swing of
-  the sword. Until the rest are drawn, a Brute stands still on the
-  board in this pose.
+- **In the game (designer, 2026-12-11):** Brutes fight with a
+  **Greatsword**, an enemy-only weapon type with the Warhammer's numbers
+  (range 1, crit 10, hit 0), so balance is unchanged.
+- **Frames: 16**, the same tags and timings as the Ironclad. Idle breathes
+  1 px with the sword hanging. Walk is the Ironclad's heavy stomp, the
+  sword swinging a little with the stride. Attack cocks the sword back over
+  his shoulder, the blade pointing up behind him (one frame, then a
+  three-frame braced hold, shaking 1 px), whips it over the top in a 60 ms
+  frame with a speed arc, and cuts down through the target with a bright
+  crescent where the blade passed (impact frame `attack_5`, 750 ms in),
+  then drops the point to the floor. Hit rocks him back with the sword
+  knocked behind him. Guard crouches with the blade raised flat across his
+  front, since he has no shield. Status: all frames drawn, waiting at
+  gate 2.
 
 ## Build order (each gate needs your OK before the next step)
 0. **Measure.** Done (2026-12-11); see "Step 0 results".
