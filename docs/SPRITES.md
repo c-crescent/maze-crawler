@@ -9,7 +9,7 @@
 > next, the Brute first (see "Brute spec"): the designer approved its base
 > pose with a sword (gate 1) and all 16 frames (gate 2), and it already
 > plays on the battle board. The Skirmisher (see "Skirmisher spec") passed
-> gate 1 and has all 16 frames, waiting at gate 2.
+> gates 1 and 2 too. The Caster is next.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -293,8 +293,7 @@ token skips any it lacks.
   The board shows no arrow in flight, so the impact frame is `attack_5`,
   just after the loose (750 ms in). Hit rocks him back with the arrow
   knocked askew. Guard crouches with the spiked bracer raised across his
-  face and the bow slanted in front. Status: all frames drawn, waiting at
-  gate 2.
+  face and the bow slanted in front. Status: all frames approved (gate 2).
 
 ## Build order (each gate needs your OK before the next step)
 0. **Measure.** Done (2026-12-11); see "Step 0 results".
