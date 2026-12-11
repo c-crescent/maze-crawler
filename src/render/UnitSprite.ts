@@ -218,8 +218,15 @@ export class UnitSprite {
 
   private face(dir: 1 | -1): void {
     this.facing = dir;
-    this.figure?.setFlipX(dir < 0);
-    this.halo?.setFlipX(dir < 0);
+    if (!this.spriteName) return;
+    // A flip mirrors the frame within its own width but keeps the origin where it was, so the
+    // anchor is mirrored too: the feet stay on the hex center when the anchor is off the cell's
+    // middle (a sword or hammer reaching out on one side).
+    const { anchor, cell } = spriteInfo(this.spriteName);
+    const ox = anchor[0] / cell[0];
+    const oy = anchor[1] / cell[1];
+    for (const s of [this.figure, this.halo])
+      s?.setFlipX(dir < 0).setOrigin(dir < 0 ? 1 - ox : ox, oy);
   }
 
   /** Flinches (the hit frame) and flashes white. */
