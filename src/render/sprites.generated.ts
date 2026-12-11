@@ -19,6 +19,6 @@ export const UNIT_SPRITES: Readonly<Record<string, UnitSpriteInfo>> = {
     atlas: "ironclad.json",
     cell: [48, 48],
     anchor: [24, 46],
-    tags: ["idle"],
+    tags: ["idle", "walk", "attack", "hit", "guard"],
   },
 };

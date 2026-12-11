@@ -18,15 +18,185 @@
   "frames": [
     {
       "name": "idle_0",
+      "duration": 400,
+      "layers": [
+        ["shield", 33, 16],
+        ["farm", 29, 13],
+        ["legs", 10, 31],
+        ["torso", 15, 4],
+        ["arm_guard", 7, 14]
+      ]
+    },
+    {
+      "name": "idle_1",
       "duration": 300,
-      "layers": [["shield", 33, 16], ["farm", 28, 13], ["body", 10, 4], ["arm", 2, 12]]
+      "layers": [
+        ["shield", 33, 17],
+        ["farm", 29, 14],
+        ["legs", 10, 31],
+        ["torso", 15, 5],
+        ["arm_guard", 7, 15]
+      ]
+    },
+    {
+      "name": "idle_2",
+      "duration": 300,
+      "layers": [
+        ["shield", 33, 17],
+        ["crack_hot", 40, 35],
+        ["farm", 29, 14],
+        ["legs", 10, 31],
+        ["torso", 15, 5],
+        ["eyes_hot", 24, 13],
+        ["arm_guard", 7, 15]
+      ]
+    },
+    {
+      "name": "walk_0",
+      "duration": 160,
+      "layers": [
+        ["shield", 33, 17],
+        ["farm", 29, 14],
+        ["legs_stride_near", 13, 31],
+        ["torso", 15, 5],
+        ["arm_guard", 7, 15]
+      ]
+    },
+    {
+      "name": "walk_1",
+      "duration": 160,
+      "layers": [
+        ["shield", 33, 16],
+        ["farm", 29, 13],
+        ["legs_lift_far", 11, 31],
+        ["torso", 15, 4],
+        ["arm_guard", 7, 14]
+      ]
+    },
+    {
+      "name": "walk_2",
+      "duration": 160,
+      "layers": [
+        ["shield", 33, 17],
+        ["farm", 29, 14],
+        ["legs_stride_far", 7, 31],
+        ["torso", 15, 5],
+        ["arm_guard", 7, 15]
+      ]
+    },
+    {
+      "name": "walk_3",
+      "duration": 160,
+      "layers": [
+        ["shield", 33, 16],
+        ["farm", 29, 13],
+        ["legs_lift_near", 9, 31],
+        ["torso", 15, 4],
+        ["arm_guard", 7, 14]
+      ]
+    },
+    {
+      "name": "attack_0",
+      "duration": 260,
+      "layers": [
+        ["shield", 32, 16],
+        ["crack_hot", 39, 34],
+        ["farm", 28, 13],
+        ["legs", 10, 31],
+        ["torso", 14, 4],
+        ["eyes_hot", 23, 12],
+        ["arm_windup", 0, 15]
+      ]
+    },
+    {
+      "name": "attack_1",
+      "duration": 60,
+      "layers": [
+        ["shield", 34, 17],
+        ["farm", 30, 14],
+        ["legs_lunge", 13, 31],
+        ["torso_open", 16, 5],
+        ["smear", 15, 19],
+        ["arm_swing", 8, 16]
+      ]
+    },
+    {
+      "name": "attack_2",
+      "duration": 220,
+      "layers": [
+        ["shield", 35, 17],
+        ["farm", 31, 14],
+        ["legs_lunge", 13, 31],
+        ["torso_open", 17, 5],
+        ["arm_punch", 9, 16],
+        ["impact", 41, 19]
+      ]
+    },
+    {
+      "name": "attack_3",
+      "duration": 200,
+      "layers": [
+        ["shield", 34, 16],
+        ["farm", 30, 13],
+        ["legs", 10, 31],
+        ["torso", 16, 4],
+        ["arm_recover", 8, 14]
+      ]
+    },
+    {
+      "name": "hit_0",
+      "duration": 300,
+      "layers": [
+        ["shield", 31, 17],
+        ["farm", 27, 14],
+        ["legs_brace", 8, 31],
+        ["torso", 13, 5],
+        ["arm_flinch", 3, 16]
+      ]
+    },
+    {
+      "name": "guard_0",
+      "duration": 400,
+      "layers": [
+        ["legs_crouch", 8, 33],
+        ["torso", 15, 6],
+        ["eyes_hot", 24, 14],
+        ["farm", 24, 10],
+        ["shield", 28, 13],
+        ["crack_hot", 35, 31],
+        ["arm_guard", 7, 16]
+      ]
     }
   ],
   "tags": [
     {
       "name": "idle",
       "from": "idle_0",
-      "to": "idle_0",
+      "to": "idle_2",
+      "direction": "forward"
+    },
+    {
+      "name": "walk",
+      "from": "walk_0",
+      "to": "walk_3",
+      "direction": "forward"
+    },
+    {
+      "name": "attack",
+      "from": "attack_0",
+      "to": "attack_3",
+      "direction": "forward"
+    },
+    {
+      "name": "hit",
+      "from": "hit_0",
+      "to": "hit_0",
+      "direction": "forward"
+    },
+    {
+      "name": "guard",
+      "from": "guard_0",
+      "to": "guard_0",
       "direction": "forward"
     }
   ]

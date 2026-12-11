@@ -1,9 +1,9 @@
 # Sprite Plan — animated pixel units
 
 > Status (2026-12-11): step 0 (measure) is done, and the 48×48 cell holds.
-> Step 1 is built: the pipeline, its tests, and the Ironclad's palette and
-> first idle frame. It waits at gate 1 for review of the design and
-> palette.
+> Step 1 passed gate 1: the Ironclad's design, palette and base pose are
+> approved. Step 2 is drawn: all 13 frames, waiting at gate 2 for review of
+> the animations.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -134,11 +134,19 @@ sprites/ironclad/  ─────npm run sprites──▶ public/art/sprites/ir
 
   | Tag | Frames | Notes |
   | --- | --- | --- |
-  | `idle` | 3 | breathing bob, 1 px; the eyes and the shield crack pulse |
-  | `walk` | 4 | heavy stomp, body drops on contact |
-  | `attack` | 4 | wind-up, smear, impact (held longer), recover |
-  | `hit` | 1 | recoil |
-  | `guard` | 1 | shield braced |
+  | `idle` | 3 | breathing bob, 1 px; the eyes and the shield crack glow on the out-breath |
+  | `walk` | 4 | heavy stomp: stride, passing step with the back foot lifted, stride, passing; the body drops on each stride |
+  | `attack` | 4 | wind-up (fist drawn back to the hip, leaning back), smear (speed lines behind the arm), impact (arm straight out, a red-white burst at the knuckles, held), recover |
+  | `hit` | 1 | rocked back 2 px, fist knocked low, feet braced |
+  | `guard` | 1 | crouched 2 px, the shield pulled in front of the body and raised, the crack blazing |
+
+- **How the frames are made:** `sprites/ironclad/draw.py` (Python 3, no
+  packages) draws every part and writes `parts/*.txt` and `sprite.json`.
+  The poses live in it as a few numbers each: the elbow and wrist of the
+  gauntlet arm, foot shifts and lifts for the legs, and each frame's body
+  shift. Everything above the legs moves as one, so a bob or a lean is one
+  shift. Small overlay parts (`eyes_hot`, `crack_hot`, `smear`, `impact`)
+  stand in for the override grids, which weren't needed.
 
 ## Build order (each gate needs your OK before the next step)
 0. **Measure.** Done (2026-12-11); see "Step 0 results".
