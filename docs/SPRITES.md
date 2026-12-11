@@ -8,7 +8,8 @@
 > passed gate 1 and has all 16 frames, waiting at gate 2. The enemies are
 > next, the Brute first (see "Brute spec"): the designer approved its base
 > pose with a sword (gate 1) and all 16 frames (gate 2), and it already
-> plays on the battle board.
+> plays on the battle board. The Skirmisher (see "Skirmisher spec") waits at
+> gate 1: design, palette and base pose.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -246,6 +247,35 @@ token skips any it lacks.
   then drops the point to the floor. Hit rocks him back with the sword
   knocked behind him. Guard crouches with the blade raised flat across his
   front, since he has no shield. Status: all frames approved (gate 2).
+
+## Skirmisher spec
+- **Design (2026-12-11, from the Skirmisher's token art):** a gaunt elf
+  with grey-green skin and long black hair tied up in a topknot, falling
+  down his back. A black mask covers his eyes, with one glowing yellow eye
+  showing, and a long pointed ear sweeps back past his head: the ear and
+  the topknot are his silhouette. He wears a long olive leather coat, its
+  hood down around his neck, belted at the waist, with long skirts split
+  at the front and a tail swept behind him; dark trousers and knee-high
+  boots. His near forearm has a studded, spiked bracer. A quiver hangs
+  across his back, two arrows showing over his shoulder. He carries a
+  recurve bow of dark wood with bone barbs along its back. In the base
+  pose he stands light and upright, turned toward his facing, holding the
+  bow low out in front of him, upright, the string toward his body.
+- **Cell:** 48×48, anchor [24, 46], figure about 42 px tall with the
+  topknot. He is slim, so he reads smaller than the Brute and the
+  Ironclad, as a light unit should.
+- **Palette:** 14 colors. The outline 1 (also the mask), skin 3, hair 2,
+  olive coat 3, leather 3 (bracers, belt, boots, quiver, the bow's wood),
+  the yellow eye, and bone (barbs, studs, arrowheads, the bowstring).
+- **How the frames are made:** `sprites/skirmisher/draw.py`, using the
+  shared helpers in `sprites/pixel.py` (the Ironclad's and the Brute's
+  scripts carry their own copies). Thin pieces, the bow and the ear, get
+  their outline drawn outside them, so it doesn't eat them. The bow arm's
+  pose is a few numbers (shoulder, elbow, the grip, the bow's angle and
+  length, and how far the string is drawn), ready for the attack's draw.
+- **Frames:** only `idle_0` so far; the plan is the same five tags, with
+  the attack drawing the bow and loosing an arrow. Until then a
+  Skirmisher stands still on the board in this pose.
 
 ## Build order (each gate needs your OK before the next step)
 0. **Measure.** Done (2026-12-11); see "Step 0 results".
