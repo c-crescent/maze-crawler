@@ -516,7 +516,7 @@ def toward(degrees):
 HAMMER = {
     # fist, elbow, haft direction (toward the head), haft length past the fist to the head center
     # lowered and pointing forward, 100 degrees from straight up; the forearm runs along the haft
-    "rest": ((18.5, 34.0), (12.0, 30.5), toward(100), 16.0),
+    "rest": ((18.5, 34.0), (8.0, 31.0), toward(100), 16.0),
 }
 
 
@@ -526,7 +526,7 @@ def hammer_arm(name, pose):
     hdx, hdy = hdx / length, hdy / length
     pnx, pny = -hdy, hdx  # across the haft
     A = Canvas()
-    capsule(A, SHOULDER[0], SHOULDER[1], ex - 1, ey, 2.5,
+    capsule(A, SHOULDER[0], SHOULDER[1], ex, ey, 2.5,
             lambda t, s: shade(s, ((-1.5, "c"), (-0.5, "d"), (1.5, "b"), (9, "a"))))
     A.rows(15, 4, [                       # pauldron
         "      kkkkkk",
@@ -577,6 +577,19 @@ def hammer_arm(name, pose):
         "dcdcb",
         " cbb ",
     ])
+    # A pointed elbow cop on the outside of the bend, so the joint reads as a sharp corner.
+    ux, uy = SHOULDER[0] - ex, SHOULDER[1] - ey   # elbow to shoulder
+    vx, vy = fx - ex, fy - ey                     # elbow to fist
+    lu, lv = math.hypot(ux, uy), math.hypot(vx, vy)
+    ox, oy = -(ux / lu + vx / lv), -(uy / lu + vy / lv)  # away from the inside of the bend
+    lo = math.hypot(ox, oy)
+    ox, oy = ox / lo, oy / lo
+    for y in range(A.h):
+        for x in range(A.w):
+            d = (x - ex) * ox + (y - ey) * oy
+            w = abs((x - ex) * -oy + (y - ey) * ox)
+            if -1.0 <= d <= 4.2 and w <= 3.0 * (1 - max(0.0, d) / 4.2) + 0.4:
+                A.set(x, y, "d" if (x - ex) * -oy + (y - ey) * ox < -0.5 else ("c" if d < 2 else "b"))
     hand, A.record = A.record, None
     A.outline()
     A.outline(only=hammer)

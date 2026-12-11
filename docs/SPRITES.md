@@ -177,8 +177,10 @@ token skips any it lacks.
   gauntlet is the other weapon, and he keeps the shield, so the hammer is
   one-handed. Base pose (revised 2026-12-11): the hammer lowered and
   pointing forward, 100° clockwise from straight up (just below
-  horizontal). His forearm runs along the haft to the fist at hip height,
-  with the elbow tucked at his side. The haft crosses the scale skirt below
+  horizontal). His forearm runs along the haft to the fist at hip height.
+  His upper arm drops from the shoulder back to the elbow, so the arm bends
+  at about a right angle, with a pointed elbow cop on the outside of the
+  corner so the joint reads as a sharp bend. The haft crosses the scale skirt below
   the belt, and the block-headed maul head (flat striking faces, a red rune
   glowing in the middle) sits out in front at the shield's tip. Earlier
   tries: the head tilted over the shoulder (jagged at 48 px, read as an
