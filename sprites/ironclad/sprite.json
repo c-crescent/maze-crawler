@@ -2,27 +2,30 @@
   "cell": [48, 48],
   "anchor": [24, 46],
   "palette": {
-    "k": "#1b1424",
-    "a": "#2b3352",
-    "b": "#4a5a85",
-    "c": "#7d93c2",
-    "d": "#d4e2ff",
-    "e": "#5a3220",
-    "f": "#b0763a",
-    "g": "#f0c070",
-    "h": "#2a2230",
-    "i": "#4c3f55",
-    "j": "#a0644a",
-    "l": "#e0a27a",
-    "m": "#ff7a2a",
-    "n": "#ffe08a"
+    "k": "#17141c",
+    "a": "#34343e",
+    "b": "#5d616e",
+    "c": "#8f95a3",
+    "d": "#c4c9d3",
+    "w": "#f2f4f7",
+    "e": "#4a1018",
+    "r": "#93202c",
+    "g": "#ff3b3b",
+    "q": "#ffc0b0"
   },
   "frames": [
     {
       "name": "idle_0",
       "duration": 300,
-      "layers": [["body", 0, 0], ["shield", 29, 17], ["arm", 5, 17]]
+      "layers": [["body", 0, 0], ["shield", 30, 13], ["arm", 1, 11]]
     }
   ],
-  "tags": [{ "name": "idle", "from": "idle_0", "to": "idle_0", "direction": "forward" }]
+  "tags": [
+    {
+      "name": "idle",
+      "from": "idle_0",
+      "to": "idle_0",
+      "direction": "forward"
+    }
+  ]
 }

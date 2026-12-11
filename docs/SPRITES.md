@@ -78,6 +78,15 @@ sprites/ironclad/  ─────npm run sprites──▶ public/art/sprites/ir
   it, its feet at the hex center, overhanging the top of the hex a little,
   as Fire Emblem map units do. Units without a sprite keep the current
   round art or disc.
+- **Outline halo (decided 2026-12-11, option D):** the game draws a faint
+  pale ring, 1 sprite pixel wide and semi-transparent, just outside each
+  sprite's dark outline, so units separate from the dark floor. It is drawn
+  by the engine, not painted into the art. That way it costs no palette
+  slot, works for any sheet (an artist's included), and can change color
+  to mark the active or selected unit. Compared on the floor colors were:
+  the current outline, a selective outline (no visible gain on this
+  floor), a lighter outline (soft and blurry), the pale halo, and a halo
+  in the side's color (busy, and it repeats the ellipse at the feet).
 - **Facing:** frames are drawn facing right. Enemies start facing left
   (flipped). A unit turns toward its target when it attacks and toward the
   direction it moves.
@@ -97,22 +106,26 @@ sprites/ironclad/  ─────npm run sprites──▶ public/art/sprites/ir
   the state and animates the events.
 
 ## Ironclad spec (first unit)
-- **Design:** a Machina frontline tank (`docs/characters.md`). He wears
-  heavy riveted plate with a boiler pack on his back (venting steam on
-  `Vented` could come later) and carries a piston-driven hammer gauntlet
-  (Piston, Heavy Blow) and a tower shield (Bulwark). He reads as broad and
-  low, the heaviest figure on the board.
+- **Design (revised 2026-12-11 to the designer's reference, which is
+  also his token art now):** a hulking construct in silver plate. He has a
+  small spiked helm sunk between huge layered shoulders, red glowing eye
+  slits and a grille face, round discs on the shoulder joints, a V-ridged
+  breastplate, and a scale-mail skirt. He stands planted wide. His near arm
+  ends in a giant gauntlet (Piston, Heavy Blow), where the reference has a
+  flail. His far arm carries a heater shield (Bulwark) with etched waves, a
+  red beast emblem and a glowing red crack. There is no copper and no
+  boiler: the first draft had both, and they're dropped.
 - **Cell:** 48×48, with the figure about 40 px tall. One sprite pixel is
   one world unit, so the 64-unit-wide hex holds him with room to spare.
   Step 0 confirmed this size (see "Step 0 results").
-- **Palette:** about 13 colors. Steel takes 4 (outline, shadow, base,
-  shine), brass trim 3, the dark undersuit 2, skin 2 for the visible jaw,
-  and the Machina accent 2. That leaves 2 spare for enemy or ally swaps.
+- **Palette:** 10 colors. The outline takes 1, the neutral steel ramp 5
+  (dark, base, light, pale, shine), and red 4 (dark, emblem, glow, glow
+  core). That leaves 5 spare.
 - **Frames: 13 in total.**
 
   | Tag | Frames | Notes |
   | --- | --- | --- |
-  | `idle` | 3 | breathing bob, 1 px; the boiler glow pulses |
+  | `idle` | 3 | breathing bob, 1 px; the eyes and the shield crack pulse |
   | `walk` | 4 | heavy stomp, body drops on contact |
   | `attack` | 4 | wind-up, smear, impact (held longer), recover |
   | `hit` | 1 | recoil |
