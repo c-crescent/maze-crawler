@@ -106,7 +106,7 @@ sprites/ironclad/  ─────npm run sprites──▶ public/art/sprites/ir
   | Event | Animation |
   | --- | --- |
   | none (default) | `idle`, looping |
-  | `Moved` | `walk`, looping for the length of the existing path tween |
+  | `Moved` | `walk`, looping; the slide slows to one stride per hex (320 ms, half the walk cycle) at an even speed, turning to face each step. Units without a sprite keep the 250 ms slide |
   | `Attacked`, `AbilityUsed` at another hex | `attack`, impact frame timed to the target's hit |
   | `Damaged`, `Knockback` | `hit`, plus a white flash from the engine (a tint, not a frame) |
   | `Guarded`, Bulwark | `guard`, held while the unit is guarding anyone (its `guarded` status, or the allies it Bulwarked) |

@@ -25,6 +25,8 @@ import { loadUnitSprites, prepareUnitSprites } from "./sprites";
 import { TEXT_RESOLUTION, UnitSprite } from "./UnitSprite";
 
 const STEP_MS = 250;
+/** An animated unit walks one stride per hex: half its walk cycle (4 frames of 160 ms). */
+const WALK_HEX_MS = 320;
 
 export class BattleScene extends Phaser.Scene {
   private cam!: BoardCamera;
@@ -364,12 +366,14 @@ export class BattleScene extends Phaser.Scene {
     const sprite = "unit" in e ? this.sprites.get(e.unit) : undefined;
     switch (e.type) {
       case "Moved":
-        if (sprite) {
-          const last = e.path[e.path.length - 1];
-          if (last) sprite.faceToward(idToPixel(last).x);
+        if (sprite?.animated) {
+          // At walking pace, turning to face each hex as it steps.
           sprite.play("walk", true);
-          this.slide(sprite, e.path, STEP_MS, () => sprite.rest());
+          const ms = e.path.length * WALK_HEX_MS;
+          this.slide(sprite, e.path, ms, () => sprite.rest(), true);
+          return wait(ms);
         }
+        if (sprite) this.slide(sprite, e.path, STEP_MS);
         return wait(STEP_MS);
       case "Pulled":
       case "Knockback":
@@ -536,6 +540,7 @@ export class BattleScene extends Phaser.Scene {
     path: readonly HexId[],
     total: number,
     onComplete?: () => void,
+    walking = false,
   ): void {
     if (path.length === 0) return;
     const each = total / path.length;
@@ -543,7 +548,13 @@ export class BattleScene extends Phaser.Scene {
       targets: sprite.container,
       tweens: path.map((h) => {
         const p = idToPixel(h);
-        return { x: p.x, y: p.y, duration: each, ease: "Sine.easeInOut" };
+        return {
+          x: p.x,
+          y: p.y,
+          duration: each,
+          ease: walking ? "Linear" : "Sine.easeInOut",
+          onStart: walking ? () => sprite.faceToward(p.x) : undefined,
+        };
       }),
       onComplete,
     });
