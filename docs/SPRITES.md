@@ -7,7 +7,8 @@
 > shipped in 0.2.1. The Ironclad's warhammer variant (see "Weapon variants")
 > passed gate 1 and has all 16 frames, waiting at gate 2. The enemies are
 > next, the Brute first (see "Brute spec"): the designer approved its base
-> pose with a sword (gate 1), and all 16 frames wait at gate 2.
+> pose with a sword (gate 1) and all 16 frames (gate 2), and it already
+> plays on the battle board.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -244,8 +245,7 @@ token skips any it lacks.
   crescent where the blade passed (impact frame `attack_5`, 750 ms in),
   then drops the point to the floor. Hit rocks him back with the sword
   knocked behind him. Guard crouches with the blade raised flat across his
-  front, since he has no shield. Status: all frames drawn, waiting at
-  gate 2.
+  front, since he has no shield. Status: all frames approved (gate 2).
 
 ## Build order (each gate needs your OK before the next step)
 0. **Measure.** Done (2026-12-11); see "Step 0 results".
