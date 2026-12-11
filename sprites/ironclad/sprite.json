@@ -11,13 +11,15 @@
     "e": "#4a1018",
     "r": "#93202c",
     "g": "#ff3b3b",
-    "q": "#ffc0b0"
+    "q": "#ffc0b0",
+    "L": "#3e2c22",
+    "M": "#6e4f36"
   },
   "frames": [
     {
       "name": "idle_0",
       "duration": 300,
-      "layers": [["body", 0, 0], ["shield", 30, 13], ["arm", 1, 11]]
+      "layers": [["shield", 30, 15], ["body", 0, 0], ["arm", 4, 15]]
     }
   ],
   "tags": [

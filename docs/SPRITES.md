@@ -110,17 +110,21 @@ sprites/ironclad/  ─────npm run sprites──▶ public/art/sprites/ir
   also his token art now):** a hulking construct in silver plate. He has a
   small spiked helm sunk between huge layered shoulders, red glowing eye
   slits and a grille face, round discs on the shoulder joints, a V-ridged
-  breastplate, and a scale-mail skirt. He stands planted wide. His near arm
-  ends in a giant gauntlet (Piston, Heavy Blow), where the reference has a
-  flail. His far arm carries a heater shield (Bulwark) with etched waves, a
-  red beast emblem and a glowing red crack. There is no copper and no
-  boiler: the first draft had both, and they're dropped.
+  breastplate, and a scale-mail skirt. He stands planted wide, in the first
+  draft's pose: turned toward his facing, with his near arm toward the
+  viewer. That arm is normal-sized down to the elbow, then ends in a giant
+  gauntlet (Piston, Heavy Blow), where the reference has a flail. Only the
+  gauntlet is oversized. His far arm holds the heater shield (Bulwark) with
+  its inside toward the viewer: leather straps, his hand on the grip, and
+  the red crack glowing through. The beast emblem and etched waves are on
+  the outside, so they don't show from this side. There is no copper and
+  no boiler: the first draft had both, and they're dropped.
 - **Cell:** 48×48, with the figure about 40 px tall. One sprite pixel is
   one world unit, so the 64-unit-wide hex holds him with room to spare.
   Step 0 confirmed this size (see "Step 0 results").
-- **Palette:** 10 colors. The outline takes 1, the neutral steel ramp 5
-  (dark, base, light, pale, shine), and red 4 (dark, emblem, glow, glow
-  core). That leaves 5 spare.
+- **Palette:** 12 colors. The outline takes 1, the neutral steel ramp 5
+  (dark, base, light, pale, shine), red 4 (dark, emblem, glow, glow core),
+  and leather 2 for the shield straps. That leaves 3 spare.
 - **Frames: 13 in total.**
 
   | Tag | Frames | Notes |
