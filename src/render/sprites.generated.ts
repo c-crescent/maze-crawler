@@ -32,7 +32,7 @@ export const UNIT_SPRITES: Readonly<Record<string, UnitSpriteInfo>> = {
     atlas: "ironclad-warhammer.json",
     cell: [56, 48],
     anchor: [32, 46],
-    tags: ["idle"],
-    impactMs: {},
+    tags: ["idle", "walk", "attack", "hit", "guard"],
+    impactMs: { attack: 750 },
   },
 };

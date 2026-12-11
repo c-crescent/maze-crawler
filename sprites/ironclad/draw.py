@@ -528,22 +528,36 @@ def toward(degrees):
 
 
 HAMMER = {
-    # fist, elbow, haft direction (toward the head), haft length past the fist to the head
-    # center, elbow cop size.
+    # fist, elbow, hammer angle (clockwise from straight up, toward the head), haft length past
+    # the fist to the head center, elbow cop size, and whether the arm is raised past the
+    # pauldron (then the upper arm is drawn over it, from its top).
     # rest: the arm hangs lax and straight, the hand at the belt, and the hammer angles down and
     # back behind him (as in the designer's reference)
-    "rest": ((8.5, 32.0), (9.3, 28.0), toward(222), 11.0, 1.4),
+    "rest": ((8.5, 32.0), (9.3, 28.0), 222, 10.0, 1.4, False),
+    "sway": ((9.5, 32.0), (9.8, 28.0), 212, 10.0, 1.4, False),      # walking, swung forward
+    "swayback": ((7.5, 31.5), (8.6, 27.5), 232, 10.0, 1.4, False),  # walking, swung back
+    "tuck": ((9.0, 30.0), (9.5, 26.5), 215, 9.0, 1.4, False),       # crouched behind the shield
+    "raise": ((12.0, 10.0), (16.0, 17.0), 285, 10.0, 2.6, True),    # cocked back over his head
+    "swing": ((24.0, 15.0), (18.0, 19.0), 72, 9.0, 2.6, True),      # coming over the top
+    "smash": ((27.0, 29.0), (19.0, 25.0), 145, 9.0, 3.4, False),    # driven into the floor
+    "recover": ((16.0, 31.0), (11.0, 28.0), 190, 9.5, 2.6, False),  # lifting it back out
+    "flinch": ((7.5, 31.0), (8.6, 27.0), 232, 9.5, 1.4, False),     # knocked back
 }
 
 
 def hammer_arm(name, pose):
-    (fx, fy), (ex, ey), (hdx, hdy), reach, cop = HAMMER[pose]
-    length = math.hypot(hdx, hdy)
-    hdx, hdy = hdx / length, hdy / length
+    (fx, fy), (ex, ey), angle, reach, cop, raised = HAMMER[pose]
+    hdx, hdy = toward(angle)
     pnx, pny = -hdy, hdx  # across the haft
     A = Canvas()
-    capsule(A, SHOULDER[0], SHOULDER[1], ex, ey, 3.0,
-            lambda t, s: shade(s, ((-1.5, "c"), (-0.5, "d"), (1.5, "b"), (9, "a"))))
+
+    def upper_arm():
+        sx, sy = (11, 19) if raised else SHOULDER
+        capsule(A, sx, sy, ex, ey, 3.0,
+                lambda t, s: shade(s, ((-1.5, "c"), (-0.5, "d"), (1.5, "b"), (9, "a"))))
+
+    if not raised:
+        upper_arm()
     A.rows(15, 4, [                       # pauldron
         "      kkkkkk",
         "    kkcdddcbkk",
@@ -555,6 +569,8 @@ def hammer_arm(name, pose):
         "    kaaaaaaaak",
     ])
     A.rows(18, 15, [" kkkk ", "kcddbk", "kdwdak", "kcdbak", "kbbaak", " kkkk "])  # rondel
+    if raised:
+        upper_arm()
     # The hammer: a leather-wrapped haft with steel bands, and a heavy head across its top.
     A.record = set()
     hx, hy = fx + hdx * reach, fy + hdy * reach  # head center
@@ -594,11 +610,16 @@ def hammer_arm(name, pose):
         " cbb ",
     ])
     # An elbow cop on the outside of the bend: pointed for a sharp bend, small for a lax arm.
-    ux, uy = SHOULDER[0] - ex, SHOULDER[1] - ey   # elbow to shoulder
+    sx, sy = (11, 19) if raised else SHOULDER
+    ux, uy = sx - ex, sy - ey                     # elbow to shoulder
     vx, vy = fx - ex, fy - ey                     # elbow to fist
     lu, lv = math.hypot(ux, uy), math.hypot(vx, vy)
     ox, oy = -(ux / lu + vx / lv), -(uy / lu + vy / lv)  # away from the inside of the bend
     lo = math.hypot(ox, oy)
+    if lo < 0.05:  # a straight arm: the cop sits on the back of the joint
+        ox, oy, lo = vy / lv, -vx / lv, 1.0
+        if ox > 0:
+            ox, oy = -ox, -oy
     ox, oy = ox / lo, oy / lo
     for y in range(A.h):
         for x in A.xs():
@@ -610,7 +631,41 @@ def hammer_arm(name, pose):
     A.outline()
     A.outline(only=hammer)
     A.outline(only=hand)
-    return save(A, name)
+    save(A, name)
+    return (hx, hy)
+
+
+def hammer_smear(name, raise_head, swing_head, pivot):
+    """Speed arcs trailing the hammer head over the top of the swing."""
+    px0, py0 = pivot
+    a0 = math.atan2(raise_head[1] - py0, raise_head[0] - px0)
+    a1 = math.atan2(swing_head[1] - py0, swing_head[0] - px0)
+    if a1 < a0:
+        a1 += 2 * math.pi
+    r = math.hypot(swing_head[0] - px0, swing_head[1] - py0)
+    px = []
+    for dr, c, start in ((-3, "c", 0.35), (0, "w", 0.15), (3, "d", 0.3)):
+        steps = 40
+        for i in range(steps):
+            t = start + (1 - start) * i / steps
+            if i % 7 == 6:
+                continue  # broken lines read as motion
+            a = a0 + (a1 - a0) * t
+            px.append((round(px0 + (r + dr) * math.cos(a)), round(py0 + (r + dr) * math.sin(a)), c))
+    # stop short of the head itself
+    return overlay(name, [(x, y, c) for x, y, c in px
+                          if math.hypot(x - swing_head[0], y - swing_head[1]) > 6.5])
+
+
+def quake(name, head):
+    """The blow landing: sparks off the striking face and dust thrown up along the floor."""
+    x, y = round(head[0]), 45
+    return overlay(name, [
+        (x + 2, y - 1, "w"), (x + 3, y - 2, "q"), (x + 4, y - 3, "g"), (x + 1, y - 2, "q"),
+        (x + 1, y - 4, "g"), (x + 5, y - 1, "q"), (x + 6, y - 2, "g"),
+        (x - 5, y, "d"), (x - 6, y - 1, "c"), (x - 7, y, "c"), (x - 8, y - 1, "b"),
+        (x + 7, y, "d"), (x + 8, y - 1, "c"), (x + 9, y, "c"), (x + 10, y - 1, "b"),
+    ])
 
 
 UNIT_DIR = os.path.join(os.path.dirname(HERE), "ironclad-warhammer")
@@ -618,12 +673,51 @@ PAD = 8  # room on the left for the hammer hanging behind him
 written.clear()
 shield("shield")
 far_arm("farm")
+overlay("crack_hot", crack_hot)
+overlay("eyes_hot", [(24, 12, "q"), (25, 12, "w"), (27, 12, "q"), (28, 12, "w")])
 torso("torso_open", shadow=False)
 legs("legs")
-for pose in HAMMER:
-    hammer_arm(f"arm_{pose}", pose)
+legs("legs_stride_near", near=(3, 0), far=(-3, 0))
+legs("legs_lift_far", near=(1, 0), far=(-1, 3))
+legs("legs_stride_far", near=(-3, 0), far=(3, 0))
+legs("legs_lift_near", near=(-1, 3), far=(1, 0))
+legs("legs_lunge", near=(3, 0), far=(-2, 0))
+legs("legs_brace", near=(-2, 0), far=(2, 0))
+legs("legs_crouch", near=(-2, 0), far=(2, 0), crouch=2)
+heads = {pose: hammer_arm(f"arm_{pose}", pose) for pose in HAMMER}
+hammer_smear("smear", heads["raise"], heads["swing"], (17, 18))
+quake("quake", heads["smash"])
+
+
+def hframe(name, duration, arm_pose, **kw):
+    return frame(name, duration, torso_part="torso_open", arm_pose=arm_pose, **kw)
+
+
 write_unit(
-    [frame("idle_0", 400, torso_part="torso_open", arm_pose="rest")],
-    [("idle", "idle_0", "idle_0")],
-    {},
+    [
+        # idle: the same slow breath; the hammer hangs at his side
+        hframe("idle_0", 400, "rest"),
+        hframe("idle_1", 300, "rest", shift=(0, 1)),
+        hframe("idle_2", 300, "rest", shift=(0, 1), hot=True),
+        # walk: the same stomp; the hammer swings against the near leg
+        hframe("walk_0", 160, "swayback", legs_part="legs_stride_near", shift=(0, 1)),
+        hframe("walk_1", 160, "rest", legs_part="legs_lift_far"),
+        hframe("walk_2", 160, "sway", legs_part="legs_stride_far", shift=(0, 1)),
+        hframe("walk_3", 160, "rest", legs_part="legs_lift_near"),
+        # attack: raised and cocked back, held while he strains, over the top, into the floor
+        hframe("attack_0", 160, "raise", shift=(-1, 0)),
+        hframe("attack_1", 220, "raise", legs_part="legs_brace", shift=(-1, 1), hot=True),
+        hframe("attack_2", 90, "raise", legs_part="legs_brace", shift=(0, 1), hot=True),
+        hframe("attack_3", 220, "raise", legs_part="legs_brace", shift=(-1, 1), hot=True),
+        hframe("attack_4", 60, "swing", legs_part="legs_lunge", shift=(1, 1), behind=["smear"]),
+        hframe("attack_5", 260, "smash", legs_part="legs_lunge", shift=(2, 1), extra=["quake"]),
+        hframe("attack_6", 200, "recover", shift=(1, 0)),
+        # hit: rocked back, the hammer swung behind him
+        hframe("hit_0", 300, "flinch", legs_part="legs_brace", shift=(-2, 1)),
+        # guard: crouched behind the raised shield, the hammer tucked at his side
+        hframe("guard_0", 400, "tuck", legs_part="legs_crouch", shift=(0, 2),
+               shield_shift=(-5, -5), hot=True, shield_front=True),
+    ],
+    TAGS,
+    {"attack": "attack_5"},  # where the hammer lands
 )

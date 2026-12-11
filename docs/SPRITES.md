@@ -4,8 +4,8 @@
 > Step 1 passed gate 1: the Ironclad's design, palette and base pose are
 > approved. Step 2 passed gate 2: all 16 frames. Step 3 passed gate 3: the
 > Ironclad plays its animations on the battle board. Step 4 is done: it
-> shipped in 0.2.1. Next: the Ironclad's warhammer variant (see "Weapon
-> variants"), at gate 1 with its base pose.
+> shipped in 0.2.1. The Ironclad's warhammer variant (see "Weapon variants")
+> passed gate 1 and has all 16 frames, waiting at gate 2.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -185,7 +185,14 @@ token skips any it lacks.
   still sit on the hex center, and he mirrors around them when he faces
   left. Earlier tries: the head tilted over the shoulder (jagged at 48 px,
   read as an axe), held upright, and pointing forward at 100° with the arm
-  bent. Status: idle frame 0 only, waiting at gate 1.
+  bent. Frames (16, the same tags and timings as the gauntlet Ironclad):
+  idle breathes with the hammer hanging; walk swings it a little back and
+  forth with the stride; attack lifts it overhead (raise, then a three-frame
+  braced hold with the eyes and crack glowing), whips it over in a 60 ms
+  swing with a smear arc, and smashes the head down at his front foot with
+  sparks and dust (impact frame `attack_5`, 750 ms in), then recovers with
+  the hammer hanging in front; hit rocks him back; guard tucks the hammer
+  in and raises the shield. Status: all frames drawn, waiting at gate 2.
 - **In the game (designer, 2026-12-11):** the Ironclad starts M1 with a
   Warhammer as his spare and can swap to it for 1 AP, like the Feral's
   Claws (TECH.md). A run saved before that keeps him without one until a
