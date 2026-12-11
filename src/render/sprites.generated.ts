@@ -48,7 +48,7 @@ export const UNIT_SPRITES: Readonly<Record<string, UnitSpriteInfo>> = {
     atlas: "skirmisher.json",
     cell: [48, 48],
     anchor: [24, 46],
-    tags: ["idle"],
-    impactMs: {},
+    tags: ["idle", "walk", "attack", "hit", "guard"],
+    impactMs: { attack: 750 },
   },
 };

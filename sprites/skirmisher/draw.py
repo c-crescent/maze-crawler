@@ -33,23 +33,25 @@ PALETTE = {
     "N": "#a0683a",  #          light
     "Y": "#ffd23c",  # the glowing eye
     "S": "#c3bdb0",  # bone: barbs, studs, arrowheads, the bowstring
+    "W": "#fff6c8",  # glow core: the eyes flaring, the arrow's streak
 }
 
 U = Unit(os.path.dirname(os.path.abspath(__file__)), PALETTE)
 
 
 # ---------------------------------------------------------------- legs
-def legs(name, near=(0, 0), far=(0, 0)):
+def legs(name, near=(0, 0), far=(0, 0), crouch=0):
     """Straight, parallel legs, dark trousers and knee-high boots. near/far: (foot shift,
-    foot lift)."""
+    foot lift). crouch: hips this much lower, knees out."""
     L = U.canvas()
-    top = 29
+    top = 29 + crouch
 
     def leg(hip, foot, foot_y, lit):
         for y in range(top, foot_y + 1):
             t = (y - top) / max(1, foot_y - top)
-            l = round(hip[0] + (foot[0] - hip[0]) * t)
-            r = round(hip[1] + (foot[1] - hip[1]) * t)
+            bend = math.sin(t * math.pi) * crouch * (-0.8 if lit else 0.8)
+            l = round(hip[0] + (foot[0] - hip[0]) * t + bend)
+            r = round(hip[1] + (foot[1] - hip[1]) * t + bend)
             for x in range(l, r + 1):
                 u = (x - l) / max(1, r - l)
                 if y >= foot_y - 6:  # the boot, a turned-down cuff at its top
@@ -187,6 +189,12 @@ ARROW = {
     # shoulder, elbow, hand, and the arrow (angle it points, clockwise from up; how far its head
     # reaches past the hand)
     "rest": ((17, 17), (13, 22), (12, 27), 262, 7),
+    # drawing: the hand at the string, the arrow pointing at the target through the bow
+    "nock": ((17, 17), (22, 23), (33, 21), 90, 9),
+    "draw": ((17, 17), (19, 23), (27, 21), 90, 15),
+    "loosed": ((17, 17), (16, 22), (22, 17), None, 0),     # flung back, the arrow gone
+    "flinch": ((17, 18), (14, 22), (14, 26), 250, 6),      # knocked back, the arrow askew
+    "cover": ((17, 17), (14, 18), (21, 12), 300, 5),       # the bracer up across his face
 }
 
 BOW = {
@@ -194,14 +202,26 @@ BOW = {
     # from straight up), the bow's half length, its draw (how far the string is pulled back,
     # 0 at rest)
     "rest": ((30, 17), (34, 21), (35, 24), 2, 19, 0),
+    "sway": ((30, 17), (34, 21), (35, 25), 5, 19, 0),       # walking
+    # raised and held out at arm's length toward the target, drawn back by the string hand
+    "nock": ((30, 17), (35, 19), (39, 21), 0, 19, 5),
+    "draw": ((30, 17), (35, 19), (39, 21), 0, 19, 12),
+    "loosed": ((30, 17), (35, 19), (39, 21), 0, 19, 0),
+    "recover": ((30, 17), (34, 20), (37, 23), 2, 19, 0),
+    "flinch": ((30, 18), (33, 22), (33, 26), 352, 19, 0),
+    "guard": ((30, 18), (32, 23), (30, 24), 30, 19, 0),   # held slanted across his front
 }
 
 
 def arrow_arm(name, pose):
     shoulder, elbow, (hx, hy), angle, reach = ARROW[pose]
     A = U.canvas()
-    dx, dy = toward(angle)
+    dx, dy = toward(angle or 0)
     A.record = set()
+    if angle is None:                          # empty hand: just the arm
+        done = arm(A, shoulder, elbow, (hx, hy), lit=True)
+        A.outline(only=done)
+        return U.save(A, name)
     for i in range(-3, reach + 1):            # the shaft, through the fist
         A.set(hx + dx * i, hy + dy * i, "M")
     tx, ty = hx + dx * (reach + 1), hy + dy * (reach + 1)
@@ -230,7 +250,7 @@ def bow_arm(name, pose):
     def limb(s):
         """The bow's centerline at s (-1 lower tip, 1 upper tip): bowed away from him, the
         tips flicking forward again (a recurve)."""
-        o = 4.5 * (1 - s * s) + 2.0 * max(0.0, abs(s) - 0.8) / 0.2 - 2.2
+        o = (4.5 + draw * 0.12) * (1 - s * s) + 2.0 * max(0.0, abs(s) - 0.8) / 0.2 - 2.2
         return gx + ax * s * half + fx * o, gy + ay * s * half + fy * o
 
     # the string, from tip to tip, pulled back by `draw` at its middle
@@ -263,23 +283,77 @@ def bow_arm(name, pose):
     return U.save(A, name)
 
 
+# ---------------------------------------------------------------- effects
+def streak(name, y, x0, x1):
+    """The loosed arrow, gone too fast to see: speed lines where it flew."""
+    px = []
+    for dy, c, a in ((0, "W", 0), (-1, "S", 3), (1, "S", 2)):
+        for x in range(x0 + a, x1 + 1):
+            if (x + dy) % 6 != 5:
+                px.append((x, y + dy, c))
+    return U.overlay(name, px)
+
+
 # ---------------------------------------------------------------- draw the parts
 quiver("quiver")
 hair("hair")
 legs("legs")
+legs("legs_lift_near", near=(1, 2))
+legs("legs_lift_far", far=(1, 2))
+legs("legs_brace", near=(-1, 0))
+legs("legs_crouch", near=(-1, 0), far=(1, 0), crouch=2)
 torso("torso")
 ear("ear")
-arrow_arm("arrow_rest", "rest")
-bow_arm("arm_rest", "rest")
+U.overlay("eyes_hot", [(22, 9, "W"), (25, 9, "W")])
+for pose in ARROW:
+    arrow_arm(f"arrow_{pose}", pose)
+for pose in BOW:
+    bow_arm(f"arm_{pose}", pose)
+streak("streak", 21, 41, 47)
+streak("streak_far", 21, 44, 47)
 
 
-def frame(name, duration, pose="rest", legs_part="legs", shift=(0, 0)):
-    """shift moves everything above the legs: the body's bob and lean."""
+def frame(name, duration, arrow="rest", bow="rest", legs_part="legs", shift=(0, 0),
+          hot=False, extra=()):
+    """shift moves everything above the legs: the body's bob and lean. While he shoots, the
+    string hand and its arrow come in front of the bow."""
     sx, sy = shift
     layers = [U.layer(p, sx, sy) for p in ("quiver", "hair")]
     layers.append(U.layer(legs_part))
-    layers += [U.layer(p, sx, sy) for p in ("torso", "ear", f"arrow_{pose}", f"arm_{pose}")]
+    arms = [f"arrow_{arrow}", f"arm_{bow}"]
+    if arrow in ("nock", "draw", "loosed"):
+        arms.reverse()
+    body = ["torso", "ear"] + (["eyes_hot"] if hot else []) + arms + list(extra)
+    layers += [U.layer(p, sx, sy) for p in body]
     return {"name": name, "duration": duration, "layers": layers}
 
 
-U.write([frame("idle_0", 400)], [("idle", "idle_0", "idle_0")])
+FRAMES = [
+    # idle: a slow breath, 1 px, the eyes flaring on the out-breath
+    frame("idle_0", 400),
+    frame("idle_1", 300, shift=(0, 1)),
+    frame("idle_2", 300, shift=(0, 1), hot=True),
+    # walk: a light step, each foot lifting in turn, the bow swaying
+    frame("walk_0", 160, legs_part="legs_lift_near"),
+    frame("walk_1", 160, bow="sway", shift=(0, 1)),
+    frame("walk_2", 160, legs_part="legs_lift_far"),
+    frame("walk_3", 160, bow="sway", shift=(0, 1)),
+    # attack: the bow raised and the arrow nocked, drawn to the full and held (shaking 1 px,
+    # the eyes flaring), loosed with a snap, the hand flung back, then the bow lowered
+    frame("attack_0", 160, arrow="nock", bow="nock"),
+    frame("attack_1", 220, arrow="draw", bow="draw", hot=True),
+    frame("attack_2", 90, arrow="draw", bow="draw", shift=(0, 1), hot=True),
+    frame("attack_3", 220, arrow="draw", bow="draw", hot=True),
+    frame("attack_4", 60, arrow="loosed", bow="loosed", shift=(-1, 0), extra=["streak"]),
+    frame("attack_5", 260, arrow="loosed", bow="loosed", shift=(-1, 0), extra=["streak_far"]),
+    frame("attack_6", 200, bow="recover"),
+    # hit: rocked back, the arrow knocked askew
+    frame("hit_0", 300, arrow="flinch", bow="flinch", legs_part="legs_brace", shift=(-2, 1)),
+    # guard: crouched, the bracer raised across his face, the bow slanted in front
+    frame("guard_0", 400, arrow="cover", bow="guard", legs_part="legs_crouch", shift=(0, 2)),
+]
+TAGS = [("idle", "idle_0", "idle_2"), ("walk", "walk_0", "walk_3"),
+        ("attack", "attack_0", "attack_6"), ("hit", "hit_0", "hit_0"),
+        ("guard", "guard_0", "guard_0")]
+# Where the arrow lands: just after the loose (the board shows no arrow in flight).
+U.write(FRAMES, TAGS, {"attack": "attack_5"})

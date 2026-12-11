@@ -8,8 +8,8 @@
 > passed gate 1 and has all 16 frames, waiting at gate 2. The enemies are
 > next, the Brute first (see "Brute spec"): the designer approved its base
 > pose with a sword (gate 1) and all 16 frames (gate 2), and it already
-> plays on the battle board. The Skirmisher (see "Skirmisher spec") waits at
-> gate 1: design, palette and base pose.
+> plays on the battle board. The Skirmisher (see "Skirmisher spec") passed
+> gate 1 and has all 16 frames, waiting at gate 2.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -271,9 +271,10 @@ token skips any it lacks.
 - **Cell:** 48×48, anchor [24, 46], figure about 42 px tall with the
   topknot, the bow about 40. He is slim, so he reads smaller than the Brute and the
   Ironclad, as a light unit should.
-- **Palette:** 14 colors. The outline 1 (also the mask), skin 3, hair 2,
+- **Palette:** 15 colors. The outline 1 (also the mask), skin 3, hair 2,
   olive coat 3, leather 3 (bracers, belt, boots, quiver, the bow's wood),
-  the yellow eye, and bone (barbs, studs, arrowheads, the bowstring).
+  the yellow eye, bone (barbs, studs, arrowheads, the bowstring), and a
+  pale glow core (the eyes flaring, the loosed arrow's streak).
 - **How the frames are made:** `sprites/skirmisher/draw.py`, using the
   shared helpers in `sprites/pixel.py` (the Ironclad's and the Brute's
   scripts carry their own copies). Thin pieces, the bow, the arrow and the ear,
@@ -282,9 +283,18 @@ token skips any it lacks.
   bow's angle and length, and how far the string is drawn (ready for the
   attack); for the other arm the shoulder, elbow, hand, and the arrow's
   angle.
-- **Frames:** only `idle_0` so far; the plan is the same five tags, with
-  the attack drawing the bow and loosing an arrow. Until then a
-  Skirmisher stands still on the board in this pose.
+- **Frames: 16**, the same tags and timings as the Ironclad. Idle breathes
+  1 px, the eyes flaring on the out-breath. Walk is a light step, each foot
+  lifting in turn, the bow swaying. Attack raises the bow at arm's length
+  toward the target with the arrow nocked, draws it to the full and holds
+  (three frames, shaking 1 px, the eyes flaring; the string hand and arrow
+  pass in front of the bow), looses with a snap (the string straight, the
+  hand flung back, speed lines where the arrow flew), then lowers the bow.
+  The board shows no arrow in flight, so the impact frame is `attack_5`,
+  just after the loose (750 ms in). Hit rocks him back with the arrow
+  knocked askew. Guard crouches with the spiked bracer raised across his
+  face and the bow slanted in front. Status: all frames drawn, waiting at
+  gate 2.
 
 ## Build order (each gate needs your OK before the next step)
 0. **Measure.** Done (2026-12-11); see "Step 0 results".
