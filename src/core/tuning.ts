@@ -217,6 +217,8 @@ export const TUNING = {
   } satisfies Record<CharacterId, CharacterSheet> as Record<CharacterId, CharacterSheet>,
   /** The playable M1 party, in the default party order. */
   m1Party: ["ironclad", "feral", "marrow"] as CharacterId[],
+  /** Spare weapons the M1 trio start with in the party bag (TECH.md): swapping costs 1 AP. */
+  m1Spares: { feral: "claws", ironclad: "warhammer" } as Partial<Record<CharacterId, WeaponType>>,
   /** §4 framework the sheets must meet. */
   sheetRules: { statTotal: 35, growthTotal: 200, pillar: 12, lean: 9 },
 

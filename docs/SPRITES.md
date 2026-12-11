@@ -186,9 +186,10 @@ token skips any it lacks.
   left. Earlier tries: the head tilted over the shoulder (jagged at 48 px,
   read as an axe), held upright, and pointing forward at 100° with the arm
   bent. Status: idle frame 0 only, waiting at gate 1.
-- **In the game:** only the Feral can swap weapons today, and the Ironclad
-  carries no warhammer. Giving him one is a game-rule change, not part of
-  the sprite work.
+- **In the game (designer, 2026-12-11):** the Ironclad starts M1 with a
+  Warhammer as his spare and can swap to it for 1 AP, like the Feral's
+  Claws (TECH.md). A run saved before that keeps him without one until a
+  new run.
 
 ## Build order (each gate needs your OK before the next step)
 0. **Measure.** Done (2026-12-11); see "Step 0 results".

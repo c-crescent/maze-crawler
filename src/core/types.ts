@@ -52,7 +52,7 @@ export interface Member {
   id: CharacterId;
   hp: number;
   alive: boolean;
-  /** Equipped weapon and the spare in the bag (the Feral's Claws), kept as left at a battle's end. */
+  /** Equipped weapon and the spare in the bag (the Feral's Claws, the Ironclad's Warhammer), kept as left at a battle's end. */
   weapon: WeaponType;
   spare: WeaponType | null;
 }

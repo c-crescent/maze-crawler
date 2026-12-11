@@ -193,7 +193,7 @@ export function battleOptions(state: BattleState): ActionOption[] {
       u.turn.guarded ? "Already guarded" : "Not enough AP",
     ),
   );
-  if (u.kind === "feral" && u.spare) {
+  if (u.spare) {
     out.push(
       option(
         `swapWeapon`,

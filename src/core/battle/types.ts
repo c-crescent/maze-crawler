@@ -102,7 +102,7 @@ export interface Unit {
   move: number;
   /** null: a natural weapon (forms, minions) using spell power at range 1. */
   weapon: { type: WeaponType; power: number } | null;
-  /** The Feral's spare weapon (Claws) in the party bag; swapping costs 1 AP. */
+  /** The spare weapon in the party bag (the Feral's Claws, the Ironclad's Warhammer); swapping costs 1 AP. */
   spare: WeaponType | null;
   /** Worn armor; `band` sets its defense. Forms use a hide of their own at the same band. */
   armor: { weight: ArmorWeight; band: number } | null;

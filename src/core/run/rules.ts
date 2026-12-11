@@ -28,7 +28,8 @@ export function orderings(ids: readonly CharacterId[]): CharacterId[][] {
 
 /**
  * The M1 trio at full HP with their sheet weapons (the Feral carries his
- * Claws), in `order` (the default party order if left out).
+ * Claws and the Ironclad his Warhammer as spares), in `order` (the default
+ * party order if left out).
  */
 export function newParty(level = 1, order: readonly CharacterId[] = TUNING.m1Party): Party {
   if (!isOrderOf(order, TUNING.m1Party)) throw new Error(`newParty: bad order ${order.join(",")}`);

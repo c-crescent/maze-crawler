@@ -105,7 +105,7 @@ export function characterUnit(id: CharacterId, level: number, opts: CharacterOpt
   });
   u.hp = Math.min(opts.hp ?? u.maxHp, u.maxHp);
   u.weapon = { type: opts.weapon ?? sheet.weapon, power: playerWeaponPower(level) };
-  u.spare = opts.spare === undefined ? (id === "feral" ? "claws" : null) : opts.spare;
+  u.spare = opts.spare === undefined ? (TUNING.m1Spares[id] ?? null) : opts.spare;
   u.armor = { weight: sheet.armor, band: playerArmorBand(level) };
   u.undead = id === "marrow";
   u.subclass = level >= TUNING.subclassLevel;

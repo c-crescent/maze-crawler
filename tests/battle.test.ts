@@ -246,6 +246,23 @@ describe("the Feral", () => {
     expect(unit(state, "e1").statuses.rooted).toBeDefined();
   });
 
+  it("the Ironclad carries a Warhammer and swaps to it for 1 AP, and back", () => {
+    const iron = place(characterUnit("ironclad", 1), 3, 3);
+    const brute = place(enemyUnit("brute", 1, "primal", "e1"), 3, 5);
+    let state = arena([iron, brute]);
+    expect(unit(state, "ironclad").spare).toBe("warhammer");
+    expect(legalCommands(state).some((c) => c.type === "SwapWeapon")).toBe(true);
+    const ap = unit(state, "ironclad").ap;
+    const swapped = run(state, { type: "SwapWeapon" });
+    state = swapped.state;
+    expect(swapped.events).toContainEqual({ type: "WeaponSwapped", unit: "ironclad" });
+    expect(unit(state, "ironclad").weapon?.type).toBe("warhammer");
+    expect(unit(state, "ironclad").spare).toBe("gauntlets");
+    expect(unit(state, "ironclad").ap).toBe(ap - TUNING.ap.swapWeapon);
+    state = run(state, { type: "SwapWeapon" }).state;
+    expect(unit(state, "ironclad").weapon?.type).toBe("gauntlets");
+  });
+
   it("in a form has only the form's kit; leaving the bear caps HP", () => {
     const feral = place(characterUnit("feral", 5), 3, 3);
     const brute = place(enemyUnit("brute", 1, "primal", "e1"), 3, 4);

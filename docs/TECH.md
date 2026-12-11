@@ -264,8 +264,8 @@ M1 gap review. Numbers marked _draft_ live in `tuning.ts`.
   | Bow (Feral; Skirmisher) | 5 | 0 |
   | Claws (the Feral's spare) | 10 | 0 |
   | Focus (Marrow; Caster) | 0 | +5 |
-  | Warhammer (Brute) | 10 | 0 |
-- **The Feral's Claws:** he starts with basic Claws in the party bag; swapping in battle costs 1 AP (GDD §8).
+  | Warhammer (Brute; the Ironclad's spare) | 10 | 0 |
+- **Spare weapons:** the Feral starts with basic Claws in the party bag, and the Ironclad with a basic Warhammer (designer, 2026-12-11); swapping in battle costs 1 AP (GDD §8). The Feral can't swap while in a form.
 - **Armor:** physical defense only (GDD §8). Player armor: Light = 4 + 2 × (level ÷ 4), Medium +2, Heavy +4, as a stand-in for loot (_draft_). Enemies use their band's value (Light 2 + 2 × band). Beast forms use their hides (no hit penalty); summons get none.
 - **Forced movement:** Haul, knockback, and Pounce work on Rooted units, and a unit pushed or pulled onto a Snare triggers it.
 - **Collisions:** walls, pillars, the map edge, and other units stop knockback and deal the collision damage (pure); rubble doesn't. M1 has no hazards.
