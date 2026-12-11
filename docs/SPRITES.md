@@ -175,17 +175,17 @@ token skips any it lacks.
   legs, shield and far arm as the gauntlet Ironclad, drawn by the same
   `draw.py`. With the hammer he has a normal armored hand, since the giant
   gauntlet is the other weapon, and he keeps the shield, so the hammer is
-  one-handed. Base pose (revised 2026-12-11): the hammer lowered and
-  pointing forward, 100° clockwise from straight up (just below
-  horizontal). His forearm runs along the haft to the fist at hip height.
-  His upper arm drops from the shoulder back to the elbow, so the arm bends
-  at about a right angle, with a pointed elbow cop on the outside of the
-  corner so the joint reads as a sharp bend. The haft crosses the scale skirt below
-  the belt, and the block-headed maul head (flat striking faces, a red rune
-  glowing in the middle) sits out in front at the shield's tip. Earlier
-  tries: the head tilted over the shoulder (jagged at 48 px, read as an
-  axe), then the hammer held upright. Status: idle frame 0 only, waiting
-  at gate 1.
+  one-handed. Base pose (revised 2026-12-11 to the designer's reference):
+  his near arm hangs lax and straight at his side, the hand at the belt,
+  with only a slight give at the elbow. The hammer hangs from it, angled
+  down and back behind him (222° clockwise from straight up), its
+  double-faced head (flat striking faces, a red rune glowing in the middle)
+  low near his ankles. The hammer reaches past the 48 px cell on the left,
+  so this sprite's cell is 56×48 with the anchor at [32, 46]; his feet
+  still sit on the hex center, and he mirrors around them when he faces
+  left. Earlier tries: the head tilted over the shoulder (jagged at 48 px,
+  read as an axe), held upright, and pointing forward at 100° with the arm
+  bent. Status: idle frame 0 only, waiting at gate 1.
 - **In the game:** only the Feral can swap weapons today, and the Ironclad
   carries no warhammer. Giving him one is a game-rule change, not part of
   the sprite work.

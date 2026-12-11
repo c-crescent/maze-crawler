@@ -1,6 +1,6 @@
 {
-  "cell": [48, 48],
-  "anchor": [24, 46],
+  "cell": [56, 48],
+  "anchor": [32, 46],
   "palette": {
     "k": "#17141c",
     "a": "#34343e",
@@ -20,11 +20,11 @@
       "name": "idle_0",
       "duration": 400,
       "layers": [
-        ["shield", 33, 16],
-        ["farm", 29, 13],
-        ["legs", 10, 31],
-        ["torso_open", 15, 4],
-        ["arm_rest", 5, 15]
+        ["shield", 41, 16],
+        ["farm", 37, 13],
+        ["legs", 18, 31],
+        ["torso_open", 23, 4],
+        ["arm_rest", 3, 15]
       ]
     }
   ],

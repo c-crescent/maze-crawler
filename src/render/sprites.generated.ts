@@ -30,8 +30,8 @@ export const UNIT_SPRITES: Readonly<Record<string, UnitSpriteInfo>> = {
   "ironclad-warhammer": {
     image: "ironclad-warhammer.png",
     atlas: "ironclad-warhammer.json",
-    cell: [48, 48],
-    anchor: [24, 46],
+    cell: [56, 48],
+    anchor: [32, 46],
     tags: ["idle"],
     impactMs: {},
   },

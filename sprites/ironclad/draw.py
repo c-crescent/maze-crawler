@@ -31,17 +31,31 @@ PALETTE = {
 }
 
 
+# Extra cell width on the left (the warhammer variant's hammer hangs out behind him). Drawing
+# still uses the 48-wide cell's coordinates; x runs from -PAD.
+PAD = 0
+
+
 class Canvas:
-    def __init__(s, w=48, h=48):
+    def __init__(s, w=None, h=48):
+        """A cell-sized canvas by default (with PAD); a part's own canvas when w is given."""
+        s.pad = PAD if w is None else 0
+        w = 48 + s.pad if w is None else w
         s.w, s.h, s.g, s.record = w, h, [["."] * w for _ in range(h)], None
 
+    def xs(s):
+        """The x range to scan, in drawing coordinates."""
+        return range(-s.pad, s.w - s.pad)
+
     def set(s, x, y, c):
+        x += s.pad
         if 0 <= x < s.w and 0 <= y < s.h:
             s.g[y][x] = c
             if s.record is not None and c != ".":
                 s.record.add((x, y))
 
     def get(s, x, y):
+        x += s.pad
         return s.g[y][x] if 0 <= x < s.w and 0 <= y < s.h else "."
 
     def rows(s, y0, x0, lines):
@@ -96,7 +110,7 @@ def capsule(cv, ax, ay, bx, by, radius, color):
     dx, dy = bx - ax, by - ay
     length = math.hypot(dx, dy) or 1.0
     for y in range(cv.h):
-        for x in range(cv.w):
+        for x in cv.xs():
             t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (length * length)))
             px, py = ax + t * dx, ay + t * dy
             if math.hypot(x - px, y - py) <= radius:
@@ -420,15 +434,15 @@ def frame(name, duration, torso_part="torso", legs_part="legs", arm_pose="guard"
     sx, sy = shift
     hx, hy = sx + shield_shift[0], sy + shield_shift[1]
     x, y = written["shield"]
-    held = [["shield", SHIELD_AT[0] + x + hx, SHIELD_AT[1] + y + hy]]
+    held = [["shield", SHIELD_AT[0] + PAD + x + hx, SHIELD_AT[1] + y + hy]]
     if hot:
         x, y = written["crack_hot"]
         held.append(["crack_hot", x + hx, y + hy])
     x, y = written["farm"]
-    held.append(["farm", FARM_AT[0] + x + hx, FARM_AT[1] + y + hy])
+    held.append(["farm", FARM_AT[0] + PAD + x + hx, FARM_AT[1] + y + hy])
     if shield_front:  # the far hand is behind the shield now
         held = held[:-1]
-        held.insert(0, ["farm", FARM_AT[0] + x + hx, FARM_AT[1] + y + hy])
+        held.insert(0, ["farm", FARM_AT[0] + PAD + x + hx, FARM_AT[1] + y + hy])
     layers = [] if shield_front else held
     x, y = written[legs_part]
     layers.append([legs_part, x, y])
@@ -485,8 +499,8 @@ def write_unit(frames, tags, impacts):
         if file.endswith(".txt") and file[:-4] not in written:
             os.remove(os.path.join(parts, file))
     spec = {
-        "cell": [48, 48],
-        "anchor": [24, 46],
+        "cell": [48 + PAD, 48],
+        "anchor": [24 + PAD, 46],
         "palette": PALETTE,
         "frames": frames,
         "tags": [{"name": n, "from": a, "to": b, "direction": "forward",
@@ -514,19 +528,21 @@ def toward(degrees):
 
 
 HAMMER = {
-    # fist, elbow, haft direction (toward the head), haft length past the fist to the head center
-    # lowered and pointing forward, 100 degrees from straight up; the forearm runs along the haft
-    "rest": ((18.5, 34.0), (8.0, 31.0), toward(100), 16.0),
+    # fist, elbow, haft direction (toward the head), haft length past the fist to the head
+    # center, elbow cop size.
+    # rest: the arm hangs lax and straight, the hand at the belt, and the hammer angles down and
+    # back behind him (as in the designer's reference)
+    "rest": ((8.5, 32.0), (9.3, 28.0), toward(222), 11.0, 1.4),
 }
 
 
 def hammer_arm(name, pose):
-    (fx, fy), (ex, ey), (hdx, hdy), reach = HAMMER[pose]
+    (fx, fy), (ex, ey), (hdx, hdy), reach, cop = HAMMER[pose]
     length = math.hypot(hdx, hdy)
     hdx, hdy = hdx / length, hdy / length
     pnx, pny = -hdy, hdx  # across the haft
     A = Canvas()
-    capsule(A, SHOULDER[0], SHOULDER[1], ex, ey, 2.5,
+    capsule(A, SHOULDER[0], SHOULDER[1], ex, ey, 3.0,
             lambda t, s: shade(s, ((-1.5, "c"), (-0.5, "d"), (1.5, "b"), (9, "a"))))
     A.rows(15, 4, [                       # pauldron
         "      kkkkkk",
@@ -542,7 +558,7 @@ def hammer_arm(name, pose):
     # The hammer: a leather-wrapped haft with steel bands, and a heavy head across its top.
     A.record = set()
     hx, hy = fx + hdx * reach, fy + hdy * reach  # head center
-    px, py = fx - hdx * 4.5, fy - hdy * 4.5      # pommel end
+    px, py = fx - hdx * 2.5, fy - hdy * 2.5      # pommel end, just past the hand
 
     def haft(t, s):
         c = "M" if s < 0.6 else "L"
@@ -553,7 +569,7 @@ def hammer_arm(name, pose):
     capsule(A, px, py, hx, hy, 1.8, haft)
     A.set(round(px - hdx * 1.4), round(py - hdy * 1.4), "c")  # pommel cap
     for y in range(A.h):
-        for x in range(A.w):
+        for x in A.xs():
             rx, ry = x - hx, y - hy
             u, v = rx * hdx + ry * hdy, rx * pnx + ry * pny  # u along the haft, v across
             # a maul's block head across the haft, flat striking faces at both ends
@@ -568,7 +584,7 @@ def hammer_arm(name, pose):
                 A.set(x, y, c)
     hammer, A.record = A.record, set()
     # forearm and a normal-sized fist closed around the haft
-    capsule(A, ex, ey, fx, fy, 2.6,
+    capsule(A, ex, ey, fx, fy, 2.9,
             lambda t, s: "c" if t > 0.85 else shade(s, ((-1.2, "w"), (0.4, "d"), (1.6, "c"), (9, "b"))))
     A.rows(round(fy) - 2, round(fx) - 2, [
         " dwd ",
@@ -577,7 +593,7 @@ def hammer_arm(name, pose):
         "dcdcb",
         " cbb ",
     ])
-    # A pointed elbow cop on the outside of the bend, so the joint reads as a sharp corner.
+    # An elbow cop on the outside of the bend: pointed for a sharp bend, small for a lax arm.
     ux, uy = SHOULDER[0] - ex, SHOULDER[1] - ey   # elbow to shoulder
     vx, vy = fx - ex, fy - ey                     # elbow to fist
     lu, lv = math.hypot(ux, uy), math.hypot(vx, vy)
@@ -585,10 +601,10 @@ def hammer_arm(name, pose):
     lo = math.hypot(ox, oy)
     ox, oy = ox / lo, oy / lo
     for y in range(A.h):
-        for x in range(A.w):
+        for x in A.xs():
             d = (x - ex) * ox + (y - ey) * oy
             w = abs((x - ex) * -oy + (y - ey) * ox)
-            if -1.0 <= d <= 4.2 and w <= 3.0 * (1 - max(0.0, d) / 4.2) + 0.4:
+            if -1.0 <= d <= cop and w <= 3.0 * (1 - max(0.0, d) / cop) + 0.4:
                 A.set(x, y, "d" if (x - ex) * -oy + (y - ey) * ox < -0.5 else ("c" if d < 2 else "b"))
     hand, A.record = A.record, None
     A.outline()
@@ -598,6 +614,7 @@ def hammer_arm(name, pose):
 
 
 UNIT_DIR = os.path.join(os.path.dirname(HERE), "ironclad-warhammer")
+PAD = 8  # room on the left for the hammer hanging behind him
 written.clear()
 shield("shield")
 far_arm("farm")
