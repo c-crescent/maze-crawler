@@ -19,6 +19,14 @@ export interface UnitSpriteInfo {
  * or a kind. A unit with none of its names here keeps its token art.
  */
 export const UNIT_SPRITES: Readonly<Record<string, UnitSpriteInfo>> = {
+  bear: {
+    image: "bear.png",
+    atlas: "bear.json",
+    cell: [56, 48],
+    anchor: [24, 46],
+    tags: ["idle", "walk", "attack", "hit", "guard"],
+    impactMs: { attack: 750 },
+  },
   brute: {
     image: "brute.png",
     atlas: "brute.json",

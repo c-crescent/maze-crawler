@@ -1,0 +1,252 @@
+{
+  "cell": [56, 48],
+  "anchor": [24, 46],
+  "palette": {
+    "k": "#120d12",
+    "a": "#221820",
+    "b": "#382a30",
+    "c": "#554238",
+    "d": "#7c6a52",
+    "m": "#aa9c7c",
+    "r": "#5c1c2a",
+    "S": "#ece0c4",
+    "g": "#1e4a2c",
+    "f": "#3e8a3c",
+    "e": "#86c45c",
+    "V": "#b6ff7a"
+  },
+  "frames": [
+    {
+      "name": "idle_0",
+      "duration": 400,
+      "layers": [
+        ["front_far_plant", 26, 23],
+        ["hind_far_plant", 14, 26],
+        ["body", 1, 13],
+        ["hind_near_plant", 8, 25],
+        ["head", 32, 16],
+        ["front_near_up", 27, 23]
+      ]
+    },
+    {
+      "name": "idle_1",
+      "duration": 300,
+      "layers": [
+        ["front_far_plant", 26, 23],
+        ["hind_far_plant", 14, 26],
+        ["body", 1, 14],
+        ["hind_near_plant", 8, 25],
+        ["head", 32, 18],
+        ["front_near_up", 27, 23]
+      ]
+    },
+    {
+      "name": "idle_2",
+      "duration": 300,
+      "layers": [
+        ["front_far_plant", 26, 23],
+        ["hind_far_plant", 14, 26],
+        ["body", 1, 14],
+        ["hind_near_plant", 8, 25],
+        ["head", 32, 18],
+        ["eyes_hot", 39, 24],
+        ["front_near_up", 27, 23]
+      ]
+    },
+    {
+      "name": "walk_0",
+      "duration": 180,
+      "layers": [
+        ["front_far_plant", 26, 23],
+        ["hind_far_lift", 14, 26],
+        ["body", 1, 13],
+        ["hind_near_plant", 8, 25],
+        ["head", 32, 16],
+        ["front_near_up", 27, 23]
+      ]
+    },
+    {
+      "name": "walk_1",
+      "duration": 180,
+      "layers": [
+        ["front_far_back", 23, 23],
+        ["hind_far_plant", 14, 26],
+        ["body", 1, 12],
+        ["hind_near_lift", 8, 25],
+        ["head", 32, 14],
+        ["front_near_fwd", 27, 23]
+      ]
+    },
+    {
+      "name": "walk_2",
+      "duration": 180,
+      "layers": [
+        ["front_far_up", 27, 23],
+        ["hind_far_plant", 14, 26],
+        ["body", 1, 13],
+        ["hind_near_plant", 8, 25],
+        ["head", 32, 16],
+        ["front_near_plant", 26, 23]
+      ]
+    },
+    {
+      "name": "walk_3",
+      "duration": 180,
+      "layers": [
+        ["front_far_fwd", 27, 23],
+        ["hind_far_lift", 14, 26],
+        ["body", 1, 12],
+        ["hind_near_plant", 8, 25],
+        ["head", 32, 14],
+        ["front_near_back", 23, 23]
+      ]
+    },
+    {
+      "name": "attack_0",
+      "duration": 160,
+      "layers": [
+        ["front_far_plant", 26, 23],
+        ["hind_far_plant", 14, 26],
+        ["body", 0, 14],
+        ["hind_near_plant", 8, 25],
+        ["head", 30, 18],
+        ["front_near_cock", 15, 15]
+      ]
+    },
+    {
+      "name": "attack_1",
+      "duration": 220,
+      "layers": [
+        ["front_far_plant", 26, 23],
+        ["hind_far_plant", 14, 26],
+        ["body", 0, 14],
+        ["hind_near_plant", 8, 25],
+        ["head", 30, 18],
+        ["eyes_hot", 37, 24],
+        ["front_near_cock", 15, 15]
+      ]
+    },
+    {
+      "name": "attack_2",
+      "duration": 90,
+      "layers": [
+        ["front_far_plant", 26, 23],
+        ["hind_far_plant", 14, 26],
+        ["body", 0, 15],
+        ["hind_near_plant", 8, 25],
+        ["head", 30, 19],
+        ["eyes_hot", 37, 25],
+        ["front_near_cock", 15, 15]
+      ]
+    },
+    {
+      "name": "attack_3",
+      "duration": 220,
+      "layers": [
+        ["front_far_plant", 26, 23],
+        ["hind_far_plant", 14, 26],
+        ["body", 0, 14],
+        ["hind_near_plant", 8, 25],
+        ["head", 30, 18],
+        ["eyes_hot", 37, 24],
+        ["front_near_cock", 15, 15]
+      ]
+    },
+    {
+      "name": "attack_4",
+      "duration": 60,
+      "layers": [
+        ["front_far_plant", 26, 23],
+        ["hind_far_plant", 14, 26],
+        ["body", 0, 13],
+        ["hind_near_plant", 8, 25],
+        ["head", 31, 15],
+        ["eyes_hot", 38, 21],
+        ["front_near_sweep", 27, 23]
+      ]
+    },
+    {
+      "name": "attack_5",
+      "duration": 260,
+      "layers": [
+        ["front_far_plant", 26, 23],
+        ["hind_far_plant", 14, 26],
+        ["body", 0, 13],
+        ["hind_near_plant", 8, 25],
+        ["head", 31, 14],
+        ["eyes_hot", 38, 20],
+        ["front_near_reach", 27, 23],
+        ["smear", 29, 24]
+      ]
+    },
+    {
+      "name": "attack_6",
+      "duration": 200,
+      "layers": [
+        ["front_far_plant", 27, 23],
+        ["hind_far_plant", 15, 26],
+        ["body", 2, 13],
+        ["hind_near_plant", 9, 25],
+        ["head", 33, 16],
+        ["front_near_plant", 27, 23]
+      ]
+    },
+    {
+      "name": "hit_0",
+      "duration": 300,
+      "layers": [
+        ["front_far_plant", 26, 23],
+        ["hind_far_plant", 14, 26],
+        ["body", 0, 14],
+        ["hind_near_plant", 8, 25],
+        ["head", 30, 15],
+        ["front_near_plant", 26, 23]
+      ]
+    },
+    {
+      "name": "guard_0",
+      "duration": 400,
+      "layers": [
+        ["hind_far_plant", 14, 26],
+        ["body", 1, 15],
+        ["hind_near_plant", 8, 25],
+        ["head", 33, 21],
+        ["front_far_guard", 27, 23],
+        ["front_near_guard", 27, 23]
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "name": "idle",
+      "from": "idle_0",
+      "to": "idle_2",
+      "direction": "forward"
+    },
+    {
+      "name": "walk",
+      "from": "walk_0",
+      "to": "walk_3",
+      "direction": "forward"
+    },
+    {
+      "name": "attack",
+      "from": "attack_0",
+      "to": "attack_6",
+      "direction": "forward",
+      "impact": "attack_5"
+    },
+    {
+      "name": "hit",
+      "from": "hit_0",
+      "to": "hit_0",
+      "direction": "forward"
+    },
+    {
+      "name": "guard",
+      "from": "guard_0",
+      "to": "guard_0",
+      "direction": "forward"
+    }
+  ]
+}

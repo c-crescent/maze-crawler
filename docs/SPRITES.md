@@ -354,8 +354,24 @@ token skips any it lacks.
   palette: the upper body low to the ground, the arms bent, the haunches high
   and coiled to pounce (designer, 2026-12-11). The claws are not drawn; they
   are implied at his fingertips.
-- **Forms:** the bear, wolf and stag are their own sprites, picked by form
-  before the weapon. Not started.
+- **Forms:** the bear, wolf and stag are their own sprites (`sprites/bear`,
+  `sprites/wolf`, `sprites/stag`), picked by form before the weapon, each
+  with the Feral's mark on it: eyes that glow green and leaf-green vines.
+  They draw side-on, facing right, with helpers in
+  `sprites/beast.py`. The bear (tank; designer's reference, 2026-12-11) is a huge shaggy
+  dark bear stalking on all fours, side-on, the shoulders humped, the head low,
+  one front paw lifted mid-stride with long claws curving down, in dark
+  brown-black fur with a pale rim light on the left;
+  the wolf a lean grey wolf with a bushy tail (agile), and the stag a
+  tall tan stag with a crown of antlers budding with leaves (caster). Status:
+  the bear is approved (gates 1 and 2, 2026-12-11), has all 16 frames, and plays
+  on the board as the Feral's Bear form (gate 3: screenshot and a walk on
+  desktop; attack, hit and guard not yet seen in a battle) (idle breathes and flares its eyes; walk is a lumbering gait; attack
+  rears back with a paw cocked behind the shoulder, then sweeps it forward
+  across at chest height (a bent-elbow side swipe) with three claw streaks swept through the air,
+  impact `attack_5`; hit rocks it back; guard crouches behind both
+  forearms raised across the face). The wolf and stag are one draft still
+  each, not yet reviewed.
 - **Cell:** 58×48, anchor [24, 46] (10 extra columns on the right for the
   bow and arrow). **Palette:** 15 colors. **How the frames are made:**
   `sprites/feral/draw.py`. Status: both poses approved (gate 1, 2026-12-11);
