@@ -362,7 +362,10 @@ token skips any it lacks.
   dark bear stalking on all fours, side-on, the shoulders humped, the head low,
   one front paw lifted mid-stride with long claws curving down, in dark
   brown-black fur with a pale rim light on the left;
-  the wolf a lean grey wolf with a bushy tail (agile), and the stag a
+  the wolf (agile; designer's reference, 2026-12-11) a big, shaggy dark-brown wolf
+  prowling, head low and level with the shoulders, the near foreleg lifted
+  mid-step with the paw hanging, pale grey stockings on its lower legs and a
+  bushy tail trailing, and the stag a
   tall tan stag with a crown of antlers budding with leaves (caster). Status:
   the bear is approved (gates 1 and 2, 2026-12-11), has all 16 frames, and plays
   on the board as the Feral's Bear form (gate 3: screenshot and a walk on
@@ -370,8 +373,8 @@ token skips any it lacks.
   rears back with a paw cocked behind the shoulder, then sweeps it forward
   across at chest height (a bent-elbow side swipe) with three claw streaks swept through the air,
   impact `attack_5`; hit rocks it back; guard crouches behind both
-  forearms raised across the face). The wolf and stag are one draft still
-  each, not yet reviewed.
+  forearms raised across the face). The wolf has a first still (idle frame 0) at gate 1, waiting on the designer;
+  the stag is a rough draft, parked, not yet reviewed.
 - **Cell:** 58×48, anchor [24, 46] (10 extra columns on the right for the
   bow and arrow). **Palette:** 15 colors. **How the frames are made:**
   `sprites/feral/draw.py`. Status: both poses approved (gate 1, 2026-12-11);
