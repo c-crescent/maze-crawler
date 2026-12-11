@@ -375,8 +375,7 @@ export function legalCommands(state: BattleState): BattleCommand[] {
     }
   }
   if (u.ap >= TUNING.ap.guard && !u.turn.guarded) out.push({ type: "Guard" });
-  if (u.spare && !u.form && u.ap >= TUNING.ap.swapWeapon)
-    out.push({ type: "SwapWeapon" });
+  if (u.spare && !u.form && u.ap >= TUNING.ap.swapWeapon) out.push({ type: "SwapWeapon" });
   if (u.kind === "feral" && u.subclass && !u.turn.shifted && u.ap >= F.shiftAp) {
     for (const form of ["bear", "wolf", "stag", null] as (FormId | null)[]) {
       if (form !== u.form) out.push({ type: "Shift", form });
