@@ -507,19 +507,25 @@ write_unit(FRAMES, TAGS, IMPACT)
 # ================================================================ the warhammer variant
 # With the warhammer he has a normal armored hand (the giant gauntlet is the other weapon) and
 # still carries the shield, so the hammer is one-handed. Same body, legs and shield as above.
+def toward(degrees):
+    """A direction turned this far clockwise from straight up (90 points the way he faces)."""
+    r = math.radians(degrees)
+    return (math.sin(r), -math.cos(r))
+
+
 HAMMER = {
-    # fist, haft direction (toward the head), haft length past the fist to the head's center
-    "rest": ((13.0, 28.0), (0.0, -1.0), 19.0),   # held upright, head above the near shoulder
+    # fist, elbow, haft direction (toward the head), haft length past the fist to the head center
+    # lowered and pointing forward, 100 degrees from straight up; the forearm runs along the haft
+    "rest": ((18.5, 34.0), (12.0, 30.5), toward(100), 16.0),
 }
 
 
 def hammer_arm(name, pose):
-    (fx, fy), (hdx, hdy), reach = HAMMER[pose]
+    (fx, fy), (ex, ey), (hdx, hdy), reach = HAMMER[pose]
     length = math.hypot(hdx, hdy)
     hdx, hdy = hdx / length, hdy / length
     pnx, pny = -hdy, hdx  # across the haft
     A = Canvas()
-    ex, ey = fx - 3.0, fy + 3.0  # elbow under the shoulder; a short forearm out to the fist
     capsule(A, SHOULDER[0], SHOULDER[1], ex - 1, ey, 2.5,
             lambda t, s: shade(s, ((-1.5, "c"), (-0.5, "d"), (1.5, "b"), (9, "a"))))
     A.rows(15, 4, [                       # pauldron
@@ -544,7 +550,7 @@ def hammer_arm(name, pose):
             c = "c" if s < 0.2 else "b"  # steel band, and the collar under the head
         return c
 
-    capsule(A, px, py, hx, hy, 1.6, haft)
+    capsule(A, px, py, hx, hy, 1.8, haft)
     A.set(round(px - hdx * 1.4), round(py - hdy * 1.4), "c")  # pommel cap
     for y in range(A.h):
         for x in range(A.w):
@@ -563,13 +569,13 @@ def hammer_arm(name, pose):
     hammer, A.record = A.record, set()
     # forearm and a normal-sized fist closed around the haft
     capsule(A, ex, ey, fx, fy, 2.6,
-            lambda t, s: "b" if t > 0.85 else shade(s, ((-1.2, "d"), (0.8, "c"), (9, "b"))))
+            lambda t, s: "c" if t > 0.85 else shade(s, ((-1.2, "w"), (0.4, "d"), (1.6, "c"), (9, "b"))))
     A.rows(round(fy) - 2, round(fx) - 2, [
-        " cdc ",
-        "cddcb",
-        "kckck",
-        "cbcba",
-        " bba ",
+        " dwd ",
+        "dwwdc",
+        "kdkdk",
+        "dcdcb",
+        " cbb ",
     ])
     hand, A.record = A.record, None
     A.outline()
@@ -582,12 +588,12 @@ UNIT_DIR = os.path.join(os.path.dirname(HERE), "ironclad-warhammer")
 written.clear()
 shield("shield")
 far_arm("farm")
-torso("torso")
+torso("torso_open", shadow=False)
 legs("legs")
 for pose in HAMMER:
     hammer_arm(f"arm_{pose}", pose)
 write_unit(
-    [frame("idle_0", 400, arm_pose="rest")],
+    [frame("idle_0", 400, torso_part="torso_open", arm_pose="rest")],
     [("idle", "idle_0", "idle_0")],
     {},
 )

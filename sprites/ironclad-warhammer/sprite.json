@@ -23,8 +23,8 @@
         ["shield", 33, 16],
         ["farm", 29, 13],
         ["legs", 10, 31],
-        ["torso", 15, 4],
-        ["arm_rest", 7, 5]
+        ["torso_open", 15, 4],
+        ["arm_rest", 7, 15]
       ]
     }
   ],
