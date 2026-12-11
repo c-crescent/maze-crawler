@@ -23,7 +23,8 @@ beforeAll(() => {
 function fight(): Game {
   const ctl = new Game();
   ctl.newRun("keyboard-test");
-  jumpToBattle(ctl, { band: 1, shape: "chamber", enemies: ["brute"] });
+  // A fixed battle: a random one sometimes has a pillar or the edge where these tests move.
+  jumpToBattle(ctl, { band: 1, shape: "chamber", enemies: ["brute"], seed: "keyboard-test" });
   // Past deployment, into round 1.
   ctl.pressKey("endTurn");
   return ctl;

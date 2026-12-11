@@ -455,7 +455,8 @@ describe("whole battles", () => {
       }
     }
     expect(outcomes.won + outcomes.lost).toBe(60);
-  });
+    // 60 whole battles: about 2 s alone, but the full suite runs files in parallel.
+  }, 20_000);
 
   it("the same seed and commands give the same battle", () => {
     expect(playOut("replay", ["N", "S"], "S", 1, 1)).toEqual(

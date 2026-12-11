@@ -40,7 +40,13 @@ export function runWithSeed(ctl: Game, input: string): boolean {
 
 export function jumpToBattle(
   ctl: Game,
-  opts: { band: number; shape: RoomShape; enemies: (EnemyKind | "random")[] },
+  opts: {
+    band: number;
+    shape: RoomShape;
+    enemies: (EnemyKind | "random")[];
+    /** The battle's seed (tests); a fresh random one by default. */
+    seed?: string;
+  },
 ): void {
   let run = cloneState(ctl.view.get().run);
   if (run.status !== "active") run = newRun(ctl.seed);
@@ -57,7 +63,7 @@ export function jumpToBattle(
     doors,
     enteredFrom: "S",
     party: run.party.members.filter((m) => m.alive),
-    rng: streamState(newSeed(), `battle:${run.position}`),
+    rng: streamState(opts.seed ?? newSeed(), `battle:${run.position}`),
     ...(enemies.length > 0 ? { enemies } : {}),
   });
   run.phase = { kind: "battle", room: run.position, enteredFrom: "S", battle: state };

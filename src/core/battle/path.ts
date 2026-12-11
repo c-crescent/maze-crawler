@@ -7,6 +7,18 @@
 import { type HexId, hexId, neighbors, parseHex } from "./hex";
 import { type BattleMap, enterCost, isWall } from "./map";
 
+/** Neighbor ids per hex id. Pure geometry, so one cache serves every map; maps are ≤ 81 hexes. */
+const NEIGHBOR_IDS = new Map<HexId, HexId[]>();
+
+function neighborIds(id: HexId): HexId[] {
+  let ids = NEIGHBOR_IDS.get(id);
+  if (!ids) {
+    ids = neighbors(parseHex(id)).map(hexId);
+    NEIGHBOR_IDS.set(id, ids);
+  }
+  return ids;
+}
+
 export interface ReachNode {
   cost: number;
   /** The hex before this one on the cheapest path (null at the start). */
@@ -30,16 +42,19 @@ export function reach(
   while (frontier.length > 0) {
     // Small maps (≤ 81 hexes): a linear scan for the cheapest is plenty.
     let best = 0;
+    let bestCost = out.get(frontier[0] as HexId)?.cost ?? 0;
     for (let i = 1; i < frontier.length; i++) {
       const c = out.get(frontier[i] as HexId)?.cost ?? 0;
-      if (c < (out.get(frontier[best] as HexId)?.cost ?? 0)) best = i;
+      if (c < bestCost) {
+        best = i;
+        bestCost = c;
+      }
     }
     const here = frontier.splice(best, 1)[0] as HexId;
     if (done.has(here)) continue;
     done.add(here);
     const hereCost = out.get(here)?.cost ?? 0;
-    for (const n of neighbors(parseHex(here))) {
-      const id = hexId(n);
+    for (const id of neighborIds(here)) {
       if (done.has(id) || isWall(map, id) || !passable(id)) continue;
       const cost = hereCost + enterCost(map, id);
       if (cost > maxCost) continue;
