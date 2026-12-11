@@ -13,6 +13,8 @@
 //     "frames": [{ "name": "idle_0", "duration": 300, "layers": [["body", 0, 0], ["arm", 8, 17]] }],
 //     "tags": [{ "name": "idle", "from": "idle_0", "to": "idle_0", "direction": "forward" }]
 //   }
+// A tag may add "impact": the frame in it where a blow lands, so the game can time the target's
+// hit to it (an attack's wind-up can be long).
 // Layers draw in order, later ones on top; a part's "." cells leave what is below showing.
 // Each tag spans a run of consecutive frames, and every frame belongs to exactly one tag.
 
@@ -82,7 +84,7 @@ const isInt = (v) => typeof v === "number" && Number.isInteger(v);
  *   anchor: [number, number],
  *   colors: number,
  *   frames: { name: string, duration: number, pixels: Uint8Array }[],
- *   tags: { name: string, from: number, to: number, direction: string }[],
+ *   tags: { name: string, from: number, to: number, direction: string, impactMs?: number }[],
  * }}
  */
 export function compileUnit(unit, spec, partTexts) {
@@ -188,7 +190,7 @@ export function compileUnit(unit, spec, partTexts) {
   // Tags.
   const specTags = Array.isArray(spec.tags) ? spec.tags : [];
   if (specTags.length === 0) problems.push(`"tags" is missing or empty`);
-  /** @type {{ name: string, from: number, to: number, direction: string }[]} */
+  /** @type {{ name: string, from: number, to: number, direction: string, impactMs?: number }[]} */
   const tags = [];
   /** @type {(string | undefined)[]} */
   const owner = specFrames.map(() => undefined);
@@ -220,7 +222,17 @@ export function compileUnit(unit, spec, partTexts) {
         problems.push(`frame "${specFrames[i].name}" is in tags "${owner[i]}" and "${t.name}"`);
       owner[i] = t.name;
     }
-    tags.push({ name: t.name, from, to, direction });
+    /** @type {{ name: string, from: number, to: number, direction: string, impactMs?: number }} */
+    const tag = { name: t.name, from, to, direction };
+    if (t.impact !== undefined) {
+      const at = frameIndex.get(t.impact);
+      if (at === undefined || at < from || at > to) {
+        problems.push(`${label}: "impact" must name one of its own frames (${t.impact})`);
+      } else {
+        tag.impactMs = specFrames.slice(from, at).reduce((ms, f) => ms + f.duration, 0);
+      }
+    }
+    tags.push(tag);
   }
   owner.forEach((o, i) => {
     if (!o && specTags.length > 0) problems.push(`frame "${specFrames[i]?.name}" is in no tag`);
@@ -347,6 +359,10 @@ export function generatedModule(units) {
   const body = sorted
     .map((u) => {
       const tags = u.tags.map((t) => JSON.stringify(t.name)).join(", ");
+      const impacts = u.tags
+        .filter((t) => t.impactMs !== undefined)
+        .map((t) => `${t.name}: ${t.impactMs}`)
+        .join(", ");
       return [
         `  ${u.unit}: {`,
         `    image: "${u.unit}.png",`,
@@ -354,6 +370,7 @@ export function generatedModule(units) {
         `    cell: [${u.cell[0]}, ${u.cell[1]}],`,
         `    anchor: [${u.anchor[0]}, ${u.anchor[1]}],`,
         `    tags: [${tags}],`,
+        `    impactMs: {${impacts ? ` ${impacts} ` : ""}},`,
         "  },",
       ].join("\n");
     })
@@ -370,6 +387,8 @@ export interface UnitSpriteInfo {
   anchor: readonly [number, number];
   /** Animation names, in sheet order. */
   tags: readonly string[];
+  /** Milliseconds into an animation where its blow lands, for those that mark one. */
+  impactMs: Readonly<Record<string, number>>;
 }
 
 /** Animated sprites by unit kind or form (docs/SPRITES.md). A name missing here keeps its token art. */

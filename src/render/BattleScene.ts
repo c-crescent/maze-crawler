@@ -21,6 +21,7 @@ import { BoardCamera } from "./BoardCamera";
 import { fillPoly, strokePoly } from "./draw";
 import { boardBounds, HEX_SIZE, hexCorners, idToPixel, type Point, pixelToHex } from "./layout";
 import { COLORS } from "./palette";
+import { loadUnitSprites, prepareUnitSprites } from "./sprites";
 import { TEXT_RESOLUTION, UnitSprite } from "./UnitSprite";
 
 const STEP_MS = 250;
@@ -43,9 +44,15 @@ export class BattleScene extends Phaser.Scene {
 
   preload(): void {
     loadUnitArt(this);
+    loadUnitSprites(this);
+  }
+
+  override update(): void {
+    for (const s of this.sprites.values()) s.follow();
   }
 
   create(): void {
+    prepareUnitSprites(this);
     this.tiles = this.add.graphics().setDepth(0);
     this.marks = this.add.graphics().setDepth(1);
     this.cursor = this.add.graphics().setDepth(6);
@@ -102,7 +109,6 @@ export class BattleScene extends Phaser.Scene {
       let s = this.sprites.get(u.id);
       if (!s) {
         s = new UnitSprite(this, b, u);
-        s.container.setDepth(5);
         this.sprites.set(u.id, s);
       }
       s.sync(b, u, b.active === u.id);
@@ -358,9 +364,19 @@ export class BattleScene extends Phaser.Scene {
     const sprite = "unit" in e ? this.sprites.get(e.unit) : undefined;
     switch (e.type) {
       case "Moved":
+        if (sprite) {
+          const last = e.path[e.path.length - 1];
+          if (last) sprite.faceToward(idToPixel(last).x);
+          sprite.play("walk", true);
+          this.slide(sprite, e.path, STEP_MS, () => sprite.rest());
+        }
+        return wait(STEP_MS);
       case "Pulled":
       case "Knockback":
-        if (sprite) this.slide(sprite, e.path, STEP_MS);
+        if (sprite) {
+          if (e.type === "Knockback") sprite.hit();
+          this.slide(sprite, e.path, STEP_MS);
+        }
         return wait(STEP_MS);
       case "Undone": {
         // Whatever the step changed is back: slide anyone who is now somewhere else.
@@ -395,18 +411,48 @@ export class BattleScene extends Phaser.Scene {
         const a = this.sprites.get(e.attacker);
         const t = this.sprites.get(e.target);
         if (a && t) {
+          // An animated attacker winds up first: the lunge and the target's hit wait for the
+          // frame where its blow lands.
+          const impact = this.windUp(a, t.container.x);
+          t.faceToward(a.container.x);
           const c = a.container;
-          const dx = (t.container.x - c.x) * 0.3;
-          const dy = (t.container.y - c.y) * 0.3;
-          this.tweens.add({ targets: c, x: c.x + dx, y: c.y + dy, duration: 100, yoyo: true });
+          const share = a.animated ? 0.15 : 0.3;
+          const dx = (t.container.x - c.x) * share;
+          const dy = (t.container.y - c.y) * share;
+          this.tweens.add({
+            targets: c,
+            x: c.x + dx,
+            y: c.y + dy,
+            delay: Math.max(0, impact - 60),
+            duration: a.animated ? 80 : 100,
+            yoyo: true,
+          });
+          await wait(impact);
           if (!e.hit) this.float(t.container, "Miss", COLORS.text, 15);
         }
         return wait(e.hit ? 120 : STEP_MS);
       }
+      case "AbilityUsed": {
+        if (!sprite?.animated) return;
+        if (this.unitIn(before, e.unit)?.pos === e.target) {
+          // Cast on itself: Bulwark braces behind the shield for the allies it now guards.
+          if (after.units.some((o) => o.statuses.guarded?.until === e.unit)) {
+            sprite.setGuarding(true);
+            return wait(150);
+          }
+          return;
+        }
+        return wait(this.windUp(sprite, idToPixel(e.target).x));
+      }
+      case "Guarded":
+        if (!sprite?.animated) return;
+        sprite.setGuarding(true);
+        return wait(150);
       case "Damaged":
         if (sprite) {
           sprite.setHp(e.hp);
-          this.flashAt(sprite.container);
+          if (sprite.animated) sprite.hit();
+          else this.flashAt(sprite.container);
           const text = e.crit ? `${e.amount}!` : `${e.amount}`;
           this.float(
             sprite.container,
@@ -445,14 +491,16 @@ export class BattleScene extends Phaser.Scene {
       }
       case "Died":
       case "Crumbled":
-        if (sprite)
+        if (sprite) {
+          sprite.play("hit");
           this.tweens.add({ targets: sprite.container, alpha: 0, scale: 0.6, duration: STEP_MS });
+        }
         return wait(STEP_MS);
       case "Raised": {
         const u = this.unitIn(after, e.unit);
         if (u && !this.sprites.has(u.id)) {
           const s = new UnitSprite(this, after, u);
-          s.container.setDepth(5).setAlpha(0);
+          s.container.setAlpha(0);
           this.sprites.set(u.id, s);
           this.tweens.add({ targets: s.container, alpha: 1, duration: STEP_MS });
         }
@@ -475,7 +523,20 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  private slide(sprite: UnitSprite, path: readonly HexId[], total: number): void {
+  /** Turns an animated unit toward x and starts its attack; returns the ms until the blow lands. */
+  private windUp(sprite: UnitSprite, x: number): number {
+    if (!sprite.animated) return 0;
+    sprite.faceToward(x, true);
+    sprite.play("attack");
+    return sprite.impactMs;
+  }
+
+  private slide(
+    sprite: UnitSprite,
+    path: readonly HexId[],
+    total: number,
+    onComplete?: () => void,
+  ): void {
     if (path.length === 0) return;
     const each = total / path.length;
     this.tweens.chain({
@@ -484,6 +545,7 @@ export class BattleScene extends Phaser.Scene {
         const p = idToPixel(h);
         return { x: p.x, y: p.y, duration: each, ease: "Sine.easeInOut" };
       }),
+      onComplete,
     });
   }
 

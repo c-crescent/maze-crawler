@@ -161,6 +161,17 @@ describe("compileUnit", () => {
     ).toEqual([expect.stringMatching(/"direction" must be one of/)]);
   });
 
+  it("times a tag's impact frame from the tag's start, and checks it is the tag's own", () => {
+    const tag = { name: "idle", from: "idle_0", to: "idle_1", direction: "forward" };
+    const u = compileUnit("test", spec({ tags: [{ ...tag, impact: "idle_1" }] }), PARTS);
+    expect(u.tags[0]?.impactMs).toBe(100);
+    expect(generatedModule([u])).toContain("impactMs: { idle: 100 },");
+    expect(compileUnit("test", spec(), PARTS).tags[0]?.impactMs).toBeUndefined();
+    expect(problems(spec({ tags: [{ ...tag, impact: "nope" }] }))).toEqual([
+      expect.stringMatching(/"impact" must name one of its own frames/),
+    ]);
+  });
+
   it("collects every problem at once", () => {
     expect(problems(spec({ anchor: [9, 9], palette: {} }), { dot: "k\n" }).length).toBe(3);
   });
@@ -229,6 +240,11 @@ describe("the committed sprites", () => {
     // Includes meta.pixels: a stale sheet fails here. Rebuild with `npm run sprites`.
     expect(ATLASES[`../public/art/sprites/${unit}.json`]).toEqual(built);
     expect(UNIT_SPRITES[unit]?.tags).toEqual(u.tags.map((t) => t.name));
+    expect(UNIT_SPRITES[unit]?.impactMs).toEqual(
+      Object.fromEntries(
+        u.tags.flatMap((t) => (t.impactMs === undefined ? [] : [[t.name, t.impactMs]])),
+      ),
+    );
   });
 
   it("lists exactly the units in sprites/", () => {

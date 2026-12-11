@@ -222,7 +222,8 @@
       "name": "attack",
       "from": "attack_0",
       "to": "attack_6",
-      "direction": "forward"
+      "direction": "forward",
+      "impact": "attack_5"
     },
     {
       "name": "hit",

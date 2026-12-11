@@ -469,6 +469,7 @@ FRAMES = [
     frame("guard_0", 400, legs_part="legs_crouch", shift=(0, 2), shield_shift=(-5, -5),
           hot=True, shield_front=True),
 ]
+IMPACT = {"attack": "attack_5"}  # where the punch lands: the game times the target's hit to it
 TAGS = [("idle", "idle_0", "idle_2"), ("walk", "walk_0", "walk_3"),
         ("attack", "attack_0", "attack_6"), ("hit", "hit_0", "hit_0"),
         ("guard", "guard_0", "guard_0")]
@@ -483,7 +484,8 @@ spec = {
     "anchor": [24, 46],
     "palette": PALETTE,
     "frames": FRAMES,
-    "tags": [{"name": n, "from": a, "to": b, "direction": "forward"} for n, a, b in TAGS],
+    "tags": [{"name": n, "from": a, "to": b, "direction": "forward",
+              **({"impact": IMPACT[n]} if n in IMPACT else {})} for n, a, b in TAGS],
 }
 with open(os.path.join(HERE, "sprite.json"), "w") as f:
     f.write(json.dumps(spec, indent=2) + "\n")

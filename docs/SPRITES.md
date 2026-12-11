@@ -2,8 +2,8 @@
 
 > Status (2026-12-11): step 0 (measure) is done, and the 48×48 cell holds.
 > Step 1 passed gate 1: the Ironclad's design, palette and base pose are
-> approved. Step 2 is drawn: all 16 frames, waiting at gate 2 for review of
-> the animations.
+> approved. Step 2 passed gate 2: all 16 frames. Step 3 is built: the
+> Ironclad plays its animations on the battle board. It waits at gate 3.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -75,9 +75,14 @@ sprites/ironclad/  ─────npm run sprites──▶ public/art/sprites/ir
 - **Token:** `UnitSprite` keeps its container, HP bar and status tags. The
   disc becomes a flat ellipse at the unit's feet in the side's color,
   marking whose unit it is the way the old ring did. The sprite stands on
-  it, its feet at the hex center, overhanging the top of the hex a little,
-  as Fire Emblem map units do. Units without a sprite keep the current
-  round art or disc.
+  it, its feet 6 units below the hex center (so it overhangs the top of
+  the hex less), as Fire Emblem map units do. The HP bar sits just under
+  the ellipse. Units without a sprite keep the current round art or disc.
+  The active unit's ellipse and halo turn gold.
+- **Layers:** bodies (ellipse and figure) are sorted by y, so the nearer
+  unit stands in front. HP bars and status tags are in an overlay above
+  every body, so a neighbor's figure never covers them (a figure's helm can
+  pass behind the bar of the unit above it).
 - **Outline halo (decided 2026-12-11, option D):** the game draws a faint
   pale ring, 1 sprite pixel wide and semi-transparent, just outside each
   sprite's dark outline, so units separate from the dark floor. It is drawn
@@ -89,16 +94,22 @@ sprites/ironclad/  ─────npm run sprites──▶ public/art/sprites/ir
   in the side's color (busy, and it repeats the ellipse at the feet).
 - **Facing:** frames are drawn facing right. Enemies start facing left
   (flipped). A unit turns toward its target when it attacks and toward the
-  direction it moves.
+  direction it moves, and keeps that facing afterward. A move straight up
+  or down keeps the facing; an attack straight up or down faces the side's
+  usual way (party right, enemies left).
+- **Impact timing:** a tag can name its `impact` frame in `sprite.json`.
+  The build exports how many milliseconds into the tag it falls
+  (`impactMs`, 750 for the Ironclad's attack), and the board waits that
+  long before the lunge, the "Miss" and the target's damage.
 - **Events to animations** (`BattleEvent`, `src/core/battle/commands.ts`):
 
   | Event | Animation |
   | --- | --- |
   | none (default) | `idle`, looping |
   | `Moved` | `walk`, looping for the length of the existing path tween |
-  | `Attacked`, `AbilityUsed` | `attack`, impact frame timed to the target's hit |
+  | `Attacked`, `AbilityUsed` at another hex | `attack`, impact frame timed to the target's hit |
   | `Damaged`, `Knockback` | `hit`, plus a white flash from the engine (a tint, not a frame) |
-  | `Guarded`, Bulwark | `guard`, held until the unit's next turn |
+  | `Guarded`, Bulwark | `guard`, held while the unit is guarding anyone (its `guarded` status, or the allies it Bulwarked) |
   | the unit dies | `hit`, then the existing fade-out |
 
   The existing tweens in `BattleScene` stay in charge of timing. The

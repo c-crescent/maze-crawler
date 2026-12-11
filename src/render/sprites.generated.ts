@@ -10,6 +10,8 @@ export interface UnitSpriteInfo {
   anchor: readonly [number, number];
   /** Animation names, in sheet order. */
   tags: readonly string[];
+  /** Milliseconds into an animation where its blow lands, for those that mark one. */
+  impactMs: Readonly<Record<string, number>>;
 }
 
 /** Animated sprites by unit kind or form (docs/SPRITES.md). A name missing here keeps its token art. */
@@ -20,5 +22,6 @@ export const UNIT_SPRITES: Readonly<Record<string, UnitSpriteInfo>> = {
     cell: [48, 48],
     anchor: [24, 46],
     tags: ["idle", "walk", "attack", "hit", "guard"],
+    impactMs: { attack: 750 },
   },
 };
