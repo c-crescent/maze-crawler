@@ -23,10 +23,10 @@
       "duration": 400,
       "layers": [
         ["quiver", 26, 6],
-        ["hair", 20, 11],
+        ["hair", 18, 11],
         ["legs", 17, 29],
         ["torso", 17, 1],
-        ["ear", 14, 3],
+        ["ear", 12, 3],
         ["arrow_rest", 2, 15],
         ["arm_rest", 28, 4]
       ]

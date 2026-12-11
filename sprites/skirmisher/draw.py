@@ -106,7 +106,7 @@ def torso(name):
     ])
     # head, nearly facing us: the topknot, black hair falling either side of the face, the mask
     # across it and both eyes glowing yellow
-    B.rows(1, 20, [
+    B.rows(1, 18, [
         "     kkk   ",
         "    kIHk   ",
         "     kk    ",
@@ -129,8 +129,8 @@ def hair(name):
     """Long hair falling behind his shoulders."""
     H = U.canvas()
     for y in range(11, 22):
-        for x in range(20, 31):
-            if x in (20, 21, 29, 30) or y < 14:
+        for x in range(18, 29):
+            if x in (18, 19, 27, 28) or y < 14:
                 H.set(x, y, "I" if (x + y) % 5 == 0 else "H")
     H.outline()
     return U.save(H, name)
@@ -140,7 +140,7 @@ def ear(name):
     """The long pointed ear, sweeping up and back from the side of his head."""
     E = U.canvas()
     E.record = set()
-    E.rows(4, 15, [
+    E.rows(4, 13, [
         "C     ",
         "CB    ",
         " CBB  ",
