@@ -1,7 +1,8 @@
 # Sprite Plan — animated pixel units
 
-> Status: plan, revised once (2026-12-11). Nothing built yet. First target:
-> the Ironclad. Next step: step 0 of "Build order".
+> Status: plan, revised once (2026-12-11). Step 0 (measure) is done: the
+> 48×48 cell holds. First target: the Ironclad. Next step: step 1 of
+> "Build order".
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -95,7 +96,7 @@ sprites/ironclad/*.txt ──npm run sprites──▶ public/art/sprites/ironcla
   low, the heaviest figure on the board.
 - **Cell:** 48×48, with the figure about 40 px tall. One sprite pixel is
   one world unit, so the 64-unit-wide hex holds him with room to spare.
-  This is provisional until step 0 measures it.
+  Step 0 confirmed this size (see "Step 0 results").
 - **Palette:** about 13 colors. Steel takes 4 (outline, shadow, base,
   shine), brass trim 3, the dark undersuit 2, skin 2 for the visible jaw,
   and the Machina accent 2. That leaves 2 spare for enemy or ally swaps.
@@ -110,13 +111,7 @@ sprites/ironclad/*.txt ──npm run sprites──▶ public/art/sprites/ironcla
   | `guard` | 1 | shield braced |
 
 ## Build order (each gate needs your OK before the next step)
-0. **Measure.** Start my own dev server (port 5199, per `CLAUDE.md`) and
-   screenshot a battle with Playwright on a portrait phone, a landscape
-   phone, and desktop. Record the camera's zoom in device pixels per world
-   unit. An estimate from the 9×9 hall puts it at about 2–3 on phones and
-   about 1–2 on desktop, so 48×48 should scale up everywhere that matters.
-   If the measurement disagrees, change the cell size now, before anything
-   is drawn.
+0. **Measure.** Done (2026-12-11); see "Step 0 results".
 1. **Pipeline and one still frame.** Write the build script and its tests,
    the Ironclad palette, and the `idle` frame 0.
    **Gate 1:** you review the 8× preview and approve the design and
@@ -130,6 +125,47 @@ sprites/ironclad/*.txt ──npm run sprites──▶ public/art/sprites/ironcla
 4. **Wrap up.** `npm run check` passes, the CHANGELOG has an entry, and
    this file's status is updated. Then pick the next unit: Feral (three
    forms, so a palette and part reuse test) or the enemies (palette swaps).
+
+## Step 0 results (2026-12-11)
+Measured with Playwright against a dev server on port 5199. A scratch
+Vite config exposed the Phaser game, so no repo files changed. The battles
+were set up through the debug menu's `jumpToBattle` with three enemies, at
+the fitted zoom (no pinch). The zoom is the battle camera's, in device
+pixels per world unit, which is also device pixels per sprite pixel.
+
+| Screen | DPR | Chamber | Corridor | Bend | Hall | Figure on screen (CSS px) |
+| --- | --- | --- | --- | --- | --- | --- |
+| iPhone SE, portrait | 2 | 1.40 | **1.00** | 1.24 | 1.11 | 20–28 |
+| iPhone 14, portrait | 3 | 2.52 | 1.80 | 2.22 | 1.99 | 24–34 |
+| iPhone 14, landscape | 3 | 1.48 | 1.39 | 1.30 | 1.16 | **16–20** |
+| Pixel 7, portrait | 2.625 | 2.87 | 2.05 | 2.53 | 2.26 | 31–44 |
+| iPad Mini, portrait | 2 | 2.94 | 2.10 | 2.59 | 2.32 | 42–59 |
+| Laptop 1440×900 | 2 | 3.83 | 2.74 | 3.38 | 3.02 | 55–77 |
+| Desktop 1920×1080 | 1 | 2.32 | 1.66 | 2.05 | 1.83 | 66–93 |
+| Desktop 1280×720 | 1 | 1.51 | 1.08 | 1.33 | 1.19 | 43–60 |
+
+"Figure on screen" is a 40 px tall figure across the four room shapes.
+For comparison, today's round token is 42 world units across.
+
+**What it means**
+- **Keep 48×48.** The zoom never drops below 1.00 device pixel per sprite
+  pixel, so no sprite pixel is ever merged away. The smallest case is the
+  corridor on an iPhone SE, at exactly 1.00. A bigger cell (64) would be
+  shrunk there and in the other corridor and hall cases near 1. A smaller
+  cell (32) would cost detail everywhere else for no gain.
+- **The zoom is fractional almost everywhere** (1.08 to 3.83), so
+  `setSmoothPixelArt` is needed, as planned. At 1.0–1.5 it softens edges a
+  little; that's the trade for even pixels.
+- **Landscape phones are the hard case.** The board sits in a narrow column
+  beside the action panel, so a unit is only 16–20 CSS px tall. That is
+  still 48–60 device pixels, so the sprite stays sharp, but the design has
+  to read by silhouette and the side color. That favors a broad, simple
+  Ironclad shape with bold contrast over fine detail. The small board in
+  landscape is a layout question, separate from this plan.
+- **Draw order:** a 40 px figure with its feet at the hex center reaches
+  about 12 units into the hex above, so sprites need depth sorting by
+  their y position. Units in front then overlap those behind, as in Fire
+  Emblem. This goes into step 3.
 
 ## Tests
 - **Build script (vitest):** parsing, validation errors, palette limits,
@@ -158,8 +194,8 @@ sprites/ironclad/*.txt ──npm run sprites──▶ public/art/sprites/ironcla
   snapping the camera to integer zooms. Phaser 4's per-texture
   `setSmoothPixelArt` fixes it with no change to the camera, so the board's
   fitted zoom and pinch zoom stay as they are.
-- **Size.** The draft picked 48×48 by eye. It is now provisional, and step
-  0 measures the real zoom before anything is drawn.
+- **Size.** The draft picked 48×48 by eye. Step 0 measured the real zoom
+  before anything was drawn, and it confirmed 48×48.
 - **Frames.** The draft's frames were built only from layers. They now
   allow override grids too, because poses like smears and recoils don't
   come apart into parts cleanly.
