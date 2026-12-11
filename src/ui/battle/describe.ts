@@ -80,6 +80,8 @@ export function describeEvent(state: BattleState, e: BattleEvent): string | null
       return `${n(e.unit)} dies`;
     case "Crumbled":
       return `${n(e.unit)} crumbles`;
+    case "Undone":
+      return `${n(e.unit)} takes back a step`;
     case "BattleWon":
       return "Victory";
     case "BattleLost":

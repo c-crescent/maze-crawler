@@ -54,6 +54,7 @@ function arena(units: Unit[], opts: { map?: BattleMap; active?: Unit } = {}): Ba
     snare: null,
     rng: streamState("battle-test", "battle:0,0"),
     nextId: 1,
+    history: [],
   };
   state.order = buildOrder(state);
   const active = opts.active ?? units[0];
@@ -311,12 +312,57 @@ describe("statuses and turns", () => {
     expect(iron.hp).toBe(iron.maxHp - 3 - 2);
   });
 
+  it("undo takes back a unit's turn step by step, to its start and no further", () => {
+    const iron = place(characterUnit("ironclad", 1), 3, 3);
+    const brute = place(enemyUnit("brute", 1, "primal", "e1"), 3, 6);
+    let state = arena([iron, brute]);
+    const start = unit(state, "ironclad");
+    state = run(state, { type: "Move", to: at(3, 4) }).state;
+    state = run(state, { type: "Move", to: at(3, 5) }).state;
+    state = run(state, { type: "Guard" }).state;
+    expect(unit(state, "ironclad").ap).toBe(0);
+    // Back through Guard, then each move.
+    state = run(state, { type: "Undo" }).state;
+    expect(unit(state, "ironclad").turn.guarded).toBe(false);
+    expect(unit(state, "ironclad").pos).toBe(at(3, 5));
+    state = run(state, { type: "Undo" }).state;
+    expect(unit(state, "ironclad").pos).toBe(at(3, 4));
+    state = run(state, { type: "Undo" }).state;
+    expect(unit(state, "ironclad").pos).toBe(start.pos);
+    expect(unit(state, "ironclad").ap).toBe(start.ap);
+    // Nothing earlier than the start of the turn.
+    expect(legalCommands(state).some((c) => c.type === "Undo")).toBe(false);
+    expect(state.history).toEqual([]);
+  });
+
+  it("undoing an attack restores the dice: the same attack gives the same result", () => {
+    const iron = place(characterUnit("ironclad", 1), 3, 3);
+    const brute = place(enemyUnit("brute", 1, "primal", "e1"), 3, 4);
+    const state0 = arena([iron, brute]);
+    const attacked = run(state0, { type: "Attack", target: "e1" }).state;
+    const undone = run(attacked, { type: "Undo" }).state;
+    expect(unit(undone, "e1").hp).toBe(unit(state0, "e1").hp);
+    expect(undone.rng).toEqual(state0.rng);
+    const again = run(undone, { type: "Attack", target: "e1" }).state;
+    expect(unit(again, "e1").hp).toBe(unit(attacked, "e1").hp);
+  });
+
+  it("ending the turn closes the history", () => {
+    const iron = place(characterUnit("ironclad", 1), 3, 3);
+    const marrow = place(characterUnit("marrow", 1), 3, 4);
+    let state = arena([iron, marrow, place(enemyUnit("brute", 1, "primal", "e1"), 0, 0)]);
+    state = run(state, { type: "Move", to: at(3, 2) }).state;
+    state = run(state, { type: "EndTurn" }).state;
+    expect(state.history).toEqual([]);
+    expect(legalCommands(state).some((c) => c.type === "Undo")).toBe(false);
+  });
+
   it("undoing a move puts the unit back and refunds the AP", () => {
     const iron = place(characterUnit("ironclad", 1), 3, 3);
     let state = arena([iron, place(enemyUnit("brute", 1, "primal", "e1"), 0, 0)]);
     state = run(state, { type: "Move", to: at(3, 5) }).state;
     expect(unit(state, "ironclad").ap).toBe(2);
-    state = run(state, { type: "UndoMove" }).state;
+    state = run(state, { type: "Undo" }).state;
     expect(unit(state, "ironclad").pos).toBe(at(3, 3));
     expect(unit(state, "ironclad").ap).toBe(3);
   });

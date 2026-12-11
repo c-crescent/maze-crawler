@@ -73,7 +73,7 @@ function baseUnit(
     cooldowns: {},
     counteredRound: 0,
     ap: 0,
-    turn: { guarded: false, shifted: false, undo: null },
+    turn: { guarded: false, shifted: false },
     subclass: false,
     pressure: 0,
     blood: 0,

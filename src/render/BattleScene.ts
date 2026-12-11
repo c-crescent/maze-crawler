@@ -7,11 +7,13 @@
 
 import Phaser from "phaser";
 import type { Game, Playback, View } from "../app/game";
+import { resolveLayout } from "../app/settings";
 import type { BattleEvent } from "../core/battle/commands";
 import { type HexId, hexId } from "../core/battle/hex";
 import { movePath } from "../core/battle/moves";
 import type { BattleState, Unit, UnitId } from "../core/battle/types";
 import { unitReach } from "../ui/battle/inspect";
+import { aimStep } from "../ui/battle/keys";
 import { STATUS_NAMES } from "../ui/battle/names";
 import { viewSelection } from "../ui/battle/selection";
 import { loadUnitArt } from "./art";
@@ -27,6 +29,8 @@ export class BattleScene extends Phaser.Scene {
   private cam!: BoardCamera;
   private tiles!: Phaser.GameObjects.Graphics;
   private marks!: Phaser.GameObjects.Graphics;
+  /** The keyboard cursor, pulsing above the tokens so it is easy to find. */
+  private cursor!: Phaser.GameObjects.Graphics;
   private fx!: Phaser.GameObjects.Container;
   private sprites = new Map<UnitId, UnitSprite>();
   private shown: BattleState | null = null;
@@ -44,6 +48,15 @@ export class BattleScene extends Phaser.Scene {
   create(): void {
     this.tiles = this.add.graphics().setDepth(0);
     this.marks = this.add.graphics().setDepth(1);
+    this.cursor = this.add.graphics().setDepth(6);
+    this.tweens.add({
+      targets: this.cursor,
+      alpha: 0.45,
+      duration: 650,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
     this.fx = this.add.container(0, 0).setDepth(10);
     this.sprites = new Map();
     this.shown = null;
@@ -52,8 +65,13 @@ export class BattleScene extends Phaser.Scene {
     this.cam = new BoardCamera(this, this.ctl, { zoomable: true, onTap: (p) => this.tap(p) });
     this.ctl.setPlayer((events, before, after) => this.play(events, before, after));
     const unsubscribe = this.ctl.view.subscribe((v) => this.onView(v));
+    // Auto layout follows the screen's shape, so the cursor follows it too.
+    const shape = window.matchMedia("(orientation: landscape)");
+    const reshape = () => this.drawMarks(this.ctl.view.get());
+    shape.addEventListener("change", reshape);
     this.events.once("shutdown", () => {
       unsubscribe();
+      shape.removeEventListener("change", reshape);
       this.ctl.setPlayer(null);
     });
     this.onView(this.ctl.view.get());
@@ -140,6 +158,7 @@ export class BattleScene extends Phaser.Scene {
   private drawMarks(v: View): void {
     const g = this.marks;
     g.clear();
+    this.cursor.clear();
     const b = v.battle;
     if (!b || v.playing || this.playing) return;
 
@@ -183,6 +202,7 @@ export class BattleScene extends Phaser.Scene {
     }
     const cmd = sel.command;
     const active = b.units.find((u) => u.id === b.active);
+    this.drawKeyboard(g, v, b, active);
     if (cmd?.type === "Move" && active) {
       const path = [active.pos, ...movePath(b, active, cmd.to)].map((h) => idToPixel(h));
       g.lineStyle(4, COLORS.move, 0.9);
@@ -192,6 +212,65 @@ export class BattleScene extends Phaser.Scene {
       g.lineStyle(4, COLORS.picked, 1);
       strokePoly(g, hexCorners(idToPixel(hex), HEX_SIZE - 3));
     }
+  }
+
+  /**
+   * The keyboard's marks (list layout): the places the controlled unit can
+   * move, the choices of a step being aimed, and the cursor itself.
+   */
+  private drawKeyboard(
+    g: Phaser.GameObjects.Graphics,
+    v: View,
+    b: BattleState,
+    active: Unit | undefined,
+  ): void {
+    const landscape = window.matchMedia("(orientation: landscape)").matches;
+    if (resolveLayout(v.settings.layout, landscape) !== "list") return;
+    const { kb } = v;
+    if (kb.cursor === null || (b.phase !== "fight" && b.phase !== "deploy")) return;
+    if (kb.mode === "control" || kb.mode === "list") {
+      if (active?.side === "party") {
+        g.fillStyle(COLORS.move, 0.16);
+        for (const hex of unitReach(b, active).move) {
+          fillPoly(g, hexCorners(idToPixel(hex), HEX_SIZE - 4));
+        }
+      }
+    }
+    if (kb.mode === "aim" && kb.aim) {
+      const step = aimStep(b, kb.aim);
+      if (kb.aim.target) {
+        g.lineStyle(3, COLORS.hostile, 0.9);
+        strokePoly(g, hexCorners(idToPixel(kb.aim.target), HEX_SIZE - 6));
+      }
+      // Hexes already picked for it (Pounce's landing hex).
+      g.lineStyle(4, COLORS.picked, 1);
+      for (const hex of kb.aim.pre) strokePoly(g, hexCorners(idToPixel(hex), HEX_SIZE - 3));
+      if (step?.kind === "hex") {
+        for (const hex of step.hexes) {
+          const pts = hexCorners(idToPixel(hex), HEX_SIZE - 4);
+          g.fillStyle(COLORS.cursorAim, 0.22);
+          fillPoly(g, pts);
+          g.lineStyle(2, COLORS.cursorAim, 0.9);
+          strokePoly(g, pts);
+        }
+      }
+    }
+    const color =
+      kb.mode === "aim"
+        ? COLORS.cursorAim
+        : kb.mode === "browse"
+          ? COLORS.cursorBrowse
+          : COLORS.cursorControl;
+    const c = idToPixel(kb.cursor);
+    this.cam.reveal(c, HEX_SIZE * 1.5);
+    // A soft halo, the outline, and brackets at the corners: readable on any floor or token.
+    const c2 = this.cursor;
+    c2.lineStyle(9, color, 0.25);
+    strokePoly(c2, hexCorners(c, HEX_SIZE - 1));
+    c2.lineStyle(4, color, 1);
+    strokePoly(c2, hexCorners(c, HEX_SIZE - 3));
+    c2.fillStyle(color, 1);
+    for (const p of hexCorners(c, HEX_SIZE - 3)) c2.fillCircle(p.x, p.y, 4.5);
   }
 
   /** The inspected unit's reach: filled where it can move, ringed where it can attack. */
@@ -283,9 +362,15 @@ export class BattleScene extends Phaser.Scene {
       case "Knockback":
         if (sprite) this.slide(sprite, e.path, STEP_MS);
         return wait(STEP_MS);
-      case "MoveUndone":
-        if (sprite) this.slide(sprite, [e.to], STEP_MS * 0.6);
+      case "Undone": {
+        // Whatever the step changed is back: slide anyone who is now somewhere else.
+        for (const u of after.units) {
+          const s = this.sprites.get(u.id);
+          const was = this.unitIn(before, u.id);
+          if (s && was && was.pos !== u.pos) this.slide(s, [u.pos], STEP_MS * 0.6);
+        }
         return wait(STEP_MS * 0.6);
+      }
       case "Leapt":
         if (sprite) {
           this.slide(sprite, [e.to], STEP_MS);

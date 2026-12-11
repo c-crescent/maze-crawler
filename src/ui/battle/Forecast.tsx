@@ -1,6 +1,6 @@
 /**
  * The forecast popup, top left over the board (designer, 2026-12-10: like Fire
- * Emblem). Information only: taps pass through it, and Confirm is in the bar.
+ * Emblem). Information only: taps pass through it. Confirming is the bar's Confirm button (wheel) or a key (list).
  */
 
 import type { View } from "../../app/game";

@@ -36,6 +36,7 @@ function arena(units: [Unit, number, number][]): BattleState {
     snare: null,
     rng: streamState("inspect-test", "battle:0,0"),
     nextId: 1,
+    history: [],
   };
 }
 

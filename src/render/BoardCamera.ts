@@ -103,6 +103,19 @@ export class BoardCamera {
     cam.centerOn(this.center.x, this.center.y);
   }
 
+  /** Pans, only if needed, so a world point (the keyboard cursor) stays on screen when zoomed in. */
+  reveal(p: Point, margin: number): void {
+    const halfW = this.view.w / this.zoom / 2 - margin;
+    const halfH = this.view.h / this.zoom / 2 - margin;
+    const dx = p.x - this.center.x;
+    const dy = p.y - this.center.y;
+    const sx = Math.abs(dx) > halfW ? dx - Math.sign(dx) * Math.max(0, halfW) : 0;
+    const sy = Math.abs(dy) > halfH ? dy - Math.sign(dy) * Math.max(0, halfH) : 0;
+    if (sx === 0 && sy === 0) return;
+    this.center = { x: this.center.x + sx, y: this.center.y + sy };
+    this.apply();
+  }
+
   /** Text and lines drawn in world space are scaled by this. */
   get scale(): number {
     return this.zoom;

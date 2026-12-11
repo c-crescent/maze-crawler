@@ -21,6 +21,18 @@ import { SAVE_VERSION } from "../core/version";
 import type { Menu } from "../ui/battle/actionBar";
 import { describeEvent } from "../ui/battle/describe";
 import {
+  clickHex,
+  endTurnCommand,
+  type Kb,
+  type KeyName,
+  type KeyResult,
+  NO_KB,
+  pressKey,
+  previewSelection,
+  resetKb,
+  settleKb,
+} from "../ui/battle/keys";
+import {
   NO_SELECTION,
   type Selection,
   type TapResult,
@@ -28,6 +40,13 @@ import {
   tapOption,
   viewSelection,
 } from "../ui/battle/selection";
+import {
+  type LayoutPref,
+  loadSettings,
+  resolveLayout,
+  type Settings,
+  saveSettings,
+} from "./settings";
 import { localSaveStore, newSeed } from "./storage";
 import { Store } from "./store";
 
@@ -78,6 +97,13 @@ export interface View {
   notice: string | null;
   /** The board's clear area: CSS px kept free by the panels on each side of #game. */
   insets: Insets;
+  /** Battle, list layout: the keyboard's hex cursor and mode. */
+  kb: Kb;
+  /** The shortcut overlay is open. */
+  helpOpen: boolean;
+  settings: Settings;
+  /** The settings card is open. */
+  settingsOpen: boolean;
 }
 
 const LOG_LINES = 200;
@@ -132,6 +158,10 @@ export class Game {
       log: [],
       notice,
       insets: { top: 0, right: 0, bottom: 0, left: 0 },
+      kb: run && battleOf(run) ? resetKb(battleOf(run) as BattleState) : NO_KB,
+      helpOpen: false,
+      settings: loadSettings(),
+      settingsOpen: false,
     });
   }
 
@@ -158,6 +188,16 @@ export class Game {
     ) {
       this.view.set({ insets });
     }
+  }
+
+  setSettingsOpen(open: boolean): void {
+    this.view.set({ settingsOpen: open });
+  }
+
+  setLayoutPref(layout: LayoutPref): void {
+    const settings = { ...this.view.get().settings, layout };
+    saveSettings(settings);
+    this.view.set({ settings });
   }
 
   dismissNotice(): void {
@@ -197,6 +237,7 @@ export class Game {
       playing: !!play,
       log: [...v.log, ...lines].slice(-LOG_LINES),
       notice: null,
+      kb: after ? settleKb(before, after, v.kb) : NO_KB,
     });
     if (play && this.player && before && after) {
       const playback = this.player(events, before, after);
@@ -213,6 +254,65 @@ export class Game {
     this.playback?.skip();
   }
 
+  // Keyboard (list layout).
+
+  /** Shows the keyboard state on the board: the cursor's unit card and the previewed pick. */
+  private showKb(kb: Kb): void {
+    const battle = this.view.get().battle;
+    if (!battle) return;
+    const hover = kb.cursor ? occupant(battle, kb.cursor) : undefined;
+    this.view.set({
+      kb,
+      selection: previewSelection(battle, kb),
+      inspect: hover && hover.id !== battle.active ? hover.id : null,
+    });
+  }
+
+  /** The list's End turn button (also Begin battle, End summons): the same as Enter, in any mode. */
+  endTurn(): void {
+    const battle = this.view.get().battle;
+    const command = battle ? endTurnCommand(battle) : null;
+    if (command) this.dispatch({ type: "Battle", command });
+  }
+
+  /** A key from the keymap. Does nothing outside a battle, or while a card is over it. */
+  pressKey(key: KeyName): void {
+    const v = this.view.get();
+    const battle = v.battle;
+    if (v.settingsOpen || !battle || v.screen !== "run") return;
+    if (v.playing) {
+      if (key === "select" || key === "back") this.skip();
+      return;
+    }
+    if (v.run.phase.kind !== "battle") return;
+    if (key === "help") {
+      this.view.set({ helpOpen: !v.helpOpen });
+      return;
+    }
+    if (v.helpOpen) {
+      if (key === "back") this.view.set({ helpOpen: false });
+      return;
+    }
+    if (battle.phase === "won" || battle.phase === "lost") return;
+    this.applyKey(battle, pressKey(battle, v.kb, key));
+  }
+
+  /** Carries out what a key or click meant: a tap, a command, or just a new cursor state. */
+  private applyKey(battle: BattleState, r: KeyResult): void {
+    if (r.tap) {
+      this.tapHexFlow(r.tap);
+      this.view.set({ kb: r.kb });
+      return;
+    }
+    if (r.command) {
+      this.dispatch({ type: "Battle", command: r.command });
+      const now = this.view.get();
+      if (now.battle && !now.playing) this.showKb(settleKb(battle, now.battle, r.kb));
+      return;
+    }
+    this.showKb(r.kb);
+  }
+
   // Battle input.
 
   private applyTap(result: TapResult): void {
@@ -220,12 +320,33 @@ export class Game {
     else this.view.set({ selection: result.selection });
   }
 
+  setHelpOpen(open: boolean): void {
+    this.view.set({ helpOpen: open });
+  }
+
+  /** A click on the board: the keyboard's cursor flow in the list layout, else the tap flow. */
   tapBattleHex(hex: HexId): void {
     const v = this.view.get();
     if (v.playing) {
       this.skip();
       return;
     }
+    const battle = v.battle;
+    const list = resolveLayout(
+      v.settings.layout,
+      window.matchMedia("(orientation: landscape)").matches,
+    );
+    if (battle && list === "list" && v.run.phase.kind === "battle" && !v.helpOpen) {
+      if (battle.phase === "won" || battle.phase === "lost") return;
+      this.applyKey(battle, clickHex(battle, v.kb, hex));
+      return;
+    }
+    this.tapHexFlow(hex);
+  }
+
+  /** The tap flow: pick a target, then Confirm or tap it again. */
+  private tapHexFlow(hex: HexId): void {
+    const v = this.view.get();
     if (!v.battle) return;
     // Any tap on a unit opens its card, on top of whatever the tap does; elsewhere closes it.
     this.view.set({ inspect: occupant(v.battle, hex)?.id ?? null });
@@ -272,7 +393,7 @@ export class Game {
 
   /** Undo takes effect at once. */
   undo(): void {
-    this.dispatch({ type: "Battle", command: { type: "UndoMove" } });
+    this.dispatch({ type: "Battle", command: { type: "Undo" } });
   }
 
   chooseCommand(index: number): void {
@@ -374,6 +495,8 @@ export class Game {
       playing: false,
       log,
       notice: null,
+      kb: battleOf(state) ? resetKb(battleOf(state) as BattleState) : NO_KB,
+      helpOpen: false,
     });
   }
 }

@@ -58,6 +58,7 @@ function arena(units: [Unit, number, number][], active: Unit): BattleState {
     snare: null,
     rng: streamState("screen-test", "battle:0,0"),
     nextId: 1,
+    history: [],
   };
   state.order = buildOrder(state);
   state.slot = state.order.findIndex((s) => s.kind === "unit" && s.unit === active.id);

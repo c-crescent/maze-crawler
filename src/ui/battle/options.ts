@@ -140,8 +140,8 @@ export function battleOptions(state: BattleState): ActionOption[] {
       true,
     ),
   );
-  const undo = of("UndoMove");
-  if (undo.length > 0) out.push(option("undo", "Undo move", null, undo, () => ""));
+  const undo = of("Undo");
+  if (undo.length > 0) out.push(option("undo", "Undo", null, undo, () => ""));
   out.push(
     option(
       "attack",

@@ -17,6 +17,10 @@ export const COLORS = {
   hostile: 0xd95a4f,
   friendly: 0x5fbf6a,
   picked: 0xffffff,
+  /** The keyboard's hex cursor, by mode (browse, control, aim). */
+  cursorBrowse: 0xffffff,
+  cursorControl: 0xffd75e,
+  cursorAim: 0xff7be0,
   intent: 0xff6b5b,
   hpBack: 0x000000,
   hpParty: 0x5fd17a,

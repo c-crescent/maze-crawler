@@ -238,7 +238,7 @@ M1 gap review. Numbers marked _draft_ live in `tuning.ts`.
 - **Line of sight and cover:** pillars and walls block line of sight; units and rubble don't. Cover is tile-based: a unit on rubble has light cover against every attack and spell, melee included. Nothing in M1 gives heavy cover.
 - **Deployment:** the party is auto-placed on the side it entered from; the player can swap units before round 1. Enemies deploy on the far side.
 - **Moving through units:** units pass through allies (but can't stop on them), never through enemies.
-- **Move undo:** a move can be undone until that unit does anything else (no dice rolled, nothing revealed).
+- **Undo (2026-12-11):** a party unit's turn can be taken back step by step (moves, attacks, abilities, everything) to the start of that turn, and no further. Each step saves the whole battle state, including the random stream, so redoing a step gives the same result. Ending the turn closes the history; enemy turns have none.
 - **Ending a turn:** an always-visible End turn button. At 0 AP the turn doesn't end by itself; the button highlights.
 - **No retreat:** every M1 battle is fought to the end (objective: defeat all).
 

@@ -12,13 +12,17 @@ import { BuildTag } from "./BuildTag";
 import { ActionBar } from "./battle/ActionBar";
 import { BattlePanel } from "./battle/BattlePanel";
 import { Forecast } from "./battle/Forecast";
+import { HelpOverlay } from "./battle/HelpOverlay";
 import { Timeline } from "./battle/Timeline";
 import { GateEvent, GateOutcome } from "./GateEvent";
 import { MazeHeader, MazePanel } from "./MazePanel";
 import { PartyOrder } from "./PartyOrder";
 import { Results } from "./Results";
 import { RunEnd } from "./RunEnd";
+import { SettingsButton, SettingsPanel } from "./SettingsPanel";
 import { Title } from "./Title";
+import { useHotkeys } from "./useHotkeys";
+import { useLayout } from "./useLandscape";
 import { useView } from "./useView";
 
 function useInsets(ctl: Game) {
@@ -98,6 +102,15 @@ export function App({ ctl }: { ctl: Game }) {
   const view = useView(ctl);
   const { top, panel, dock } = useInsets(ctl);
   const { battle } = view;
+  const layout = useLayout(view);
+  useHotkeys(
+    ctl,
+    !!battle &&
+      view.screen === "run" &&
+      layout === "list" &&
+      view.run.phase.kind === "battle" &&
+      !view.settingsOpen,
+  );
   return (
     <div class="screen">
       <div class="strip" ref={top}>
@@ -107,9 +120,10 @@ export function App({ ctl }: { ctl: Game }) {
           <MazeHeader view={view} />
         )}
         <BuildTag />
+        <SettingsButton ctl={ctl} />
       </div>
       {battle ? <Forecast view={view} /> : null}
-      <div class={battle ? "dock battle" : "dock"} ref={dock}>
+      <div class={battle ? `dock battle${layout === "list" ? " list" : ""}` : "dock"} ref={dock}>
         {battle ? <ActionBar ctl={ctl} view={view} /> : null}
       </div>
       <div class={battle ? "panel battle" : "panel"} ref={panel}>
@@ -123,6 +137,8 @@ export function App({ ctl }: { ctl: Game }) {
           <NewRunOrder ctl={ctl} />
         </>
       ) : null}
+      {layout === "list" && view.screen === "run" ? <HelpOverlay ctl={ctl} view={view} /> : null}
+      <SettingsPanel ctl={ctl} view={view} />
       {view.notice ? (
         <button type="button" class="notice" onClick={() => ctl.dismissNotice()}>
           {view.notice} <small>(tap to close)</small>

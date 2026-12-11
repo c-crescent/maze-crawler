@@ -6,6 +6,7 @@
 
 import { useState } from "preact/hooks";
 import type { Game, View } from "../app/game";
+import { SettingsButton } from "./SettingsPanel";
 
 export function Title({ ctl, view }: { ctl: Game; view: View }) {
   const [confirming, setConfirming] = useState(false);
@@ -15,6 +16,7 @@ export function Title({ ctl, view }: { ctl: Game; view: View }) {
   return (
     <div class="title-screen">
       <h1>Maze Crawler</h1>
+      <SettingsButton ctl={ctl} />
       {confirming ? (
         <div class="card">
           <p>Start a new run? Your current run will be lost.</p>

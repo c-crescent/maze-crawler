@@ -90,6 +90,7 @@ export function createBattle(setup: BattleSetup): { state: BattleState; events: 
     snare: null,
     rng,
     nextId: 1,
+    history: [],
   };
   const events: BattleEvent[] = [];
   for (const e of units) if (e.side === "enemy") lockIntent(state, e, events);

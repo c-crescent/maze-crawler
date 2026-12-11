@@ -73,7 +73,8 @@ export function startTurn(state: BattleState, u: Unit, events: BattleEvent[]): b
   }
   if (!u.alive) return false;
   if (u.statuses.regenerating) heal(u, t.regenerating.heal, events);
-  u.turn = { guarded: false, shifted: false, undo: null };
+  u.turn = { guarded: false, shifted: false };
+  state.history = [];
   if (u.statuses.stunned) {
     removeStatus(u, "stunned", events);
     events.push({ type: "TurnSkipped", unit: u.id });
@@ -87,7 +88,6 @@ export function startTurn(state: BattleState, u: Unit, events: BattleEvent[]): b
 /** End of a unit's turn: statuses tick. */
 export function endTurn(u: Unit, events: BattleEvent[]): void {
   u.ap = 0;
-  u.turn.undo = null;
   if (u.alive) tickStatuses(u, events);
   events.push({ type: "TurnEnded", unit: u.id });
 }

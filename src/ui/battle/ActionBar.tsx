@@ -5,9 +5,11 @@
  */
 
 import { type ComponentChildren, toChildArray } from "preact";
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Game, View } from "../../app/game";
 import type { BattleCommand } from "../../core/battle/commands";
+import { useLandscape, useLayout } from "../useLandscape";
+import { ActionList } from "./ActionList";
 import { barKind, hasForecast, menuOptions } from "./actionBar";
 import { optionArt } from "./artUrl";
 import { BlockBadge } from "./BlockBadge";
@@ -130,18 +132,6 @@ const HUB_GAP = 82; // hub centre to the first ring, px
 const RING_GAP = 64; // between rings
 const NEED = 62; // centre to centre of neighbours on a ring, px
 
-function useLandscape(): boolean {
-  const query = "(orientation: landscape)";
-  const [on, setOn] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const m = window.matchMedia(query);
-    const f = () => setOn(m.matches);
-    m.addEventListener("change", f);
-    return () => m.removeEventListener("change", f);
-  }, []);
-  return on;
-}
-
 /**
  * Lay items on rings around the hub: a quarter circle up and to the left in
  * portrait (hub in the corner), a half circle to the left in landscape (hub at
@@ -202,6 +192,15 @@ function Bar({ caption, corner, above, children }: BarProps) {
 }
 
 export function ActionBar({ ctl, view }: { ctl: Game; view: View }) {
+  const layout = useLayout(view);
+  return layout === "list" ? (
+    <ActionList ctl={ctl} view={view} />
+  ) : (
+    <ActionButtons ctl={ctl} view={view} />
+  );
+}
+
+function ActionButtons({ ctl, view }: { ctl: Game; view: View }) {
   const battle = view.battle;
   if (!battle) return null;
   if (view.playing) {

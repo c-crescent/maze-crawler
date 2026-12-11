@@ -82,8 +82,6 @@ export interface TurnFlags {
   guarded: boolean;
   /** Shifted form this turn (once per turn). */
   shifted: boolean;
-  /** The last move, undoable until the unit does anything else. */
-  undo: { from: HexId; ap: number } | null;
 }
 
 export interface Unit {
@@ -163,4 +161,11 @@ export interface BattleState {
   rng: RngState;
   /** For new unit ids (minions). */
   nextId: number;
+  /**
+   * The state before each step of the current party turn, oldest first, each as
+   * JSON text without its own `history`. Undo restores the latest, so a turn
+   * can be taken back step by step to its start, and no further. The random
+   * stream is part of the snapshot, so redoing a step gives the same result.
+   */
+  history: string[];
 }

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0 - 2026-12-11
+
+Landscape and PC controls: an action list and full keyboard play, with the round wheel kept for portrait. Saves from older builds are cleared (save version 5).
+
+### Added
+- A settings card (gear on the title screen and in the top strip) with the action layout: Auto (list in landscape, wheel in portrait), List, or Wheel. The choice is saved on its own, apart from the run.
+- The action list on the right in the list layout: a numbered row for each skill of the hex under the cursor, with art, AP cost or the reason it is blocked, and a description of the highlighted row. Blocked rows stay in place so numbers keep their meaning. Undo and End turn buttons sit under it.
+- Keyboard play: arrows move a pulsing hex cursor (Browse); Z or C commands the active unit (Control); Z on a unit opens its list (List); X or Esc goes back. 1 to 9 and 0 use a row at once, Up and Down scroll the list, R undoes, Enter ends the turn (not while a list or aim is open), H shows the key list. Only single keys, no combinations.
+- Skills with several choices on one target are settled step by step (Pounce's landing hex, Purify's debuff). Pounce can also start from an empty landing hex, where it shows greyed out if the hex doesn't suit it.
+- Mouse in the list layout: a click moves the cursor, a click on the active unit starts control, a click on an empty hex moves at once, a second click on a unit opens its list.
+- Undo goes back through a party unit's whole turn, one action at a time, to its start (it was the last move only). The random stream is restored too, so redoing an action gives the same result.
+
+### Changed
+- No Confirm button and no End turn double tap in the list layout; End turn shows what it does (Pressure, Vent) beside the button.
+- The wheel keeps its Confirm flow in portrait and is otherwise unchanged.
+- Save version 5: a saved run from an older build is cleared with a notice.
+
 ## 0.1.6 - 2026-12-11
 
 Temporary art: the first 11 unit images, circle crops, and a resizing importer.

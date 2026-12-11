@@ -11,8 +11,8 @@ export type BattleCommand =
   | { type: "Begin" }
   /** 1 AP: walk to a hex within Move (TECH.md: a move can't be split). */
   | { type: "Move"; to: HexId }
-  /** Take back the last move, until the unit does anything else. */
-  | { type: "UndoMove" }
+  /** Take back the unit's last step this turn, as far back as the start of the turn. */
+  | { type: "Undo" }
   /** Basic attack with the current weapon (or a form's or minion's natural weapon). */
   | { type: "Attack"; target: UnitId }
   | { type: "Guard" }
@@ -42,7 +42,7 @@ export type BattleEvent =
   | { type: "TurnSkipped"; unit: UnitId }
   | { type: "TurnEnded"; unit: UnitId }
   | { type: "Moved"; unit: UnitId; path: HexId[] }
-  | { type: "MoveUndone"; unit: UnitId; to: HexId }
+  | { type: "Undone"; unit: UnitId }
   | {
       type: "Attacked";
       attacker: UnitId;

@@ -367,7 +367,7 @@ export function legalCommands(state: BattleState): BattleCommand[] {
   if (u.ap >= TUNING.ap.move) {
     for (const to of moveDestinations(state, u)) out.push({ type: "Move", to });
   }
-  if (u.turn.undo) out.push({ type: "UndoMove" });
+  if (state.history.length > 0) out.push({ type: "Undo" });
   if (u.ap >= attackCost(u)) {
     const range = attackWeapon(u).range;
     for (const f of foes(state, u)) {
@@ -439,22 +439,24 @@ export function resolveCommand(state: BattleState, cmd: BattleCommand): BattleEv
   }
 
   const u = getUnit(state, state.active ?? "");
-  if (cmd.type !== "Move" && cmd.type !== "UndoMove") u.turn.undo = null;
+  if (cmd.type === "Undo") {
+    const last = state.history[state.history.length - 1];
+    if (last === undefined) throw new Error("Undo: nothing to undo");
+    const earlier = state.history.slice(0, -1);
+    Object.assign(state, JSON.parse(last) as Omit<BattleState, "history">);
+    state.history = earlier;
+    events.push({ type: "Undone", unit: u.id });
+    return events;
+  }
+  // The party's steps can be taken back; the enemy's can't.
+  if (u.side === "party") {
+    const { history: _kept, ...rest } = state;
+    state.history.push(JSON.stringify(rest));
+  }
   switch (cmd.type) {
     case "Move": {
-      const from = u.pos;
       u.ap -= TUNING.ap.move;
       walk(state, u, movePath(state, u, cmd.to), events);
-      u.turn.undo = { from, ap: TUNING.ap.move };
-      break;
-    }
-    case "UndoMove": {
-      const undo = u.turn.undo;
-      if (!undo) throw new Error("UndoMove: nothing to undo");
-      u.pos = undo.from;
-      u.ap += undo.ap;
-      u.turn.undo = null;
-      events.push({ type: "MoveUndone", unit: u.id, to: undo.from });
       break;
     }
     case "Attack":
