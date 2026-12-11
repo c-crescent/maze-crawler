@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- The Feral stands on the board as an animated pixel sprite, one for each weapon: with the Bow he is always in a wide lunge with the string drawn (a stalking stride, a tighter draw and a snap release, a leaf wall to guard), and with the Claws he prowls on all fours, coiled to pounce, and rakes with a flash of claw marks. Swapping weapons swaps the sprite. 16 frames each (`sprites/feral/draw.py`, `sprites/feral-claws/draw.py`).
 - Enemy Casters stand on the board as animated pixel sprites: a skeletal sorcerer in a peaked hood, purple robe and rust cloak, with a violet orb. He has 16 frames: idle, walk, a two-handed lightning wind-up that hurls a forked bolt, hit, and a rune-shield guard (`sprites/caster/draw.py`).
 
 ## 0.2.1 - 2026-12-11

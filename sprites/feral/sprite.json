@@ -1,0 +1,283 @@
+{
+  "cell": [58, 48],
+  "anchor": [24, 46],
+  "palette": {
+    "k": "#16121a",
+    "A": "#552f1f",
+    "B": "#8a5233",
+    "C": "#bd7b48",
+    "H": "#1d1722",
+    "I": "#3f3350",
+    "g": "#1e4a2c",
+    "f": "#3e8a3c",
+    "e": "#86c45c",
+    "L": "#3a2418",
+    "M": "#6b4228",
+    "N": "#a0683a",
+    "D": "#8c8068",
+    "S": "#f0e6c8",
+    "V": "#b6ff7a"
+  },
+  "frames": [
+    {
+      "name": "idle_0",
+      "duration": 400,
+      "layers": [
+        ["mantle_lunge", 8, 18],
+        ["legs", 7, 29],
+        ["torso", 17, 6],
+        ["arm_drawn", 13, 14],
+        ["arrow_drawn", 27, 14],
+        ["string_drawn", 27, 2],
+        ["bow_drawn", 33, 1],
+        ["bow_hand", 26, 14]
+      ]
+    },
+    {
+      "name": "idle_1",
+      "duration": 300,
+      "layers": [
+        ["mantle_lunge", 8, 19],
+        ["legs", 7, 29],
+        ["torso", 17, 7],
+        ["arm_drawn", 13, 15],
+        ["arrow_drawn", 27, 15],
+        ["string_drawn", 27, 3],
+        ["bow_drawn", 33, 2],
+        ["bow_hand", 26, 15]
+      ]
+    },
+    {
+      "name": "idle_2",
+      "duration": 300,
+      "layers": [
+        ["mantle_lunge", 8, 19],
+        ["legs", 7, 29],
+        ["torso", 17, 7],
+        ["eyes_hot", 26, 13],
+        ["arm_drawn", 13, 15],
+        ["arrow_drawn", 27, 15],
+        ["string_drawn", 27, 3],
+        ["bow_drawn", 33, 2],
+        ["bow_hand", 26, 15]
+      ]
+    },
+    {
+      "name": "walk_0",
+      "duration": 160,
+      "layers": [
+        ["mantle_lunge", 8, 18],
+        ["legs", 7, 29],
+        ["torso", 17, 6],
+        ["arm_drawn", 13, 14],
+        ["arrow_drawn", 27, 14],
+        ["string_drawn", 27, 2],
+        ["bow_drawn", 33, 1],
+        ["bow_hand", 26, 14]
+      ]
+    },
+    {
+      "name": "walk_1",
+      "duration": 160,
+      "layers": [
+        ["mantle_lunge", 8, 17],
+        ["legs_step_1", 19, 29],
+        ["torso", 17, 5],
+        ["arm_drawn", 13, 13],
+        ["arrow_drawn", 27, 13],
+        ["string_drawn", 27, 1],
+        ["bow_drawn", 33, 0],
+        ["bow_hand", 26, 13]
+      ]
+    },
+    {
+      "name": "walk_2",
+      "duration": 160,
+      "layers": [
+        ["mantle_lunge", 8, 18],
+        ["legs_step_2", 7, 29],
+        ["torso", 17, 6],
+        ["arm_drawn", 13, 14],
+        ["arrow_drawn", 27, 14],
+        ["string_drawn", 27, 2],
+        ["bow_drawn", 33, 1],
+        ["bow_hand", 26, 14]
+      ]
+    },
+    {
+      "name": "walk_3",
+      "duration": 160,
+      "layers": [
+        ["mantle_lunge", 8, 17],
+        ["legs_step_3", 17, 29],
+        ["torso", 17, 5],
+        ["arm_drawn", 13, 13],
+        ["arrow_drawn", 27, 13],
+        ["string_drawn", 27, 1],
+        ["bow_drawn", 33, 0],
+        ["bow_hand", 26, 13]
+      ]
+    },
+    {
+      "name": "attack_0",
+      "duration": 160,
+      "layers": [
+        ["mantle_lunge", 8, 18],
+        ["legs", 7, 29],
+        ["torso", 17, 6],
+        ["arm_tight", 11, 14],
+        ["arrow_tight", 25, 14],
+        ["string_tight", 25, 2],
+        ["bow_tight", 31, 1],
+        ["bow_hand", 26, 14]
+      ]
+    },
+    {
+      "name": "attack_1",
+      "duration": 220,
+      "layers": [
+        ["mantle_lunge", 8, 18],
+        ["legs", 7, 29],
+        ["torso", 17, 6],
+        ["eyes_hot", 26, 12],
+        ["arm_tight", 11, 14],
+        ["arrow_tight", 25, 14],
+        ["string_tight", 25, 2],
+        ["bow_tight", 31, 1],
+        ["bow_hand", 26, 14]
+      ]
+    },
+    {
+      "name": "attack_2",
+      "duration": 90,
+      "layers": [
+        ["mantle_lunge", 8, 19],
+        ["legs", 7, 29],
+        ["torso", 17, 7],
+        ["eyes_hot", 26, 13],
+        ["arm_tight", 11, 15],
+        ["arrow_tight", 25, 15],
+        ["string_tight", 25, 3],
+        ["bow_tight", 31, 2],
+        ["bow_hand", 26, 15]
+      ]
+    },
+    {
+      "name": "attack_3",
+      "duration": 220,
+      "layers": [
+        ["mantle_lunge", 8, 18],
+        ["legs", 7, 29],
+        ["torso", 17, 6],
+        ["eyes_hot", 26, 12],
+        ["arm_tight", 11, 14],
+        ["arrow_tight", 25, 14],
+        ["string_tight", 25, 2],
+        ["bow_tight", 31, 1],
+        ["bow_hand", 26, 14]
+      ]
+    },
+    {
+      "name": "attack_4",
+      "duration": 60,
+      "layers": [
+        ["mantle_lunge", 7, 18],
+        ["legs", 7, 29],
+        ["torso", 16, 6],
+        ["eyes_hot", 25, 12],
+        ["arm_loosed", 11, 9],
+        ["string_loose", 35, 2],
+        ["bow_loose", 34, 1],
+        ["bow_hand", 25, 14],
+        ["streak", 41, 15]
+      ]
+    },
+    {
+      "name": "attack_5",
+      "duration": 260,
+      "layers": [
+        ["mantle_lunge", 7, 18],
+        ["legs", 7, 29],
+        ["torso", 16, 6],
+        ["arm_loosed", 11, 9],
+        ["string_sway", 35, 2],
+        ["bow_sway", 34, 1],
+        ["bow_hand", 25, 14],
+        ["streak_far", 48, 15]
+      ]
+    },
+    {
+      "name": "attack_6",
+      "duration": 200,
+      "layers": [
+        ["mantle_lunge", 8, 18],
+        ["legs", 7, 29],
+        ["torso", 17, 6],
+        ["arm_drawn", 13, 14],
+        ["string_loose", 36, 2],
+        ["bow_loose", 35, 1],
+        ["bow_hand", 26, 14]
+      ]
+    },
+    {
+      "name": "hit_0",
+      "duration": 300,
+      "layers": [
+        ["mantle_lunge", 6, 19],
+        ["legs", 7, 29],
+        ["torso", 15, 7],
+        ["arm_flinch", 13, 18],
+        ["string_loose", 34, 3],
+        ["bow_loose", 33, 2],
+        ["bow_hand", 24, 15]
+      ]
+    },
+    {
+      "name": "guard_0",
+      "duration": 400,
+      "layers": [
+        ["mantle_lunge", 8, 21],
+        ["legs_crouch", 7, 32],
+        ["torso", 17, 9],
+        ["arm_flinch", 15, 20],
+        ["string_loose", 36, 5],
+        ["bow_loose", 35, 4],
+        ["bow_hand", 26, 17],
+        ["ward", 32, 11]
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "name": "idle",
+      "from": "idle_0",
+      "to": "idle_2",
+      "direction": "forward"
+    },
+    {
+      "name": "walk",
+      "from": "walk_0",
+      "to": "walk_3",
+      "direction": "forward"
+    },
+    {
+      "name": "attack",
+      "from": "attack_0",
+      "to": "attack_6",
+      "direction": "forward",
+      "impact": "attack_5"
+    },
+    {
+      "name": "hit",
+      "from": "hit_0",
+      "to": "hit_0",
+      "direction": "forward"
+    },
+    {
+      "name": "guard",
+      "from": "guard_0",
+      "to": "guard_0",
+      "direction": "forward"
+    }
+  ]
+}

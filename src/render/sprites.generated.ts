@@ -35,6 +35,22 @@ export const UNIT_SPRITES: Readonly<Record<string, UnitSpriteInfo>> = {
     tags: ["idle", "walk", "attack", "hit", "guard"],
     impactMs: { attack: 750 },
   },
+  feral: {
+    image: "feral.png",
+    atlas: "feral.json",
+    cell: [58, 48],
+    anchor: [24, 46],
+    tags: ["idle", "walk", "attack", "hit", "guard"],
+    impactMs: { attack: 750 },
+  },
+  "feral-claws": {
+    image: "feral-claws.png",
+    atlas: "feral-claws.json",
+    cell: [54, 48],
+    anchor: [24, 46],
+    tags: ["idle", "walk", "attack", "hit", "guard"],
+    impactMs: { attack: 750 },
+  },
   ironclad: {
     image: "ironclad.png",
     atlas: "ironclad.json",

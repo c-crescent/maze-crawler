@@ -1,0 +1,384 @@
+{
+  "frames": {
+    "0": {
+      "frame": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 400
+    },
+    "1": {
+      "frame": {
+        "x": 57,
+        "y": 1,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 300
+    },
+    "2": {
+      "frame": {
+        "x": 113,
+        "y": 1,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 300
+    },
+    "3": {
+      "frame": {
+        "x": 169,
+        "y": 1,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 160
+    },
+    "4": {
+      "frame": {
+        "x": 1,
+        "y": 51,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 160
+    },
+    "5": {
+      "frame": {
+        "x": 57,
+        "y": 51,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 160
+    },
+    "6": {
+      "frame": {
+        "x": 113,
+        "y": 51,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 160
+    },
+    "7": {
+      "frame": {
+        "x": 169,
+        "y": 51,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 160
+    },
+    "8": {
+      "frame": {
+        "x": 1,
+        "y": 101,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 220
+    },
+    "9": {
+      "frame": {
+        "x": 57,
+        "y": 101,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 90
+    },
+    "10": {
+      "frame": {
+        "x": 113,
+        "y": 101,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 220
+    },
+    "11": {
+      "frame": {
+        "x": 169,
+        "y": 101,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 60
+    },
+    "12": {
+      "frame": {
+        "x": 1,
+        "y": 151,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 260
+    },
+    "13": {
+      "frame": {
+        "x": 57,
+        "y": 151,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 200
+    },
+    "14": {
+      "frame": {
+        "x": 113,
+        "y": 151,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 300
+    },
+    "15": {
+      "frame": {
+        "x": 169,
+        "y": 151,
+        "w": 54,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 54,
+        "h": 48
+      },
+      "duration": 400
+    }
+  },
+  "meta": {
+    "app": "maze-crawler scripts/build-sprites.mjs",
+    "version": "1",
+    "image": "feral-claws.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 224,
+      "h": 200
+    },
+    "scale": "1",
+    "pixels": "e5f00e9a",
+    "frameTags": [
+      {
+        "name": "idle",
+        "from": 0,
+        "to": 2,
+        "direction": "forward"
+      },
+      {
+        "name": "walk",
+        "from": 3,
+        "to": 6,
+        "direction": "forward"
+      },
+      {
+        "name": "attack",
+        "from": 7,
+        "to": 13,
+        "direction": "forward"
+      },
+      {
+        "name": "hit",
+        "from": 14,
+        "to": 14,
+        "direction": "forward"
+      },
+      {
+        "name": "guard",
+        "from": 15,
+        "to": 15,
+        "direction": "forward"
+      }
+    ]
+  }
+}

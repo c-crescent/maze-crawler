@@ -10,7 +10,9 @@
 > pose with a sword (gate 1) and all 16 frames (gate 2), and it already
 > plays on the battle board. The Skirmisher (see "Skirmisher spec") passed
 > gates 1 and 2 too. The Caster (see "Caster spec") passed gates 1 and 2
-> and plays on the battle board too.
+> and plays on the battle board too. The Feral (see "Feral spec"), the bow and
+> the claws, has all 16 frames each and plays on the board; its beast forms
+> are not started.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -333,6 +335,46 @@ token skips any it lacks.
   three runes in it, held up by both hands. Status: all frames approved
   (gate 2); it plays on the battle board (gate 3 screenshots, desktop and
   phone, 2026-12-11).
+
+## Feral spec
+- **Design (designer, 2026-12-11; the token art is temporary):** a dark-skinned
+  young man who wields the powers of a druid and nature, shaped by its wrath
+  and sworn as its protector. In the sprite: short dark coils under a circlet
+  of thorn twigs, eyes that glow green, a mantle of overlapping leaves
+  streaming behind him, a leather jerkin with a bark pauldron and a sash of
+  leaves, bare arms in vine-wrapped bracers, wrapped trousers and boots.
+- **Bow pose (designer, from a reference picture):** a wide lunge, the front
+  knee bent and the back leg trailing, the bow held out at arm's length, the
+  string drawn to the cheek. It is also his idle (designer, 2026-12-11): he
+  has no standing stance, only two ready poses, one per weapon, and the bow
+  is always drawn.
+- **Claws pose (designer):** hunched forward on all fours, like a predator;
+  the claw-ready stance is his idle with the Claws. It is its own sprite,
+  `sprites/feral-claws/draw.py` (see "Weapon variants"): the same man and
+  palette: the upper body low to the ground, the arms bent, the haunches high
+  and coiled to pounce (designer, 2026-12-11). The claws are not drawn; they
+  are implied at his fingertips.
+- **Forms:** the bear, wolf and stag are their own sprites, picked by form
+  before the weapon. Not started.
+- **Cell:** 58×48, anchor [24, 46] (10 extra columns on the right for the
+  bow and arrow). **Palette:** 15 colors. **How the frames are made:**
+  `sprites/feral/draw.py`. Status: both poses approved (gate 1, 2026-12-11);
+  all 16 frames drawn for the bow and the claws, approved (gate 2); both play on the board (gate 3 screenshots, desktop, 2026-12-11; attack, hit and guard not yet seen in a battle).
+- **Bow frames (16):** idle breathes 1 px with the string always drawn, the eyes
+  flaring on the out-breath. Walk is a stalking stride: the feet swap ends
+  under him (wide stance, both feet passing under him, wide stance the other
+  way round, passing again), the bow kept drawn. Attack draws tighter, holds three frames
+  (shaking 1 px, eyes blazing), looses with a snap (the hand flung back,
+  speed lines where the arrow flew; impact frame `attack_5`, 750 ms in), then
+  settles. Hit rocks him back with the string hand pulled in. Guard crouches
+  behind a curved wall of leaves swept up in front of him.
+- **Claws frames (16):** idle breathes in the pounce crouch. Walk is a prowl: hands
+  and hind feet swap ends (one hand reaching as the other trails, the hind
+  feet the other way round), passing under him between. Attack coils lower
+  (shaking, eyes blazing), springs forward and rakes down with the near hand,
+  a pale arc flashing where it lands (impact `attack_5`), then settles. Hit
+  throws the head up and back. Guard curls tight with both forearms raised
+  across the face.
 
 ## Build order (each gate needs your OK before the next step)
 0. **Measure.** Done (2026-12-11); see "Step 0 results".
