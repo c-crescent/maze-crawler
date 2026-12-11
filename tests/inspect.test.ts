@@ -58,7 +58,7 @@ describe("unit card", () => {
     expect(card.side).toBe("Enemy");
     expect(card.stats.map((s) => s.value)).toEqual(Object.values(brute.stats));
     expect(card.ap).toBeNull();
-    expect(card.attack).toContain("Warhammer");
+    expect(card.attack).toContain("Greatsword");
     expect(card.notes).toContain("Intends to attack Ironclad ×1");
   });
 

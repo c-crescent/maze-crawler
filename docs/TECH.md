@@ -244,7 +244,7 @@ M1 gap review. Numbers marked _draft_ live in `tuning.ts`.
 
 **Enemies**
 - **Count:** 3 per battle in bands 1 and 2 (band 2 was 4; changed in the 2026-12-10 difficulty pass). Each is a random archetype with a random force (Primal, Umbra, Machina), basic attacks only.
-- **Loadouts (GDD §9):** Brute Warhammer (range 1), Move 3; Skirmisher Bow (range 3), Move 4; Caster Focus (range 2), Move 4.
+- **Loadouts (GDD §9):** Brute Greatsword (range 1), Move 3; Skirmisher Bow (range 3), Move 4; Caster Focus (range 2), Move 4.
 - **Turns:** the usual 3 AP; they **spend all 3 AP: moves as needed (1 AP each) to reach the target, then every AP left on attacks**. The intent only locks on a target they can attack this turn.
   - *Target:* the intent locks onto a unit it can attack this turn (up to two moves, keeping one attack back) within its weapon range: Marked first, then whoever it can hurt most (forecast damage, ignoring hit %); ties go to the lowest HP. Minions are valid targets.
   - *Already in reach:* it attacks without moving.
@@ -264,7 +264,8 @@ M1 gap review. Numbers marked _draft_ live in `tuning.ts`.
   | Bow (Feral; Skirmisher) | 5 | 0 |
   | Claws (the Feral's spare) | 10 | 0 |
   | Focus (Marrow; Caster) | 0 | +5 |
-  | Warhammer (Brute; the Ironclad's spare) | 10 | 0 |
+  | Warhammer (the Ironclad's spare) | 10 | 0 |
+  | Greatsword (Brute; enemy only, designer 2026-12-11: was the Warhammer, same numbers) | 10 | 0 |
 - **Spare weapons:** the Feral starts with basic Claws in the party bag, and the Ironclad with a basic Warhammer (designer, 2026-12-11); swapping in battle costs 1 AP (GDD §8). The Feral can't swap while in a form.
 - **Armor:** physical defense only (GDD §8). Player armor: Light = 4 + 2 × (level ÷ 4), Medium +2, Heavy +4, as a stand-in for loot (_draft_). Enemies use their band's value (Light 2 + 2 × band). Beast forms use their hides (no hit penalty); summons get none.
 - **Forced movement:** Haul, knockback, and Pounce work on Rooted units, and a unit pushed or pulled onto a Snare triggers it.

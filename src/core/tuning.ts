@@ -17,6 +17,7 @@ export type ArmorWeight = "light" | "medium" | "heavy";
 export type WeaponType =
   | "gauntlets"
   | "warhammer"
+  | "greatsword"
   | "claws"
   | "daggers"
   | "swordShield"
@@ -185,6 +186,8 @@ export const TUNING = {
   weapons: {
     gauntlets: weapon(1, 5, 5, "bru"),
     warhammer: weapon(1, 10, 0, "bru"),
+    /** The Brute's (enemy only, not one of the 14 character types): the Warhammer's numbers. */
+    greatsword: weapon(1, 10, 0, "bru"),
     claws: weapon(1, 10, 0, "bru"),
     daggers: weapon(1, 0, 0, "agi"),
     swordShield: weapon(1, 0, 0, "bru"),
@@ -231,7 +234,7 @@ export const TUNING = {
         pillar: "bru",
         lean: "vig",
         armor: "heavy",
-        weapon: "warhammer",
+        weapon: "greatsword",
         move: 3,
         hpBase: 8,
         /** Heavy armor, thin spirit: magic is the right answer to a Brute (docs/GDD.md §9). */

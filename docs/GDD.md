@@ -302,6 +302,8 @@
     | Ranged | Dual Pistols, Wand, Focus (Orb), Tome | 2 |
     | Long ranged | Bow, Rifle | 3 |
 
+    Enemies can carry types outside these 14: the Brute's **Greatsword** (melee, range 1; designer, 2026-12-11) is enemy-only.
+
     Bow and Rifle users can't attack or counter at 1 or 2, which is their real weakness. Some specific weapons cover more than one distance (for example, a 1–2 spear), at the cost of lower power or hit. Ability ranges are set per ability, not by the weapon.
   - *Kits:* kit abilities work with either of a character's weapon types. Beast forms, summons, and companions use fixed stats from the sheet, not the equipped weapon.
   - *Armor* comes in three weights. **Physical defense comes from armor, not Vigor** (Vigor gives HP only), and it improves by band, like weapon power. Heavier armor gives more defense but makes the wearer easier to hit:
@@ -366,7 +368,7 @@
 
     | Archetype | Pillar / lean | Armor | Attacks | Weapon (range) | Move |
     |---|---|---|---|---|---|
-    | Brute | Brutality / Vigor | Heavy | physical | Warhammer (1) | 3 |
+    | Brute | Brutality / Vigor | Heavy | physical | Greatsword (1) | 3 |
     | Skirmisher | Agility / Brutality | Medium | physical | Bow (3) | 4 |
     | Caster | Arcana / Dominion | Light | magical | Focus (2) | 4 |
   - *Stats in band b:* pillar 10 + 3(b − 1), lean 7 + 2(b − 1), others 4 + (b − 1). HP = 12 + 2(b − 1) + 2 × Vigor.
