@@ -9,7 +9,8 @@
 > next, the Brute first (see "Brute spec"): the designer approved its base
 > pose with a sword (gate 1) and all 16 frames (gate 2), and it already
 > plays on the battle board. The Skirmisher (see "Skirmisher spec") passed
-> gates 1 and 2 too. The Caster is next.
+> gates 1 and 2 too. The Caster (see "Caster spec") waits at gate 1: design,
+> palette and base pose.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -294,6 +295,33 @@ token skips any it lacks.
   just after the loose (750 ms in). Hit rocks him back with the arrow
   knocked askew. Guard crouches with the spiked bracer raised across his
   face and the bow slanted in front. Status: all frames approved (gate 2).
+
+## Caster spec
+- **Design (2026-12-11, from the Caster's token art):** a skeletal
+  sorcerer. A grinning skull sits deep in a dark peaked hood, violet
+  pinpoints glowing in its sockets. Spiked pauldrons of dark plate stand
+  over his shoulders with a high collar between them. He wears a long
+  purple robe to the floor, gold trim down its front and around the hem, an
+  ornate gold belt, and a glowing violet amulet on his chest; a rust-red
+  cloak hangs behind him, ragged at the hem. His sleeves are dark with gold
+  cuffs and his hands are bare bone. In the game he fights with a Focus, so
+  his front hand holds a violet orb with a white core, and violet sparks
+  crackle off his other hand, after the token's lightning.
+- **Base pose:** the same as the Skirmisher's (the designer's reference):
+  nearly facing us, standing straight up, his head over the gap between
+  his feet, both arms out from his sides with the hands raised, palms up.
+- **Cell:** 48×48, anchor [24, 46], figure about 43 px tall with the
+  hood's peak.
+- **Palette:** 14 colors. The outline 1 (also the eye sockets), bone 3,
+  hood and dark plate 2, purple robe 2, gold 2, rust cloak 2, and the
+  lightning's violet and white core.
+- **How the frames are made:** `sprites/caster/draw.py`, with the shared
+  helpers in `sprites/pixel.py`: parts for the cloak, the robe with his
+  boots under its hem, the torso (chest, belt, amulet, pauldrons, head),
+  and each arm, its pose a shoulder, elbow and hand.
+- **Frames:** only `idle_0` so far; the plan is the same five tags, with
+  the attack calling lightning between his hands and hurling it. Until
+  then a Caster stands still on the board in this pose.
 
 ## Build order (each gate needs your OK before the next step)
 0. **Measure.** Done (2026-12-11); see "Step 0 results".
