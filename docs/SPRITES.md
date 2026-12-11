@@ -287,8 +287,8 @@ token skips any it lacks.
   1 px, the eyes flaring on the out-breath. Walk is a light step, each foot
   lifting in turn, the bow swaying. Attack raises the bow at arm's length
   toward the target with the arrow nocked, draws it to the full and holds
-  (three frames, shaking 1 px, the eyes flaring; the string hand and arrow
-  pass in front of the bow), looses with a snap (the string straight, the
+  (three frames, shaking 1 px, the eyes flaring; the drawing arm and arrow
+  pass in front of the bow, and the string in front of the arm), looses with a snap (the string straight, the
   hand flung back, speed lines where the arrow flew), then lowers the bow.
   The board shows no arrow in flight, so the impact frame is `attack_5`,
   just after the loose (750 ms in). Hit rocks him back with the arrow

@@ -29,6 +29,7 @@
         ["torso", 17, 1],
         ["ear", 12, 3],
         ["arrow_rest", 2, 15],
+        ["string_rest", 34, 5],
         ["arm_rest", 28, 4]
       ]
     },
@@ -42,6 +43,7 @@
         ["torso", 17, 2],
         ["ear", 12, 4],
         ["arrow_rest", 2, 16],
+        ["string_rest", 34, 6],
         ["arm_rest", 28, 5]
       ]
     },
@@ -56,6 +58,7 @@
         ["ear", 12, 4],
         ["eyes_hot", 22, 10],
         ["arrow_rest", 2, 16],
+        ["string_rest", 34, 6],
         ["arm_rest", 28, 5]
       ]
     },
@@ -69,6 +72,7 @@
         ["torso", 17, 1],
         ["ear", 12, 3],
         ["arrow_rest", 2, 15],
+        ["string_rest", 34, 5],
         ["arm_rest", 28, 4]
       ]
     },
@@ -82,6 +86,7 @@
         ["torso", 17, 2],
         ["ear", 12, 4],
         ["arrow_rest", 2, 16],
+        ["string_sway", 33, 7],
         ["arm_sway", 28, 6]
       ]
     },
@@ -95,6 +100,7 @@
         ["torso", 17, 1],
         ["ear", 12, 3],
         ["arrow_rest", 2, 15],
+        ["string_rest", 34, 5],
         ["arm_rest", 28, 4]
       ]
     },
@@ -108,6 +114,7 @@
         ["torso", 17, 2],
         ["ear", 12, 4],
         ["arrow_rest", 2, 16],
+        ["string_sway", 33, 7],
         ["arm_sway", 28, 6]
       ]
     },
@@ -121,7 +128,8 @@
         ["torso", 17, 1],
         ["ear", 12, 3],
         ["arm_nock", 28, 1],
-        ["arrow_nock", 15, 15]
+        ["arrow_nock", 15, 15],
+        ["string_nock", 34, 2]
       ]
     },
     {
@@ -134,8 +142,9 @@
         ["torso", 17, 1],
         ["ear", 12, 3],
         ["eyes_hot", 22, 9],
-        ["arm_draw", 27, 1],
-        ["arrow_draw", 15, 15]
+        ["arm_draw", 28, 1],
+        ["arrow_draw", 15, 15],
+        ["string_draw", 27, 2]
       ]
     },
     {
@@ -148,8 +157,9 @@
         ["torso", 17, 2],
         ["ear", 12, 4],
         ["eyes_hot", 22, 10],
-        ["arm_draw", 27, 2],
-        ["arrow_draw", 15, 16]
+        ["arm_draw", 28, 2],
+        ["arrow_draw", 15, 16],
+        ["string_draw", 27, 3]
       ]
     },
     {
@@ -162,8 +172,9 @@
         ["torso", 17, 1],
         ["ear", 12, 3],
         ["eyes_hot", 22, 9],
-        ["arm_draw", 27, 1],
-        ["arrow_draw", 15, 15]
+        ["arm_draw", 28, 1],
+        ["arrow_draw", 15, 15],
+        ["string_draw", 27, 2]
       ]
     },
     {
@@ -177,6 +188,7 @@
         ["ear", 11, 3],
         ["arm_loosed", 27, 1],
         ["arrow_loosed", 13, 14],
+        ["string_loosed", 38, 2],
         ["streak", 41, 20]
       ]
     },
@@ -191,6 +203,7 @@
         ["ear", 11, 3],
         ["arm_loosed", 27, 1],
         ["arrow_loosed", 13, 14],
+        ["string_loosed", 38, 2],
         ["streak_far", 43, 20]
       ]
     },
@@ -204,6 +217,7 @@
         ["torso", 17, 1],
         ["ear", 12, 3],
         ["arrow_rest", 2, 15],
+        ["string_recover", 36, 4],
         ["arm_recover", 28, 3]
       ]
     },
@@ -217,6 +231,7 @@
         ["torso", 15, 2],
         ["ear", 10, 4],
         ["arrow_flinch", 3, 17],
+        ["string_flinch", 28, 8],
         ["arm_flinch", 26, 7]
       ]
     },
@@ -230,6 +245,7 @@
         ["torso", 17, 3],
         ["ear", 12, 5],
         ["arrow_cover", 12, 9],
+        ["string_guard", 20, 9],
         ["arm_guard", 19, 8]
       ]
     }

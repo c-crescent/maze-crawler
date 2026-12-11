@@ -253,13 +253,16 @@ def bow_arm(name, pose):
         o = (4.5 + draw * 0.12) * (1 - s * s) + 2.0 * max(0.0, abs(s) - 0.8) / 0.2 - 2.2
         return gx + ax * s * half + fx * o, gy + ay * s * half + fy * o
 
-    # the string, from tip to tip, pulled back by `draw` at its middle
+    # the string, from tip to tip, pulled back by `draw` at its middle: a part of its own, so it
+    # can pass in front of the drawing arm while he shoots
+    St = U.canvas()
     (t0x, t0y), (t1x, t1y) = limb(-1), limb(1)
     mx, my = (t0x + t1x) / 2 - fx * draw, (t0y + t1y) / 2 - fy * draw
     for (px, py), (qx, qy) in (((t0x, t0y), (mx, my)), ((mx, my), (t1x, t1y))):
         n = round(max(abs(qx - px), abs(qy - py)))
         for i in range(n + 1):
-            A.set(px + (qx - px) * i / n, py + (qy - py) * i / n, "S")
+            St.set(px + (qx - px) * i / n, py + (qy - py) * i / n, "S")
+    U.save(St, f"string_{pose}")
     A.record = set()
     steps = 100
     for i in range(steps + 1):
@@ -315,14 +318,16 @@ streak("streak_far", 21, 44, 47)
 
 def frame(name, duration, arrow="rest", bow="rest", legs_part="legs", shift=(0, 0),
           hot=False, extra=()):
-    """shift moves everything above the legs: the body's bob and lean. While he shoots, the
-    string hand and its arrow come in front of the bow."""
+    """shift moves everything above the legs: the body's bob and lean. At rest the string is
+    behind the bow; while he shoots, the drawing arm and its arrow come in front of the bow,
+    and the string in front of them."""
     sx, sy = shift
     layers = [U.layer(p, sx, sy) for p in ("quiver", "hair")]
     layers.append(U.layer(legs_part))
-    arms = [f"arrow_{arrow}", f"arm_{bow}"]
     if arrow in ("nock", "draw", "loosed"):
-        arms.reverse()
+        arms = [f"arm_{bow}", f"arrow_{arrow}", f"string_{bow}"]
+    else:
+        arms = [f"arrow_{arrow}", f"string_{bow}", f"arm_{bow}"]
     body = ["torso", "ear"] + (["eyes_hot"] if hot else []) + arms + list(extra)
     layers += [U.layer(p, sx, sy) for p in body]
     return {"name": name, "duration": duration, "layers": layers}
