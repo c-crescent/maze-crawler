@@ -22,13 +22,13 @@
       "name": "idle_0",
       "duration": 400,
       "layers": [
-        ["quiver", 12, 8],
-        ["hair", 15, 12],
-        ["farm", 26, 15],
-        ["legs", 16, 30],
-        ["torso", 13, 1],
-        ["ear", 14, 4],
-        ["arm_rest", 19, 14]
+        ["quiver", 26, 6],
+        ["hair", 20, 11],
+        ["legs", 16, 29],
+        ["torso", 16, 1],
+        ["ear", 14, 3],
+        ["arrow_rest", 2, 15],
+        ["arm_rest", 28, 4]
       ]
     }
   ],

@@ -256,23 +256,31 @@ token skips any it lacks.
   the topknot are his silhouette. He wears a long olive leather coat, its
   hood down around his neck, belted at the waist, with long skirts split
   at the front and a tail swept behind him; dark trousers and knee-high
-  boots. His near forearm has a studded, spiked bracer. A quiver hangs
-  across his back, two arrows showing over his shoulder. He carries a
-  recurve bow of dark wood with bone barbs along its back. In the base
-  pose he stands light and upright, turned toward his facing, holding the
-  bow low out in front of him, upright, the string toward his body.
+  boots. Both forearms have studded, spiked bracers. A quiver hangs on
+  his back, three arrows showing over his far shoulder. He carries a
+  recurve bow of dark wood with bone barbs along its back.
+- **Base pose (revised 2026-12-11 to the designer's reference, an
+  FE-style archer used for the pose only):** he nearly faces us, feet
+  planted apart, both arms held out from his sides. His front hand holds
+  the bow upright at his side, its top tip rising past his head and the
+  string toward him; the other hand holds an arrow pointing out and a
+  little down, a barbed bone head on it. The first try (turned to the
+  side, the bow held low across his front) read as a stick against the
+  coat.
 - **Cell:** 48×48, anchor [24, 46], figure about 42 px tall with the
-  topknot. He is slim, so he reads smaller than the Brute and the
+  topknot, the bow about 40. He is slim, so he reads smaller than the Brute and the
   Ironclad, as a light unit should.
 - **Palette:** 14 colors. The outline 1 (also the mask), skin 3, hair 2,
   olive coat 3, leather 3 (bracers, belt, boots, quiver, the bow's wood),
   the yellow eye, and bone (barbs, studs, arrowheads, the bowstring).
 - **How the frames are made:** `sprites/skirmisher/draw.py`, using the
   shared helpers in `sprites/pixel.py` (the Ironclad's and the Brute's
-  scripts carry their own copies). Thin pieces, the bow and the ear, get
-  their outline drawn outside them, so it doesn't eat them. The bow arm's
-  pose is a few numbers (shoulder, elbow, the grip, the bow's angle and
-  length, and how far the string is drawn), ready for the attack's draw.
+  scripts carry their own copies). Thin pieces, the bow, the arrow and the ear,
+  get their outline drawn outside them, so it doesn't eat them. Each arm's
+  pose is a few numbers: for the bow arm the shoulder, elbow, grip, the
+  bow's angle and length, and how far the string is drawn (ready for the
+  attack); for the other arm the shoulder, elbow, hand, and the arrow's
+  angle.
 - **Frames:** only `idle_0` so far; the plan is the same five tags, with
   the attack drawing the bow and loosing an arrow. Until then a
   Skirmisher stands still on the board in this pose.
