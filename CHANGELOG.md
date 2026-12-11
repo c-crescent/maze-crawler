@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Enemy Casters stand on the board as animated pixel sprites: a skeletal sorcerer in a peaked hood, purple robe and rust cloak, with a violet orb. He has 16 frames: idle, walk, a two-handed lightning wind-up that hurls a forked bolt, hit, and a rune-shield guard (`sprites/caster/draw.py`).
+
 ## 0.2.1 - 2026-12-11
 
 Animated sprites on the battle board, starting with the Ironclad (docs/SPRITES.md).

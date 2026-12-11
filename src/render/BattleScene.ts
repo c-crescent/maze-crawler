@@ -32,7 +32,7 @@ export class BattleScene extends Phaser.Scene {
   private cam!: BoardCamera;
   private tiles!: Phaser.GameObjects.Graphics;
   private marks!: Phaser.GameObjects.Graphics;
-  /** The keyboard cursor, pulsing above the tokens so it is easy to find. */
+  /** The keyboard cursor, pulsing above the tiles and marks but under the units, so a figure is never crossed by it. */
   private cursor!: Phaser.GameObjects.Graphics;
   private fx!: Phaser.GameObjects.Container;
   private sprites = new Map<UnitId, UnitSprite>();
@@ -57,7 +57,7 @@ export class BattleScene extends Phaser.Scene {
     prepareUnitSprites(this);
     this.tiles = this.add.graphics().setDepth(0);
     this.marks = this.add.graphics().setDepth(1);
-    this.cursor = this.add.graphics().setDepth(6);
+    this.cursor = this.add.graphics().setDepth(4);
     this.tweens.add({
       targets: this.cursor,
       alpha: 0.45,

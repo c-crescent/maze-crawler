@@ -9,8 +9,8 @@
 > next, the Brute first (see "Brute spec"): the designer approved its base
 > pose with a sword (gate 1) and all 16 frames (gate 2), and it already
 > plays on the battle board. The Skirmisher (see "Skirmisher spec") passed
-> gates 1 and 2 too. The Caster (see "Caster spec") passed gate 1 and has
-> all 16 frames, waiting at gate 2.
+> gates 1 and 2 too. The Caster (see "Caster spec") passed gates 1 and 2
+> and plays on the battle board too.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -330,8 +330,9 @@ token skips any it lacks.
   his cell, flashing white where it strikes (impact frame `attack_5`,
   750 ms in). Hit rocks him back with his hands pulled in and the orb
   dimmed. Guard sinks low behind a curved shield of violet light with
-  three runes in it, held up by both hands. Status: all frames drawn,
-  waiting at gate 2.
+  three runes in it, held up by both hands. Status: all frames approved
+  (gate 2); it plays on the battle board (gate 3 screenshots, desktop and
+  phone, 2026-12-11).
 
 ## Build order (each gate needs your OK before the next step)
 0. **Measure.** Done (2026-12-11); see "Step 0 results".
