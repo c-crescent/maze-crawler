@@ -1,8 +1,9 @@
 # Sprite Plan — animated pixel units
 
-> Status: plan, revised once (2026-12-11). Step 0 (measure) is done: the
-> 48×48 cell holds. First target: the Ironclad. Next step: step 1 of
-> "Build order".
+> Status (2026-12-11): step 0 (measure) is done, and the 48×48 cell holds.
+> Step 1 is built: the pipeline, its tests, and the Ironclad's palette and
+> first idle frame. It waits at gate 1 for review of the design and
+> palette.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -18,7 +19,7 @@ Fire Emblem or from fan sprites.
 ## Pipeline at a glance
 
 ```
-sprites/ironclad/*.txt ──npm run sprites──▶ public/art/sprites/ironclad.png
+sprites/ironclad/  ─────npm run sprites──▶ public/art/sprites/ironclad.png
   (palette + layered                        public/art/sprites/ironclad.json  (Aseprite format)
    text-grid frames)                        src/render/sprites.generated.ts
                                             scratch previews (8× sheet, animated preview)
@@ -27,6 +28,10 @@ sprites/ironclad/*.txt ──npm run sprites──▶ public/art/sprites/ironcla
 ```
 
 ### 1. Source: palette-indexed text grids (`sprites/<unit>/`)
+- `sprite.json` holds the cell, the anchor, the palette, the frames (each a
+  list of `[part, x, y]` layers) and the tags. `parts/<name>.txt` holds one
+  grid per part. The format is documented at the top of
+  `scripts/sprites/lib.mjs`.
 - **One palette per unit, at most 15 colors plus transparent**, as GBA
   hardware allowed. Ramps shift in hue (steel shadows lean blue-violet,
   highlights lean warm). Outlines use a dark color per material rather than
@@ -52,7 +57,10 @@ sprites/ironclad/*.txt ──npm run sprites──▶ public/art/sprites/ironcla
   replace these files and the game needs no code changes.
 - It writes `src/render/sprites.generated.ts` (which units have sprites),
   the same way `npm run art` writes `art.generated.ts`.
-- **Previews for review:** an 8× contact sheet, plus an animated preview of
+- `npm run sprites -- --check` validates without writing anything.
+- The atlas also records a hash of the sheet's pixels (`meta.pixels`), so
+  the tests catch a sheet that is stale against its source.
+- **Previews for review** (`--preview <folder>`): an 8× contact sheet, plus an animated preview of
   each tag as a GIF or WebP. They go to the scratch folder, not the repo.
 - The generated PNG and JSON are committed, so `npm run build` doesn't need
   to run the sprite build.
@@ -168,8 +176,13 @@ For comparison, today's round token is 42 world units across.
   Emblem. This goes into step 3.
 
 ## Tests
-- **Build script (vitest):** parsing, validation errors, palette limits,
-  the shape of the packed atlas, and that the tags cover the frames.
+- **Build script (vitest, `tests/sprites.test.ts`):** parsing, validation
+  errors, palette limits, the shape of the packed atlas, and that the tags
+  cover the frames. The library is plain `.mjs` with JSDoc types, which
+  `tsconfig.json` checks through `allowJs`.
+- **The committed sprites** recompile in the tests and must match their
+  atlas and pixel hash and `sprites.generated.ts`. The tests read them
+  through `import.meta.glob`, so no Node types are needed.
 - **Event mapping:** a pure function from event to animation tag, unit
   tested without Phaser.
 - **Sprites in game:** checked by eye at the gates. No pixel snapshot

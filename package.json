@@ -17,7 +17,8 @@
     "balance": "BALANCE_REPORT=1 vitest run tests/balance.test.ts --silent=false",
     "sim": "SIM_REPORT=1 vitest run tests/sim.test.ts --silent=false",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
-    "art": "node scripts/import-art.mjs"
+    "art": "node scripts/import-art.mjs",
+    "sprites": "node scripts/build-sprites.mjs"
   },
   "dependencies": {
     "phaser": "4.2.1",
