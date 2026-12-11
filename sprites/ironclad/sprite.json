@@ -19,7 +19,7 @@
     {
       "name": "idle_0",
       "duration": 300,
-      "layers": [["shield", 30, 15], ["body", 0, 0], ["arm", 4, 15]]
+      "layers": [["shield", 35, 16], ["farm", 30, 13], ["body", 12, 3], ["arm", 0, 12]]
     }
   ],
   "tags": [

@@ -112,11 +112,15 @@ sprites/ironclad/  ─────npm run sprites──▶ public/art/sprites/ir
   slits and a grille face, round discs on the shoulder joints, a V-ridged
   breastplate, and a scale-mail skirt. He stands planted wide, in the first
   draft's pose: turned toward his facing, with his near arm toward the
-  viewer. That arm is normal-sized down to the elbow, then ends in a giant
-  gauntlet (Piston, Heavy Blow), where the reference has a flail. Only the
-  gauntlet is oversized. His far arm holds the heater shield (Bulwark) with
-  its inside toward the viewer: leather straps, his hand on the grip, and
-  the red crack glowing through. The beast emblem and etched waves are on
+  viewer, bent and ready to punch: elbow down at his side, forearm upright,
+  fist cocked at shoulder height against open background. The arm is
+  normal-sized down to the elbow, then a giant gauntlet takes over (Piston,
+  Heavy Blow), where the reference has a flail. Only the gauntlet is
+  oversized, and it has its own outline so it reads apart from the
+  shoulder. His far arm holds the heater shield (Bulwark) out in front:
+  pauldron, upper arm, and forearm through the straps to his hand on the
+  grip. The shield's inside faces the viewer, showing the leather straps
+  and the red crack glowing through. The beast emblem and etched waves are on
   the outside, so they don't show from this side. There is no copper and
   no boiler: the first draft had both, and they're dropped.
 - **Cell:** 48×48, with the figure about 40 px tall. One sprite pixel is
