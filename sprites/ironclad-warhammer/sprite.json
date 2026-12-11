@@ -1,0 +1,39 @@
+{
+  "cell": [48, 48],
+  "anchor": [24, 46],
+  "palette": {
+    "k": "#17141c",
+    "a": "#34343e",
+    "b": "#5d616e",
+    "c": "#8f95a3",
+    "d": "#c4c9d3",
+    "w": "#f2f4f7",
+    "e": "#4a1018",
+    "r": "#93202c",
+    "g": "#ff3b3b",
+    "q": "#ffc0b0",
+    "L": "#3e2c22",
+    "M": "#6e4f36"
+  },
+  "frames": [
+    {
+      "name": "idle_0",
+      "duration": 400,
+      "layers": [
+        ["shield", 33, 16],
+        ["farm", 29, 13],
+        ["legs", 10, 31],
+        ["torso", 15, 4],
+        ["arm_rest", 7, 5]
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "name": "idle",
+      "from": "idle_0",
+      "to": "idle_0",
+      "direction": "forward"
+    }
+  ]
+}

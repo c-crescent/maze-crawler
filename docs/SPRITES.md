@@ -4,7 +4,8 @@
 > Step 1 passed gate 1: the Ironclad's design, palette and base pose are
 > approved. Step 2 passed gate 2: all 16 frames. Step 3 passed gate 3: the
 > Ironclad plays its animations on the battle board. Step 4 is done: it
-> shipped in 0.2.1. Next: pick the second unit.
+> shipped in 0.2.1. Next: the Ironclad's warhammer variant (see "Weapon
+> variants"), at gate 1 with its base pose.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated
@@ -159,6 +160,30 @@ sprites/ironclad/  ─────npm run sprites──▶ public/art/sprites/ir
   shift. Everything above the legs moves as one, so a bob or a lean is one
   shift. Small overlay parts (`eyes_hot`, `crack_hot`, `smear`, `impact`)
   stand in for the override grids, which weren't needed.
+
+## Weapon variants
+Each character can carry two weapons, and the sprite shows the one in hand.
+A variant is its own unit folder named `<kind>-<weapon>`, such as
+`sprites/ironclad-warhammer/`. The game picks a unit's sprite by its form,
+then its kind with its weapon, then its kind alone, so the Ironclad with
+gauntlets uses `ironclad` and with a warhammer uses `ironclad-warhammer`.
+A weapon swap re-syncs the token, so the sprite changes on the spot. A
+variant can ship with only some animations while it's being drawn; the
+token skips any it lacks.
+
+- **Ironclad with a warhammer (designer, 2026-12-11):** the same body,
+  legs, shield and far arm as the gauntlet Ironclad, drawn by the same
+  `draw.py`. With the hammer he has a normal armored hand, since the giant
+  gauntlet is the other weapon, and he keeps the shield, so the hammer is
+  one-handed. Base pose: the hammer held upright in his near hand, the
+  haft through his fist and a block-headed maul head (flat striking faces,
+  a red rune glowing in the middle) above his near shoulder, beside the
+  helm. The head was tried tilted over the shoulder first; at 48 px the
+  tilt turned jagged and read as an axe. Status: idle frame 0 only,
+  waiting at gate 1.
+- **In the game:** only the Feral can swap weapons today, and the Ironclad
+  carries no warhammer. Giving him one is a game-rule change, not part of
+  the sprite work.
 
 ## Build order (each gate needs your OK before the next step)
 0. **Measure.** Done (2026-12-11); see "Step 0 results".
