@@ -2,8 +2,9 @@
 
 > Status (2026-12-11): step 0 (measure) is done, and the 48×48 cell holds.
 > Step 1 passed gate 1: the Ironclad's design, palette and base pose are
-> approved. Step 2 passed gate 2: all 16 frames. Step 3 is built: the
-> Ironclad plays its animations on the battle board. It waits at gate 3.
+> approved. Step 2 passed gate 2: all 16 frames. Step 3 passed gate 3: the
+> Ironclad plays its animations on the battle board. Step 4 is done: it
+> shipped in 0.2.1. Next: pick the second unit.
 
 ## Goal
 Replace the round portrait tokens on the battle board with small animated

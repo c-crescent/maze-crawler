@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1 - 2026-12-11
+
+Animated sprites on the battle board, starting with the Ironclad (docs/SPRITES.md).
+
+### Added
+- The Ironclad stands on the board as an animated pixel sprite in GBA Fire Emblem style, with 16 frames. He breathes while idle, walks one stride per hex, and holds a wind-up before he punches; the target's damage or miss lands on the punch. He flinches with a white flash when hit, and braces behind his shield while he guards anyone (Guard, or Bulwark on his allies). He faces the way he moves and the unit he attacks.
+- Sprite units stand on a flat ellipse in their side's color, with a pale halo so they show on the dark floor. When it's their turn, the ellipse and halo turn gold.
+- `npm run sprites` builds sprites from text grids in `sprites/<unit>/` into a sheet and an Aseprite-format atlas in `public/art/sprites/`. It validates the palette (15 colors at most), the parts and the tags. `--preview <folder>` writes an 8× contact sheet and a GIF per animation, and `--check` validates without writing. A tag can name its impact frame, so attacks time their hits to it. Needs `sharp` (developers only).
+- `sprites/ironclad/draw.py` draws the Ironclad's parts and poses (Python 3, no packages).
+
+### Changed
+- The Ironclad's token art is the new silver-plate design, cropped to head and shoulders.
+- Units are drawn nearer-in-front, and HP bars and status tags sit above every unit, so a neighbor never covers them.
+- Units without a sprite keep their round art or disc and their quick moves.
+
 ## 0.2.0 - 2026-12-11
 
 Landscape and PC controls: an action list and full keyboard play, with the round wheel kept for portrait. Saves from older builds are cleared (save version 5).
