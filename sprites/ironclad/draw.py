@@ -226,6 +226,7 @@ SHOULDER = (10, 23)  # the upper arm's top, under the pauldron
 ARM = {
     "guard": ((11, 31), (18.5, 24.5)),    # boxer's guard: elbow tucked, fist at the chin
     "windup": ((5, 31), (9, 29)),         # drawn back to the hip, knuckles forward
+    "coil": ((5, 32), (8, 31)),           # pulled back further and lower, loaded
     "swing": ((17, 25), (26, 23)),        # halfway out, behind the smear
     "punch": ((18, 23), (28, 22)),        # fully out at chest height
     "recover": ((13, 29), (21, 24)),      # coming back to the guard
@@ -452,12 +453,16 @@ FRAMES = [
     frame("walk_2", 160, legs_part="legs_stride_far", shift=(0, 1)),
     frame("walk_3", 160, legs_part="legs_lift_near"),
     # attack: wind-up, smear, impact (held), recover
-    frame("attack_0", 260, arm_pose="windup", shift=(-1, 0), hot=True),
-    frame("attack_1", 60, torso_part="torso_open", legs_part="legs_lunge", arm_pose="swing",
+    frame("attack_0", 160, arm_pose="windup", shift=(-1, 0)),
+    # held back: he sinks into his stance and strains, shaking 1 px, the glow building
+    frame("attack_1", 220, legs_part="legs_brace", arm_pose="coil", shift=(-1, 1), hot=True),
+    frame("attack_2", 90, legs_part="legs_brace", arm_pose="coil", shift=(0, 1), hot=True),
+    frame("attack_3", 220, legs_part="legs_brace", arm_pose="coil", shift=(-1, 1), hot=True),
+    frame("attack_4", 60, torso_part="torso_open", legs_part="legs_lunge", arm_pose="swing",
           shift=(1, 1), behind=["smear"]),
-    frame("attack_2", 220, torso_part="torso_open", legs_part="legs_lunge", arm_pose="punch",
+    frame("attack_5", 260, torso_part="torso_open", legs_part="legs_lunge", arm_pose="punch",
           shift=(2, 1), extra=["impact"]),
-    frame("attack_3", 200, arm_pose="recover", shift=(1, 0)),
+    frame("attack_6", 200, arm_pose="recover", shift=(1, 0)),
     # hit: rocked back, fist knocked loose
     frame("hit_0", 300, legs_part="legs_brace", arm_pose="flinch", shift=(-2, 1)),
     # guard: crouched behind the shield, raised and pulled in, the crack blazing
@@ -465,7 +470,7 @@ FRAMES = [
           hot=True, shield_front=True),
 ]
 TAGS = [("idle", "idle_0", "idle_2"), ("walk", "walk_0", "walk_3"),
-        ("attack", "attack_0", "attack_3"), ("hit", "hit_0", "hit_0"),
+        ("attack", "attack_0", "attack_6"), ("hit", "hit_0", "hit_0"),
         ("guard", "guard_0", "guard_0")]
 
 # Drop part files this run didn't write, so renamed parts don't linger.

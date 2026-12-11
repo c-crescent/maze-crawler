@@ -166,7 +166,7 @@
         "w": 48,
         "h": 48
       },
-      "duration": 260
+      "duration": 160
     },
     "8": {
       "frame": {
@@ -187,7 +187,7 @@
         "w": 48,
         "h": 48
       },
-      "duration": 60
+      "duration": 220
     },
     "9": {
       "frame": {
@@ -208,7 +208,7 @@
         "w": 48,
         "h": 48
       },
-      "duration": 220
+      "duration": 90
     },
     "10": {
       "frame": {
@@ -229,7 +229,7 @@
         "w": 48,
         "h": 48
       },
-      "duration": 200
+      "duration": 220
     },
     "11": {
       "frame": {
@@ -250,11 +250,74 @@
         "w": 48,
         "h": 48
       },
-      "duration": 300
+      "duration": 60
     },
     "12": {
       "frame": {
         "x": 1,
+        "y": 151,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "duration": 260
+    },
+    "13": {
+      "frame": {
+        "x": 51,
+        "y": 151,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "duration": 200
+    },
+    "14": {
+      "frame": {
+        "x": 101,
+        "y": 151,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "duration": 300
+    },
+    "15": {
+      "frame": {
+        "x": 151,
         "y": 151,
         "w": 48,
         "h": 48
@@ -284,7 +347,7 @@
       "h": 200
     },
     "scale": "1",
-    "pixels": "97014e3a",
+    "pixels": "0b379bbe",
     "frameTags": [
       {
         "name": "idle",
@@ -301,19 +364,19 @@
       {
         "name": "attack",
         "from": 7,
-        "to": 10,
+        "to": 13,
         "direction": "forward"
       },
       {
         "name": "hit",
-        "from": 11,
-        "to": 11,
+        "from": 14,
+        "to": 14,
         "direction": "forward"
       },
       {
         "name": "guard",
-        "from": 12,
-        "to": 12,
+        "from": 15,
+        "to": 15,
         "direction": "forward"
       }
     ]

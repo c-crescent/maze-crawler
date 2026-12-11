@@ -2,7 +2,7 @@
 
 > Status (2026-12-11): step 0 (measure) is done, and the 48×48 cell holds.
 > Step 1 passed gate 1: the Ironclad's design, palette and base pose are
-> approved. Step 2 is drawn: all 13 frames, waiting at gate 2 for review of
+> approved. Step 2 is drawn: all 16 frames, waiting at gate 2 for review of
 > the animations.
 
 ## Goal
@@ -130,13 +130,13 @@ sprites/ironclad/  ─────npm run sprites──▶ public/art/sprites/ir
 - **Palette:** 12 colors. The outline takes 1, the neutral steel ramp 5
   (dark, base, light, pale, shine), red 4 (dark, emblem, glow, glow core),
   and leather 2 for the shield straps. That leaves 3 spare.
-- **Frames: 13 in total.**
+- **Frames: 16 in total.**
 
   | Tag | Frames | Notes |
   | --- | --- | --- |
   | `idle` | 3 | breathing bob, 1 px; the eyes and the shield crack glow on the out-breath |
   | `walk` | 4 | heavy stomp: stride, passing step with the back foot lifted, stride, passing; the body drops on each stride |
-  | `attack` | 4 | wind-up (fist drawn back to the hip, leaning back), smear (speed lines behind the arm), impact (arm straight out, a red-white burst at the knuckles, held), recover |
+  | `attack` | 7 | wind-up (fist drawn back to the hip, leaning back), a held coil over three frames (sunk into a braced stance, fist pulled back further, shaking 1 px as the glow builds, about 0.5 s) so the release lands harder, smear (speed lines behind the arm), impact (arm straight out, a red-white burst at the knuckles, held), recover |
   | `hit` | 1 | rocked back 2 px, fist knocked low, feet braced |
   | `guard` | 1 | crouched 2 px, the shield pulled in front of the body and raised, the crack blazing |
 

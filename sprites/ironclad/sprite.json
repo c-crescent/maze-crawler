@@ -97,19 +97,56 @@
     },
     {
       "name": "attack_0",
-      "duration": 260,
+      "duration": 160,
       "layers": [
         ["shield", 32, 16],
-        ["crack_hot", 39, 34],
         ["farm", 28, 13],
         ["legs", 10, 31],
         ["torso", 14, 4],
-        ["eyes_hot", 23, 12],
         ["arm_windup", 0, 15]
       ]
     },
     {
       "name": "attack_1",
+      "duration": 220,
+      "layers": [
+        ["shield", 32, 17],
+        ["crack_hot", 39, 35],
+        ["farm", 28, 14],
+        ["legs_brace", 8, 31],
+        ["torso", 14, 5],
+        ["eyes_hot", 23, 13],
+        ["arm_coil", 0, 16]
+      ]
+    },
+    {
+      "name": "attack_2",
+      "duration": 90,
+      "layers": [
+        ["shield", 33, 17],
+        ["crack_hot", 40, 35],
+        ["farm", 29, 14],
+        ["legs_brace", 8, 31],
+        ["torso", 15, 5],
+        ["eyes_hot", 24, 13],
+        ["arm_coil", 1, 16]
+      ]
+    },
+    {
+      "name": "attack_3",
+      "duration": 220,
+      "layers": [
+        ["shield", 32, 17],
+        ["crack_hot", 39, 35],
+        ["farm", 28, 14],
+        ["legs_brace", 8, 31],
+        ["torso", 14, 5],
+        ["eyes_hot", 23, 13],
+        ["arm_coil", 0, 16]
+      ]
+    },
+    {
+      "name": "attack_4",
       "duration": 60,
       "layers": [
         ["shield", 34, 17],
@@ -121,8 +158,8 @@
       ]
     },
     {
-      "name": "attack_2",
-      "duration": 220,
+      "name": "attack_5",
+      "duration": 260,
       "layers": [
         ["shield", 35, 17],
         ["farm", 31, 14],
@@ -133,7 +170,7 @@
       ]
     },
     {
-      "name": "attack_3",
+      "name": "attack_6",
       "duration": 200,
       "layers": [
         ["shield", 34, 16],
@@ -184,7 +221,7 @@
     {
       "name": "attack",
       "from": "attack_0",
-      "to": "attack_3",
+      "to": "attack_6",
       "direction": "forward"
     },
     {
