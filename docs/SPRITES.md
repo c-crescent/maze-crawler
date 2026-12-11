@@ -112,8 +112,9 @@ sprites/ironclad/  ─────npm run sprites──▶ public/art/sprites/ir
   slits and a grille face, round discs on the shoulder joints, a V-ridged
   breastplate, and a scale-mail skirt. He stands planted wide, in the first
   draft's pose: turned toward his facing, with his near arm toward the
-  viewer, bent and ready to punch: elbow down at his side, forearm upright,
-  fist cocked at shoulder height against open background. The arm is
+  viewer, in a boxer's guard: elbow tucked against his ribs, forearm angled
+  up, and the fist held at his chin in front of his chest. The raised arm
+  casts a shadow on the chest so the gauntlet stands out. The arm is
   normal-sized down to the elbow, then a giant gauntlet takes over (Piston,
   Heavy Blow), where the reference has a flail. Only the gauntlet is
   oversized, and it has its own outline so it reads apart from the
