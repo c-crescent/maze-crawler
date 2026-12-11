@@ -154,7 +154,7 @@ sprites/ironclad/  ─────npm run sprites──▶ public/art/sprites/ir
    the Ironclad palette, and the `idle` frame 0.
    **Gate 1:** you review the 8× preview and approve the design and
    palette.
-2. **The rest of the frames.** Draw all 13 frames.
+2. **The rest of the frames.** Draw all the frames (16 for the Ironclad).
    **Gate 2:** you review the animated previews.
 3. **In-game wiring.** Load the sprites, add the new token look, facing,
    and the event mapping in `UnitSprite` and `BattleScene`.
