@@ -1,0 +1,50 @@
+# Maze Crawler — Game Design Document
+
+Status: draft v0.1 (2026-12-13). Mechanics only; narrative is deliberately left for last.
+
+## Pitch
+
+A browser idle RPG in dark fantasy. A party of four descends into a maze that rearranges itself every time they come home. You don't steer each step: you choose who goes, where they stand, what they equip, and which way to turn at the forks. The rest runs itself.
+
+## Pillars
+
+1. **Discovery.** The maze is never the same twice. Every run reveals new layouts, regions, events and secrets.
+2. **Builds.** 12 characters (3 classes × 4 gods), attribute points, growing skill slots, random-affix gear and formation.
+3. **Big numbers.** Uncapped levels, stepped difficulty walls, camp growth and a depth record.
+4. **Attachment.** A fixed cast of 12 you keep for the whole game. Nobody dies permanently.
+
+## Scope and platform
+
+- Free hobby game, played in the browser.
+- **No offline progress.** The game only advances while the page is open.
+- Saves are local to the browser, with text export and import.
+- Text and icons, in the style of *A Dark Room* or *Kittens Game*. No audio at launch.
+- The engine and tech stack are not chosen yet.
+
+## Core loop
+
+```
+Camp ──▶ choose 4, gear, formation, start depth ──▶ Maze run
+  ▲                                                     │
+  │   fights, events, loot (auto)                       │
+  │   stops at: forks, bosses, level-ups, events/loot   │
+  │                                                     ▼
+  └──── run ends: party falls OR you return (pack full) ─┘
+        → loot is banked, the maze shifts, levels and gear are kept
+```
+
+- **Session rhythm:** a few check-ins a day of 2–10 minutes each. In a background tab the game keeps playing until it reaches a decision stop, then waits.
+- **What a run costs:** a run ends when the party falls or when you choose to return. Either way the maze shifts, so you lose your position and the explored map. You keep everything else: levels, gear, and the loot in your pack.
+- **Farming is allowed.** Players who never fall can farm safely. Better loot, camp upgrades and secrets are found only deeper, and that is what pulls them on.
+
+## Documents
+
+| File | Covers |
+|---|---|
+| [characters.md](characters.md) | Cast, classes, gods, attributes, levels |
+| [combat.md](combat.md) | Real-time cooldown combat, formation, skills, HP |
+| [maze.md](maze.md) | Node map, regions, nodes, decision stops, scaling |
+| [items-economy.md](items-economy.md) | Gear, rarity, salvage, currencies, pack |
+| [camp.md](camp.md) | Buildings, recruitment, shortcuts |
+| [ui.md](ui.md) | Layout, combat view, speed, saving |
+| [open-questions.md](open-questions.md) | Unresolved items and the narrative backlog |
