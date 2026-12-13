@@ -19,10 +19,10 @@ Per-level effects: TBD. Costs: see [Costs](#costs).
 
 - Each **shrine level** unlocks the next follower of that god, in a **fixed order**.
 - Shrines do **only** this. A shrine is complete once all its followers are unlocked.
-- Shrine levels cost **Relic Shards only**: a flat **10 Shards** per level. Shrine D's first level costs **3**.
-- **Start:** Str/God A, Agi/God B and Int/God C. God D has no followers yet.
-- **The 4th member:** Shrine D's first level is cheap, so you can buy it after run 1, and your first full party has all 4 gods.
-- **Run 1 pays for it:** the first run always ends in a fall at a scripted Warden at depth 2 (see [maze.md](maze.md#onboarding)). That **first fall** gives enough Shards for Shrine D's first level, once, as a tutorial reward.
+- Shrine levels cost **Relic Shards only**: a flat **10 Shards** per level. The Umbra shrine's first level costs **3**.
+- **Start:** Str/Primal, Agi/Machina and Int/Devotion. Umbra has no followers yet.
+- **The 4th member:** The Umbra shrine's first level is cheap, so you can buy it after run 1, and your first full party has all 4 gods.
+- **Run 1 pays for it:** the first run always ends in a fall at a scripted Warden at depth 2 (see [maze.md](maze.md#onboarding)). That **first fall** gives enough Shards for the Umbra shrine's first level, once, as a tutorial reward.
 - **Recruit hints** (found at recruit-hint nodes in the maze) make shrine levels cheaper:
   - Each hint belongs to **one god**, shown on the node.
   - Each hint **lowers the Shard cost** of that god's next shrine level. Hints for the same god stack: **−20% each, at most −60%** (3 hints) per level. Any further hints for that god carry over to the level after.
@@ -33,13 +33,13 @@ Per-level effects: TBD. Costs: see [Costs](#costs).
 
 | Shrine | Start | Level 1 | Level 2 | Level 3 |
 |---|---|---|---|---|
-| A | Str | Agi | Int | — |
-| B | Agi | Int | Str | — |
-| C | Int | Str | Agi | — |
-| D | — | Str | Agi | Int |
+| Primal | Str | Agi | Int | — |
+| Machina | Agi | Int | Str | — |
+| Devotion | Int | Str | Agi | — |
+| Umbra | — | Str | Agi | Int |
 
-- Level 1 of Shrines A–C covers all 3 classes, one each, so every class gets a second option early.
-- God D's first follower is **Str**, so the first full party has a second front-liner.
+- Level 1 of the Primal, Machina and Devotion shrines covers all 3 classes, one each, so every class gets a second option early.
+- Umbra's first follower is **Str**, so the first full party has a second front-liner.
 - This makes 11 shrine levels in total.
 
 ## Shortcuts (Waygate)
@@ -59,7 +59,7 @@ Per-level effects: TBD. Costs: see [Costs](#costs).
 
 | Other | Cost |
 |---|---|
-| Shrine level | 10 Shards (Shrine D level 1: 3), minus up to 60% from recruit hints |
+| Shrine level | 10 Shards (Umbra shrine level 1: 3), minus up to 60% from recruit hints |
 | Shortcut | See [Shortcuts](#shortcuts-waygate) |
 | Respec | First is free. Then 10 × roster level in Gold, except that one respec is free each time a new skill slot opens (levels 5, 15, 30) |
 

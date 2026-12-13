@@ -7,7 +7,7 @@
 - **4 go into the maze per run.** The party is locked at camp when the run starts. Gear can change at any time.
 - Nobody dies permanently. A fall sends the party back to camp, and characters keep levels, skills and gear.
 
-|            | God A | God B | God C | God D |
+|            | Primal | Machina | Devotion | Umbra |
 |------------|-------|-------|-------|-------|
 | **Str class** | 1 | 2 | 3 | 4 |
 | **Agi class** | 5 | 6 | 7 | 8 |
@@ -27,11 +27,40 @@ The names of the classes, gods and characters come in the narrative pass.
 
 ## Gods (subclass layer)
 
-- A god's blessing gives a **playstyle twist**: a signature mechanic that changes how the class plays (for example lifesteal, summons, thorns or sacrifice). It is not just an element.
+- The 4 gods' themes are **Devotion, Umbra, Machina and Primal**. Gods' names and lore come in the narrative pass.
+- A god's blessing gives a **playstyle twist** in two ways:
+  - **A passive gimmick** that combines the god's theme with the class's attribute. Each of the 12 characters has its own unique gimmick (for example, Devotion × Str is different from Devotion × Int).
+  - **Themed skills.** Each god adds its own skills to each class's skill pool.
 - Each god twists all 3 classes in its own direction, so the 4 followers of one class feel different from each other.
+- A twist is **fixed**: it doesn't grow over the game. Growth comes from levels, skill slots and gear.
+- There's **no bonus for party makeup**: no reward for stacking one god or for mixing all four.
 - **Gods matter in the maze too.** Shrines and events check which gods' followers are in the party (see [maze.md](maze.md)).
 
-TBD: the 4 gods' mechanics (mechanics first, then names and lore).
+### Theme cores
+
+Each theme has several **strands**: sub-themes that its passives and skills draw on. **Each follower's passive gimmick is built on one strand**. A god's themed skills can draw on all its strands. Primal has 4 strands, so one of them appears only in its themed skills.
+
+| Theme | Strands |
+|---|---|
+| **Devotion** | **Protection:** ward for allies, guarding, heals · **Sacrifice:** spends its own HP or ward for power · **Brands:** area control effects (stuns, slows, roots on groups) |
+| **Umbra** | **Shadow:** evasion feeds crits · **Rot:** curses and damage over time that spread · **Summons:** ghosts and ghouls |
+| **Machina** | **Constructs:** turrets and automatons · **Dual-wielded guns** · **Machines instead of flesh** |
+| **Primal** | **Hunger:** stacks that build up during a fight · **Beasts:** companions and shapeshifting · **Wild regen:** heavy regeneration, stronger at low HP · **Fate:** manipulating fate |
+
+- **Starter gods:** Str = Primal, Agi = Machina, Int = Devotion.
+- **Umbra is the late god.** Its Str follower is the cheap 4th party member after run 1.
+- 
+### Strand per follower
+
+|            | Primal | Machina | Devotion | Umbra |
+|---|---|---|---|---|
+| **Str** | Hunger | Machines instead of flesh | Protection | Rot (a cursed knight: attacks lay spreading curses and damage over time) |
+| **Agi** | Beasts | Guns | Sacrifice | Shadow |
+| **Int** | Fate | Constructs | Brands | Summons |
+
+- Primal's **Wild regen** appears only in its themed skills.
+
+TBD: the 12 gimmicks (8b).
 
 ## Attributes
 
@@ -85,6 +114,6 @@ TBD: the 4 gods' mechanics (mechanics first, then names and lore).
 
 ## Starting roster
 
-- You start with **3 characters**: Str/God A, Agi/God B, Int/God C.
-- The **4th** is God D's Str follower. Shrine D's first level is cheap enough to buy after run 1, so the first full party has all 4 gods.
+- You start with **3 characters**: Str/Primal, Agi/Machina, Int/Devotion.
+- The **4th** is Umbra's Str follower. The Umbra shrine's first level is cheap enough to buy after run 1, so the first full party has all 4 gods.
 - The other 8 unlock in a fixed order per shrine (see [camp.md](camp.md#unlock-order)).

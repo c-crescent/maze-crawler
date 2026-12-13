@@ -70,5 +70,5 @@ Each stop type can be turned off in settings. **All are on for a new player.** A
 A new player should reach their **first fall and shift after about 15 minutes**, so the core loop is taught early.
 
 - **The first run is scripted.** At **depth 2**, the run ends at a **Warden the party can't beat**. It shows the tier wall early, and the party falls there.
-- That first fall gives the one-time **Relic Shard reward** for Shrine D's first level (see [camp.md](camp.md#recruitment)).
+- That first fall gives the one-time **Relic Shard reward** for the Umbra shrine's first level (see [camp.md](camp.md#recruitment)).
 - From the second run on, the maze follows the normal rules: tiers of 10 regions, with a Warden at the end of each.
