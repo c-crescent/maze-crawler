@@ -8,24 +8,60 @@ At camp you choose the 4 for the next run, equip gear, set formation and skills,
 
 | Building | Does |
 |---|---|
-| **Forge** | Crafts and upgrades gear with Scrap. Its level sets the highest rarity you can craft |
+| **Forge** | Rerolls affixes and tempers gear with Scrap. It doesn't craft new items (see [items-economy.md](items-economy.md#forge)) |
 | **Waygate** | Unlocks shortcut depth tiers |
 | **Quartermaster** | More pack slots, better regen between fights, more Gold |
-| **Shrines ×4** | One per god. Shrine levels unlock that god's followers |
+| **Shrines ×4** | One per god. Each level unlocks that god's next follower (Shards only) |
 
-Upgrade costs and per-level effects: TBD.
+Per-level effects: TBD. Costs: see [Costs](#costs).
 
 ## Recruitment
 
-- Raising a god's **shrine level** unlocks that god's followers, one per level, until all 3 classes are unlocked.
-- **Start:** 3 characters (one per class, three different gods). The first purchase after run 1 is cheap and gives the 4th party member.
-- Recruit-hint nodes in the maze point toward unlocks (their exact role is in [open-questions.md](open-questions.md)).
+- Each **shrine level** unlocks the next follower of that god, in a **fixed order**.
+- Shrines do **only** this. A shrine is complete once all its followers are unlocked.
+- Shrine levels cost **Relic Shards only**: a flat **10 Shards** per level. Shrine D's first level costs **3**.
+- **Start:** Str/God A, Agi/God B and Int/God C. God D has no followers yet.
+- **The 4th member:** Shrine D's first level is cheap, so you can buy it after run 1, and your first full party has all 4 gods.
+- **Run 1 pays for it:** the first run always ends in a fall at a scripted Warden at depth 2 (see [maze.md](maze.md#onboarding)). That **first fall** gives enough Shards for Shrine D's first level, once, as a tutorial reward.
+- **Recruit hints** (found at recruit-hint nodes in the maze) make shrine levels cheaper:
+  - Each hint belongs to **one god**, shown on the node.
+  - Each hint **lowers the Shard cost** of that god's next shrine level. Hints for the same god stack: **−20% each, at most −60%** (3 hints) per level. Any further hints for that god carry over to the level after.
+  - Hints come home **like loot**. They don't take a pack slot, and because a fall keeps the pack, a found hint is never lost.
+  - Once a god's followers are all unlocked, that god's hint nodes give **a few Relic Shards** instead.
+
+### Unlock order
+
+| Shrine | Start | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|---|
+| A | Str | Agi | Int | — |
+| B | Agi | Int | Str | — |
+| C | Int | Str | Agi | — |
+| D | — | Str | Agi | Int |
+
+- Level 1 of Shrines A–C covers all 3 classes, one each, so every class gets a second option early.
+- God D's first follower is **Str**, so the first full party has a second front-liner.
+- This makes 11 shrine levels in total.
 
 ## Shortcuts (Waygate)
 
-- **Fixed depth tiers**, for example depth 10, 20, 30 and so on. Each is unlocked by Waygate level, probably also gated by your depth record.
-- **Each run that starts deeper costs Relic Shards.**
+- Shortcuts match the **difficulty tiers**: depth 10, 20, 30 and so on, each the start of a tier (see [maze.md](maze.md#scaling)). Each is unlocked by Waygate level, probably also gated by your depth record.
+- **Shortcut cost per run:** starting **2 or more tiers below** your deepest unlocked shortcut tier is **free**. Starting closer to it costs **2 × the starting tier** in Shards.
+  - Example: with shortcuts up to tier 5, starting at tier 2 or 3 is free, tier 4 costs 8 and tier 5 costs 10.
 - Starting at depth 0 is always free.
+
+## Costs
+
+| Building | Level *n* costs | Also needs |
+|---|---|---|
+| Forge | 100 × n² Gold | 20 × n Scrap |
+| Quartermaster | 150 × n² Gold | — |
+| Waygate | 200 × n² Gold | Your depth record must have reached that tier |
+
+| Other | Cost |
+|---|---|
+| Shrine level | 10 Shards (Shrine D level 1: 3), minus up to 60% from recruit hints |
+| Shortcut | See [Shortcuts](#shortcuts-waygate) |
+| Respec | First is free. Then 10 × roster level in Gold, except that one respec is free each time a new skill slot opens (levels 5, 15, 30) |
 
 ## Bench
 

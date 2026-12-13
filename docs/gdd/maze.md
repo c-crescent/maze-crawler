@@ -23,13 +23,13 @@ The maze reshapes itself whenever a run ends, whether the party falls or you ret
 |---|---|
 | Fight | A normal encounter with the region's enemy family |
 | Elite | A tougher fight with random modifiers and better loot |
-| Boss | Ends the region. Beating it moves you to the next region |
+| Boss | Ends the region. Beating it moves you to the next region. The last region of a tier ends in a **Warden** instead (see [Scaling](#scaling)) |
 | Treasure | A loot cache |
 | Rest | Heals more than the regen between fights |
 | Event | A text encounter with choices. May react to the party's gods |
 | Shrine | Belongs to one of the 4 gods. Its effect depends on whether that god's followers are in the party |
 | Merchant | A wandering trader buying and selling for Gold |
-| Recruit hint | A clue tied to camp unlocks (see [camp.md](camp.md)) |
+| Recruit hint | Shows its god. Gives a hint that lowers that god's next shrine level cost, or a few Shards once the god's shrine is complete (see [camp.md](camp.md#recruitment)) |
 
 Node frequencies per region: TBD.
 
@@ -43,13 +43,32 @@ The game runs on its own until one of these happens, then pauses (also in a back
 4. **Event, or notable loot**, such as a unique.
 5. **Full pack:** return to camp (the maze shifts) or keep going with new finds auto-salvaged.
 
-Whether each stop type can be turned off in settings is TBD.
+### Turning stops off
+
+Each stop type can be turned off in settings. **All are on for a new player.** A stop that is off is replaced by a default action:
+
+| Stop | Default action when off |
+|---|---|
+| Route fork | Take a random path |
+| Boss or big threat | Always fight |
+| Level-up | Spend points by each character's preset |
+| Event | Pick one of the choices at random |
+| Notable loot | Keep it in the pack, subject to auto-salvage rules |
+| Full pack | Keep going, and auto-salvage new finds |
 
 ## Scaling
 
-- **Stepped walls:** enemy stats are flat within a depth tier, then jump at each tier boundary, for example every 10 regions. A new tier demands upgrades or farming.
-- Tier size and step multiplier: TBD.
+- A **tier** is **10 regions** (about 100 nodes).
+- **Stepped walls:** enemy stats are **flat within a tier**, then jump at each boundary.
+- **Additive steps:** each tier adds **+50% of base stats**, so tier *n* = base × (1 + 0.5 × (n − 1)). Tier 20 is about 10.5 times the base.
+- **Wardens:** the last region of each tier ends in a **Warden** instead of a normal boss. A Warden is a tougher boss, and beating it breaks through to the next tier.
+- The **depth factors** for armor and evasion step with the tiers, so gear keeps its value within a tier.
+- **Waygate shortcuts** start you at the beginning of a tier (see [camp.md](camp.md#shortcuts-waygate)).
 
 ## Onboarding
 
 A new player should reach their **first fall and shift after about 15 minutes**, so the core loop is taught early.
+
+- **The first run is scripted.** At **depth 2**, the run ends at a **Warden the party can't beat**. It shows the tier wall early, and the party falls there.
+- That first fall gives the one-time **Relic Shard reward** for Shrine D's first level (see [camp.md](camp.md#recruitment)).
+- From the second run on, the maze follows the normal rules: tiers of 10 regions, with a Warden at the end of each.

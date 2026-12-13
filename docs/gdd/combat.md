@@ -2,7 +2,7 @@
 
 ## Model
 
-- **Real-time with cooldowns.** Each unit has a basic attack and equipped skills, each on its own timer. Agi shortens cooldowns.
+- **Real-time with cooldowns.** Each unit has a basic attack and equipped skills, each on its own timer. Only **haste** from gear affixes and skills shortens cooldowns.
 - Fights are fully automatic. You shape them beforehand with formation, skills, gear and attribute points.
 
 ## Formation
@@ -15,13 +15,30 @@
 ## Skills
 
 - Every unit has an automatic **basic attack**.
-- **Skill slots grow with level:** characters start with 1 equipped skill slot, and more open at level milestones up to a maximum (4 as a draft).
+- **Skill slots grow with level:** characters start with 1 equipped skill slot. More open at levels 5, 15 and 30, for 4 at most.
 - A skill's pool comes from its class and is shaped by the character's god.
-- Equipped skills can be changed at camp. Whether they can be changed mid-run is TBD (gear can be).
+- Equipped skills can be changed at camp, and during a run outside fights (see [Changes during a run](#changes-during-a-run)).
+
+## Changes during a run
+
+| Can change | At camp | In the maze, outside fights | During a fight |
+|---|---|---|---|
+| Party members | ✓ | — | — |
+| Gear | ✓ | ✓ | — |
+| Equipped skills | ✓ | ✓ | — |
+| Formation | ✓ | ✓ | — |
+| Attribute points | ✓ (respec, for a cost) | At level-up stops only | — |
+
+- **Opening the Party tab during a run pauses the maze** until you close it. The other tabs (Camp, Codex) don't pause it.
+- Changes take effect as soon as you close the Party tab.
+- **During a fight**, opening the Party tab pauses the fight too, but the tab is **read-only**. You can look, but you can't change anything until the fight is over.
 
 ## HP and attrition
 
 - **HP carries over between fights** and **partly regenerates** after each one. The regen amount scales with Vit and the Quartermaster.
+- Vit's regen also gives a **small trickle during fights**.
+- **Ward** (from Int) is each character's own shield. It is refilled at the start of each fight and absorbs damage before HP.
+- **Armor** reduces physical damage only. **Magic resistance** comes only from gear affixes.
 - Rest nodes heal more.
 - A run's risk therefore builds up over a run, and a fall is usually the end of a slow decline.
 
@@ -39,4 +56,4 @@
 ## Open
 
 - Damage formula, crit and evasion, status effects.
-- How real-time fights continue in a hidden tab (see [open-questions.md](open-questions.md)).
+- Hidden tabs are handled by the fixed-step time model (see [README](README.md#time-model)). Cooldowns count in game steps, not browser timers.

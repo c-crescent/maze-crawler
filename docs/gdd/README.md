@@ -16,7 +16,7 @@ A browser idle RPG in dark fantasy. A party of four descends into a maze that re
 ## Scope and platform
 
 - Free hobby game, played in the browser.
-- **No offline progress.** The game only advances while the page is open.
+- **No offline progress.** The game only advances while the page is open (see [Time model](#time-model)).
 - Saves are local to the browser, with text export and import.
 - Text and icons, in the style of *A Dark Room* or *Kittens Game*. No audio at launch.
 - The engine and tech stack are not chosen yet.
@@ -36,6 +36,15 @@ Camp ──▶ choose 4, gear, formation, start depth ──▶ Maze run
 - **Session rhythm:** a few check-ins a day of 2–10 minutes each. In a background tab the game keeps playing until it reaches a decision stop, then waits.
 - **What a run costs:** a run ends when the party falls or when you choose to return. Either way the maze shifts, so you lose your position and the explored map. You keep everything else: levels, gear, and the loot in your pack.
 - **Farming is allowed.** Players who never fall can farm safely. Better loot, camp upgrades and secrets are found only deeper, and that is what pulls them on.
+
+## Time model
+
+- The game runs in **fixed steps** (100 ms as a draft) driven by the clock time that has actually passed, not by browser timers.
+- Whenever the page gets to run, it plays through every step it missed. Results are the same whether the tab is visible, hidden or slowed down by the browser.
+- **Catch-up stops at the next decision stop**, like normal play.
+- **Catch-up is capped at 10 minutes** (tunable). Longer gaps, such as a sleeping laptop or a tab left open overnight, play at most 10 minutes and drop the rest. This keeps a forgotten tab from acting as offline progress.
+- The cap counts **real time**: at 2× speed, 10 minutes of catch-up covers 20 minutes of game time.
+- After a catch-up you see a "while you were away" summary (see [ui.md](ui.md#catch-up-summary)).
 
 ## Documents
 

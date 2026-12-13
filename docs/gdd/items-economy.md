@@ -23,24 +23,58 @@
 - **Requirements:** items need minimum attributes to equip. There are no class locks.
 - Affix list: TBD.
 
+## Drops
+
+| Source | Items |
+|---|---|
+| Fight | 1 |
+| Elite | 1 |
+| Boss | 2 |
+| Warden | 3, at least one Rare or better |
+| Treasure | 2–3 |
+
+**Rarity weights** are the same everywhere: **Common 60 / Uncommon 25 / Rare 12 / Epic 3**. Depth raises only the item level.
+
+### Uniques
+
+- Each **region theme has its own pool** of uniques.
+- A unique can drop **anywhere** in a region of its theme, at a very small chance (draft: 0.5% per item dropped).
+- A theme's **boss** has **5 times** that chance (draft: 2.5%).
+- Every Warden has a **theme and a tier**. The **first time you beat each theme-and-tier combination**, the Warden drops a **guaranteed unique** from its theme's pool. New tiers keep providing new combinations, so these never run out.
+
 ## Auto-salvage
 
 - The player sets a **rarity threshold**. Any find below it is salvaged into Scrap on the spot.
 - Uniques are never auto-salvaged.
 
+## Forge
+
+The Forge works on items you already have. It **doesn't craft new items**: gear comes from drops.
+
+| Action | Effect | Common | Uncommon | Rare | Epic | Unique |
+|---|---|---|---|---|---|---|
+| **Reroll** | Reroll one affix | — (no affixes) | 5 | 10 | 20 | Not allowed |
+| **Temper** | Raise the item's level to the current tier | 3 | 6 | 12 | 24 | 24 + 1 Shard |
+
+- Costs are in Scrap **× the current tier**.
+- **Uniques** can only be tempered, so a favorite unique stays useful deeper. Their fixed effects can't be changed. Tempering a unique costs **24 Scrap × tier plus 1 Relic Shard**.
+- **Forge levels** do two things:
+  - **Unlock rerolls by rarity:** level 1 rerolls Uncommon items, level 2 Rare, level 3 Epic. Tempering is available from level 1.
+  - **Lower costs:** each level takes **10% off what's left** of Forge costs, so they never reach zero. Cost multiplier = 0.9^level, so level 5 is about −41% and level 10 about −65%.
+
 ## Currencies
 
 | Currency | Source | Spent on |
 |---|---|---|
-| **Gold** | Fights, treasure, selling | Merchants, building upgrades, respecs |
-| **Scrap** | Salvaged items | Forge: crafting and upgrading gear |
-| **Relic Shards** | Rare drops in deep regions, bosses | Shortcuts (Waygate), shrine levels (recruits) |
+| **Gold** | Fights (5 × tier each), treasure, selling | Merchants, building upgrades, respecs |
+| **Scrap** | Salvaged items: 1 / 2 / 4 / 8 by rarity (Common / Uncommon / Rare / Epic), scaled up by item level | Forge: rerolling and tempering |
+| **Relic Shards** | **1 per boss**, **5 per Warden**, a **2% chance of 1** per fight in tier 3 and deeper, recruit hints for finished shrines, and the one-time first-fall reward (3). A full tier gives about 14 | Shortcuts (Waygate), shrine levels (recruits, Shards only) |
 
-The exact spending split between Gold and Shards: TBD.
+Costs are listed in [camp.md](camp.md#costs).
 
 ## Pack
 
-- The pack has a set number of **item slots**. Currencies don't take slots.
-- The Quartermaster adds slots.
+- The pack has **20 item slots** at the start. Currencies don't take slots.
+- Each Quartermaster level adds **+5 slots**.
 - **Full pack:** a decision stop asks whether to return to camp (the maze shifts) or keep going with new finds auto-salvaged.
 - Pack contents are **kept when the party falls**.
