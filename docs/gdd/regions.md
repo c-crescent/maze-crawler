@@ -26,6 +26,13 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 - Below **50% HP**, she floods the field. **Every party member** takes a damage over time that **stacks every 5 s** until the fight ends.
 - The fight is a race: kill her fast, or outheal the flood.
 
+**Warden: The Drowned Titan** (working name; front row, with 2 Bog Brutes; Warden multipliers ×15 HP, ×2.5 damage)
+- **Toxin:** each of its hits adds **1 Toxin** to the target, up to **10**. Toxin is a poison (magic damage over time) that grows with the stacks and lasts until **cleansed** or the fight ends.
+- **Engulf** (every **12 s**): drags the **front-row member with the most HP** under: **stunned 2 s** and **+3 Toxin**.
+- **Bloat** (at **66% and 33% HP**): spits out **2 Bloaters**.
+- **Rising Water** (a soft time limit): every **30 s**, damage over time the party takes gets **+10%**, stacking until the fight ends.
+- **Leans:** cleanses, area damage against the Bloaters, and fast single-target damage to beat the Rising Water.
+
 **Leans:** damage-over-time builds (Rot, bleeds, Venom Blade) get the +25% too. Parties without healing feel the pressure.
 
 ## 2. Foundry

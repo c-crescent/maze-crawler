@@ -9,7 +9,7 @@ Approved 2026-12-14. Each version is playable and builds on the one before. Ever
 - **Simulation core:** fixed steps and catch-up; the damage formula, armor and evasion, targeting, statuses and stacking limits.
 - **4 characters** with full class and god skills: Ravager, Pistoleer, Zealot, plus the Obsidian.
 - **One region:** the Mire, ending in a Warden.
-- **Maze loop:** forks, node types, decision stops, level-ups.
+- **Maze loop:** forks, node types, decision stops, level-ups. Shrine, event, merchant and recruit-hint nodes appear at their normal chances as **stubs marked "Not ready yet"** for testers (they do nothing); they're filled in by 0.2 and 0.5.
 - Basic gear drops.
 - A simple camp with only the Umbra shrine.
 - Saving with export and import, **versioned from day one**.

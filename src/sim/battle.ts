@@ -1,0 +1,527 @@
+// Real-time cooldown combat (combat.md). One Battle runs a single fight in fixed steps.
+import { Rng } from './rng';
+import {
+  BACK_ROW_MELEE_MULT, BACK_WEIGHT, ENEMY_DEAL_LESS_CAP, FRONT_WEIGHT, PARTY_TAKE_LESS_CAP,
+  baseAccuracy, cooldownRate, depthFactor, evadeChance, mitigation, rollCrit,
+} from './formulas';
+
+export type StatKey =
+  | 'maxHp' | 'physPower' | 'magicPower' | 'armor' | 'mr' | 'evasion' | 'accuracy'
+  | 'crit' | 'critDmg' | 'haste' | 'slow' | 'dmgPct' | 'takenPct' | 'dmgReduce' | 'dealLess'
+  | 'healRecv' | 'healDone' | 'wardMax' | 'regen' | 'mrPierce' | 'buffDuration' | 'critTaken' | 'dotTaken';
+
+export const STAT_KEYS: StatKey[] = [
+  'maxHp', 'physPower', 'magicPower', 'armor', 'mr', 'evasion', 'accuracy', 'crit', 'critDmg', 'haste',
+  'slow', 'dmgPct', 'takenPct', 'dmgReduce', 'dealLess', 'healRecv', 'healDone', 'wardMax', 'regen',
+  'mrPierce', 'buffDuration', 'critTaken', 'dotTaken',
+];
+
+export type Stats = Record<StatKey, number>;
+export const zeroStats = (): Stats => Object.fromEntries(STAT_KEYS.map((k) => [k, 0])) as Stats;
+
+/** flat adds to the base; pct multiplies (1 + sum). */
+export interface Mod { stat: StatKey; flat?: number; pct?: number }
+
+export type Side = 0 | 1; // 0 = party, 1 = enemies
+export type Row = 'front' | 'back';
+export type DmgType = 'phys' | 'magic';
+
+export interface Buff {
+  id: string; // same id refreshes; the stronger one wins
+  mods: Mod[];
+  t: number; // seconds left (Infinity = whole fight)
+  power: number; // compared on refresh
+  label?: string;
+  debuff?: boolean;
+  status?: 'slow' | 'dread'; // cleansable control
+}
+
+export interface Dot {
+  id: string;
+  src: number;
+  perSec: number; // fixed when applied, before the target's mitigation
+  type: DmgType;
+  t: number;
+  tick: number;
+  label: string;
+}
+
+export interface HitOpts {
+  pct: number;
+  type?: DmgType;
+  base?: number; // override the base (weapon + power, or magic power)
+  canEvade?: boolean;
+  isSkill?: boolean;
+  aoe?: boolean;
+  ranged?: boolean;
+  critBonus?: number;
+  forceCrit?: boolean;
+  noCrit?: boolean;
+  tag?: string; // e.g. 'shot', 'basic'
+  noHooks?: boolean;
+}
+
+export interface HitResult { dmg: number; crit: 0 | 1 | 2; evaded: boolean; killed: boolean; blocked?: boolean }
+
+export interface Hooks {
+  mods?: (b: Battle, u: Unit) => Mod[] | undefined;
+  onFightStart?: (b: Battle, u: Unit) => void;
+  onTick?: (b: Battle, u: Unit, dt: number) => void;
+  /** Return true if this hook performed the unit's basic attack itself. */
+  basicAttack?: (b: Battle, u: Unit) => boolean;
+  onHit?: (b: Battle, u: Unit, tgt: Unit, r: HitResult, o: HitOpts) => void;
+  onHitTaken?: (b: Battle, u: Unit, src: Unit, r: HitResult, o: HitOpts) => void;
+  onEvade?: (b: Battle, u: Unit, attacker: Unit) => void;
+  onKill?: (b: Battle, u: Unit, victim: Unit) => void;
+  onAnyDeath?: (b: Battle, u: Unit, victim: Unit) => void;
+  onDeath?: (b: Battle, u: Unit) => void;
+  onSkill?: (b: Battle, u: Unit, skill: SkillDef) => void;
+  onDotTick?: (b: Battle, u: Unit, tgt: Unit, dmg: number, dot: Dot) => void;
+  /** Modify an outgoing hit before it resolves. */
+  beforeHit?: (b: Battle, u: Unit, tgt: Unit, o: HitOpts) => void;
+}
+
+export interface SkillDef {
+  id: string;
+  name: string;
+  kind: 'active' | 'passive';
+  cd?: number;
+  desc: string;
+  strand?: string;
+  map?: boolean; // enemy-map skill
+  canUse?: (b: Battle, u: Unit) => boolean;
+  /** Return false if the skill did not fire (no cooldown is spent). */
+  use?: (b: Battle, u: Unit) => boolean | void;
+  hooks?: Hooks;
+}
+
+export interface SkillSlot { def: SkillDef; cd: number; builtIn?: boolean }
+
+export interface Weapon { dmg: number; offDmg: number; interval: number; ranged: boolean; magic: boolean }
+
+export interface Unit {
+  uid: number;
+  name: string;
+  side: Side;
+  row: Row;
+  kind: 'hero' | 'enemy' | 'summon';
+  heroId?: string;
+  role?: string;
+  base: Stats;
+  hp: number;
+  ward: number;
+  alive: boolean;
+  weapon: Weapon;
+  atkTimer: number;
+  skills: SkillSlot[];
+  hooks: Hooks[];
+  buffs: Buff[];
+  dots: Dot[];
+  stun: number;
+  silence: number;
+  stunImmune: number;
+  untargetable: number;
+  boss: boolean;
+  targetWeight: number; // ×2 for "targeted more often"
+  res: Record<string, number>;
+  flags: Set<string>;
+  dmgDealt: number;
+  recentDmg: number; // damage dealt in the current Judgment-style window (unused in the Mire)
+  lifetime?: number; // summons that expire
+  owner?: number;
+  canBeHealed: boolean;
+  lastHit?: { dmg: number; crit: number; t: number; heal?: boolean; evaded?: boolean };
+  xp?: number; // XP value for enemies
+}
+
+export interface LogLine { t: number; text: string; kind?: 'skill' | 'kill' | 'info' | 'warn' }
+
+interface Taunt { side: Side; target: number; t: number; seq: number; attacker?: number }
+
+export interface BattleOptions {
+  tier: number;
+  rng: Rng;
+  dotMult?: number; // region rule (Mire: +25% damage over time)
+  log?: (l: LogLine) => void;
+}
+
+let uidSeq = 1;
+export function nextUid(): number { return uidSeq++; }
+
+export function makeUnit(p: Partial<Unit> & Pick<Unit, 'name' | 'side' | 'row' | 'kind' | 'base' | 'weapon'>): Unit {
+  const u: Unit = {
+    uid: nextUid(), hp: 0, ward: 0, alive: true, atkTimer: 0, skills: [], hooks: [], buffs: [], dots: [],
+    stun: 0, silence: 0, stunImmune: 0, untargetable: 0, boss: false, targetWeight: 1, res: {}, flags: new Set(),
+    dmgDealt: 0, recentDmg: 0, canBeHealed: true,
+    ...p,
+  } as Unit;
+  return u;
+}
+
+export class Battle {
+  units: Unit[] = [];
+  time = 0;
+  tier: number;
+  rng: Rng;
+  dotMult: number;
+  over: false | 'won' | 'lost' = false;
+  taunts: Taunt[] = [];
+  private tauntSeq = 0;
+  private logFn?: (l: LogLine) => void;
+  /** Fight-wide hooks (region rules, boss phases). */
+  globalHooks: { onTick?: (b: Battle, dt: number) => void }[] = [];
+  /** Escalation after a long stalemate (placeholder safety, see README notes). */
+  static readonly STALEMATE_START = 180;
+
+  constructor(o: BattleOptions) {
+    this.tier = o.tier;
+    this.rng = o.rng;
+    this.dotMult = o.dotMult ?? 1;
+    this.logFn = o.log;
+  }
+
+  log(text: string, kind?: LogLine['kind']): void { this.logFn?.({ t: this.time, text, kind }); }
+
+  add(u: Unit): Unit {
+    this.units.push(u);
+    return u;
+  }
+
+  // ---------- stats ----------
+  stat(u: Unit, k: StatKey): number {
+    let flat = u.base[k];
+    let pct = 0;
+    for (const b of u.buffs) for (const m of b.mods) if (m.stat === k) { flat += m.flat ?? 0; pct += m.pct ?? 0; }
+    // A hook's mods may read stats themselves (e.g. "below 50% HP" reads max HP). Nested reads
+    // skip hook mods, so a condition never depends on its own bonus.
+    if (!this.inMods.has(u.uid)) {
+      this.inMods.add(u.uid);
+      try {
+        for (const h of u.hooks) {
+          const ms = h.mods?.(this, u);
+          if (ms) for (const m of ms) if (m.stat === k) { flat += m.flat ?? 0; pct += m.pct ?? 0; }
+        }
+      } finally { this.inMods.delete(u.uid); }
+    }
+    return flat * (1 + pct);
+  }
+  private inMods = new Set<number>();
+
+  maxHp(u: Unit): number { return Math.max(1, this.stat(u, 'maxHp')); }
+  hpFrac(u: Unit): number { return u.hp / this.maxHp(u); }
+  accuracy(u: Unit): number { return baseAccuracy(this.tier) + this.stat(u, 'accuracy'); }
+  cdRate(u: Unit): number { return cooldownRate(this.stat(u, 'haste'), this.stat(u, 'slow')); }
+
+  // ---------- queries ----------
+  allies(u: Unit): Unit[] { return this.units.filter((x) => x.alive && x.side === u.side); }
+  enemies(u: Unit): Unit[] { return this.units.filter((x) => x.alive && x.side !== u.side); }
+  side(s: Side): Unit[] { return this.units.filter((x) => x.alive && x.side === s); }
+  /** Party members only (summons and constructs aren't "allies" for party effects). */
+  partyOf(u: Unit): Unit[] { return this.units.filter((x) => x.alive && x.side === u.side && (x.kind !== 'summon')); }
+  effectiveRow(x: Unit): Row {
+    if (x.row === 'front') return 'front';
+    const frontAlive = this.units.some((y) => y.alive && y.side === x.side && y.row === 'front');
+    return frontAlive ? 'back' : 'front';
+  }
+  frontRow(s: Side): Unit[] { return this.side(s).filter((x) => this.effectiveRow(x) === 'front'); }
+  backRow(s: Side): Unit[] { return this.side(s).filter((x) => x.row === 'back'); }
+  targetable(x: Unit): boolean { return x.alive && x.untargetable <= 0; }
+  lowestHp(list: Unit[]): Unit | undefined {
+    return list.reduce<Unit | undefined>((a, x) => (!a || this.hpFrac(x) < this.hpFrac(a) ? x : a), undefined);
+  }
+  highestHp(list: Unit[]): Unit | undefined {
+    return list.reduce<Unit | undefined>((a, x) => (!a || x.hp > a.hp ? x : a), undefined);
+  }
+
+  /** Weighted target pick (combat.md: Targeting). Taunts override, newest wins. */
+  pickTarget(attacker: Unit, pool?: Unit[]): Unit | undefined {
+    const foes = (pool ?? this.enemies(attacker)).filter((x) => this.targetable(x));
+    if (!foes.length) return undefined;
+    const taunt = this.taunts
+      .filter((t) => t.side !== attacker.side && t.t > 0 && (t.attacker === undefined || t.attacker === attacker.uid))
+      .sort((a, b) => b.seq - a.seq)
+      .find((t) => foes.some((f) => f.uid === t.target));
+    if (taunt) return foes.find((f) => f.uid === taunt.target);
+    return this.rng.weighted(
+      foes.map((f) => ({ item: f, w: (this.effectiveRow(f) === 'front' ? FRONT_WEIGHT : BACK_WEIGHT) * f.targetWeight })),
+    );
+  }
+
+  addTaunt(target: Unit, seconds: number, attacker?: Unit): void {
+    this.taunts.push({ side: target.side, target: target.uid, t: seconds, seq: ++this.tauntSeq, attacker: attacker?.uid });
+  }
+
+  // ---------- buffs and statuses ----------
+  addBuff(u: Unit, b: Buff, src?: Unit): void {
+    if (!u.alive) return;
+    let t = b.t;
+    if (src && Number.isFinite(t)) t *= 1 + this.stat(src, 'buffDuration');
+    if (b.status === 'slow' && u.flags.has('controlHalf')) t /= 2;
+    const ex = u.buffs.find((x) => x.id === b.id);
+    if (ex) {
+      if (b.power >= ex.power) { ex.mods = b.mods; ex.power = b.power; }
+      ex.t = Math.max(ex.t, t);
+      return;
+    }
+    u.buffs.push({ ...b, t });
+  }
+  removeBuff(u: Unit, id: string): void { u.buffs = u.buffs.filter((b) => b.id !== id); }
+  hasBuff(u: Unit, id: string): boolean { return u.buffs.some((b) => b.id === id); }
+
+  slow(u: Unit, amount: number, seconds: number, src?: Unit, id = 'slow'): void {
+    this.addBuff(u, { id, mods: [{ stat: 'slow', flat: amount }], t: seconds, power: amount, status: 'slow', debuff: true, label: 'Slow' }, src);
+  }
+  dread(u: Unit, amount: number, seconds: number, src?: Unit): void {
+    this.addBuff(u, { id: 'dread', mods: [{ stat: 'dealLess', flat: amount }], t: seconds, power: amount, status: 'dread', debuff: true, label: 'Dread' }, src);
+  }
+
+  stunUnit(u: Unit, seconds: number, src?: Unit): boolean {
+    if (!u.alive) return false;
+    if (u.flags.has('controlImmune')) return false;
+    if (u.boss && u.stunImmune > 0) return false;
+    let t = seconds;
+    if (src) t *= 1 + this.stat(src, 'buffDuration');
+    if (u.flags.has('controlHalf')) t /= 2;
+    u.stun = Math.max(u.stun, t);
+    if (u.boss) u.stunImmune = t + 8;
+    return true;
+  }
+  silenceUnit(u: Unit, seconds: number, src?: Unit): boolean {
+    if (!u.alive || u.flags.has('controlImmune')) return false;
+    let t = seconds;
+    if (src) t *= 1 + this.stat(src, 'buffDuration');
+    if (u.flags.has('controlHalf')) t /= 2;
+    u.silence = Math.max(u.silence, t);
+    return true;
+  }
+  cleanse(u: Unit): void {
+    u.dots = [];
+    u.stun = 0;
+    u.silence = 0;
+    u.buffs = u.buffs.filter((b) => !b.status);
+  }
+
+  addDot(src: Unit, tgt: Unit, d: { id: string; total: number; seconds: number; type: DmgType; label: string }): void {
+    if (!tgt.alive) return;
+    if (tgt.flags.has('dotImmune') || this.hasBuff(tgt, 'purity')) return;
+    // Strength is fixed when applied: the attacker's bonuses now, the target's mitigation at each tick.
+    const srcMult = (1 + this.stat(src, 'dmgPct')) * (1 - Math.min(ENEMY_DEAL_LESS_CAP, this.stat(src, 'dealLess')));
+    const perSec = (d.total / d.seconds) * srcMult;
+    const ex = tgt.dots.find((x) => x.id === d.id && x.src === src.uid);
+    if (ex) {
+      ex.perSec = Math.max(ex.perSec, perSec);
+      ex.t = Math.max(ex.t, d.seconds);
+      return;
+    }
+    tgt.dots.push({ id: d.id, src: src.uid, perSec, type: d.type, t: d.seconds, tick: 1, label: d.label });
+  }
+
+  // ---------- damage and healing ----------
+  baseFor(u: Unit, type: DmgType): number {
+    if (type === 'magic') return this.stat(u, 'magicPower') + (u.weapon.magic ? u.weapon.dmg : 0);
+    return u.weapon.dmg + u.weapon.offDmg + this.stat(u, 'physPower');
+  }
+
+  hit(src: Unit, tgt: Unit, o: HitOpts): HitResult {
+    const res: HitResult = { dmg: 0, crit: 0, evaded: false, killed: false };
+    if (!tgt.alive || !src.alive) return res;
+    const type = o.type ?? 'phys';
+    if (!o.noHooks) for (const h of src.hooks) h.beforeHit?.(this, src, tgt, o);
+    const canEvade = o.canEvade ?? (type === 'phys' && !o.aoe);
+    if (canEvade) {
+      const ch = evadeChance(this.stat(tgt, 'evasion'), this.accuracy(src));
+      if (this.rng.chance(ch)) {
+        res.evaded = true;
+        tgt.lastHit = { dmg: 0, crit: 0, t: this.time, evaded: true };
+        if (!o.noHooks) for (const h of tgt.hooks) h.onEvade?.(this, tgt, src);
+        return res;
+      }
+    }
+    let dmg = (o.base ?? this.baseFor(src, type)) * o.pct;
+    const ranged = o.ranged ?? (src.weapon.ranged || type === 'magic');
+    if (type === 'phys' && !ranged && src.row === 'back' && this.effectiveRow(src) === 'back') dmg *= BACK_ROW_MELEE_MULT;
+    dmg *= 1 + this.stat(src, 'dmgPct');
+    dmg *= 1 + this.stat(tgt, 'takenPct');
+    dmg *= 1 - Math.min(ENEMY_DEAL_LESS_CAP, Math.max(0, this.stat(src, 'dealLess')));
+    dmg *= 1 - Math.min(PARTY_TAKE_LESS_CAP, Math.max(0, this.stat(tgt, 'dmgReduce')));
+    if (!o.noCrit) {
+      const c = o.forceCrit
+        ? rollCrit(Math.max(1, this.stat(src, 'crit') + (o.critBonus ?? 0)), this.stat(src, 'critDmg') + this.stat(tgt, 'critTaken'), this.rng.next())
+        : rollCrit(this.stat(src, 'crit') + (o.critBonus ?? 0), this.stat(src, 'critDmg') + this.stat(tgt, 'critTaken'), this.rng.next());
+      dmg *= c.mult;
+      res.crit = c.level;
+    }
+    if (type === 'phys') dmg *= 1 - mitigation(this.stat(tgt, 'armor'), this.tier);
+    else dmg *= 1 - mitigation(this.stat(tgt, 'mr') * (1 - this.stat(src, 'mrPierce')), this.tier);
+    dmg *= 0.9 + 0.2 * this.rng.next();
+    dmg = Math.max(1, Math.round(dmg));
+    res.dmg = dmg;
+    res.killed = this.applyDamage(tgt, dmg, src, res.crit);
+    if (!o.noHooks) {
+      for (const h of src.hooks) h.onHit?.(this, src, tgt, res, o);
+      if (tgt.alive || res.killed) for (const h of tgt.hooks) h.onHitTaken?.(this, tgt, src, res, o);
+    }
+    if (res.killed) this.onKilled(tgt, src);
+    return res;
+  }
+
+  /** Raw damage (after all multipliers). Ward absorbs first. Returns true if it killed. */
+  applyDamage(tgt: Unit, dmg: number, src: Unit | undefined, crit = 0): boolean {
+    if (!tgt.alive) return false;
+    let rest = dmg;
+    if (tgt.ward > 0) {
+      const a = Math.min(tgt.ward, rest);
+      tgt.ward -= a;
+      rest -= a;
+      if (tgt.ward <= 0 && a > 0) tgt.flags.add('wardBroke');
+    }
+    tgt.hp -= rest;
+    if (src) { src.dmgDealt += dmg; src.recentDmg += dmg; }
+    tgt.lastHit = { dmg, crit, t: this.time };
+    if (tgt.hp <= 0) {
+      tgt.hp = 0;
+      tgt.alive = false;
+      return true;
+    }
+    return false;
+  }
+
+  private onKilled(victim: Unit, killer: Unit | undefined): void {
+    victim.alive = false;
+    victim.dots = [];
+    victim.buffs = [];
+    this.log(`${victim.name} falls.`, 'kill');
+    if (killer) for (const h of killer.hooks) h.onKill?.(this, killer, victim);
+    for (const h of victim.hooks) h.onDeath?.(this, victim);
+    for (const u of this.units) if (u.alive || u === victim) for (const h of u.hooks) h.onAnyDeath?.(this, u, victim);
+  }
+
+  heal(src: Unit | undefined, tgt: Unit, amount: number): number {
+    if (!tgt.alive || !tgt.canBeHealed) return 0;
+    let a = amount * (1 + (src ? this.stat(src, 'healDone') : 0)) * (1 + this.stat(tgt, 'healRecv'));
+    a = Math.min(a, this.maxHp(tgt) - tgt.hp);
+    if (a <= 0) return 0;
+    tgt.hp += a;
+    tgt.lastHit = { dmg: Math.round(a), crit: 0, t: this.time, heal: true };
+    return a;
+  }
+
+  addWard(tgt: Unit, amount: number): void {
+    if (!tgt.alive || amount <= 0) return;
+    tgt.ward += amount;
+    tgt.flags.delete('wardBroke');
+  }
+
+  // ---------- lifecycle ----------
+  start(): void {
+    for (const u of this.units) {
+      u.atkTimer = u.weapon.interval * (0.3 + 0.7 * this.rng.next());
+      for (const h of u.hooks) h.onFightStart?.(this, u);
+    }
+  }
+
+  /** Advance one fixed step. */
+  step(dt: number): void {
+    if (this.over) return;
+    this.time += dt;
+    for (const g of this.globalHooks) g.onTick?.(this, dt);
+    for (const t of this.taunts) t.t -= dt;
+    this.taunts = this.taunts.filter((t) => t.t > 0);
+
+    for (const u of [...this.units]) {
+      if (!u.alive) continue;
+      this.tickStatuses(u, dt);
+      if (!u.alive) continue;
+      for (const h of u.hooks) h.onTick?.(this, u, dt);
+      if (!u.alive) continue;
+      if (u.lifetime !== undefined) {
+        u.lifetime -= dt;
+        if (u.lifetime <= 0) { u.alive = false; this.log(`${u.name} fades.`); continue; }
+      }
+      const rate = this.cdRate(u);
+      for (const s of u.skills) s.cd = Math.max(0, s.cd - dt * rate);
+      if (u.stun > 0) continue;
+      // Skills: at most one per step, in slot order.
+      if (u.silence <= 0) {
+        for (const s of u.skills) {
+          if (s.cd > 0 || !s.def.use) continue;
+          if (s.def.canUse && !s.def.canUse(this, u)) continue;
+          const fired = s.def.use(this, u);
+          if (fired === false) continue;
+          s.cd = s.def.cd ?? 0;
+          if (u.kind === 'hero' && !s.builtIn) this.log(`${u.name}: ${s.def.name}`, 'skill');
+          for (const h of u.hooks) h.onSkill?.(this, u, s.def);
+          break;
+        }
+      }
+      if (!u.alive) continue;
+      u.atkTimer -= dt * rate;
+      if (u.atkTimer <= 0 && !u.flags.has('noBasic')) {
+        u.atkTimer += u.weapon.interval;
+        this.basicAttack(u);
+      }
+    }
+    // Stalemate safety: past 3 minutes, all damage grows (placeholder, flagged in the 0.1 notes).
+    if (this.time > Battle.STALEMATE_START) {
+      const extra = Math.floor((this.time - Battle.STALEMATE_START) / 10) * 0.25;
+      for (const u of this.units) if (u.alive) this.addBuff(u, { id: 'stalemate', mods: [{ stat: 'dmgPct', flat: extra }], t: Infinity, power: extra });
+    }
+    this.checkEnd();
+  }
+
+  basicAttack(u: Unit): void {
+    for (const h of u.hooks) if (h.basicAttack?.(this, u)) return;
+    const tgt = this.pickTarget(u);
+    if (!tgt) return;
+    this.hit(u, tgt, { pct: 1, type: u.weapon.magic ? 'magic' : 'phys', tag: 'basic' });
+  }
+
+  private tickStatuses(u: Unit, dt: number): void {
+    u.stun = Math.max(0, u.stun - dt);
+    u.silence = Math.max(0, u.silence - dt);
+    u.stunImmune = Math.max(0, u.stunImmune - dt);
+    u.untargetable = Math.max(0, u.untargetable - dt);
+    for (const b of u.buffs) b.t -= dt;
+    u.buffs = u.buffs.filter((b) => b.t > 0);
+    // Regen trickle: a tenth of the regen % per second (heroes only).
+    const regen = this.stat(u, 'regen');
+    if (regen > 0 && u.hp < this.maxHp(u)) {
+      u.hp = Math.min(this.maxHp(u), u.hp + (this.maxHp(u) * regen * 0.1 * dt));
+    }
+    for (const d of u.dots) {
+      d.t -= dt;
+      d.tick -= dt;
+      if (d.tick <= 0) {
+        d.tick += 1;
+        const src = this.units.find((x) => x.uid === d.src);
+        let dmg = d.perSec * this.dotMult * (1 + this.stat(u, 'dotTaken'));
+        dmg *= 1 + this.stat(u, 'takenPct');
+        dmg *= 1 - Math.min(PARTY_TAKE_LESS_CAP, Math.max(0, this.stat(u, 'dmgReduce')));
+        dmg *= 1 - mitigation(d.type === 'phys' ? this.stat(u, 'armor') : this.stat(u, 'mr'), this.tier);
+        dmg = Math.max(1, Math.round(dmg));
+        const killed = this.applyDamage(u, dmg, src);
+        if (src) for (const h of src.hooks) h.onDotTick?.(this, src, u, dmg, d);
+        if (killed) { this.onKilled(u, src); return; }
+      }
+    }
+    u.dots = u.dots.filter((d) => d.t > 0);
+  }
+
+  checkEnd(): void {
+    if (this.over) return;
+    const partyAlive = this.units.some((u) => u.alive && u.side === 0 && u.kind === 'hero');
+    const enemiesAlive = this.units.some((u) => u.alive && u.side === 1);
+    if (!partyAlive) this.over = 'lost';
+    else if (!enemiesAlive) this.over = 'won';
+  }
+
+  /** Run until over (headless). Returns the outcome and duration. */
+  runToEnd(maxSeconds = 900): { result: 'won' | 'lost'; time: number } {
+    this.start();
+    while (!this.over && this.time < maxSeconds) this.step(0.1);
+    if (!this.over) this.over = 'lost';
+    return { result: this.over, time: this.time };
+  }
+}
+
+export { depthFactor };

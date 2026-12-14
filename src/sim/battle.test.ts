@@ -1,0 +1,144 @@
+import { describe, expect, it } from 'vitest';
+import { Battle, makeUnit, zeroStats, type Unit } from './battle';
+import { Rng } from './rng';
+import { buildHeroUnit, newHero } from './hero';
+import { mireEncounter } from '../content/mire';
+
+function dummy(side: 0 | 1, o: Partial<ReturnType<typeof zeroStats>> = {}, row: 'front' | 'back' = 'front'): Unit {
+  const base = { ...zeroStats(), maxHp: 1000, ...o };
+  const u = makeUnit({ name: `u${side}`, side, row, kind: side === 0 ? 'hero' : 'enemy', base, weapon: { dmg: 10, offDmg: 0, interval: 2, ranged: false, magic: false } });
+  u.hp = base.maxHp;
+  return u;
+}
+
+function battle(seed = 1): Battle { return new Battle({ tier: 1, rng: Rng.seed(seed) }); }
+
+describe('hit pipeline', () => {
+  it('applies armor mitigation (40 armor → 28.57% less)', () => {
+    const b = battle();
+    const a = b.add(dummy(0, { accuracy: 1e9 }));
+    const t = b.add(dummy(1, { armor: 40 }));
+    let total = 0;
+    const n = 400;
+    for (let i = 0; i < n; i++) { t.hp = 1000; total += b.hit(a, t, { pct: 1, noCrit: true }).dmg; }
+    // base 10 × (1 − 40/140) ≈ 7.14, variance averages out
+    expect(total / n).toBeGreaterThan(6.9);
+    expect(total / n).toBeLessThan(7.4);
+  });
+  it("spells and area attacks can't be evaded", () => {
+    const b = battle();
+    const a = b.add(dummy(0, { magicPower: 50 }));
+    const t = b.add(dummy(1, { evasion: 1e9, maxHp: 1e9 }));
+    t.hp = 1e9;
+    for (let i = 0; i < 50; i++) {
+      expect(b.hit(a, t, { pct: 1, type: 'magic' }).evaded).toBe(false);
+      expect(b.hit(a, t, { pct: 1, aoe: true }).evaded).toBe(false);
+    }
+    expect(b.hit(a, t, { pct: 1 }).evaded).toBe(true);
+  });
+  it('ward absorbs damage first', () => {
+    const b = battle();
+    const a = b.add(dummy(1, { accuracy: 1e9, physPower: 90 }));
+    const t = b.add(dummy(0));
+    t.ward = 1e6;
+    b.hit(a, t, { pct: 1, noCrit: true });
+    expect(t.hp).toBe(1000);
+    expect(t.ward).toBeLessThan(1e6);
+  });
+});
+
+describe('statuses', () => {
+  it('bosses are immune to stuns for 8 s after a stun', () => {
+    const b = battle();
+    const boss = b.add(dummy(1, { maxHp: 1e9 }));
+    boss.hp = 1e9;
+    boss.weapon.dmg = 0;
+    b.add(dummy(0, { maxHp: 1e9 })).hp = 1e9;
+    boss.boss = true;
+    expect(b.stunUnit(boss, 1)).toBe(true);
+    for (let i = 0; i < 50; i++) b.step(0.1); // 5 s
+    expect(b.stunUnit(boss, 1)).toBe(false);
+    for (let i = 0; i < 45; i++) b.step(0.1); // 9.5 s total, past 1 + 8
+    expect(b.stunUnit(boss, 1)).toBe(true);
+  });
+  it('a damage over time refreshes and keeps the stronger', () => {
+    const b = battle();
+    const a = b.add(dummy(0));
+    const t = b.add(dummy(1));
+    b.addDot(a, t, { id: 'x', total: 40, seconds: 4, type: 'phys', label: 'x' });
+    b.addDot(a, t, { id: 'x', total: 20, seconds: 4, type: 'phys', label: 'x' });
+    expect(t.dots).toHaveLength(1);
+    expect(t.dots[0].perSec).toBe(10);
+  });
+  it('cleanse removes damage over time, stun, silence and slows', () => {
+    const b = battle();
+    const a = b.add(dummy(0));
+    const t = b.add(dummy(1));
+    b.addDot(a, t, { id: 'x', total: 40, seconds: 4, type: 'phys', label: 'x' });
+    b.stunUnit(t, 3); b.silenceUnit(t, 3); b.slow(t, 0.3, 3);
+    b.cleanse(t);
+    expect(t.dots).toHaveLength(0);
+    expect(t.stun).toBe(0);
+    expect(t.silence).toBe(0);
+    expect(b.stat(t, 'slow')).toBe(0);
+  });
+  it('taunts override target weights', () => {
+    const b = battle();
+    const e = b.add(dummy(1));
+    const front = b.add(dummy(0, {}, 'front'));
+    const back = b.add(dummy(0, {}, 'back'));
+    b.addTaunt(back, 5);
+    for (let i = 0; i < 20; i++) expect(b.pickTarget(e)).toBe(back);
+    void front;
+  });
+});
+
+describe('the four characters', () => {
+  it('each wins a level-1 Mire fight with their first god skill and no errors', () => {
+    for (const id of ['ravager', 'pistoleer', 'zealot', 'obsidian']) {
+      const rng = Rng.seed(3);
+      const b = new Battle({ tier: 1, rng, dotMult: 1.25 });
+      for (const pid of ['ravager', 'pistoleer', 'zealot', id]) {
+        const h = newHero(pid);
+        b.add(buildHeroUnit(h, 1));
+      }
+      for (const e of mireEncounter(rng, 'fight', 1)) b.add(e);
+      const r = b.runToEnd(300);
+      expect(r.result).toBe('won');
+    }
+  });
+  it('every skill fires in a fight without throwing', async () => {
+    const { activePool, passivePool } = await import('./hero');
+    for (const id of ['ravager', 'pistoleer', 'zealot', 'obsidian']) {
+      const acts = activePool(id);
+      const pass = passivePool(id);
+      for (let i = 0; i < acts.length; i += 4) {
+        const rng = Rng.seed(i + 1);
+        const b = new Battle({ tier: 1, rng, dotMult: 1.25 });
+        const h = newHero(id);
+        h.actives = acts.slice(i, i + 4).map((s) => s.id);
+        h.passives = pass.slice((i / 4) * 3 % pass.length, ((i / 4) * 3 % pass.length) + 3).map((s) => s.id);
+        b.add(buildHeroUnit(h, 40));
+        b.add(buildHeroUnit(newHero(id === 'zealot' ? 'ravager' : 'zealot'), 1));
+        for (const e of mireEncounter(rng, 'elite', 1)) b.add(e);
+        expect(() => b.runToEnd(120)).not.toThrow();
+      }
+    }
+  });
+  it('the Drowned Titan and Mire Mother run their mechanics', () => {
+    for (const kind of ['boss', 'warden'] as const) {
+      const rng = Rng.seed(5);
+      const lines: string[] = [];
+      const b = new Battle({ tier: 1, rng, dotMult: 1.25, log: (l) => lines.push(l.text) });
+      for (const id of ['ravager', 'pistoleer', 'zealot', 'obsidian']) b.add(buildHeroUnit(newHero(id), 1));
+      for (const e of mireEncounter(rng, kind, 1)) b.add(e);
+      b.runToEnd(400);
+      if (kind === 'warden') {
+        expect(lines.some((l) => l.includes('engulfs'))).toBe(true);
+        expect(lines.some((l) => l.includes('water rises'))).toBe(true);
+      } else {
+        expect(lines.some((l) => l.includes('Leech Swarms'))).toBe(true);
+      }
+    }
+  });
+});

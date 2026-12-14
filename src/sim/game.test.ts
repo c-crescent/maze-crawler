@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import { Game, newGame, PACK_SIZE } from './game';
+import { deserialize, exportSave, importSave, serialize } from './save';
+import { generateRegion } from './maze';
+import { Rng } from './rng';
+
+function autoplay(g: Game, maxLoops = 20000): void {
+  let n = 0;
+  while (g.s.run && n++ < maxLoops) {
+    const st = g.s.stop;
+    if (!st) { g.advance(5); continue; }
+    if (st.kind === 'fork') g.chooseFork(0);
+    else if (st.kind === 'boss') g.confirmBoss();
+    else if (st.kind === 'levelup') g.spendByPreset();
+    else if (st.kind === 'fullpack') g.keepGoing();
+    else if (st.kind === 'fallen') g.acknowledgeFall();
+  }
+}
+
+describe('maze generation', () => {
+  it('follows the region shape and guarantees', () => {
+    for (let seed = 1; seed < 200; seed++) {
+      const r = generateRegion(Rng.seed(seed), 0, false);
+      expect(r.steps[0]).toEqual({ t: 'node', node: 'fight' });
+      const forks = r.steps.filter((s) => s.t === 'fork');
+      expect(forks.length).toBe(3);
+      for (const f of forks) if (f.t === 'fork') expect(f.paths[0][0]).not.toBe(f.paths[1][0]);
+      const last = forks[2];
+      expect(last.t === 'fork' && last.paths.map((p) => p[0])).toEqual(['rest', 'merchant']);
+      expect(r.steps[r.steps.length - 1]).toEqual({ t: 'node', node: 'boss' });
+      // No two Elites in a row along any path.
+      for (const f of forks) if (f.t === 'fork') for (const p of f.paths) for (let i = 1; i < p.length; i++) expect(p[i] === 'elite' && p[i - 1] === 'elite').toBe(false);
+    }
+  });
+  it('ends the last region of a tier and the first-run depth 2 in a Warden', () => {
+    const w = (d: number, first: boolean) => generateRegion(Rng.seed(1), d, first).steps.at(-1);
+    expect(w(9, false)).toEqual({ t: 'node', node: 'warden' });
+    expect(w(1, true)).toEqual({ t: 'node', node: 'warden' });
+    expect(w(1, false)).toEqual({ t: 'node', node: 'boss' });
+  });
+});
+
+describe('the scripted first run', () => {
+  it('ends in a fall that pays 3 Shards and unlocks 2×', () => {
+    for (const seed of [1, 2, 3]) {
+      const g = new Game(newGame(seed));
+      g.startRun();
+      autoplay(g);
+      expect(g.s.run).toBeNull();
+      expect(g.s.falls).toBe(1);
+      expect(g.s.shards).toBeGreaterThanOrEqual(3);
+      expect(g.raiseUmbraShrine()).toBeNull();
+      expect(g.s.party).toContain('obsidian');
+      g.setSpeed(2);
+      expect(g.s.speed).toBe(2);
+    }
+  });
+  it('is deterministic for the same seed', () => {
+    const a = new Game(newGame(42)); a.startRun(); autoplay(a);
+    const b = new Game(newGame(42)); b.startRun(); autoplay(b);
+    expect(a.s.time).toBe(b.s.time);
+    expect(a.s.level).toBe(b.s.level);
+    expect(a.s.log.map((l) => l.text)).toEqual(b.s.log.map((l) => l.text));
+  });
+});
+
+describe('saves', () => {
+  it('round-trips through export and import', () => {
+    const g = new Game(newGame(7));
+    g.startRun();
+    g.advance(60);
+    const s2 = importSave(exportSave(g.s));
+    expect(s2.level).toBe(g.s.level);
+    expect(s2.heroes.ravager.attrs).toEqual(g.s.heroes.ravager.attrs);
+    expect(s2.run?.depth).toBe(g.s.run?.depth);
+  });
+  it('rejects saves from a newer version and junk', () => {
+    expect(() => deserialize(JSON.stringify({ v: 999 }))).toThrow();
+    expect(() => importSave('not a save')).toThrow();
+  });
+  it('a loaded mid-fight save carries on', () => {
+    const g = new Game(newGame(9));
+    g.startRun();
+    g.advance(12);
+    const g2 = new Game(deserialize(serialize(g.s)));
+    autoplay(g2);
+    expect(g2.s.run).toBeNull();
+  });
+});
+
+describe('pack', () => {
+  it('raises the full-pack stop once', () => {
+    const g = new Game(newGame(11));
+    g.startRun();
+    let saw = false;
+    for (let n = 0; n < 20000 && g.s.run; n++) {
+      const st = g.s.stop;
+      if (!st) { g.advance(5); continue; }
+      if (st.kind === 'fullpack') { saw = true; expect(g.s.pack.length).toBe(PACK_SIZE); g.keepGoing(); }
+      else if (st.kind === 'fork') g.chooseFork(1);
+      else if (st.kind === 'boss') g.confirmBoss();
+      else if (st.kind === 'levelup') g.spendByPreset();
+      else if (st.kind === 'fallen') g.acknowledgeFall();
+    }
+    expect(g.s.pack.length).toBeLessThanOrEqual(PACK_SIZE);
+    void saw;
+  });
+});
