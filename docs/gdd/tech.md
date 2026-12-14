@@ -31,4 +31,4 @@ Decided 2026-12-14 (open question 10). Nothing is built yet.
 
 ## Hosting
 
-- **GitHub Pages** (free and static).
+- **GitHub Pages** (free and static), deployed by a **GitHub Actions** workflow on every push to `main`, from 0.1 on (see [ROADMAP.md](../ROADMAP.md)).

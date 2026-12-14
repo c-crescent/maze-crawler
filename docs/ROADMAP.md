@@ -1,0 +1,69 @@
+# Roadmap
+
+Approved 2026-12-14. Each version is playable and builds on the one before. Everything uses **placeholder text** until 0.8–0.9, so names and lore stay free to change. The design is in [gdd/](gdd/README.md); the tech in [gdd/tech.md](gdd/tech.md).
+
+**Who plays:** from **0.1**, every push to `main` deploys to GitHub Pages through a **GitHub Actions** workflow, so the designer can test online. Through 0.3 the link is **unadvertised** (a Pages site can be reached by anyone with the URL). From **0.4** (all 12 characters) the link is **shared publicly** for balance feedback.
+
+## 0.1: Vertical slice
+
+- **Simulation core:** fixed steps and catch-up; the damage formula, armor and evasion, targeting, statuses and stacking limits.
+- **4 characters** with full class and god skills: Ravager, Pistoleer, Zealot, plus the Obsidian.
+- **One region:** the Mire, ending in a Warden.
+- **Maze loop:** forks, node types, decision stops, level-ups.
+- Basic gear drops.
+- A simple camp with only the Umbra shrine.
+- Saving with export and import, **versioned from day one**.
+- Unit tests and the headless balance runner.
+- **A GitHub Actions workflow** that runs the tests and deploys to **GitHub Pages** on every push to `main`, for the designer to test online.
+
+## 0.2: Camp and economy
+
+- **Buildings:** Forge, Quartermaster, Waygate (with shortcuts).
+- **Recruiting:** all 4 shrines, plus recruit hints.
+- **Gear:** merchants, pack and auto-salvage, respecs, rarity and affixes, uniques (system only).
+- **Tiers and Warden progression.**
+
+## 0.3: Roster I and regions I
+
+- **3 more characters** (the shrine-level-1 followers): Wildwalker, Rustmancer, Justiciar. 7 in total.
+- **2 more regions:** Foundry, Crypt.
+
+## 0.4: Roster II and regions II (public from here)
+
+- **The last 5 characters:** Stalker, Augur, Ironclad, Penitent, Marrow. All 12.
+- **The last 3 regions:** Wildwood, Sanctum, Abyss. All 6.
+- The link is shared publicly for balance feedback.
+
+## 0.5: Maze content
+
+- Shrine blessings and offerings.
+- **The event system** with 20 events (working mechanics, placeholder text).
+- All elite modifiers.
+- Unique pools for every theme.
+
+## 0.6: UI and quality of life
+
+- **Screens:** Codex, catch-up summary, browser notifications.
+- **Settings:** 2× speed, turning decision stops on and off.
+- **A layout that works on phones.**
+
+## 0.7: Balance
+
+- The balance runner across all 12 characters and 6 regions.
+- Playtests (including the 15-minute first fall), plus public feedback.
+- Revise the tuning values.
+
+## 0.8: Narrative design
+
+The GDD's narrative pass: the maze's goal and ending, the gods, final names, backstories, bonds and conflicts.
+
+## 0.9: Narrative writing
+
+- Event and shrine text, region flavor, Codex lore, the ending.
+- **Content freeze.**
+
+## 1.0: Release
+
+- Final bug fixing and balance.
+- Checks that old saves still load.
+- Public launch.
