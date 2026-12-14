@@ -119,3 +119,37 @@ export function ItemIcon({ base, slot }: { base?: string; slot?: string }) {
     </svg>
   );
 }
+
+// ---- god symbols (24 × 24, filled) ----
+const GOD_SYMBOLS: Record<string, string> = {
+  // Artio: a bear's paw
+  primal: '<ellipse cx="12" cy="16" rx="5" ry="4.2"/><ellipse cx="5.2" cy="10.5" rx="1.9" ry="2.4"/><ellipse cx="9.4" cy="6.8" rx="2" ry="2.6"/><ellipse cx="14.6" cy="6.8" rx="2" ry="2.6"/><ellipse cx="18.8" cy="10.5" rx="1.9" ry="2.4"/>',
+  // Ptah: a gear
+  machina: '<path fill-rule="evenodd" d="M10.6 2h2.8l.5 2.6 1.9.8 2.2-1.5 2 2-1.5 2.2.8 1.9 2.6.5v2.8l-2.6.5-.8 1.9 1.5 2.2-2 2-2.2-1.5-1.9.8-.5 2.6h-2.8l-.5-2.6-1.9-.8-2.2 1.5-2-2 1.5-2.2-.8-1.9L2 13.4v-2.8l2.6-.5.8-1.9-1.5-2.2 2-2 2.2 1.5 1.9-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/>',
+  // Amaterasu: the sun
+  devotion: '<circle cx="12" cy="12" r="4.2"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  // Chernobog: a black sun in eclipse
+  umbra: '<path fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zM14 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/>',
+};
+
+/** A god's symbol, by god id (primal, machina, devotion, umbra). */
+export const GodIcon = ({ god }: { god: string }) => (
+  <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" class="icon god" fill="currentColor"
+    dangerouslySetInnerHTML={{ __html: GOD_SYMBOLS[god] ?? '' }} />
+);
+
+// ---- pronoun symbols (24 × 24, line; GM a, GN a) ----
+const PRONOUN_PATHS: Record<string, string> = {
+  he: 'M10 8a6 6 0 1 1 0 12 6 6 0 0 1 0-12M14.3 9.7 20 4M14.5 4H20v5.5', // ♂
+  she: 'M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12M12 15v7M8.5 18.5h7', // ♀
+  they: 'M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12M12 15v7', // ⚲ neuter
+  it: 'M12 4.5 19.5 12 12 19.5 4.5 12z', // ◇
+};
+
+/** A character's pronoun as a symbol; the words are in the tooltip. */
+export const PronounIcon = ({ p, title }: { p: string; title: string }) => (
+  <svg width="1em" height="1em" viewBox="0 0 24 24" class="icon pronoun-icon" role="img" aria-label={title}>
+    <title>{title}</title>
+    <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d={PRONOUN_PATHS[p] ?? ''} />
+  </svg>
+);

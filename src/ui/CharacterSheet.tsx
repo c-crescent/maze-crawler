@@ -3,10 +3,11 @@ import type { ComponentChildren } from 'preact';
 import type { Game } from '../sim/game';
 import { TUNING as T } from '../sim/tuning';
 import { baseAccuracy, depthFactor, evadeChance, mitigation, tierOf } from '../sim/formulas';
-import { ArmorIcon, AimIcon, CritIcon, Emblem, ItemIcon, EvadeIcon, HpIcon, MagicIcon, PhysIcon, ResistIcon, WardIcon } from './Icons';
+import { ArmorIcon, AimIcon, CritIcon, Emblem, GodIcon, ItemIcon, PronounIcon, EvadeIcon, HpIcon, MagicIcon, PhysIcon, ResistIcon, WardIcon } from './Icons';
 import { activePool, activeSlots, canEquip, def, heroBaseStats, maxHpOf, passivePool, passiveSlots } from '../sim/hero';
 import { describeItem, type Item } from '../sim/items';
 import { CLASSES } from '../content/classes';
+import { GODS, PRONOUNS } from '../content/characters';
 
 const ATTRS = ['str', 'agi', 'int', 'vit'] as const;
 const SLOTS = [['main', 'Main hand'], ['off', 'Offhand'], ['armor', 'Armor']] as const;
@@ -27,14 +28,15 @@ export function CharacterSheet({ g, id, onClose, phone }: { g: Game; id: string;
   return (
     <div class="sheet">
       <div class="sheet-title">
-        <span class="sheet-name">{d.name}</span>
+        <span class="sheet-name">{d.given ?? d.name}{d.pronoun && <span class="pronoun"><PronounIcon p={d.pronoun} title={PRONOUNS[d.pronoun]} /></span>}</span>
         <button class="quiet" onClick={onClose}>{phone ? '← Party' : '✕'}</button>
       </div>
       <div class="identity">
         <div class="id-left">
-          <div>Level {g.s.level}</div>
-          <div class="muted">{ATTR_NAME[CLASSES[d.cls].main]}</div>
-          <div class="muted">{cap(d.god)}{g.s.party.includes(id) ? '' : ' · bench'}</div>
+          <div>Level {g.s.level} {d.name}</div>
+          <div class="muted">{ATTR_NAME[CLASSES[d.cls].main]} aligned</div>
+          <div class="muted">{GODS[d.god].theme}{g.s.party.includes(id) ? '' : ' · bench'}</div>
+          <div class="muted god-line">{GODS[d.god].name ?? ''}<GodIcon god={d.god} /></div>
         </div>
         <div class="emblem" title={d.name}><Emblem id={id} /></div>
         <div class="id-right">
@@ -242,5 +244,3 @@ function SkillSelect({ locked, ro, value, pool, onChange }: {
     </div>
   );
 }
-
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);

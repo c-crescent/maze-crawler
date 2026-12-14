@@ -13,6 +13,35 @@
 | **Agi class** | Wildwalker | Pistoleer | Penitent | Stalker |
 | **Int class** | Augur | Rustmancer | Zealot | Marrow |
 
+**Pronouns** (designer, 2026-12-14):
+
+- **He/him:** Ravager, Zealot, Penitent, Rustmancer.
+- **She/her:** Marrow, Obsidian, Justiciar, Pistoleer.
+- **They/them:** Augur, Stalker.
+- **It:** Ironclad, Wildwalker.
+
+**Personal names** (shown in the Party pane; chosen 2026-12-14):
+
+- **Ravager:** Batu (FV b).
+- **Pistoleer:** Kiriko (FW b).
+- **Zealot:** Tarnished (FX, designer's own).
+- **Obsidian:** Morrigan (FY a).
+- **Wildwalker:** Hamr (FZ a).
+- **Rustmancer:** Hephaion (GA a).
+- **Justiciar:** Mei-Lan (GB d).
+- **Stalker:** Nyx (GC d).
+- **Augur:** Bhagya (GD b).
+- **Ironclad:** 6-0L3M-9 (GE b, spelled per GE d).
+- **Penitent:** Ashur (GF c).
+- **Marrow:** Izanami (GG b).
+
+**God names** (shown as "Theme (name)" on the character sheet; chosen 2026-12-14):
+
+- **Primal:** Artio (GI g).
+- **Machina:** Ptah (GJ c).
+- **Devotion:** Amaterasu (GK f).
+- **Umbra:** Chernobog (GL f).
+
 The 12 subclass names were chosen early and can still change. Class names, gods' names and all lore come in the narrative pass.
 
 ## Classes (base)
@@ -67,13 +96,13 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 ### 1. Primal × Str: Ravager (Hunger)
 
 **Passive: Hunger**
-- Gains **1 Hunger** each time they **deal a hit**.
+- Gains **1 Hunger** each time he **deals a hit**.
 - Each stack gives **+3% physical power**. The maximum is **10 stacks**.
 - The passive only builds Hunger. **Certain Primal skills spend it** for bigger effects (see [skills.md](skills.md#1-ravager-primal--str)).
 - Stacks **reset at the start of every fight**.
 - **Str tie-in:** every **20 Str** adds **+0.5%** to the bonus per stack. For example, at 60 Str each stack gives +4.5%, so a full 10 stacks give +45%.
 
-**Role:** an attacker who starts slow in every fight and builds up by hitting. They pick when to spend the built-up Hunger on a Primal skill.
+**Role:** an attacker who starts slow in every fight and builds up by hitting. He picks when to spend the built-up Hunger on a Primal skill.
 
 **God skills** draw on all 4 Primal strands, including Wild regen. Some of them spend Hunger.
 
@@ -132,8 +161,8 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
   - **Bear:** a tankier bruiser.
   - **Wolf:** a swift jumper. Its attacks **reach the enemy back row**, past the front line (see [combat.md](combat.md#formation)).
   - **Stag:** a spellcaster. Its spells scale from **Int** (magic power), so a Stag build needs to put points into Int.
-- Using a beast-form skill **shifts** the Wildwalker into that form, and they **stay in it until the next shift**. Each form changes the **basic attack** and gives its own bonuses. The forms are detailed in [skills.md](skills.md#5-wildwalker-primal--agi).
-- **Return:** a **built-in skill** that takes them back to human form. It doesn't use a skill slot.
+- Using a beast-form skill **shifts** the Wildwalker into that form, and it **stays in it until the next shift**. Each form changes the **basic attack** and gives its own bonuses. The forms are detailed in [skills.md](skills.md#5-wildwalker-primal--agi).
+- **Return:** a **built-in skill** that takes it back to human form. It doesn't use a skill slot.
 - Every fight **starts in human form**.
 - **Pounce (Wolf only):** the **first hit after shifting into Wolf** is a **guaranteed crit**.
 - **Agi tie-in:** every **20 Agi** gives **−3% cooldown on beast-form skills**.
@@ -163,7 +192,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **Mercy:** **25%** of the damage the Justiciar takes is turned into **healing for the ally with the lowest HP %**.
 - **Str tie-in:** the shields scale from physical power, which comes from Str. No extra rule is needed.
 
-**Role:** a front-line protector. They take the hits themselves and turn that damage into healing and shields for whoever is worst off.
+**Role:** a front-line protector. She takes the hits herself and turns that damage into healing and shields for whoever is worst off.
 
 **God skills** draw on all 3 Devotion strands. See [skills.md](skills.md#god-skills).
 
@@ -205,15 +234,15 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 ### 10. Machina × Str: Ironclad (Machines instead of flesh)
 
 **Passive: Iron Body**
-- **Not flesh:** healing on the Ironclad is only **50% effective**, and they get **no regen trickle** from Vit during fights.
+- **Not flesh:** healing on the Ironclad is only **50% effective**, and it gets **no regen trickle** from Vit during fights.
 - **Iron plating:** **+20% armor**.
 - **Pressure:** each hit the Ironclad **takes** builds **1 Pressure**, up to **10**. At full Pressure, it's spent **automatically**:
-  - **Vent**, if they're **below 40% HP**: spends all Pressure and repairs **3% of max HP per Pressure** (30% at 10). This is self-repair, so the 50% healing rule doesn't apply.
-  - **Overclock**, otherwise: spends all Pressure. For **6 seconds** they get **+4% haste and +4% physical power per Pressure** (+40% each at 10). Capped at **+50%** each (Tuning 4).
+  - **Vent**, if it's **below 40% HP**: spends all Pressure and repairs **3% of max HP per Pressure** (30% at 10). This is self-repair, so the 50% healing rule doesn't apply.
+  - **Overclock**, otherwise: spends all Pressure. For **6 seconds** it gets **+4% haste and +4% physical power per Pressure** (+40% each at 10). Capped at **+50%** each (Tuning 4).
 - Pressure **resets at the start of every fight**.
 - **Str tie-in:** every **20 Str** adds **+0.5%** per Pressure to both Vent and Overclock. For example, at 60 Str: 4.5% repair, or +5.5% haste and physical power per Pressure.
 
-**Role:** a front-line brute who welcomes hits. Every blow builds Pressure, which automatically becomes either repair or a burst of power, depending on how hurt they are.
+**Role:** a front-line brute who welcomes hits. Every blow builds Pressure, which automatically becomes either repair or a burst of power, depending on how hurt it is.
 
 **God skills** draw on all 3 Machina strands. See [skills.md](skills.md#god-skills).
 
@@ -222,13 +251,13 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 **Passive: Mortification**
 - **No ward:** the Penitent **can never have ward**.
   - **Ward from allies** (the Justiciar's Guard, the Augur's *Stars Shelter*, the Zealot's Sheltering Oath) is turned into **healing** for the same amount, 1 to 1.
-  - **Their own ward from Int** is turned into **max HP** instead, point for point (+3 max HP per Int).
-- **Blood offering:** each **skill** the Penitent uses costs **10% of their current HP**. Because it's a share of *current* HP, the cost alone can never kill them, but it does keep pulling them down.
-- **Strength through suffering:** their **skills** deal **+1% damage for every 1% of HP missing**, so +80% at 20% HP. The basic attack doesn't get this bonus.
+  - **His own ward from Int** is turned into **max HP** instead, point for point (+3 max HP per Int).
+- **Blood offering:** each **skill** the Penitent uses costs **10% of his current HP**. Because it's a share of *current* HP, the cost alone can never kill him, but it does keep pulling them down.
+- **Strength through suffering:** his **skills** deal **+1% damage for every 1% of HP missing**, so +80% at 20% HP. The basic attack doesn't get this bonus.
 - **The passive itself doesn't heal.** His self-heals come from his skills (Absolution, Sanguine Grace). Other healing works on him normally.
-- **Agi tie-in:** for every **20 Agi**, they gain **+2% evasion rating for every 10% of HP missing**.
+- **Agi tie-in:** for every **20 Agi**, he gains **+2% evasion rating for every 10% of HP missing**.
 
-**Role:** a fast, risky damage dealer who bleeds to power their skills. They're strongest and hardest to hit near death, and they pull themselves back up with their own skills.
+**Role:** a fast, risky damage dealer who bleeds to power his skills. He's strongest and hardest to hit near death, and he pulls himself back up with his own skills.
 
 **God skills** draw on all 3 Devotion strands. See [skills.md](skills.md#god-skills).
 

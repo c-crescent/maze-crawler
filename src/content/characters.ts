@@ -12,7 +12,10 @@ export interface CharacterDef {
   name: string;
   cls: ClassId;
   god: GodId;
-  pronoun?: string;
+  /** characters.md → Personal names: shown in the sheet's title. */
+  given?: string;
+  /** characters.md → Pronouns. Not read by the game yet; for text written about the character. */
+  pronoun?: 'he' | 'she' | 'they' | 'it';
   defaultRow: 'front' | 'back';
   gimmick: { name: string; desc: string[]; hooks: Hooks };
   builtIns: SkillDef[];
@@ -37,11 +40,11 @@ function spendHunger(b: Battle, u: Unit): { n: number; crit: boolean } {
 const gainHunger = (u: Unit, n: number) => { u.res.hunger = Math.min(hungerMax(u), (u.res.hunger ?? 0) + n); };
 
 const ravager: CharacterDef = {
-  id: 'ravager', name: 'Ravager', cls: 'str', god: 'primal', defaultRow: 'front',
+  id: 'ravager', name: 'Ravager', given: 'Batu', cls: 'str', god: 'primal', pronoun: 'he', defaultRow: 'front',
   gimmick: {
     name: 'Hunger',
     desc: [
-      'Gains 1 Hunger each time they deal a hit.',
+      'Gains 1 Hunger each time he deals a hit.',
       'Each stack gives +3% physical power, up to 10 stacks.',
       'Certain skills spend it. Stacks reset at the start of every fight.',
       'Every 20 Str adds +0.5% to the bonus per stack.',
@@ -136,7 +139,7 @@ function gunBase(b: Battle, u: Unit, second: boolean): number {
 }
 
 const pistoleer: CharacterDef = {
-  id: 'pistoleer', name: 'Pistoleer', cls: 'agi', god: 'machina', defaultRow: 'back',
+  id: 'pistoleer', name: 'Pistoleer', given: 'Kiriko', cls: 'agi', god: 'machina', pronoun: 'she', defaultRow: 'back',
   gimmick: {
     name: 'Twin Barrels',
     desc: [
@@ -310,7 +313,7 @@ const zealotIgnite: SkillDef = {
 };
 
 const zealot: CharacterDef = {
-  id: 'zealot', name: 'Zealot', cls: 'int', god: 'devotion', defaultRow: 'back',
+  id: 'zealot', name: 'Zealot', given: 'Tarnished', cls: 'int', god: 'devotion', pronoun: 'he', defaultRow: 'back',
   gimmick: {
     name: 'Sacred Brand',
     desc: [
@@ -411,7 +414,7 @@ export function addRot(b: Battle, o: Unit, t: Unit, n: number): void {
 function rotting(b: Battle, o: Unit): number { return b.enemies(o).filter((x) => (x.res.rot ?? 0) > 0).length; }
 
 const obsidian: CharacterDef = {
-  id: 'obsidian', name: 'Obsidian', cls: 'str', god: 'umbra', pronoun: 'she', defaultRow: 'front',
+  id: 'obsidian', name: 'Obsidian', given: 'Morrigan', cls: 'str', god: 'umbra', pronoun: 'she', defaultRow: 'front',
   gimmick: {
     name: 'Black Rot',
     desc: [
@@ -529,3 +532,13 @@ const obsidian: CharacterDef = {
 
 export const CHARACTERS: Record<string, CharacterDef> = { ravager, pistoleer, zealot, obsidian };
 export const CHARACTER_ORDER = ['ravager', 'pistoleer', 'zealot', 'obsidian'];
+
+/** The four gods: theme and name (characters.md → God names). */
+export const GODS: Record<string, { theme: string; name?: string }> = {
+  primal: { theme: 'Primal', name: 'Artio' },
+  machina: { theme: 'Machina', name: 'Ptah' },
+  devotion: { theme: 'Devotion', name: 'Amaterasu' },
+  umbra: { theme: 'Umbra', name: 'Chernobog' },
+};
+
+export const PRONOUNS = { he: 'he/him', she: 'she/her', they: 'they/them', it: 'it/its' } as const;

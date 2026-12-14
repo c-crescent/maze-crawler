@@ -298,3 +298,15 @@ button.primary { background: var(--tint); }
   .gear-actions { width: 4.8rem; }
 }
 .gear-slot.locked { opacity: 0.6; }
+.sheet-name .pronoun { font-size: 0.7em; text-transform: none; letter-spacing: 0; color: var(--muted); }
+
+/* Identity block: the 4 left lines sit on the same rows as the 4 attributes. */
+.identity { align-items: stretch; }
+.identity .emblem { align-self: center; }
+.id-left, .id-right { display: grid; grid-auto-rows: 1fr; gap: 0.1rem; align-items: stretch; }
+.id-left > div { display: flex; align-items: center; padding: 0.12rem 0; border: 1px solid transparent; font-size: 0.8rem; white-space: nowrap; }
+.id-left > div:first-child { color: var(--text, #ecdcc0); }
+.id-left .god-line { gap: 0.4rem; }
+.id-left .god-line .icon.god { font-size: 1.05rem; color: var(--accent); flex: none; }
+.sheet-name { display: inline-flex; align-items: center; gap: 0.45rem; }
+.sheet-name .pronoun { display: inline-flex; font-size: 0.85em; color: var(--muted); cursor: help; }

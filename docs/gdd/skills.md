@@ -62,7 +62,7 @@ The Agi class gets its damage from crit, weapons and skills, so "%" here means *
 | 5 | **Riposte** | After **evading** an attack, the next attack deals **+30% damage** |
 | 6 | **Swift** | **+10% haste** |
 
-The Penitent pays Blood offering on class skills too: it applies to every skill they use.
+The Penitent pays Blood offering on class skills too: it applies to every skill he uses.
 
 ### Int class (Zealot, Rustmancer, Augur, Marrow)
 
@@ -215,7 +215,7 @@ Festering with Deep Curse reaches −40% enemy damage at 8 stacks (kept; enemy d
 | 2 | **Wolf Form** | 10 s | **Bite:** **80%** physical, with a **30% shorter cooldown**. It **reaches the enemy back row** | **+15% evasion rating**, and **Pounce**. Stays in the current row |
 | 3 | **Stag Form** | 12 s | **Antler Bolt:** **100% magic** (from Int), which **can't be evaded** | Every **3rd** Antler Bolt also **heals** the lowest-HP ally for **40%** of magic power. **Moves the Wildwalker to the back row** |
 
-Human form (Return) also stays in the current row. The Wildwalker doesn't go back to their formation row on their own.
+Human form (Return) also stays in the current row. The Wildwalker doesn't go back to its formation row on its own.
 
 **More actives** (each changes with the current form)
 
@@ -240,8 +240,8 @@ Each skill uses the version for the form the Wildwalker is in when it triggers.
 | # | Skill | Strand | Human | Bear | Wolf | Stag |
 |---|---|---|---|---|---|---|
 | 4 | **Pack Tactics** (enemy map) | Beasts | **+5% damage** per ally in the same row | **+5% armor** per ally in the same row | **+5% crit chance** per ally in the same row | **+5% healing done** per ally in the same row |
-| 5 | **Thick Fur** (enemy map) | Beasts | Crits against them do **−25%** of their extra damage | Crits against them do **half** their extra damage | After being crit: **+20% evasion rating** for 3 s | After being crit: heals **5% of max HP** |
-| 6 | **Instinctive Shift** | Fate | **Once per fight**, below **30% HP**: they **shift into Bear**, and Bear Form's cooldown resets | Once per fight, below 30%: heal **20% of max HP** | Once per fight, below 30%: they **can't be targeted** for **2 s** | Once per fight, below 30%: the **whole party** heals **15%** |
+| 5 | **Thick Fur** (enemy map) | Beasts | Crits against it do **−25%** of their extra damage | Crits against it do **half** their extra damage | After being crit: **+20% evasion rating** for 3 s | After being crit: heals **5% of max HP** |
+| 6 | **Instinctive Shift** | Fate | **Once per fight**, below **30% HP**: it **shifts into Bear**, and Bear Form's cooldown resets | Once per fight, below 30%: heal **20% of max HP** | Once per fight, below 30%: they **can't be targeted** for **2 s** | Once per fight, below 30%: the **whole party** heals **15%** |
 
 The first-set passives (1–3) don't change with forms. **Filled out to 6 + 6.**
 
@@ -279,7 +279,7 @@ Constructs can be healed (unlike the Marrow's undead). **Filled out to 6 + 6.**
 |---|---|---|---|---|
 | 1 | **Intervene** | Protection | 16 s | For **5 s**, the Justiciar takes **all** the damage aimed at the **lowest-HP ally** instead. Everything taken this way feeds Mercy |
 | 2 | **Verdict** | Protection (payback) | 10 s | Hits one enemy for **150%** plus **50% of the damage the Justiciar took in the last 5 s** |
-| 3 | **Steadfast Prayer** | Protection | 14 s | The Justiciar **heals themselves** for **15% of max HP plus 100% of physical power** |
+| 3 | **Steadfast Prayer** | Protection | 14 s | The Justiciar **heals herself** for **15% of max HP plus 100% of physical power** |
 | 4 | **Shield Bash** | Protection | 10 s | Hits for **120%**, **stuns** for **1 s**, and **refreshes Guard** right away |
 | 5 | **Oath of Blood** | Sacrifice | 16 s | The Justiciar **spends 20% of current HP**, and **every ally** gets a **ward** worth **150% of the HP spent** (the Penitent's share becomes healing) |
 | 6 | **Hallowed Line** | Protection | 15 s | For **5 s**, **every ally in the front row** takes **−20% damage** |
