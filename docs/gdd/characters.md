@@ -42,7 +42,7 @@ Each theme has several **strands**: sub-themes that its passives and skills draw
 
 | Theme | Strands |
 |---|---|
-| **Devotion** | **Protection:** ward for allies, guarding, heals · **Sacrifice:** spends its own HP or ward for power · **Brands:** stacking control brands on enemies (stuns, slows, roots) and support brands on allies, ignited for a burst |
+| **Devotion** | **Protection:** ward for allies, guarding, heals · **Sacrifice:** spends its own HP or ward for power · **Brands:** stacking damage and control brands on enemies, and support brands on allies, ignited for a burst |
 | **Umbra** | **Shadow:** evasion feeds crits · **Rot:** curses and damage over time that spread · **Summons:** ghosts and ghouls |
 | **Machina** | **Constructs:** turrets and automatons · **Dual-wielded guns** · **Machines instead of flesh** |
 | **Primal** | **Hunger:** stacks that build up during a fight · **Beasts:** companions and shapeshifting · **Wild regen:** heavy regeneration, stronger at low HP · **Fate:** manipulating fate |
@@ -97,17 +97,18 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **Brands are skills.** The Brands strand adds **Brand skills** to the Zealot's skill pool.
 - Only Brand skills put Brands on targets. The basic attack doesn't.
 - **Each Brand skill has its own brand type:**
-  - **Control brands** go on **enemies** (for example, stun, root or slow). They **stack up to 3 times** per type, and each stack makes the effect stronger.
+  - **Damage brands** go on **enemies** (for example, holy fire). They **stack up to 3 times** per type, and each stack makes the effect stronger.
+  - **Control brands** go on **enemies** (for example, stun, root or slow). They also **stack up to 3 times** per type.
   - **Support brands** go on **allies** (for example, haste or ward). They **don't stack**: each ally carries at most one of each type.
 - **Brands have an ongoing effect** for as long as they stay on the target. One target can carry several types at once.
 - Brands last **10 seconds**, and each new cast resets the timer.
-- **Ignition:** Brands never ignite on their own. The Zealot has a **built-in ignite skill** that's always available and **doesn't use a skill slot**. It spends Brands for a burst based on the type (and, on enemies, on the number of stacks).
+- **Ignition:** Brands never ignite on their own. The Zealot has a **built-in ignite skill** (cooldown **6 s**) that's always available and **doesn't use a skill slot**. It spends the Brands on **the enemy with the most stacks**, for a burst based on the type and the number of stacks. **If an ally with a support brand is below 50% HP**, it ignites that ally's brand instead.
 - **Bosses and Wardens** take control effects for the **full duration**. After a control brand ignites on them, they're **immune to that type for 8 seconds**.
 - **Int tie-in:** every **20 Int** makes brand effects **+10% stronger** (or longer, for timed effects).
 
-**Role:** a back-row caster who lays down Brands on both sides of the fight and then picks the moment to ignite them. The equipped Brand skills decide the mix of control and support.
+**Role:** a back-row caster who lays down Brands on both sides of the fight and then picks the moment to ignite them. The equipped Brand skills decide the mix of damage, control and support.
 
-**The brand types and the ignite skill's details** are designed in 8c.
+**The Brand skills** are in [skills.md](skills.md#3-zealot-devotion--int).
 
 ### 4. Umbra × Str: Obsidian (Rot)
 
@@ -194,7 +195,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 | 8 | **The Omen Devours Itself** | Negative | The **next spin is lost**, so the wheel is silent for 16 seconds |
 
 - **Int tie-in:** the effects scale from **magic power**, which comes from Int. No extra rule is needed. The flat-percentage results (1, 5, 6, 7) don't scale; they're about timing, not size.
-- **Manipulating fate:** certain Primal skills can **reroll** the last result, or **lock** a good result so it repeats on the next spin (8c).
+- **Manipulating fate:** certain Primal skills can **see the next result in advance** and **reroll** it (see [skills.md](skills.md#9-augur-primal--int)).
 
 **Role:** a back-row gambler. On average the wheel helps the party, and their skills can push the odds further.
 
@@ -295,8 +296,8 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **XP curve:** gentle (draft: XP to next level = 50 × level^1.2). Enemies give **XP scaled by depth**, so going deeper is the fast way to level.
 - **Pacing target:** a new player reaches about **level 10** by their first fall (about 15 minutes). Every level-up stops the game, even early: the first session is meant to be hands-on.
 - **Spending points:** every character follows a **spend preset** by default. The active 4 can be spent manually at the level-up stop (see [maze.md](maze.md#decision-stops)), and bench characters use their presets automatically.
-- **Respec** is done at camp. The **first respec is free**. After that, each costs **10 × roster level** in Gold, except that one respec is free each time a new skill slot opens (levels 5, 15, 30).
-- **Skill slots** open at levels **1, 5, 15 and 30** (4 at most; see [combat.md](combat.md#skills)).
+- **Respec** is done at camp. The **first respec is free**. After that, each costs **10 × roster level** in Gold, except that one respec is free each time a new skill slot opens (active: levels 5, 15, 30; passive: levels 10, 20, 40).
+- **Active skill slots** open at levels **1, 5, 15 and 30** (4 at most). **Passive slots** open at levels **10, 20 and 40** (3 at most). See [combat.md](combat.md#slots).
 
 ## Starting roster
 

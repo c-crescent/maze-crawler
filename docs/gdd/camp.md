@@ -61,7 +61,7 @@ Per-level effects: TBD. Costs: see [Costs](#costs).
 |---|---|
 | Shrine level | 10 Shards (Umbra shrine level 1: 3), minus up to 60% from recruit hints |
 | Shortcut | See [Shortcuts](#shortcuts-waygate) |
-| Respec | First is free. Then 10 × roster level in Gold, except that one respec is free each time a new skill slot opens (levels 5, 15, 30) |
+| Respec | First is free. Then 10 × roster level in Gold, except that one respec is free each time a new skill slot opens (active: levels 5, 15, 30; passive: levels 10, 20, 40) |
 
 ## Bench
 

@@ -23,10 +23,11 @@ Last updated 2026-12-14. Read this first when picking the work back up.
 From `docs/gdd/open-questions.md`:
 
 1–7. Resolved (recruitment, time model, recruit hints, changes during a run, decision stops, numbers, Forge).
-8. **The gods' mechanics: in progress.**
+8. **The gods' mechanics: done for now** (fill-out to 6+6 god skills later).
    - **8a. Approved and committed.** Themes are Devotion, Umbra, Machina and Primal. Each character has a unique **passive gimmick** (god theme × class attribute) plus **god-themed skills** in its class pool. Twists are fixed and don't grow, and there's no party-makeup bonus. Starter gods: Str = Primal, Agi = Machina, Int = Devotion. Umbra is the late god.
    - **8b. Done (2026-12-14):** the 12 passive gimmicks, each approved one at a time. The strand for each character is in the table in `characters.md` ("Strand per follower").
-   - **8c. Current step:** class skill pools, plus the god-themed skills. Several gimmicks hand work to 8c: Hunger spenders, Heat vents, Brand types and the ignite, beast forms, constructs, wheel rerolls/locks, Penitent self-heals, summon types.
+   - **8c. First set done (2026-12-14):** skill structure in `combat.md` → Skills; 36 class skills (full 6+6) and 72 god skills (3+3 per character) in `skills.md`. Filling god skills out to 6+6 comes later.
+   - **Next: open question 9 (region themes).**
    - **Held for 8b:** all settled (AL Pistoleer, AM Ironclad, AN Marrow, AO Augur).
 9. Region themes: 6–8 themes and their enemy families.
 10. Engine / tech stack: deferred.
@@ -54,6 +55,6 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 
 ## After 8
 
-- 8c skill pools, then 9 region themes.
+- 9 region themes (current). The 6+6 fill-out of god skills can come after 9 or after playtesting.
 - Then the narrative pass: the maze's goal or ending, names and lore for gods, classes and characters, backstories, bonds, and event writing.
 - Engine choice is deferred. The time model in the README (fixed steps, catch-up capped at 10 minutes) is engine-neutral.

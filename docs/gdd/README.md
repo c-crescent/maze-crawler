@@ -50,8 +50,9 @@ Camp ──▶ choose 4, gear, formation, start depth ──▶ Maze run
 
 | File | Covers |
 |---|---|
-| [characters.md](characters.md) | Cast, classes, gods, attributes, levels |
+| [characters.md](characters.md) | Cast, classes, gods, gimmicks, attributes, levels |
 | [combat.md](combat.md) | Real-time cooldown combat, formation, skills, HP |
+| [skills.md](skills.md) | Class and god skills |
 | [maze.md](maze.md) | Node map, regions, nodes, decision stops, scaling |
 | [items-economy.md](items-economy.md) | Gear, rarity, salvage, currencies, pack |
 | [camp.md](camp.md) | Buildings, recruitment, shortcuts |
