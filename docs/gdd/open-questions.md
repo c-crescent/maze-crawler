@@ -9,7 +9,7 @@
 5. ~~Decision-stop settings.~~ Resolved: see [maze.md](maze.md#turning-stops-off).
 6. ~~Numbers.~~ Resolved: see [characters.md](characters.md#number-scale), [maze.md](maze.md#scaling), [items-economy.md](items-economy.md) and [camp.md](camp.md#costs). Smaller values are left for tuning in play (below).
 7. ~~Forge crafting.~~ Resolved: see [items-economy.md](items-economy.md#forge).
-8. **The gods' signature mechanics** and the 3 class skill pools.
+8. **The gods' signature mechanics** and the 3 class skill pools. Themes and strands (8a) and the 12 passive gimmicks (8b) are resolved: see [characters.md](characters.md#gimmicks). **Still open: 8c, the skill pools.**
 9. **Region themes.** The 6–8 themes and their enemy families (mechanics first).
 10. **Engine / tech stack.** Deferred.
 
@@ -21,10 +21,11 @@
 - Node frequencies per region.
 - Quartermaster regen and Gold bonuses per level, Waygate tier per level.
 - Merchant prices and selling prices.
+- The gimmick numbers in [characters.md](characters.md#gimmicks) (stack sizes, durations, per-20-attribute bonuses, wheel results).
 
 ## Narrative (last, after all mechanics)
 
 - Whether the maze has a goal or ending, and what it is.
-- Names and lore for the gods, classes and characters.
+- Names and lore for the gods, classes and characters. The 12 subclass names were chosen early (Ravager, Pistoleer, Zealot, Obsidian, Wildwalker, Rustmancer, Justiciar, Stalker, Augur, Ironclad, Penitent, Marrow) and can still change here.
 - Character backstories, bonds and conflicts.
 - Event and shrine writing, region flavor.

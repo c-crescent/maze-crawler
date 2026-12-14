@@ -42,7 +42,7 @@ Each theme has several **strands**: sub-themes that its passives and skills draw
 
 | Theme | Strands |
 |---|---|
-| **Devotion** | **Protection:** ward for allies, guarding, heals · **Sacrifice:** spends its own HP or ward for power · **Brands:** area control effects (stuns, slows, roots on groups) |
+| **Devotion** | **Protection:** ward for allies, guarding, heals · **Sacrifice:** spends its own HP or ward for power · **Brands:** stacking control brands on enemies (stuns, slows, roots) and support brands on allies, ignited for a burst |
 | **Umbra** | **Shadow:** evasion feeds crits · **Rot:** curses and damage over time that spread · **Summons:** ghosts and ghouls |
 | **Machina** | **Constructs:** turrets and automatons · **Dual-wielded guns** · **Machines instead of flesh** |
 | **Primal** | **Hunger:** stacks that build up during a fight · **Beasts:** companions and shapeshifting · **Wild regen:** heavy regeneration, stronger at low HP · **Fate:** manipulating fate |
@@ -60,7 +60,193 @@ Each theme has several **strands**: sub-themes that its passives and skills draw
 
 - Primal's **Wild regen** appears only in its themed skills.
 
-TBD: the 12 gimmicks (8b).
+## Gimmicks
+
+Each character's passive gimmick, added one at a time as each is approved (8b). Subclass names chosen early are recorded here and may still change in the narrative pass.
+
+### 1. Primal × Str: Ravager (Hunger)
+
+**Passive: Hunger**
+- Gains **1 Hunger** each time they **deal a hit**.
+- Each stack gives **+3% physical power**. The maximum is **10 stacks**.
+- The passive only builds Hunger. **Certain Primal skills spend it** for bigger effects (designed in 8c).
+- Stacks **reset at the start of every fight**.
+- **Str tie-in:** every **20 Str** adds **+0.5%** to the bonus per stack. For example, at 60 Str each stack gives +4.5%, so a full 10 stacks give +45%.
+
+**Role:** an attacker who starts slow in every fight and builds up by hitting. They pick when to spend the built-up Hunger on a Primal skill.
+
+**Themed skills** draw on all 4 Primal strands, including Wild regen. Some of them spend Hunger (8c).
+
+### 2. Machina × Agi: Pistoleer (Guns)
+
+**Passive: Twin Barrels**
+- Fights with a **gun in each hand**. Guns are a general Agi weapon: other Agi characters use one gun in the mainhand, and only the Pistoleer can **dual-wield** them (see [items-economy.md](items-economy.md#guns)).
+- The **basic attack fires both guns**: 2 shots, each doing **60% damage**. Each shot rolls crit on its own. Guns are ranged, so they do full damage from either row.
+- **Heat:** each shot adds **1 Heat**, and Heat never cools on its own. At **10 Heat** (5 attacks), the guns **jam** for **3 seconds** of game time. During a jam the basic attack stops but equipped skills keep working. A jam resets Heat to 0.
+- **Steady Aim:** each shot that **hits** (isn't evaded) adds **+4% crit chance** until the next jam. **A jam resets it.** A full Heat cycle builds up to +40%.
+- **Agi tie-in:** every **20 Agi** adds **+10% crit damage** to the Pistoleer's crits.
+- Heat and Steady Aim **reset at the start of every fight**.
+
+**Role:** ranged damage from either row that rises and falls in short, sharp waves. It builds quickly, peaks just before a jam, and then drops back to zero.
+
+**Themed skills** draw on all 3 Machina strands. Some of them could **vent Heat** to put off a jam (8c).
+
+### 3. Devotion × Int: Zealot (Brands)
+
+**Passive: Sacred Brand**
+- **Brands are skills.** The Brands strand adds **Brand skills** to the Zealot's skill pool.
+- Only Brand skills put Brands on targets. The basic attack doesn't.
+- **Each Brand skill has its own brand type:**
+  - **Control brands** go on **enemies** (for example, stun, root or slow). They **stack up to 3 times** per type, and each stack makes the effect stronger.
+  - **Support brands** go on **allies** (for example, haste or ward). They **don't stack**: each ally carries at most one of each type.
+- **Brands have an ongoing effect** for as long as they stay on the target. One target can carry several types at once.
+- Brands last **10 seconds**, and each new cast resets the timer.
+- **Ignition:** Brands never ignite on their own. The Zealot has a **built-in ignite skill** that's always available and **doesn't use a skill slot**. It spends Brands for a burst based on the type (and, on enemies, on the number of stacks).
+- **Bosses and Wardens** take control effects for the **full duration**. After a control brand ignites on them, they're **immune to that type for 8 seconds**.
+- **Int tie-in:** every **20 Int** makes brand effects **+10% stronger** (or longer, for timed effects).
+
+**Role:** a back-row caster who lays down Brands on both sides of the fight and then picks the moment to ignite them. The equipped Brand skills decide the mix of control and support.
+
+**The brand types and the ignite skill's details** are designed in 8c.
+
+### 4. Umbra × Str: Obsidian (Rot)
+
+**Passive: Black Rot**
+- Each of the Obsidian's hits (basic attack and skills) puts **1 Rot** on the target, up to **5 stacks**.
+- **Damage over time:** Rot is a **curse that deals magic damage**, so **magic resistance** reduces it. Each stack deals **6% of the Obsidian's physical power per second**, so it still scales from Str. Stacks last **8 seconds**, and each new hit resets the timer.
+- **Curse:** a rotting enemy deals **−3% damage per stack** (−15% at 5 stacks).
+- **Spread:** every **5th hit** the Obsidian lands on the same enemy spreads **1 Rot to every other enemy**. That's the 5th, 10th, 15th hit, and so on. The hit count per enemy lasts the whole fight.
+- **Str tie-in:** for every **20 Str**, the Obsidian gains **+2% armor per rotting enemy**. For example, at 60 Str with 5 rotting enemies, that's +30% armor.
+- "Cursed knight" is flavor only.
+
+**Role:** a front-liner who wears down whole groups. The more enemies are rotting, the tougher the knight gets, both from the armor bonus and because cursed enemies hit softer.
+
+**Themed skills** draw on all 3 Umbra strands (8c).
+
+### 5. Primal × Agi: Wildwalker (Beasts)
+
+**Passive: Wild Shape**
+- **Beast forms are skills.** The Beasts strand adds **three beast-form skills** to the Wildwalker's skill pool, each with its own cooldown:
+  - **Bear:** a tankier bruiser.
+  - **Wolf:** a swift jumper. Its attacks **reach the enemy back row**, past the front line (see [combat.md](combat.md#formation)).
+  - **Stag:** a spellcaster. Its spells scale from **Int** (magic power), so a Stag build needs to put points into Int.
+- Using a beast-form skill **shifts** the Wildwalker into that form, and they **stay in it until the next shift**. Each form changes the **basic attack** and gives its own bonuses. The details of each form are designed in 8c.
+- **Return:** a **built-in skill** that takes them back to human form. It doesn't use a skill slot.
+- Every fight **starts in human form**.
+- **Pounce (Wolf only):** the **first hit after shifting into Wolf** is a **guaranteed crit**.
+- **Agi tie-in:** every **20 Agi** gives **−3% cooldown on beast-form skills**.
+
+**Role:** a shapeshifter whose role is set by the forms equipped: the Bear holds the front, the Wolf dives for enemy casters, and the Stag casts from the back.
+
+**Themed skills** draw on all 4 Primal strands. The form skills come from the Beasts strand (8c).
+
+### 6. Machina × Int: Rustmancer (Constructs)
+
+**Passive: Scrapcraft**
+- **Constructs are skills.** The Constructs strand adds **construct skills** to the Rustmancer's skill pool. The specific constructs are designed in 8c. There are two kinds:
+  - **Turrets** act as **back-row units**. **Enemies can target them** like anyone in the back row. Each one lasts **15 seconds** unless it's destroyed first.
+  - **Automatons** act as **front-row units**. **Enemies can target them**, and they last until destroyed.
+- No more than **2 constructs** can be out at once. All constructs fall apart at the end of a fight. They don't count as party members.
+- **Salvage:** whenever a construct **falls apart**, the Rustmancer's next construct skill gets **−30% cooldown**. That includes being destroyed and a turret's 15 seconds running out.
+- **Int tie-in:** construct HP and damage scale from the Rustmancer's **magic power**. Every new construct also starts with a ward equal to **50% of the Rustmancer's ward**.
+
+**Role:** a back-row engineer who fills the field. Automatons hold the front, turrets add damage from behind, and both soak up attacks that would otherwise hit the party.
+
+**Themed skills** draw on all 3 Machina strands (8c).
+
+### 7. Devotion × Str: Justiciar (Protection)
+
+**Passive: Oath of Guard**
+- **Guard:** every **6 seconds**, the Justiciar gives the **ally with the lowest HP %** a **ward shield** worth **100% of the Justiciar's physical power**. A new shield replaces the ally's old one, and it lasts until it breaks or the fight ends.
+- **Mercy:** **25%** of the damage the Justiciar takes is turned into **healing for the ally with the lowest HP %**.
+- **Str tie-in:** the shields scale from physical power, which comes from Str. No extra rule is needed.
+
+**Role:** a front-line protector. They take the hits themselves and turn that damage into healing and shields for whoever is worst off.
+
+**Themed skills** draw on all 3 Devotion strands (8c).
+
+### 8. Umbra × Agi: Stalker (Shadow)
+
+**Passive: Blur**
+- **Each attack** the Stalker makes (basic attack and skills) has a **15% chance** to put them in **Blur**.
+- **In Blur**, enemies **can't target** the Stalker. Area attacks still hit them.
+- **Out of Blur:** the Stalker's next attack leaves Blur, gets **+50% crit chance**, and **can reach the enemy back row** at full melee damage. Blur lasts until that attack, or for at most **3 seconds**.
+- **Agi tie-in:** every **20 Agi** adds **+2% Blur chance**.
+
+**Role:** a **melee assassin** in the front row. They slip out of reach, then strike from Blur, often at enemy casters and archers, with a likely crit. Past 100% crit chance, the bonus turns into overcrits.
+
+**Themed skills** draw on all 3 Umbra strands (8c).
+
+### 9. Primal × Int: Augur (Fate)
+
+**Passive: Wheel of Fate**
+- Every **8 seconds**, the Augur **spins the wheel**, and one of **8 results** comes up at random. The fight log and the Augur's unit card show which one.
+
+| # | Result | Kind | Effect |
+|---|---|---|---|
+| 1 | **Fortune Smiles** | Positive | The party gets **+20% crit chance** for 5 seconds |
+| 2 | **The Wild Blooms** | Positive | The party **heals** for **60% of the Augur's magic power** |
+| 3 | **The Stars Shelter** | Positive | Each ally gets a **ward shield** worth **80% of the Augur's magic power** |
+| 4 | **Doom Is Spoken** | Positive | The **lowest-HP enemy** takes magic damage equal to **200% of the Augur's magic power** |
+| 5 | **The Hunt Quickens** | Mixed | **Everyone** (party and enemies) gets **+30% haste** for 5 seconds |
+| 6 | **The Blood Price Is Paid** | Mixed | The party gets **+30% damage** for 5 seconds, but **loses 5% of max HP** |
+| 7 | **The Crow Calls** | Negative | The party gets **−15% crit chance** for 5 seconds |
+| 8 | **The Omen Devours Itself** | Negative | The **next spin is lost**, so the wheel is silent for 16 seconds |
+
+- **Int tie-in:** the effects scale from **magic power**, which comes from Int. No extra rule is needed. The flat-percentage results (1, 5, 6, 7) don't scale; they're about timing, not size.
+- **Manipulating fate:** certain Primal skills can **reroll** the last result, or **lock** a good result so it repeats on the next spin (8c).
+
+**Role:** a back-row gambler. On average the wheel helps the party, and their skills can push the odds further.
+
+**Themed skills** draw on all 4 Primal strands (8c).
+
+### 10. Machina × Str: Ironclad (Machines instead of flesh)
+
+**Passive: Iron Body**
+- **Not flesh:** healing on the Ironclad is only **50% effective**, and they get **no regen trickle** from Vit during fights.
+- **Iron plating:** **+20% armor**.
+- **Pressure:** each hit the Ironclad **takes** builds **1 Pressure**, up to **10**. At full Pressure, it's spent **automatically**:
+  - **Vent**, if they're **below 40% HP**: spends all Pressure and repairs **3% of max HP per Pressure** (30% at 10). This is self-repair, so the 50% healing rule doesn't apply.
+  - **Overclock**, otherwise: spends all Pressure. For **6 seconds** they get **+4% haste and +4% physical power per Pressure** (+40% each at 10).
+- Pressure **resets at the start of every fight**.
+- **Str tie-in:** every **20 Str** adds **+0.5%** per Pressure to both Vent and Overclock. For example, at 60 Str: 4.5% repair, or +5.5% haste and physical power per Pressure.
+
+**Role:** a front-line brute who welcomes hits. Every blow builds Pressure, which automatically becomes either repair or a burst of power, depending on how hurt they are.
+
+**Themed skills** draw on all 3 Machina strands (8c).
+
+### 11. Devotion × Agi: Penitent (Sacrifice)
+
+**Passive: Mortification**
+- **No ward:** the Penitent **can never have ward**.
+  - **Ward from allies** (the Justiciar's Guard, the Augur's *Stars Shelter*, the Zealot's ward brands) is turned into **healing** for the same amount, 1 to 1.
+  - **Their own ward from Int** is turned into **max HP** instead, point for point (+3 max HP per Int).
+- **Blood offering:** each **skill** the Penitent uses costs **10% of their current HP**. Because it's a share of *current* HP, the cost alone can never kill them, but it does keep pulling them down.
+- **Strength through suffering:** their **skills** deal **+1% damage for every 1% of HP missing**, so +80% at 20% HP. The basic attack doesn't get this bonus.
+- **Recovery** comes only from **their own skills**. The Devotion themed skills include self-heals (8c). The passive itself doesn't heal.
+- **Agi tie-in:** for every **20 Agi**, they gain **+2% evasion rating for every 10% of HP missing**.
+
+**Role:** a fast, risky damage dealer who bleeds to power their skills. They're strongest and hardest to hit near death, and they pull themselves back up with their own skills.
+
+**Themed skills** draw on all 3 Devotion strands (8c).
+
+### 12. Umbra × Int: Marrow (Summons)
+
+**Passive: Bone Harvest**
+- **Summons are skills.** The Summons strand adds **three summon skills** to the Marrow's skill pool:
+  - **Zombies** (front row) are **tanks**.
+  - **Wraiths** (back row) **cast spells**.
+  - **Skeleton archers** (back row) are **snipers**, and their shots **reach the enemy back row**.
+  The details of each are designed in 8c.
+- No more than **3 summons** can be out at once. All summons **crumble at the end of each fight**.
+- Summons are units that **enemies can target**, and they don't count as party members.
+- **Undead:** summons **can't be healed**. Ward shields still work on them.
+- **Harvest:** each enemy **killed by a summon** makes the **whole summon group** stronger: **+5% damage and +5% max HP** per kill, up to **10 kills** (+50%). The bonus also applies to summons raised later in the same fight, and it resets when the fight ends. Kills by the Marrow or the party don't count.
+- **Int tie-in:** summon HP and damage scale from **magic power**. Every **40 Int** also adds **+1** to the summon maximum.
+
+**Role:** a back-row necromancer whose squad snowballs. Once the summons start landing kills, the whole group grows stronger, but they can't be patched up, so losses have to be replaced.
+
+**Themed skills** draw on all 3 Umbra strands (8c).
 
 ## Attributes
 

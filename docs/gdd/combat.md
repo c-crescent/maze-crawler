@@ -10,6 +10,7 @@
 - **Two rows, split freely.** You can put any number of the 4 in front or in back.
 - The **front row** takes most enemy attacks and is where melee does full damage.
 - The **back row** is attacked less but does reduced melee damage. Ranged attacks and spells work from either row.
+- **Enemy rows:** enemies also stand in front and back rows. Their casters and archers stand in back. Attacks mostly hit the front row, unless a skill reaches past it (for example, the Wildwalker's Wolf form).
 - Exact targeting weights and the melee penalty: TBD.
 
 ## Skills
@@ -17,6 +18,7 @@
 - Every unit has an automatic **basic attack**.
 - **Skill slots grow with level:** characters start with 1 equipped skill slot. More open at levels 5, 15 and 30, for 4 at most.
 - A skill's pool comes from its class and is shaped by the character's god.
+- **Built-in skills** are the exception: a gimmick can grant a skill that's always available and doesn't use a slot (for example, the Zealot's ignite; see [characters.md](characters.md#gimmicks)).
 - Equipped skills can be changed at camp, and during a run outside fights (see [Changes during a run](#changes-during-a-run)).
 
 ## Changes during a run

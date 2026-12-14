@@ -9,6 +9,11 @@
 | Armor | |
 | Trinket ×2 | Carry most build-defining effects |
 
+### Guns
+
+- Guns are a **one-handed Agi weapon** that goes in the mainhand. Any character who meets the requirements can use one.
+- Only the **Pistoleer** (Machina × Agi) can **dual-wield** guns, with a second one in the offhand (see [characters.md](characters.md#2-machina--agi-pistoleer-guns)).
+
 ## Rarity and affixes
 
 | Rarity | Random affixes |

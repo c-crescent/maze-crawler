@@ -1,13 +1,13 @@
 # Handoff: Maze Crawler GDD
 
-Last updated 2026-12-13. Read this first when picking the work back up.
+Last updated 2026-12-14. Read this first when picking the work back up.
 
 ## Where things stand
 
 - The project was reset on 2026-12-13 ("Start over", `9ef55b9`). The old design is history only and should not be reused.
 - The new GDD lives in `docs/gdd/`: a README (pitch, pillars, core loop, time model) and one file per system (`characters.md`, `combat.md`, `maze.md`, `items-economy.md`, `camp.md`, `ui.md`), plus `open-questions.md`.
-- Commits so far: `3f2dd6b` (draft v0.1) and `dc5e783` (open questions 1–7 settled).
-- **Uncommitted, but approved:** open question 8a: the god themes, strands and strand per follower, and replacing the God A–D placeholders with theme names. These touch `characters.md`, `camp.md` and `maze.md`. Ask the designer before committing.
+- Commits so far: `3f2dd6b` (draft v0.1), `dc5e783` (open questions 1–7) and `e59cb0b` (8a and this handoff).
+- Open question 8a and this handoff are committed (`e59cb0b`). Nothing is waiting to be committed.
 
 ## How the designer works
 
@@ -24,10 +24,10 @@ From `docs/gdd/open-questions.md`:
 
 1–7. Resolved (recruitment, time model, recruit hints, changes during a run, decision stops, numbers, Forge).
 8. **The gods' mechanics: in progress.**
-   - **8a. Approved (uncommitted).** Themes are Devotion, Umbra, Machina and Primal. Each character has a unique **passive gimmick** (god theme × class attribute) plus **god-themed skills** in its class pool. Twists are fixed and don't grow, and there's no party-makeup bonus. Starter gods: Str = Primal, Agi = Machina, Int = Devotion. Umbra is the late god.
-   - **8b. Current step:** design the 12 passive gimmicks, one character at a time, each approved before the next. The strand for each character is in the table in `characters.md` ("Strand per follower").
-   - **8c. Next:** class skill pools, plus the god-themed skills.
-   - **Held for 8b:** how guns work for Machina (old AL), what "machines instead of flesh" means in play (AM), how Umbra's summons work in combat (AN), and how Primal's Fate works (AO).
+   - **8a. Approved and committed.** Themes are Devotion, Umbra, Machina and Primal. Each character has a unique **passive gimmick** (god theme × class attribute) plus **god-themed skills** in its class pool. Twists are fixed and don't grow, and there's no party-makeup bonus. Starter gods: Str = Primal, Agi = Machina, Int = Devotion. Umbra is the late god.
+   - **8b. Done (2026-12-14):** the 12 passive gimmicks, each approved one at a time. The strand for each character is in the table in `characters.md` ("Strand per follower").
+   - **8c. Current step:** class skill pools, plus the god-themed skills. Several gimmicks hand work to 8c: Hunger spenders, Heat vents, Brand types and the ignite, beast forms, constructs, wheel rerolls/locks, Penitent self-heals, summon types.
+   - **Held for 8b:** all settled (AL Pistoleer, AM Ironclad, AN Marrow, AO Augur).
 9. Region themes: 6–8 themes and their enemy families.
 10. Engine / tech stack: deferred.
 
@@ -35,32 +35,22 @@ There's also a **Tuning** list in `open-questions.md`: values to set in play, no
 
 ## 8b order
 
-1. Primal × Str: Hunger. **Sheet sent, waiting for answers** (below).
-2. Machina × Agi: Guns
-3. Devotion × Int: Brands
-4. Umbra × Str: Rot (a cursed knight)
-5. The rest in shrine-unlock order: Primal Agi (Beasts), Machina Int (Constructs), Devotion Str (Protection), Umbra Agi (Shadow), Primal Int (Fate), Machina Str (Machines instead of flesh), Devotion Agi (Sacrifice), Umbra Int (Summons).
+1. Primal × Str: Hunger. **Approved 2026-12-14** (subclass name: Ravager). Written to `characters.md` → Gimmicks.
+2. Machina × Agi: Guns. **Approved 2026-12-14** (Pistoleer). Settles held question AL. Gun rule added to `items-economy.md`.
+3. Devotion × Int: Brands. **Approved 2026-12-14** (Zealot). Brands are typed skills; built-in ignite skill (noted in `combat.md`).
+4. Umbra × Str: Rot (a cursed knight). **Approved 2026-12-14** (Obsidian).
+5. Primal × Agi: Beasts. **Approved 2026-12-14** (Wildwalker). Forms Bear/Wolf/Stag as skills; enemy rows added to `combat.md`.
+6. Machina × Int: Constructs. **Approved 2026-12-14** (Rustmancer). Turrets back row, automatons front, both targetable.
+7. Devotion × Str: Protection. **Approved 2026-12-14** (Justiciar).
+8. Umbra × Agi: Shadow. **Approved 2026-12-14** (Stalker). Blur: untargetable, crit + back-row reach out of Blur.
+9. Primal × Int: Fate. **Approved 2026-12-14** (Augur). Wheel of Fate, 8 results. Settles AO.
+10. Machina × Str: Machines instead of flesh. **Approved 2026-12-14** (Ironclad). Pressure → Vent/Overclock. Settles AM.
+11. Devotion × Agi: Sacrifice. **Approved 2026-12-14** (Penitent). No ward; HP-cost skills.
+12. Umbra × Int: Summons. **Approved 2026-12-14** (Marrow). Settles AN.
+
+**8b is complete.** All 12 gimmicks are in `characters.md` → Gimmicks.
 
 When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" section).
-
-## Pending: Character 1 sheet (as sent, unanswered)
-
-> **Passive: Hunger** (draft)
-> - Gains **1 Hunger** each time they **deal or take a hit**.
-> - Each stack gives **+3% physical power**. The maximum is **10 stacks**.
-> - At the maximum, their next skill becomes a **Feast**: it spends all stacks, deals **+10% damage per stack** spent, and **heals for 20%** of the damage dealt.
-> - Between fights, half the stacks fade (rounded down).
-> - **Str tie-in:** every **20 Str** raises the maximum by 1.
->
-> **Role:** front-liner who starts slow and gets stronger as the fight goes on. Taking hits feeds the hunger, and the Feast's heal keeps them standing.
->
-> **Themed skills** draw on all 4 Primal strands, including Wild regen. They're designed in 8c.
-
-- **A. What builds Hunger?** a. Dealing and taking hits (draft). b. Dealing hits only. c. Kills only.
-- **B. What happens to stacks between fights?** a. Half carry over (draft). b. They reset every fight. c. All carry over until spent.
-- **C. How is Hunger spent?** a. An automatic Feast at the maximum (draft). b. Never spent: a pure power ramp. c. The passive only builds, and certain Primal skills spend it.
-- **D. What does Str do for Hunger?** a. Raises the maximum (draft). b. Raises the bonus per stack. c. Each stack also gives armor.
-- **E. Starting numbers?** a. Use the drafts. b. Stronger but harder to fill. c. Weaker but faster.
 
 ## After 8
 
