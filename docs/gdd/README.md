@@ -19,7 +19,7 @@ A browser idle RPG in dark fantasy. A party of four descends into a maze that re
 - **No offline progress.** The game only advances while the page is open (see [Time model](#time-model)).
 - Saves are local to the browser, with text export and import.
 - Text and icons, in the style of *A Dark Room* or *Kittens Game*. No audio at launch.
-- The engine and tech stack are not chosen yet.
+- Tech: TypeScript + Vite + Preact, with a deterministic simulation core (see [tech.md](tech.md)).
 
 ## Core loop
 
@@ -58,4 +58,5 @@ Camp ──▶ choose 4, gear, formation, start depth ──▶ Maze run
 | [items-economy.md](items-economy.md) | Gear, rarity, salvage, currencies, pack |
 | [camp.md](camp.md) | Buildings, recruitment, shortcuts |
 | [ui.md](ui.md) | Layout, combat view, speed, saving |
+| [tech.md](tech.md) | Stack, architecture, testing, first playable build, hosting |
 | [open-questions.md](open-questions.md) | Unresolved items and the narrative backlog |

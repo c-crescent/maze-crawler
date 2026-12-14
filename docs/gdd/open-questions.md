@@ -11,7 +11,7 @@
 7. ~~Forge crafting.~~ Resolved: see [items-economy.md](items-economy.md#forge).
 8. **The gods' signature mechanics** and the 3 class skill pools. Themes and strands (8a) and the 12 passive gimmicks (8b) are resolved: see [characters.md](characters.md#gimmicks). The skill structure and the first set of skills (8c) are resolved: see [combat.md](combat.md#skills) and [skills.md](skills.md). God skills are filled out to 6 + 6 (180 skills).
 9. ~~Region themes.~~ Structure resolved (6 themes, region rules, fixed-role families): see [maze.md](maze.md#region-themes). All 6 themes are detailed in [regions.md](regions.md). Resolved.
-10. **Engine / tech stack.** Deferred.
+10. ~~Engine / tech stack.~~ Resolved 2026-12-14: see [tech.md](tech.md). Not built yet.
 
 ## Tuning (set in play, not design questions)
 
