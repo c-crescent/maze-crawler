@@ -18,7 +18,7 @@
 - ~~How skills turn power into damage, and the crit and overcrit multipliers.~~ Set 2026-12-14 (see [combat.md](combat.md#damage-formula)).
 - ~~The armor K and the evasion-versus-accuracy constants.~~ Set 2026-12-14 (see [combat.md](combat.md#armor-and-evasion)).
 - ~~Row targeting weights and the back-row melee penalty.~~ Set 2026-12-14 (see [combat.md](combat.md#targeting)).
-- Node frequencies per region.
+- ~~Node frequencies per region.~~ Set 2026-12-14 (see [maze.md](maze.md#node-frequencies)).
 - Quartermaster regen and Gold bonuses per level, Waygate tier per level.
 - Merchant prices and selling prices.
 - ~~The gimmick numbers in [characters.md](characters.md#gimmicks).~~ Kept as drafted, with stacking limits set 2026-12-14 (see [combat.md](combat.md#stacking-limits)).

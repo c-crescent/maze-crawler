@@ -62,7 +62,24 @@ Working titles only; names and flavor come in the narrative pass. Each theme is 
 | Merchant | A wandering trader buying and selling for Gold |
 | Recruit hint | Shows its god. Gives a hint that lowers that god's next shrine level cost, or a few Shards once the god's shrine is complete (see [camp.md](camp.md#recruitment)) |
 
-Node frequencies per region: TBD.
+### Node frequencies
+
+Starting values (Tuning 5), to adjust in play. Each node before the boss rolls its type from this table (a region has about 9).
+
+| Node | Chance | Typical region |
+|---|---|---|
+| Fight | 50% | about 4–5 |
+| Elite | 15% | about 1–2 |
+| Event | 10% | about 1 |
+| Treasure | 8% | about 1 |
+| Shrine | 6% | about 1 every 2 regions |
+| Rest | 5% | about 1 every 2 regions |
+| Merchant | 4% | about 1 every 3 regions |
+| Recruit hint | 2% | about 1 every 5 regions |
+
+- **Guarantees:** the **first node** of a region is always a **Fight**. **No two Elites in a row.** **At most one** Merchant and one Recruit hint per region. A fork's paths never start with the **same type**.
+- **Before the boss:** the last fork is always a **Rest or a Merchant**, to prepare.
+- **Shape:** **2–3 forks per region**, each with **2 paths**. Paths can merge back together.
 
 ## Decision stops
 
