@@ -5,8 +5,9 @@
 import { Rng } from '../../src/sim/rng';
 import type { Game, Stop } from '../../src/sim/game';
 import { activeSlots, canEquip, passiveSlots } from '../../src/sim/hero';
-import { PARTY_MAX } from '../../src/sim/game';
-import { TUNING } from '../../src/sim/tuning';
+import { BUILDINGS, PARTY_MAX } from '../../src/sim/game';
+import { rarityRank, type Item } from '../../src/sim/items';
+import { GOD_IDS } from '../../src/content/shrines';
 
 export type PolicyName = 'sensible' | 'naive';
 
@@ -31,13 +32,26 @@ export class Policy {
     this.rng = Rng.seed(seed ^ 0x9e3779b9);
   }
 
-  /** Before a run: raise the Umbra shrine when affordable, and fill the party. */
+  /**
+   * Before a run: raise shrines when affordable and fill the party. Sensible also builds (the
+   * cheapest building it can afford, again and again), tempers worn gear, and starts at the
+   * deepest shortcut it can pay for.
+   */
   camp(g: Game): void {
     if (g.s.stop?.kind === 'levelup') g.spendByPreset();
-    if (g.s.umbraShrine === 0 && g.s.shards >= TUNING.economy.umbraShrineCost) g.raiseUmbraShrine();
+    for (const god of GOD_IDS) while (!g.shrineError(god)) g.raiseShrine(god);
     if (this.name === 'naive') return;
     for (const id of g.s.unlocked) if (g.s.party.length < PARTY_MAX && !g.s.party.includes(id)) g.togglePartyMember(id);
+    for (;;) {
+      const can = BUILDINGS.filter((k) => !g.buildError(k)).sort((a, b) => g.buildCost(a).gold - g.buildCost(b).gold);
+      if (!can.length) break;
+      g.build(can[0]);
+    }
     this.prepare(g);
+    for (const id of g.s.party) for (const it of Object.values(g.s.heroes[id].gear)) if (it && !g.temperError(it)) g.temper(it.id);
+    let t = g.deepestShortcut();
+    while (t > 1 && g.shortcutError(t)) t--;
+    g.setStartTier(t);
   }
 
   /** Answer a decision stop. */
@@ -49,6 +63,8 @@ export class Policy {
     else if (st.kind === 'levelup') { g.spendByPreset(); if (!naive) this.prepare(g); }
     else if (st.kind === 'fullpack') g.keepGoing();
     else if (st.kind === 'fallen') g.acknowledgeFall();
+    else if (st.kind === 'merchant') g.leaveMerchant();
+    else if (st.kind === 'loot') g.takeLoot();
   }
 
   /** Outside fights: skills from the build, gear upgrades, salvage. */
@@ -60,21 +76,34 @@ export class Policy {
       for (let i = 0; i < activeSlots(g.s.level) && i < b.actives.length; i++) g.setSkill(id, 'active', i, b.actives[i]);
       for (let i = 0; i < passiveSlots(g.s.level) && i < b.passives.length; i++) g.setSkill(id, 'passive', i, b.passives[i]);
     }
-    // Gear: in 0.1 every item is Common, so the only upgrade is a higher tier of the same item.
+    // Gear: an upgrade is the same base with a better score (tier, then rarity); trinkets of any base.
     for (const id of g.s.party) {
       const h = g.s.heroes[id];
       for (const slot of SLOTS) {
         const cur = h.gear[slot];
         if (!cur) continue;
         const best = g.s.pack
-          .filter((it) => it.base === cur.base && it.tier > cur.tier && canEquip(h, it, slot) === null)
-          .sort((a, b) => b.tier - a.tier)[0];
+          .filter((it) => it.base === cur.base && score(it) > score(cur) && canEquip(h, it, slot) === null)
+          .sort((a, b) => score(b) - score(a))[0];
+        if (best) g.equip(id, best.id, slot);
+      }
+      for (const slot of ['t1', 't2'] as const) {
+        const cur = h.gear[slot];
+        const best = g.s.pack
+          .filter((it) => it.slot === 'trinket' && (!cur || score(it) > score(cur)) && canEquip(h, it, slot) === null)
+          .sort((a, b) => score(b) - score(a))[0];
         if (best) g.equip(id, best.id, slot);
       }
     }
-    // Salvage anything that isn't an upgrade for someone on the roster.
-    const wanted = (base: string, tier: number) => g.s.unlocked.some((id) =>
-      SLOTS.some((slot) => { const c = g.s.heroes[id].gear[slot]; return c && c.base === base && tier > c.tier; }));
-    for (const it of [...g.s.pack]) if (!wanted(it.base, it.tier)) g.discard(it.id);
+    // Salvage anything that isn't an upgrade for someone on the roster (uniques are kept).
+    const wanted = (it: Item) => it.rarity === 'unique' || g.s.unlocked.some((id) => {
+      const gear = g.s.heroes[id].gear;
+      if (it.slot === 'trinket') return !gear.t1 || !gear.t2 || score(it) > Math.min(score(gear.t1), score(gear.t2));
+      return SLOTS.some((slot) => { const c = gear[slot]; return c && c.base === it.base && score(it) > score(c); });
+    });
+    for (const it of [...g.s.pack]) if (!wanted(it)) g.discard(it.id);
   }
 }
+
+/** The runner's rough gear value: tier first, then rarity (each rarity step about a third of a tier). */
+function score(it: Item): number { return it.tier * 3 + rarityRank(it.rarity); }

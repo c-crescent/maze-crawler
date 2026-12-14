@@ -53,6 +53,8 @@ Starting values (open question 13). Base stats grow **+50% of base per item tier
 - **Item level** comes from the depth where the item dropped and scales base stats and affix size.
 - **Requirements:** items need minimum attributes to equip. There are no class locks. An item needs **10** in its own attribute (Str, Agi or Int), whatever its tier; **Rare +5, Epic +10**.
 - **Affixes** (18): Str, Agi, Int, Vit · physical power, magic power · +% damage · crit chance, crit damage · haste · max HP, ward, regen · armor, magic resistance, evasion, accuracy · healing done. Their tier-1 sizes are set in play.
+- **0.2 placeholders (Q3 a, to be set in play):** tier-1 sizes Str/Agi/Int/Vit 3 · physical and magic power 6 · damage +5% · crit chance +3% · crit damage +15% · haste +4% · max HP 30 · ward 15 · regen +1% · armor and magic resistance 10 · evasion and accuracy 8 · healing done +8%. Each affix rolls 75–125% of its size. Flat affixes grow with the item's tier like base stats; percentages don't (like the Charm's crit). An item never has the same affix twice. All in `tuning.ts` → `items`.
+- **Filled in for 0.2 (not decided before):** attribute affixes count for stats but **not for item requirements**; uniques need what an Epic needs (+10); trinket bases are **Ring (Str), Talisman (Agi), Amulet (Int)**, and a trinket never drops as Common (it would carry nothing); a unique salvages and sells like an Epic.
 
 ## Drops
 
@@ -71,6 +73,7 @@ Starting values (open question 13). Base stats grow **+50% of base per item tier
 - Each **region theme has its own pool** of uniques.
 - A unique can drop **anywhere** in a region of its theme, at a very small chance (draft: 0.5% per item dropped).
 - A theme's **boss** has **5 times** that chance (draft: 2.5%).
+- **0.2:** the pool has 3 placeholder Mire uniques (Bogwalker's Plate, Leechfang, Drowned Bell) so the system can be tested (Q2 a); full pools come in 0.5. A guaranteed unique takes the place of one of the Warden's 3 drops. Uniques are kept even in a full pack.
 - Every Warden has a **theme and a tier**. The **first time you beat each theme-and-tier combination**, the Warden drops a **guaranteed unique** from its theme's pool. New tiers keep providing new combinations, so these never run out.
 
 ## Auto-salvage
@@ -87,7 +90,8 @@ The Forge works on items you already have. It **doesn't craft new items**: gear 
 | **Reroll** | Reroll one affix | — (no affixes) | 5 | 10 | 20 | Not allowed |
 | **Temper** | Raise the item's level to the current tier | 3 | 6 | 12 | 24 | 24 + 1 Shard |
 
-- Costs are in Scrap **× the current tier**.
+- Costs are in Scrap **× the current tier**. The **current tier** is the deepest tier reached (from the depth record); the Forge works only at camp.
+- **Reroll** (0.2): the player picks the affix; it becomes a new random affix the item doesn't already have.
 - **Uniques** can only be tempered, so a favorite unique stays useful deeper. Their fixed effects can't be changed. Tempering a unique costs **24 Scrap × tier plus 1 Relic Shard**.
 - **Forge levels** do two things:
   - **Unlock rerolls by rarity:** level 1 rerolls Uncommon items, level 2 Rare, level 3 Epic. Tempering is available from level 1.
@@ -110,6 +114,7 @@ Starting values (Tuning 6).
 - Sells **4–6 items** of the current tier, with random rarity.
 - **Buy prices × tier:** Common **20**, Uncommon **50**, Rare **120**, Epic **300** Gold.
 - **Selling** gives **20%** of the buy price.
+- **0.2:** a merchant is a decision stop: the party waits while you buy and sell (from the Pack), then walks on. The Quartermaster's Gold bonus counts on sales too. Merchants don't sell uniques.
 
 ## Pack
 

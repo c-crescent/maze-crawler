@@ -1,22 +1,25 @@
 // Region generation (maze.md: Structure, Node types, Node frequencies).
 import type { Rng } from './rng';
 import { TUNING as T } from './tuning';
+import type { GodId } from '../content/characters';
+import { GOD_IDS } from '../content/shrines';
 
 export type NodeType =
   | 'fight' | 'elite' | 'treasure' | 'rest' | 'shrine' | 'event' | 'merchant' | 'recruit' | 'boss' | 'warden';
 
 export type Step = { t: 'node'; node: NodeType } | { t: 'fork'; paths: NodeType[][] };
 
-export interface Region { theme: 'mire'; depth: number; steps: Step[] }
+/** recruitGod: the god of the region's recruit-hint node, if it has one (shown on the node). */
+export interface Region { theme: 'mire'; depth: number; steps: Step[]; recruitGod?: GodId }
 
 export const NODE_LABEL: Record<NodeType, string> = {
   fight: 'Fight', elite: 'Elite', treasure: 'Treasure', rest: 'Rest', shrine: 'Shrine', event: 'Event',
   merchant: 'Merchant', recruit: 'Recruit hint', boss: 'Boss', warden: 'Warden',
 };
 
-/** Node types that do nothing yet in 0.1; they show as "Not ready yet" for testers. */
+/** Node types that do nothing yet; they show as "Not ready yet" for testers. */
 export const NOT_READY: Partial<Record<NodeType, string>> = {
-  shrine: '0.5', event: '0.5', merchant: '0.2', recruit: '0.2',
+  shrine: '0.5', event: '0.5',
 };
 
 /** Tuning 5 chances, from tuning.ts. */
@@ -72,5 +75,7 @@ export function generateRegion(rng: Rng, depth: number, firstRun: boolean): Regi
   steps.push({ t: 'fork', paths: [['rest'], ['merchant']] });
   const end: NodeType = depth % T.scaling.regionsPerTier === T.scaling.regionsPerTier - 1 || (firstRun && depth === 1) ? 'warden' : 'boss';
   steps.push({ t: 'node', node: end });
-  return { theme: 'mire', depth, steps };
+  const region: Region = { theme: 'mire', depth, steps };
+  if (ctx.recruitUsed) region.recruitGod = rng.pick(GOD_IDS);
+  return region;
 }

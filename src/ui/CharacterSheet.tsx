@@ -4,14 +4,15 @@ import type { Game } from '../sim/game';
 import { TUNING as T } from '../sim/tuning';
 import { baseAccuracy, depthFactor, evadeChance, mitigation, tierOf } from '../sim/formulas';
 import { ArmorIcon, AimIcon, CritIcon, Emblem, GodIcon, ItemIcon, PronounIcon, EvadeIcon, HpIcon, MagicIcon, PhysIcon, ResistIcon, WardIcon } from './Icons';
-import { activePool, activeSlots, canEquip, def, heroBaseStats, maxHpOf, passivePool, passiveSlots } from '../sim/hero';
+import { activePool, activeSlots, canEquip, def, effectiveAttrs, heroBaseStats, maxHpOf, passivePool, passiveSlots } from '../sim/hero';
 import { describeItem } from '../sim/items';
-import { ItemLines } from './Cards';
+import { ItemLines, ItemName } from './Cards';
+import { GoldIcon } from './Icons';
 import { CLASSES } from '../content/classes';
 import { GODS, PRONOUNS } from '../content/characters';
 
 const ATTRS = ['str', 'agi', 'int', 'vit'] as const;
-const SLOTS = [['main', 'Main hand'], ['off', 'Offhand'], ['armor', 'Armor']] as const;
+const SLOTS = [['main', 'Main hand'], ['off', 'Offhand'], ['armor', 'Armor'], ['t1', 'Trinket 1'], ['t2', 'Trinket 2']] as const;
 
 type SheetTab = 'stats' | 'skills' | 'gear';
 let lastTab: SheetTab = 'stats'; // switching characters keeps the tab
@@ -25,6 +26,7 @@ export function CharacterSheet({ g, id, onClose, phone }: { g: Game; id: string;
   const d = def(id);
   const ro = !g.canEdit();
   const say = (m: string | null) => setMsg(m);
+  const eff = effectiveAttrs(h);
 
   return (
     <div class="sheet">
@@ -44,7 +46,7 @@ export function CharacterSheet({ g, id, onClose, phone }: { g: Game; id: string;
           {ATTRS.map((a) => (
             <button class={`attr ${h.preset === a ? 'preset' : ''}`} onClick={() => g.setPreset(id, a)}
               title={h.preset === a ? 'Preset (highlighted): free points go here when spent by preset. Click another attribute to change it.' : `Click to make ${ATTR_NAME[a]} the preset`}>
-              <span>{ATTR_NAME[a]}</span><b>{h.attrs[a]}</b>
+              <span>{ATTR_NAME[a]}</span><b>{eff[a]}{eff[a] > h.attrs[a] && <small class="from-gear" title={`${h.attrs[a]} own, +${eff[a] - h.attrs[a]} from gear`}> +{eff[a] - h.attrs[a]}</small>}</b>
             </button>
           ))}
         </div>
@@ -59,7 +61,7 @@ export function CharacterSheet({ g, id, onClose, phone }: { g: Game; id: string;
       {/* Only the tab's content scrolls; the title, identity block and tabs stay put. */}
       <div class="sheet-body">
         {msg && <div class="notice warn small">{msg}</div>}
-        {tab === 'stats' && <StatsTab g={g} id={id} />}
+        {tab === 'stats' && <StatsTab g={g} id={id} say={say} />}
         {tab === 'skills' && <SkillsTab g={g} id={id} ro={ro} say={say} />}
         {tab === 'gear' && <GearTab g={g} id={id} ro={ro} say={say} />}
       </div>
@@ -71,10 +73,10 @@ const ATTR_NAME = { str: 'Strength', agi: 'Agility', int: 'Intellect', vit: 'Vit
 
 /** The tier the effects are worked out for: the current one, or at camp the one the next run starts in. */
 function sheetTier(g: Game): number {
-  return tierOf(g.s.run ? g.s.run.depth : 0);
+  return g.s.run ? tierOf(g.s.run.depth) : g.s.falls ? g.s.startTier : 1;
 }
 
-function StatsTab({ g, id }: { g: Game; id: string }) {
+function StatsTab({ g, id, say }: { g: Game; id: string; say: (m: string | null) => void }) {
   const h = g.s.heroes[id];
   const s = heroBaseStats(h);
   const tier = sheetTier(g);
@@ -126,6 +128,7 @@ function StatsTab({ g, id }: { g: Game; id: string }) {
       {line('Magic damage taken', `−${pct(mrPct)}`)}
       {line('Enemy attacks dodged', pct(dodge))}
       {line('Damage taken', `${s.takenPct > 0 ? '+' : '−'}${pct(Math.abs(s.takenPct))}`, s.takenPct !== 0)}
+      <Respec g={g} id={id} say={say} />
     </div>
   );
 }
@@ -178,13 +181,13 @@ function GearTab({ g, id, ro, say }: { g: Game; id: string; ro: boolean; say: (m
         const blocked = slot === 'off' && twoHanded;
         const options = blocked ? [] : g.s.pack.filter((p) => canEquip(h, p, slot) === null);
         return (
-          <div class={`gear-slot ${it ? '' : 'empty'}`}>
-            <div class="gear-icon"><ItemIcon base={it?.base} slot={slot} /></div>
+          <div class={`gear-slot ${it ? `rar-edge-${it.rarity}` : 'empty'}`}>
+            <div class={`gear-icon ${it ? `rar-${it.rarity}` : ''}`}><ItemIcon base={it?.base} slot={slot} /></div>
             <div class="gear-info">
               <div class="gear-slotname">{name}</div>
               {it ? (
                 <>
-                  <div class="gear-name">{it.name}</div>
+                  <div class="gear-name"><ItemName it={it} /></div>
                   <ItemLines it={it} have={h.attrs[it.attr]} />
                 </>
               ) : (
@@ -196,7 +199,7 @@ function GearTab({ g, id, ro, say }: { g: Game; id: string; ro: boolean; say: (m
                 {options.length > 0 && (
                   <select value="" title="Equip an item from the pack" onChange={(e) => say(g.equip(id, Number((e.target as HTMLSelectElement).value), slot))}>
                     <option value="">{it ? 'Swap…' : 'Equip…'}</option>
-                    {options.map((p) => <option value={p.id}>{p.name} · {describeItem(p)}</option>)}
+                    {options.map((p) => <option key={p.id} value={String(p.id)}>{p.name} · {describeItem(p)}</option>)}
                   </select>
                 )}
                 {it && <button class="quiet" onClick={() => say(g.unequip(id, slot))}>Unequip</button>}
@@ -205,17 +208,32 @@ function GearTab({ g, id, ro, say }: { g: Game; id: string; ro: boolean; say: (m
           </div>
         );
       })}
-      {/* Trinkets carry only affixes, which arrive in 0.2 (FT a): shown locked so the layout is final. */}
-      {['Trinket 1', 'Trinket 2'].map((name) => (
-        <div class="gear-slot empty locked" title="Trinkets carry only affixes, which arrive in 0.2">
-          <div class="gear-icon"><ItemIcon base="trinket" /></div>
-          <div class="gear-info">
-            <div class="gear-slotname">{name}</div>
-            <div class="gear-name muted">Coming in 0.2</div>
+    </div>
+  );
+}
+
+/** Respec, at camp: all free attribute points come back to be spent again. */
+function Respec({ g, id, say }: { g: Game; id: string; say: (m: string | null) => void }) {
+  const h = g.s.heroes[id];
+  const cost = g.respecCost(id);
+  const why = g.respecError(id);
+  const pts = T.hero.levelFree * (g.s.level - 1);
+  return (
+    <>
+      <h4>Respec</h4>
+      <div class="respec">
+        <div class="respec-text">
+          <div>Get back all {pts} free attribute point{pts === 1 ? '' : 's'} and spend them again.</div>
+          <div class="muted small">
+            {h.freeRespecs > 0 ? `${h.freeRespecs} free respec${h.freeRespecs > 1 ? 's' : ''} left.` : `Costs 10 Gold × roster level.`} A new skill slot gives everyone a free one.
           </div>
         </div>
-      ))}
-    </div>
+        <button disabled={!!why} title={why ?? undefined} onClick={() => say(g.respec(id))}>
+          Respec · {cost ? <><GoldIcon />{cost}</> : 'Free'}
+        </button>
+      </div>
+      {g.s.run && <div class="muted small">Only at camp.</div>}
+    </>
   );
 }
 

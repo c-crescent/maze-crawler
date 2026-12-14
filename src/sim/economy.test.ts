@@ -1,0 +1,311 @@
+// 0.2: rarity and affixes, uniques, shrines and hints, buildings, the Forge, respecs, merchants,
+// Waygate shortcuts, Wardens and the v1 → v2 save upgrade.
+import { describe, expect, it } from 'vitest';
+import { Game, newGame, packSize } from './game';
+import { affixValue, itemAttrs, itemLines, itemMods, makeItem, makeUnique, rollItem, sellPrice, buyPrice, type Item } from './items';
+import { buildHeroUnit, canEquip, heroBaseStats, maxHpOf } from './hero';
+import { Battle } from './battle';
+import { deserialize } from './save';
+import { Rng } from './rng';
+import { TUNING as T } from './tuning';
+
+const camp = () => new Game(newGame(7));
+
+describe('rarity and affixes', () => {
+  it('rolls rarities at 60/25/12/3 with 0–3 affixes, no repeats, and rarity requirements', () => {
+    const rng = Rng.seed(3);
+    const n: Record<string, number> = {};
+    for (let i = 0; i < 20000; i++) {
+      const it = rollItem(rng, 1, 0, 'sword');
+      n[it.rarity] = (n[it.rarity] ?? 0) + 1;
+      expect(it.affixes.length).toBe(T.items.affixCount[it.rarity as 'common']);
+      expect(new Set(it.affixes.map((a) => a.k)).size).toBe(it.affixes.length);
+      expect(it.req).toBe(10 + T.items.reqRarity[it.rarity]);
+    }
+    expect(n.common / 20000).toBeCloseTo(0.6, 1);
+    expect(n.uncommon / 20000).toBeCloseTo(0.25, 1);
+    expect(n.rare / 20000).toBeCloseTo(0.12, 1);
+    expect(n.epic / 20000).toBeCloseTo(0.03, 1);
+  });
+
+  it('never drops a Common trinket, and Warden drops can be forced to Rare or better', () => {
+    const rng = Rng.seed(5);
+    for (let i = 0; i < 500; i++) expect(rollItem(rng, 1, 0, 'ring').rarity).not.toBe('common');
+    for (let i = 0; i < 500; i++) expect(['rare', 'epic']).toContain(rollItem(rng, 1, 2).rarity);
+  });
+
+  it('grows flat affixes with tier but not percentages', () => {
+    expect(affixValue({ k: 'armor', roll: 0.5 }, 1)).toBe(10);
+    expect(affixValue({ k: 'armor', roll: 0.5 }, 3)).toBe(20);
+    expect(affixValue({ k: 'crit', roll: 0.5 }, 1)).toBeCloseTo(0.03);
+    expect(affixValue({ k: 'crit', roll: 0.5 }, 9)).toBeCloseTo(0.03);
+    expect(affixValue({ k: 'str', roll: 0 }, 1)).toBe(2); // 3 × 0.75, rounded
+  });
+
+  it('adds stat affixes to stats and attribute affixes to attributes (not to requirements)', () => {
+    const g = camp();
+    const h = g.s.heroes.zealot;
+    const before = heroBaseStats(h);
+    const it = makeItem('amulet', 1, 'rare', [{ k: 'int', roll: 0.5 }, { k: 'maxHp', roll: 0.5 }]);
+    h.gear.t1 = it;
+    const after = heroBaseStats(h);
+    expect(after.magicPower - before.magicPower).toBe(3 * T.hero.perPoint.intMagicPower);
+    expect(after.maxHp - before.maxHp).toBe(30);
+    expect(itemAttrs(it)).toEqual({ int: 3 });
+    expect(itemMods(it)).toEqual([{ stat: 'maxHp', flat: 30 }]);
+    // A Rare needs 15 Int: the Zealot has 15 of his own.
+    expect(canEquip(h, it, 't2')).toBeNull();
+    expect(canEquip(g.s.heroes.ravager, it, 't2')).toMatch(/Requires 15/);
+    expect(canEquip(h, it, 'armor')).toBe('Not armor');
+    expect(itemLines(it).map((l) => l.kind)).toEqual(['affix', 'affix', 'req']);
+  });
+
+  it('prices by rarity × tier and sells for 20%', () => {
+    const it = makeItem('sword', 3, 'rare');
+    expect(buyPrice(it)).toBe(360);
+    expect(sellPrice(it)).toBe(72);
+  });
+});
+
+describe('uniques', () => {
+  it('carry fixed affixes, an effect line and their hooks into battle', () => {
+    const u = makeUnique('leechfang', 1);
+    expect(u.rarity).toBe('unique');
+    expect(u.name).toBe('Leechfang');
+    expect(itemLines(u).some((l) => l.kind === 'unique')).toBe(true);
+    const g = camp();
+    const h = g.s.heroes.pistoleer;
+    h.gear.main = u;
+    h.gear.off = undefined;
+    const unit = buildHeroUnit(h, 1);
+    expect(unit.hooks.some((k) => k.onHit)).toBe(true);
+    const bell = makeUnique('drownedbell', 1);
+    h.gear.t1 = bell;
+    const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+    b.add(buildHeroUnit(h, 1));
+    const foe = buildHeroUnit(g.s.heroes.ravager, 1);
+    foe.side = 1;
+    b.add(foe);
+    b.start();
+    expect(b.stat(foe, 'slow')).toBeCloseTo(0.15);
+  });
+
+  it('are never auto-salvaged, stop the game, and fit in a full pack', () => {
+    const g = camp();
+    g.startRun();
+    g.s.salvageBelow = 3;
+    for (let i = 0; i < packSize(g.s); i++) g.s.pack.push(makeItem('sword', 1));
+    (g as any).addLoot(makeUnique('bogwalker', 1));
+    expect(g.s.pack.length).toBe(packSize(g.s) + 1);
+    expect(g.s.stop?.kind).toBe('loot');
+    (g as any).addLoot(makeUnique('leechfang', 1));
+    expect(g.s.stop?.kind === 'loot' && g.s.stop.items.length).toBe(2);
+    g.takeLoot();
+    expect(g.s.stop?.kind).not.toBe('loot');
+  });
+
+  it('auto-salvages finds below the threshold into Scrap', () => {
+    const g = camp();
+    g.startRun();
+    g.setSalvageBelow(2); // Commons and Uncommons
+    (g as any).addLoot(makeItem('sword', 2, 'uncommon', [{ k: 'str', roll: 0 }]));
+    expect(g.s.pack.length).toBe(0);
+    expect(g.s.scrap).toBe(4);
+    (g as any).addLoot(makeItem('sword', 1, 'rare'));
+    expect(g.s.pack.length).toBe(1);
+  });
+
+  it('a Warden beaten for the first time at a theme and tier drops a unique', () => {
+    const g = camp();
+    g.s.falls = 1;
+    g.startRun();
+    const run = g.s.run!;
+    run.depth = 9;
+    run.node = 'warden';
+    run.region.steps = [{ t: 'node', node: 'warden' }];
+    run.stepIdx = 0;
+    (g as any).startFight();
+    for (const u of g.battle!.units) if (u.side === 1) { u.hp = 0; u.alive = false; }
+    g.battle!.checkEnd();
+    (g as any).endFight('won');
+    expect(g.s.wardensBeaten).toEqual(['mire:1']);
+    expect(g.s.pack.some((i) => i.rarity === 'unique')).toBe(true);
+    expect(g.s.run!.depth).toBe(10);
+    expect(g.s.depthRecord).toBe(10);
+  });
+});
+
+describe('shrines and recruit hints', () => {
+  it('raises Umbra for 3, and holds shrines whose followers arrive later', () => {
+    const g = camp();
+    g.s.shards = 30;
+    expect(g.shrineError('primal')).toBe('Wildwalker arrives in 0.3');
+    expect(g.raiseShrine('umbra')).toBeNull();
+    expect(g.s.shards).toBe(27);
+    expect(g.s.unlocked).toContain('obsidian');
+    expect(g.shrineError('umbra')).toBe('Stalker arrives in 0.4');
+  });
+
+  it('hints cut 20% each, at most 60%, and the rest carry over', () => {
+    const g = camp();
+    g.s.hints.umbra = 4;
+    expect(g.shrineCost('umbra')).toBe(1); // 3 × 0.4 = 1.2
+    g.s.shards = 5;
+    g.raiseShrine('umbra');
+    expect(g.s.hints.umbra).toBe(1);
+    g.s.hints.primal = 2;
+    expect(g.shrineCost('primal')).toBe(6);
+  });
+
+  it('a hint node gives a hint, or Shards once the shrine is complete', () => {
+    const g = camp();
+    (g as any).recruitHint('machina');
+    expect(g.s.hints.machina).toBe(1);
+    g.s.shrines.machina = 2;
+    (g as any).recruitHint('machina');
+    expect(g.s.hints.machina).toBe(1);
+    expect(g.s.shards).toBe(T.economy.hintShards);
+  });
+});
+
+describe('buildings', () => {
+  it('cost Gold × level² (Forge also Scrap), and the Waygate needs the depth record', () => {
+    const g = camp();
+    g.s.gold = 10000; g.s.scrap = 100;
+    expect(g.build('forge')).toBeNull();
+    expect(g.s.gold).toBe(9900);
+    expect(g.s.scrap).toBe(80);
+    expect(g.buildCost('forge')).toEqual({ gold: 400, scrap: 40 });
+    expect(g.buildError('waygate')).toBe('Needs a depth record of 11');
+    g.s.depthRecord = 10;
+    expect(g.build('waygate')).toBeNull();
+    expect(g.build('quartermaster')).toBeNull();
+    expect(packSize(g.s)).toBe(25);
+  });
+
+  it('the Quartermaster adds 10% Gold from every source', () => {
+    const g = camp();
+    g.s.buildings.quartermaster = 2;
+    expect((g as any).gainGold(100)).toBe(120);
+  });
+
+  it('Waygate shortcuts: free 2+ tiers below the deepest, else 2 × tier Shards', () => {
+    const g = camp();
+    g.s.falls = 1;
+    g.s.buildings.waygate = 4; // shortcuts up to tier 5
+    expect([1, 2, 3, 4, 5].map((t) => g.shortcutCost(t))).toEqual([0, 0, 0, 8, 10]);
+    g.s.shards = 9;
+    g.setStartTier(5);
+    expect(g.shortcutError(5)).toBe('Needs 10 Relic Shards');
+    g.startRun();
+    expect(g.s.run).toBeNull();
+    g.setStartTier(4);
+    g.startRun();
+    expect(g.s.run!.depth).toBe(30);
+    expect(g.s.shards).toBe(1);
+  });
+});
+
+describe('the Forge', () => {
+  it('tempers to the current tier, with costs cut 10% per level', () => {
+    const g = camp();
+    const it = g.s.heroes.ravager.gear.main!;
+    expect(g.temperError(it)).toBe('Build the Forge first');
+    g.s.buildings.forge = 1;
+    g.s.depthRecord = 25; // tier 3
+    g.s.scrap = 100;
+    expect(g.temperCost(it).scrap).toBe(Math.ceil(3 * 3 * 0.9));
+    expect(g.temper(it.id)).toBeNull();
+    expect(it.tier).toBe(3);
+    expect(it.dmg).toBe(20);
+    expect(g.temperError(it)).toBe('Already at the current tier');
+  });
+
+  it('tempering a unique also costs a Shard', () => {
+    const g = camp();
+    g.s.buildings.forge = 1;
+    g.s.depthRecord = 10;
+    g.s.scrap = 100;
+    const u = makeUnique('bogwalker', 1);
+    g.s.pack.push(u);
+    expect(g.temperError(u)).toBe('Needs 1 Relic Shard');
+    g.s.shards = 1;
+    expect(g.temper(u.id)).toBeNull();
+    expect(u.name).toBe("Bogwalker's Plate");
+  });
+
+  it('rerolls one affix by Forge level and rarity, never on uniques', () => {
+    const g = camp();
+    g.s.scrap = 100;
+    const it: Item = makeItem('sword', 1, 'rare', [{ k: 'str', roll: 0.5 }, { k: 'armor', roll: 0.5 }]);
+    g.s.pack.push(it);
+    g.s.buildings.forge = 1;
+    expect(g.rerollError(it)).toBe('Needs Forge level 2');
+    g.s.buildings.forge = 2;
+    expect(g.reroll(it.id, 0)).toBeNull();
+    expect(it.affixes[1]).toEqual({ k: 'armor', roll: 0.5 });
+    expect(it.affixes[0].k).not.toBe('armor');
+    expect(g.rerollError(makeUnique('leechfang', 1))).toMatch(/unique/);
+  });
+});
+
+describe('respec', () => {
+  it('gives back free points: the first is free, then 10 Gold × level; new slots add a free one', () => {
+    const g = camp();
+    g.s.level = 4;
+    const h = g.s.heroes.ravager;
+    h.attrs = { str: 20, agi: 14, int: 10, vit: 13 };
+    expect(g.respecCost('ravager')).toBe(0);
+    expect(g.respec('ravager')).toBeNull();
+    expect(h.attrs).toEqual({ str: 18, agi: 10, int: 10, vit: 13 });
+    expect(g.s.pendingPoints.ravager).toBe(6);
+    expect(g.s.stop?.kind).toBe('levelup');
+    g.spendByPreset();
+    expect(g.respecCost('ravager')).toBe(40);
+    expect(g.respec('ravager')).toBe('Needs 40 Gold');
+    (g as any).gainXp(100000); // past level 5: a new active slot
+    expect(h.freeRespecs).toBeGreaterThanOrEqual(1);
+    expect(maxHpOf(h)).toBeGreaterThan(0);
+  });
+});
+
+describe('merchants', () => {
+  it('sell 4–6 items, buy back at 20%, and the party walks on after', () => {
+    const g = camp();
+    g.s.falls = 1;
+    g.startRun();
+    g.s.gold = 1000;
+    (g as any).enterNode('merchant');
+    expect(g.s.stop?.kind).toBe('merchant');
+    const stock = g.s.run!.merchant!;
+    expect(stock.length).toBeGreaterThanOrEqual(4);
+    expect(stock.length).toBeLessThanOrEqual(6);
+    const it = stock[0];
+    expect(g.buy(it.id)).toBeNull();
+    expect(g.s.gold).toBe(1000 - buyPrice(it));
+    expect(g.s.pack).toContain(it);
+    expect(g.sell(it.id)).toBeNull();
+    expect(g.s.gold).toBe(1000 - buyPrice(it) + sellPrice(it));
+    g.leaveMerchant();
+    expect(g.s.stop).toBeNull();
+    expect(g.s.run!.merchant).toBeUndefined();
+  });
+});
+
+describe('save v1 → v2', () => {
+  it('upgrades a 0.1 save', () => {
+    const s: any = JSON.parse(JSON.stringify(newGame(1)));
+    s.v = 1;
+    s.umbraShrine = 1;
+    s.level = 12;
+    for (const k of ['shrines', 'hints', 'buildings', 'salvageBelow', 'wardensBeaten', 'startTier']) delete s[k];
+    for (const h of Object.values<any>(s.heroes)) { delete h.freeRespecs; for (const it of Object.values<any>(h.gear)) if (it) delete it.affixes; }
+    const up = deserialize(JSON.stringify(s));
+    expect(up.v).toBe(2);
+    expect(up.shrines.umbra).toBe(1);
+    expect((up as any).umbraShrine).toBeUndefined();
+    expect(up.buildings).toEqual({ forge: 0, quartermaster: 0, waygate: 0 });
+    expect(up.heroes.ravager.freeRespecs).toBe(3); // first + level 5 + level 10
+    expect(up.heroes.ravager.gear.main!.affixes).toEqual([]);
+  });
+});

@@ -3,7 +3,7 @@ import type { Battle, Unit } from '../sim/battle';
 import type { Game } from '../sim/game';
 import { activeSlots, def, findSkill, heroBaseStats, maxHpOf } from '../sim/hero';
 import { BossIcon, StatusIcon, WardenIcon } from './Icons';
-import { itemLines, type Item } from '../sim/items';
+import { itemLines, RARITY_NAME, type Item } from '../sim/items';
 
 function Bar({ v, max, cls, ghost }: { v: number; max: number; cls: string; ghost?: boolean }) {
   const p = max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0;
@@ -184,6 +184,11 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
  * An item's stats, one row each, then its traits and its requirement in their own colors.
  * Given `have` (the wearer's attribute), an unmet requirement shows in red.
  */
+/** An item's name in its rarity's color; the rarity is in the tooltip. */
+export function ItemName({ it, class: cls = '' }: { it: Item; class?: string }) {
+  return <span class={`iname rar-${it.rarity} ${cls}`} title={`${RARITY_NAME[it.rarity]}${it.tier > 1 ? ` · tier ${it.tier}` : ''}`}>{it.name}</span>;
+}
+
 export function ItemLines({ it, have }: { it: Item; have?: number }) {
   return (
     <div class="item-lines">

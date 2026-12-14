@@ -1,38 +1,51 @@
 import { useState } from 'preact/hooks';
-import type { ComponentChildren } from 'preact';
-import { PARTY_MAX, type Game } from '../sim/game';
+import { PARTY_MAX, type Building, type Game } from '../sim/game';
 import { TUNING } from '../sim/tuning';
 import { GODS } from '../content/characters';
-import { CampIcon, GodIcon, GoldIcon, ScrapIcon, ShardIcon } from './Icons';
+import { GOD_IDS, nextFollower, shrineMax, shrineOf } from '../content/shrines';
+import { affixText, RARITY_NAME, type Item } from '../sim/items';
+import { CampIcon, GodIcon, GoldIcon, ItemIcon, ScrapIcon, ShardIcon } from './Icons';
+import { ItemLines, ItemName } from './Cards';
 import { LevelUp } from './MazeView';
-
-/** Followers per shrine in unlock order (camp.md → Unlock order). The first three shrines start with one. */
-const SHRINES: { god: string; start: boolean; followers: { name: string; attr: string }[] }[] = [
-  { god: 'primal', start: true, followers: [{ name: 'Ravager', attr: 'Str' }, { name: 'Wildwalker', attr: 'Agi' }, { name: 'Augur', attr: 'Int' }] },
-  { god: 'machina', start: true, followers: [{ name: 'Pistoleer', attr: 'Agi' }, { name: 'Rustmancer', attr: 'Int' }, { name: 'Ironclad', attr: 'Str' }] },
-  { god: 'devotion', start: true, followers: [{ name: 'Zealot', attr: 'Int' }, { name: 'Justiciar', attr: 'Str' }, { name: 'Penitent', attr: 'Agi' }] },
-  { god: 'umbra', start: false, followers: [{ name: 'Obsidian', attr: 'Str' }, { name: 'Stalker', attr: 'Agi' }, { name: 'Marrow', attr: 'Int' }] },
-];
 
 const E = TUNING.economy;
 
-type Tab = 'tent' | 'shrines' | 'forge' | 'quartermaster' | 'waygate';
+type Tab = 'tent' | 'shrines' | Building;
+
+const FAC: Record<Building, { name: string; sub: string; does: string[] }> = {
+  forge: {
+    name: 'Forge', sub: 'Rerolls and tempers gear with Scrap',
+    does: ['Tempering: raise an item to the current tier.', 'Rerolling: change one affix. Level 1 rerolls Uncommon items, level 2 Rare, level 3 Epic.', "Each level takes 10% off what's left of Forge costs.", "It doesn't craft new items: gear comes from drops."],
+  },
+  quartermaster: {
+    name: 'Quartermaster', sub: 'Supplies for the road',
+    does: ['Each level: +5 pack slots.', 'Each level: +2% healing after fights.', 'Each level: +10% Gold from every source.'],
+  },
+  waygate: {
+    name: 'Waygate', sub: 'Shortcuts into the deep',
+    does: ['Level n opens a shortcut to the start of tier n + 1 (depth 10 × n + 1), once your depth record has reached it.', 'Starting 2 or more tiers below your deepest shortcut is free; closer costs 2 × the tier in Shards.'],
+  },
+};
 
 /** The middle of the screen while the party is at camp: a tab per facility, Descend above the tabs. */
 export function CampView({ g }: { g: Game }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('tent');
   const depth = g.s.depthRecord + (g.s.runs ? 1 : 0);
-  const umbraReady = g.s.umbraShrine === 0 && g.s.shards >= E.umbraShrineCost;
+  const shrineReady = GOD_IDS.some((god) => !g.shrineError(god));
+  const B = g.s.buildings;
+  const facNote = (k: Building) => (B[k] ? `Level ${B[k]}` : g.buildError(k) ? 'Not built' : 'Can be built');
 
-  // Forge, Quartermaster and Waygate aren't built in 0.1 (all arrive in 0.2).
   const tabs: { k: Tab; name: string; built: boolean; note: string; alert?: boolean }[] = [
     { k: 'tent', name: 'Tent', built: true, note: `${Math.min(g.s.unlocked.length, PARTY_MAX)}/${PARTY_MAX} going` },
-    { k: 'shrines', name: 'Shrines', built: true, note: umbraReady ? 'Can be raised' : `${g.s.unlocked.length} followers`, alert: umbraReady },
-    { k: 'forge', name: 'Forge', built: false, note: 'Not built' },
-    { k: 'quartermaster', name: 'Quartermaster', built: false, note: 'Not built' },
-    { k: 'waygate', name: 'Waygate', built: false, note: 'Not built' },
+    { k: 'shrines', name: 'Shrines', built: true, note: shrineReady ? 'Can be raised' : `${g.s.unlocked.length} followers`, alert: shrineReady },
+    ...(['forge', 'quartermaster', 'waygate'] as Building[]).map((k) => ({ k, name: FAC[k].name, built: B[k] > 0, note: facNote(k), alert: !B[k] && !g.buildError(k) })),
   ];
+
+  const firstRun = g.s.falls === 0;
+  const startTier = firstRun ? 1 : g.s.startTier;
+  const startCost = g.shortcutCost(startTier);
+  const startWhy = firstRun ? null : g.shortcutError(startTier);
 
   return (
     <div class="camp">
@@ -52,9 +65,16 @@ export function CampView({ g }: { g: Game }) {
       </div>
 
       <div class="descend-bar">
-        <button class="descend" disabled={!!g.canStartRun() || g.s.stop?.kind === 'levelup'} title={g.canStartRun() ?? undefined} onClick={() => g.startRun()}>
+        <button class="descend" disabled={!!g.canStartRun() || !!startWhy || g.s.stop?.kind === 'levelup'} title={g.canStartRun() ?? startWhy ?? undefined} onClick={() => g.startRun()}>
           Descend into the maze
         </button>
+        {B.waygate > 0 && !firstRun && (
+          <div class="descend-note">
+            Starting at depth {(startTier - 1) * 10 + 1}, tier {startTier}
+            {startCost ? <> · <ShardIcon />{startCost}</> : ' · free'}
+            {' · '}<button class="link" onClick={() => setTab('waygate')}>Change</button>
+          </div>
+        )}
       </div>
 
       <nav class="camp-tabs" role="tablist">
@@ -71,22 +91,13 @@ export function CampView({ g }: { g: Game }) {
       <div class="camp-panel" role="tabpanel">
         {tab === 'tent' && <TentTab g={g} />}
         {tab === 'shrines' && <ShrinesTab g={g} onMsg={setMsg} />}
-        {tab === 'forge' && (
-          <BuildPanel k="forge" name="Forge" sub="Rerolls and tempers gear with Scrap"
-            does={['Tempering: raise an item to the current tier.', 'Rerolling: change one affix. Level 1 rerolls Uncommon items, level 2 Rare, level 3 Epic.', 'Each level takes 10% off what\'s left of Forge costs.', 'It doesn\'t craft new items: gear comes from drops.']}
-            cost={<><GoldIcon />{E.forgeGold}<ScrapIcon />{E.forgeScrap}</>} />
-        )}
-        {tab === 'quartermaster' && (
-          <BuildPanel k="quartermaster" name="Quartermaster" sub="Supplies for the road"
-            does={['Each level: +5 pack slots.', 'Each level: +2% healing after fights.', 'Each level: +10% Gold from every source.']}
-            cost={<><GoldIcon />{E.quartermasterGold}</>} />
-        )}
-        {tab === 'waygate' && (
-          <BuildPanel k="waygate" name="Waygate" sub="Shortcuts into the deep"
-            does={['Level n opens a shortcut to the start of tier n + 1 (depth 10 × n), once your depth record has reached it.', 'Starting 2 or more tiers below your deepest shortcut is free; closer costs 2 × the tier in Shards.']}
-            needs={{ text: 'Needs a depth record of 10', met: depth >= 10 }}
-            cost={<><GoldIcon />{E.waygateGold}</>} />
-        )}
+        {tab !== 'tent' && tab !== 'shrines' && (B[tab] === 0
+          ? <BuildPanel g={g} k={tab} onMsg={setMsg} />
+          : <>
+            <FacilityHead g={g} k={tab} onMsg={setMsg} />
+            {tab === 'forge' && <ForgeBench g={g} onMsg={setMsg} />}
+            {tab === 'waygate' && <Shortcuts g={g} />}
+          </>)}
         {msg && <div class="notice small">{msg}</div>}
       </div>
 
@@ -123,26 +134,29 @@ function TentTab({ g }: { g: Game }) {
   );
 }
 
-/** The Shrines: one card per god. Only the Umbra shrine's first level can be raised in 0.1. */
+/** The Shrines: one card per god. A level whose follower isn't in the game yet waits for that version. */
 function ShrinesTab({ g, onMsg }: { g: Game; onMsg: (m: string | null) => void }) {
   return (
     <>
-      <PanelHead k="shrines" name="Shrines" sub="Each level calls the god's next follower. Paid in Relic Shards." />
+      <PanelHead k="shrines" name="Shrines" sub="Each level calls the god's next follower. Paid in Relic Shards; recruit hints make it cheaper." />
       <div class="fac-grid shrines">
-        {SHRINES.map((sh) => {
-          const umbra = sh.god === 'umbra';
-          const level = umbra ? g.s.umbraShrine : 0;
+        {GOD_IDS.map((god) => {
+          const sh = shrineOf(god);
+          const level = g.s.shrines[god];
           const unlocked = level + (sh.start ? 1 : 0);
-          const max = sh.followers.length - (sh.start ? 1 : 0);
-          const cost = umbra && level === 0 ? E.umbraShrineCost : E.shrineCost;
-          const ready = umbra && level === 0;
+          const max = shrineMax(god);
+          const next = nextFollower(god, level);
+          const why = g.shrineError(god);
+          const later = !!next && why?.includes('arrives');
+          const hints = g.s.hints[god];
+          const cut = g.hintsApplied(god);
           return (
-            <div class={`fac shrine god-${sh.god} ${ready ? '' : 'locked'}`}>
+            <div class={`fac shrine god-${god} ${why ? 'locked' : ''}`}>
               <div class="fac-top">
-                <div class="fac-icon"><GodIcon god={sh.god} /></div>
+                <div class="fac-icon"><GodIcon god={god} /></div>
                 <div class="fac-id">
-                  <div class="fac-name">{GODS[sh.god].theme}</div>
-                  <div class="fac-sub">{GODS[sh.god].name}</div>
+                  <div class="fac-name">{GODS[god].theme}</div>
+                  <div class="fac-sub">{GODS[god].name}</div>
                 </div>
                 <div class="fac-lv">Lv {level}<small>/{max}</small></div>
               </div>
@@ -153,11 +167,21 @@ function ShrinesTab({ g, onMsg }: { g: Game; onMsg: (m: string | null) => void }
                   </li>
                 ))}
               </ul>
+              {hints > 0 && next && (
+                <div class="hints" title={`Each hint takes 20% off the next level, at most 60%. Extra hints carry over.`}>
+                  {Array.from({ length: Math.min(hints, 6) }, (_, i) => <span class={`hint-pip ${i < cut ? 'on' : ''}`} />)}
+                  <span>{hints} hint{hints > 1 ? 's' : ''} · −{cut * 20}%</span>
+                </div>
+              )}
               <div class="fac-foot">
-                <span class="fac-cost"><ShardIcon />{cost}</span>
-                {ready
-                  ? <button disabled={g.s.shards < cost} onClick={() => onMsg(g.raiseUmbraShrine())}>Raise</button>
-                  : <span class="stamp">Coming in 0.2</span>}
+                {!next ? <span class="stamp">Complete</span> : (
+                  <>
+                    <span class="fac-cost"><ShardIcon />{g.shrineCost(god)}</span>
+                    {later
+                      ? <span class="stamp" title={why ?? undefined}>{next.name} · {next.arrives}</span>
+                      : <button disabled={!!why} title={why ?? undefined} onClick={() => onMsg(g.raiseShrine(god))}>Raise</button>}
+                  </>
+                )}
               </div>
             </div>
           );
@@ -177,20 +201,143 @@ function PanelHead({ k, name, sub }: { k: string; name: string; sub: string }) {
 }
 
 /** A facility that isn't built yet: what it would do, and the offer to build it. */
-function BuildPanel(p: { k: string; name: string; sub: string; does: string[]; cost: ComponentChildren; needs?: { text: string; met: boolean } }) {
+function BuildPanel({ g, k, onMsg }: { g: Game; k: Building; onMsg: (m: string | null) => void }) {
+  const f = FAC[k];
+  const c = g.buildCost(k);
+  const why = g.buildError(k);
   return (
     <div class="build-panel">
-      <div class="bp-art"><CampIcon k={p.k} /></div>
+      <div class="bp-art"><CampIcon k={k} /></div>
       <div class="kick">Not built</div>
-      <div class="bp-name">{p.name}</div>
-      <div class="bp-sub">{p.sub}</div>
-      <ul class="bp-does">{p.does.map((d) => <li>{d}</li>)}</ul>
-      <div class="bp-offer">
+      <div class="bp-name">{f.name}</div>
+      <div class="bp-sub">{f.sub}</div>
+      <ul class="bp-does">{f.does.map((d) => <li>{d}</li>)}</ul>
+      <div class={`bp-offer ${why ? '' : 'ready'}`}>
         <span class="tl">Build · level 1</span>
-        <span class="fac-cost">{p.cost}</span>
-        {p.needs && <span class={`bp-needs ${p.needs.met ? 'met' : ''}`}>{p.needs.text}</span>}
-        <button disabled title="Unavailable until 0.2">Build {p.name}</button>
-        <span class="bp-why">Unavailable: coming in 0.2</span>
+        <Cost c={c} />
+        {c.record !== undefined && <span class={`bp-needs ${g.s.depthRecord >= c.record ? 'met' : ''}`}>Needs a depth record of {c.record + 1}</span>}
+        <button class={why ? '' : 'primary'} disabled={!!why} onClick={() => onMsg(g.build(k))}>Build {f.name}</button>
+        {why && <span class="bp-why">{why}</span>}
+      </div>
+    </div>
+  );
+}
+
+function Cost({ c }: { c: { gold: number; scrap: number } }) {
+  return <span class="fac-cost"><GoldIcon />{c.gold}{c.scrap > 0 && <><ScrapIcon />{c.scrap}</>}</span>;
+}
+
+/** A built facility: its level, what it gives now, and the next level's offer. */
+function FacilityHead({ g, k, onMsg }: { g: Game; k: Building; onMsg: (m: string | null) => void }) {
+  const f = FAC[k];
+  const lv = g.s.buildings[k];
+  const c = g.buildCost(k);
+  const why = g.buildError(k);
+  const now: string[] = k === 'forge'
+    ? [`Tempers any item to tier ${g.currentTier()}, the deepest tier reached.`,
+      lv >= 3 ? 'Rerolls affixes on Uncommon, Rare and Epic items.' : `Rerolls affixes on ${['', 'Uncommon', 'Uncommon and Rare'][lv]} items. Level ${lv + 1} adds ${['', 'Rare', 'Epic'][lv]}.`,
+      `Forge costs −${Math.round((1 - Math.pow(1 - TUNING.forge.levelCut, lv)) * 100)}%.`]
+    : k === 'quartermaster'
+      ? [`Pack: ${E.packSize + lv * E.qmPackSlots} slots.`, `Healing after fights: +${Math.round(lv * E.qmHeal * 100)}%.`, `Gold from every source: +${Math.round(lv * E.qmGold * 100)}%.`]
+      : [`Shortcuts open up to tier ${lv + 1} (depth ${lv * 10 + 1}).`, 'Pick where the next run starts below.'];
+  const next: string = k === 'forge'
+    ? (lv < 3 ? `Level ${lv + 1}: rerolls ${['', 'Rare', 'Epic'][lv]} items, and 10% off what's left.` : `Level ${lv + 1}: 10% off what's left of Forge costs.`)
+    : k === 'quartermaster' ? `Level ${lv + 1}: +5 pack slots, +2% healing, +10% Gold.`
+      : `Level ${lv + 1}: a shortcut to tier ${lv + 2} (depth ${(lv + 1) * 10 + 1}).`;
+  return (
+    <div class="facility">
+      <div class="panel-head">
+        <span class="ph-icon"><CampIcon k={k} /></span>
+        <div class="ph-text"><div class="ph-name">{f.name}</div><div class="ph-sub">{f.sub}</div></div>
+        <div class="ph-level">Level <b>{lv}</b></div>
+      </div>
+      <div class="fac-now">
+        <div class="tl">Now</div>
+        <ul>{now.map((t) => <li>{t}</li>)}</ul>
+      </div>
+      <div class={`up-offer ${why ? '' : 'ready'}`}>
+        <div class="up-text"><span class="tl">Upgrade</span><span>{next}</span></div>
+        <Cost c={c} />
+        <button class={why ? '' : 'primary'} disabled={!!why} title={why ?? undefined} onClick={() => onMsg(g.build(k))}>Upgrade</button>
+        {why && <span class="bp-why">{why}</span>}
+      </div>
+    </div>
+  );
+}
+
+/** The Forge's bench: every item, worn first (by character), then the pack. Temper, and reroll an affix. */
+function ForgeBench({ g, onMsg }: { g: Game; onMsg: (m: string | null) => void }) {
+  const worn: { who: string; it: Item }[] = [];
+  for (const id of [...g.s.party, ...g.s.unlocked.filter((x) => !g.s.party.includes(x))]) {
+    for (const it of Object.values(g.s.heroes[id].gear)) if (it) worn.push({ who: g.heroName(id), it });
+  }
+  const pack = g.s.pack.map((it) => ({ who: 'Pack', it }));
+  const tier = g.currentTier();
+  const row = ({ who, it }: { who: string; it: Item }) => {
+    const tc = g.temperCost(it);
+    const tWhy = g.temperError(it);
+    const rWhy = g.rerollError(it);
+    const canReroll = it.affixes.length > 0 && it.rarity !== 'unique';
+    return (
+      <div class={`bench-row rar-edge-${it.rarity}`}>
+        <div class={`gear-icon rar-${it.rarity}`}><ItemIcon base={it.base} /></div>
+        <div class="bench-info">
+          <div class="gear-slotname">{who} · {RARITY_NAME[it.rarity]} · tier {it.tier}</div>
+          <div class="gear-name"><ItemName it={it} /></div>
+          <ItemLines it={it} />
+          {canReroll && (
+            <div class="rerolls">
+              <span class="tl">Reroll</span>
+              {it.affixes.map((a, i) => (
+                <button class="reroll" disabled={!!rWhy} title={rWhy ?? `Reroll ${affixText(a, it.tier)} into a new affix for ${g.rerollCost(it)} Scrap`} onClick={() => onMsg(g.reroll(it.id, i))}>
+                  ↻ {affixText(a, it.tier)}
+                </button>
+              ))}
+              {rWhy ? <span class="bp-why">{rWhy}</span> : <span class="fac-cost small"><ScrapIcon />{g.rerollCost(it)}</span>}
+            </div>
+          )}
+        </div>
+        <div class="bench-actions">
+          {it.tier < tier ? (
+            <button disabled={!!tWhy} title={tWhy ?? `Temper to tier ${tier}`} onClick={() => onMsg(g.temper(it.id))}>
+              Temper<span class="btn-cost"><ScrapIcon />{tc.scrap}{tc.shards > 0 && <><ShardIcon />{tc.shards}</>}</span>
+            </button>
+          ) : <span class="stamp">Tier {tier}</span>}
+        </div>
+      </div>
+    );
+  };
+  return (
+    <div class="bench">
+      <h4>Worn</h4>
+      {worn.map(row)}
+      <h4>Pack</h4>
+      {pack.length ? pack.map(row) : <div class="muted small">The pack is empty.</div>}
+    </div>
+  );
+}
+
+/** The Waygate's shortcuts: choose the tier the next run starts at. */
+function Shortcuts({ g }: { g: Game }) {
+  const deepest = g.deepestShortcut();
+  const tiers = Array.from({ length: deepest }, (_, i) => i + 1);
+  return (
+    <div class="shortcuts">
+      <h4>Next run starts at</h4>
+      {g.s.falls === 0 && <div class="muted small">The first run always starts at the top.</div>}
+      <div class="sc-list" role="radiogroup">
+        {tiers.map((t) => {
+          const cost = g.shortcutCost(t);
+          const why = g.shortcutError(t);
+          const on = g.s.startTier === t;
+          return (
+            <button role="radio" aria-checked={on} class={`sc ${on ? 'on' : ''}`} disabled={g.s.falls === 0} title={why ?? undefined} onClick={() => g.setStartTier(t)}>
+              <span class="sc-tier">Tier {t}</span>
+              <span class="sc-depth">Depth {(t - 1) * 10 + 1}</span>
+              <span class={`sc-cost ${why ? 'short' : ''}`}>{cost ? <><ShardIcon />{cost}</> : 'Free'}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

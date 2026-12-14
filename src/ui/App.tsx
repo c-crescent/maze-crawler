@@ -7,8 +7,9 @@ import { SavePanel } from './SavePanel';
 import { CodexIcon, GoldIcon, PauseIcon, SalvageIcon, ScrapIcon, ShardIcon } from './Icons';
 import { xpToNext } from '../sim/formulas';
 import { Game, newGame, packSize, scrapValue } from '../sim/game';
-import { ItemLines } from './Cards';
-import { canEquip } from '../sim/hero';
+import { ItemLines, ItemName } from './Cards';
+import { canEquip, type Hero } from '../sim/hero';
+import { sellPrice, type GearSlot, type Item } from '../sim/items';
 
 /** What the UI can open, besides the Camp or Maze view in the middle. */
 export type Ui = {
@@ -106,13 +107,13 @@ export function App() {
     <div class={`app mode-${mode}`}>
       <header class="top">
         <div class="top-left">
-          <div class="brand">Maze Crawler <span class="ver">0.1.1 test build</span></div>
+          <div class="brand">Maze Crawler <span class="ver">0.2.0 test build</span></div>
           <div class="res"><Speed r={r} /></div>
         </div>
         <div class="res">
           <span>Level {g.s.level} <small>({Math.floor(g.s.xp)}/{Math.round(xpToNext(g.s.level))} XP)</small></span>
           <span class="resv" title="Gold" aria-label={`${g.s.gold} Gold`}><GoldIcon />{g.s.gold}</span>
-          <span class="resv" title="Scrap, for the Forge (coming in 0.2)" aria-label={`${g.s.scrap} Scrap`}><ScrapIcon />{g.s.scrap}</span>
+          <span class="resv" title="Scrap, for the Forge" aria-label={`${g.s.scrap} Scrap`}><ScrapIcon />{g.s.scrap}</span>
           <span class="resv" title="Relic Shards" aria-label={`${g.s.shards} Relic Shards`}><ShardIcon />{g.s.shards}</span>
           <button class={`iconbtn ${overlay === 'codex' ? 'on' : ''}`} title="Codex" aria-label="Codex" onClick={() => toggleOverlay('codex')}><CodexIcon /></button>
           <button class={overlay === 'save' ? 'on' : ''} onClick={() => toggleOverlay('save')}>Save</button>
@@ -218,36 +219,62 @@ function PartyPane({ g, open, ui }: { g: Game; open: string | null; ui: Ui }) {
   );
 }
 
+/** Where an item goes on a character: its slot, or for a trinket the first free trinket slot. */
+function slotFor(h: Hero, it: Item): GearSlot {
+  if (it.slot !== 'trinket') return it.slot;
+  return !h.gear.t1 ? 't1' : !h.gear.t2 ? 't2' : 't1';
+}
+
+/** Auto-salvage: finds up to this rarity become Scrap on the spot. Uniques never. */
+const SALVAGE_STEPS = ['Off', 'Common', 'Uncommon', 'Rare'];
+
 function PackPane({ g }: { g: Game }) {
   const [open, setOpen] = useState<number | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const toggle = (id: number) => { setMsg(null); setOpen(open === id ? null : id); };
   // Party first, then the bench.
   const roster = [...g.s.party, ...g.s.unlocked.filter((id) => !g.s.party.includes(id))];
+  const merchant = g.s.stop?.kind === 'merchant';
   return (
     <>
-      <h3>Pack <span class="muted small">({g.s.pack.length}/{packSize()})</span></h3>
+      <h3>Pack <span class="muted small">({g.s.pack.length}/{packSize(g.s)})</span></h3>
+      <div class="auto-salvage" title="Finds of this rarity or lower are salvaged into Scrap as they drop. Uniques never are.">
+        <span class="as-label">Auto-salvage</span>
+        <span class="seg">
+          {SALVAGE_STEPS.map((name, i) => (
+            <button class={g.s.salvageBelow === i ? 'on' : ''} onClick={() => g.setSalvageBelow(i)}
+              title={i === 0 ? 'Keep every find' : `Salvage ${SALVAGE_STEPS.slice(1, i + 1).join(' and ')} finds`}>{name}</button>
+          ))}
+        </span>
+      </div>
+      {merchant && <div class="pack-merchant small">A merchant is here: sell items for Gold.</div>}
       {g.s.pack.length === 0 && <div class="muted small">Empty.</div>}
       {g.s.pack.map((p) => {
-        const slot = p.slot === 'trinket' ? null : p.slot;
         return (
           <div class={`pack-entry ${open === p.id ? 'open' : ''}`} key={p.id}>
             <div class="pack-item">
               <div class="pack-text" role="button" tabIndex={0} aria-expanded={open === p.id} title="Equip on…"
                 onClick={() => toggle(p.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(p.id); } }}>
-                <div>{p.name}</div>
+                <div><ItemName it={p} /></div>
                 <ItemLines it={p} />
               </div>
-              <button class="iconbtn salvagebtn" title={`Salvage: +${scrapValue(p)} Scrap`} aria-label={`Salvage ${p.name} for ${scrapValue(p)} Scrap`} onClick={() => g.discard(p.id)}>
+              {merchant && (
+                <button class="sellbtn" title={`Sell to the merchant for ${sellPrice(p)} Gold`} aria-label={`Sell ${p.name} for ${sellPrice(p)} Gold`} onClick={() => setMsg(g.sell(p.id))}>
+                  <GoldIcon />{sellPrice(p)}
+                </button>
+              )}
+              <button class="iconbtn salvagebtn" title={`Salvage: +${scrapValue(p)} Scrap`} aria-label={`Salvage ${p.name} for ${scrapValue(p)} Scrap`}
+                onClick={() => { if (p.rarity !== 'unique' || confirm(`Salvage the unique ${p.name}? It can't be found again easily.`)) g.discard(p.id); }}>
                 <SalvageIcon />
               </button>
             </div>
-            {open === p.id && slot && (
+            {open === p.id && (
               <div class={`equip-menu ${g.canEdit() ? "" : "locked"}`}>
                 <div class="em-head">Equip on</div>
                 {!g.canEdit() && <div class="em-note">Not during a fight.</div>}
                 {roster.map((hid) => {
                   const h = g.s.heroes[hid];
+                  const slot = slotFor(h, p);
                   const why = canEquip(h, p, slot);
                   const cur = h.gear[slot];
                   return (

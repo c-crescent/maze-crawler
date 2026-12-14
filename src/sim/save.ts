@@ -6,7 +6,30 @@ export const SAVE_KEY = 'maze-crawler-save';
 
 /** Upgrades older saves step by step. Add one entry per version bump. */
 const MIGRATIONS: Record<number, (s: any) => any> = {
-  // 1 → 2: (example) (s) => ({ ...s, newField: 0, v: 2 }),
+  // 1 → 2 (0.2): affixes on items, shrine levels per god, hints, buildings, auto-salvage, Wardens beaten,
+  // the start tier, and free respecs per character.
+  1: (s) => {
+    const fixItem = (it: any) => { if (it && !Array.isArray(it.affixes)) it.affixes = []; };
+    for (const it of s.pack ?? []) fixItem(it);
+    for (const h of Object.values<any>(s.heroes ?? {})) {
+      for (const it of Object.values<any>(h.gear ?? {})) fixItem(it);
+      // The first respec, plus one per skill slot opened beyond the first active slot.
+      const lv = s.level ?? 1;
+      const opened = [5, 15, 30, 10, 20, 40].filter((n) => lv >= n).length;
+      h.freeRespecs = h.freeRespecs ?? 1 + opened;
+    }
+    for (const it of s.run?.merchant ?? []) fixItem(it);
+    const zero = () => ({ primal: 0, machina: 0, devotion: 0, umbra: 0 });
+    s.shrines = { ...zero(), umbra: s.umbraShrine ?? 0 };
+    delete s.umbraShrine;
+    s.hints = zero();
+    s.buildings = { forge: 0, quartermaster: 0, waygate: 0 };
+    s.salvageBelow = 0;
+    s.wardensBeaten = [];
+    s.startTier = 1;
+    s.v = 2;
+    return s;
+  },
 };
 
 export function serialize(s: GameState): string {

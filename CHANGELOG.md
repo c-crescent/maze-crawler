@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.0 — Camp and economy (2026-12-14, test build)
+
+The camp comes alive: Gold, Relic Shards and Scrap now have things to buy, and gear gets rarity, affixes and its first uniques. Saves from 0.1 carry over.
+
+### Gear
+
+- **Rarity:** items drop as Common, Uncommon, Rare or Epic, with 0–3 random **affixes** (+Strength, +Crit Chance, +Haste and 15 more). Names are colored by rarity.
+- **Trinkets:** two new gear slots with Rings, Talismans and Amulets: only affixes, no base stats.
+- **Uniques:** rare finds with a special effect. Three are in the Mire for now: Bogwalker's Plate, Leechfang and the Drowned Bell. A unique stops the game so you don't miss it, and beating a Warden for the first time always gives one.
+- **Auto-salvage:** in the Pack, choose to turn Common (or Uncommon, or Rare) finds straight into Scrap.
+
+### Camp
+
+- **Shrines:** raise them with Relic Shards. Recruit hints in the maze now name their god, and each hint makes that god's next follower cheaper. Followers who arrive in a later update show when.
+- **Forge:** spend Scrap to **temper** an item up to the deepest tier you've reached, or **reroll** one of its affixes.
+- **Quartermaster:** a bigger pack, more healing after fights and more Gold.
+- **Waygate:** shortcuts to start a run at a deeper tier, for Relic Shards.
+- **Respec:** reset a character's attribute points on the sheet. The first one is free, and every new skill slot gives everyone another.
+
+### Maze
+
+- **Merchants:** buy their wares, or sell from the Pack, before walking on.
+
 ## 0.1.1 — UI pass (2026-12-14)
 
 No new content and no balance changes: this update is about how the game looks and how it's laid out. Every screen got a pass, based on feedback on 0.1.

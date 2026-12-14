@@ -106,17 +106,50 @@ export const TUNING = {
     shardChanceFromTier: 3,
     firstFallShards: 3,
     /** Scrap per salvaged item by rarity, × the item's tier. */
-    scrap: { common: 1, uncommon: 2, rare: 4, epic: 8 },
+    scrap: { common: 1, uncommon: 2, rare: 4, epic: 8, unique: 8 },
+    /** A Warden's drops include at least one of this rarity or better. */
+    wardenMinRarity: 2,
   },
 
   economy: {
     packSize: 20,
     umbraShrineCost: 3,
-    /** camp.md → Costs (0.2; shown on the camp's disabled buildings until then). */
+    /** camp.md → Costs. Shrine levels: flat Shards; buildings: Gold × level², Forge also Scrap × level. */
     shrineCost: 10,
     forgeGold: 100, forgeScrap: 20,
     quartermasterGold: 150,
     waygateGold: 200,
+    /** Quartermaster, per level (Tuning 6). */
+    qmPackSlots: 5,
+    qmHeal: 0.02,
+    qmGold: 0.1,
+    /** Recruit hints: −this share of a shrine level's Shard cost each, at most hintMax per level. */
+    hintCut: 0.2,
+    hintMax: 3,
+    /** Shards from a hint node whose god's shrine is complete ("a few": placeholder). */
+    hintShards: 2,
+    /** Waygate shortcuts: free this many tiers or more below the deepest; closer costs this × tier in Shards. */
+    shortcutFreeBelow: 2,
+    shortcutShardsPerTier: 2,
+    /** Respec: Gold × roster level, after the free ones. */
+    respecGoldPerLevel: 10,
+  },
+
+  /** items-economy.md → Forge. Scrap × current tier; each Forge level takes this share off what's left. */
+  forge: {
+    temper: { common: 3, uncommon: 6, rare: 12, epic: 24, unique: 24 },
+    reroll: { uncommon: 5, rare: 10, epic: 20 },
+    uniqueTemperShards: 1,
+    levelCut: 0.1,
+  },
+
+  /** items-economy.md → Merchant (Tuning 6). */
+  merchant: {
+    stockMin: 4,
+    stockMax: 6,
+    /** Buy prices × item tier. Uniques aren't sold; they sell back at the Epic price. */
+    price: { common: 20, uncommon: 50, rare: 120, epic: 300, unique: 300 },
+    sellShare: 0.2,
   },
 
   items: {
@@ -124,7 +157,32 @@ export const TUNING = {
     /** FA b: gear's per-tier growth as a share of the enemies' tier step (0.5 × 1 = +50% per tier). */
     tierGrowth: 0.5,
     reqBase: 10,
-    reqRarity: { common: 0, uncommon: 0, rare: 5, epic: 10 },
+    /** Uniques need what an Epic needs (gap filled in 0.2). */
+    reqRarity: { common: 0, uncommon: 0, rare: 5, epic: 10, unique: 10 },
+    /** Drop rarity weights, the same everywhere (items-economy.md → Drops). */
+    rarityWeights: { common: 60, uncommon: 25, rare: 12, epic: 3 },
+    /** Random affixes by rarity. */
+    affixCount: { common: 0, uncommon: 1, rare: 2, epic: 3 },
+    /** Each affix rolls between these shares of its tier-1 size. */
+    affixRollMin: 0.75,
+    affixRollMax: 1.25,
+    /**
+     * Affix sizes at tier 1 (0.2 placeholders, Q3 a: to be set in play). Flat ones grow with the item's
+     * tier like base stats; percentages (crit, crit damage, haste, damage, healing, regen) don't.
+     */
+    affixes: {
+      str: 3, agi: 3, int: 3, vit: 3,
+      physPower: 6, magicPower: 6,
+      dmgPct: 0.05, crit: 0.03, critDmg: 0.15, haste: 0.04,
+      maxHp: 30, wardMax: 15, regen: 0.01,
+      armor: 10, mr: 10, evasion: 8, accuracy: 8,
+      healDone: 0.08,
+    },
+    /** Trinkets never drop as Common, which would carry nothing (gap filled in 0.2). */
+    trinketMinRarity: 1,
+    /** Unique chance per dropped item in a region of its theme; a boss has 5 × (items-economy.md → Uniques). */
+    uniqueChance: 0.005,
+    uniqueBossMult: 5,
     /** Weapon, offhand and armor bases at tier 1 (items-economy.md). */
     bases: [
       { base: 'sword', name: 'Sword', slot: 'main', attr: 'str', hands: 1, dmg: 10, interval: 2.0, mods: [] },
@@ -141,6 +199,10 @@ export const TUNING = {
       { base: 'plate', name: 'Plate', slot: 'armor', attr: 'str', hands: 1, mods: [{ stat: 'armor', flat: 20 }] },
       { base: 'leather', name: 'Leather', slot: 'armor', attr: 'agi', hands: 1, mods: [{ stat: 'armor', flat: 8 }, { stat: 'evasion', flat: 10 }] },
       { base: 'robes', name: 'Robes', slot: 'armor', attr: 'int', hands: 1, mods: [{ stat: 'armor', flat: 3 }, { stat: 'wardMax', flat: 15 }] },
+      // Trinkets: no base stat, only affixes. One per attribute, for the requirement.
+      { base: 'ring', name: 'Ring', slot: 'trinket', attr: 'str', hands: 1, mods: [] },
+      { base: 'talisman', name: 'Talisman', slot: 'trinket', attr: 'agi', hands: 1, mods: [] },
+      { base: 'amulet', name: 'Amulet', slot: 'trinket', attr: 'int', hands: 1, mods: [] },
     ],
   },
 

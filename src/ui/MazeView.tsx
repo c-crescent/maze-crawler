@@ -4,11 +4,18 @@ import { NODE_LABEL, NOT_READY, type NodeType } from '../sim/maze';
 import { MIRE } from '../content/mire';
 import type { ComponentChildren } from 'preact';
 import type { Battle, Unit } from '../sim/battle';
-import { HeroCard, UnitCard } from './Cards';
-import { CampIcon, StatusIcon } from './Icons';
+import { HeroCard, ItemLines, ItemName, UnitCard } from './Cards';
+import { CampIcon, GodIcon, GoldIcon, ItemIcon, StatusIcon } from './Icons';
+import { buyPrice } from '../sim/items';
+import { GODS, type GodId } from '../content/characters';
+import { useState } from 'preact/hooks';
 import type { Ui } from './App';
 
-function NodeName({ n }: { n: NodeType }) {
+function NodeName({ n, god }: { n: NodeType; god?: GodId }) {
+  // A recruit hint shows its god (camp.md → Recruitment).
+  if (n === 'recruit' && god) {
+    return <span class={`node n-${n} god-${god}`}><StatusIcon k={`node-${n}`} />{NODE_LABEL[n]}<span class="node-god" title={`${GODS[god].theme} (${GODS[god].name})`}><GodIcon god={god} />{GODS[god].theme}</span></span>;
+  }
   return <span class={`node n-${n}`}><StatusIcon k={`node-${n}`} />{NODE_LABEL[n]}{NOT_READY[n] ? <em class="unready"> (Not ready yet)</em> : null}</span>;
 }
 
@@ -30,7 +37,7 @@ export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
         {ahead.map((a, i) => (
           <span key={i} class="step">
             {i > 0 && <span class="arr">→</span>}
-            {a.node && <NodeName n={a.node} />}
+            {a.node && <NodeName n={a.node} god={run.region.recruitGod} />}
             {!a.node && !a.fork && <span class="node n-unknown"><StatusIcon k="node-unknown" />Unknown</span>}
             {a.fork && <span class="node n-fork"><StatusIcon k="node-fork" />A fork ({a.fork.length} paths)</span>}
           </span>
@@ -82,18 +89,73 @@ function StopPrompt({ g, ui }: { g: Game; ui: Ui }) {
   }
   if (st.kind === 'levelup') return <div class="stop"><LevelUp g={g} /></div>;
   if (st.kind === 'fullpack') {
-    return card('Pack full', 'The pack is full.', 'Keep going and new finds are salvaged into Scrap, for the Forge (coming in 0.2).',
+    return card('Pack full', 'The pack is full.', 'Keep going and new finds are salvaged into Scrap, for the Forge.',
       <>
         <button class="primary" onClick={() => g.returnToCamp()}>Return to camp</button>
         <button onClick={() => g.keepGoing()}>Keep going</button>
         <button onClick={() => ui.pack()}>Sort the pack</button>
       </>);
   }
+  if (st.kind === 'merchant') return <Merchant g={g} ui={ui} />;
+  if (st.kind === 'loot') {
+    const items = st.items.map((id) => g.s.pack.find((i) => i.id === id)).filter((i) => !!i);
+    return (
+      <div class="stop loot">
+        <div class="kick">Notable find</div>
+        <h4>{items.length > 1 ? `${items.length} uniques` : 'A unique'}</h4>
+        <p>Something old and singular lies among the spoils.</p>
+        <div class="wares">
+          {items.map((it) => (
+            <div class="ware">
+              <div class={`ware-icon rar-${it.rarity}`}><ItemIcon base={it.base} /></div>
+              <div class="ware-info"><ItemName it={it} /><ItemLines it={it} /></div>
+            </div>
+          ))}
+        </div>
+        <div class="choices">
+          <button class="primary" onClick={() => g.takeLoot()}>Take {items.length > 1 ? 'them' : 'it'}</button>
+          <button onClick={() => ui.pack()}>Open the pack</button>
+        </div>
+      </div>
+    );
+  }
   if (st.kind === 'fallen') {
     return card('Defeat', 'The party has fallen.', 'Levels, gear and the pack are kept. The maze shifts.',
       <button class="primary" onClick={() => g.acknowledgeFall()}>Back to camp</button>, 'danger');
   }
   return null;
+}
+
+/** A merchant's wares: buy with Gold; sell from the Pack pane while the merchant is here. */
+function Merchant({ g, ui }: { g: Game; ui: Ui }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  const wares = g.s.run?.merchant ?? [];
+  return (
+    <div class="stop merchant">
+      <div class="kick">Merchant</div>
+      <h4>A wandering trader</h4>
+      <p>Goods of this depth, for Gold. Sell from the Pack while you're here.</p>
+      <div class="wares">
+        {wares.length === 0 && <div class="muted small">Sold out.</div>}
+        {wares.map((it) => {
+          const price = buyPrice(it);
+          return (
+            <div class="ware">
+              <div class={`ware-icon rar-${it.rarity}`}><ItemIcon base={it.base} /></div>
+              <div class="ware-info"><ItemName it={it} /><ItemLines it={it} /></div>
+              <button class="buy" disabled={g.s.gold < price} title={g.s.gold < price ? `Needs ${price} Gold` : `Buy for ${price} Gold`}
+                onClick={() => setMsg(g.buy(it.id))}><GoldIcon />{price}</button>
+            </div>
+          );
+        })}
+      </div>
+      {msg && <div class="em-note warn">{msg}</div>}
+      <div class="choices">
+        <button class="primary" onClick={() => g.leaveMerchant()}>Walk on</button>
+        <button onClick={() => ui.pack()}>Sell from the pack</button>
+      </div>
+    </div>
+  );
 }
 
 const ATTRS = ['str', 'agi', 'int', 'vit'] as const;

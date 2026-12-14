@@ -14,6 +14,8 @@ function autoplay(g: Game, maxLoops = 20000): void {
     else if (st.kind === 'levelup') g.spendByPreset();
     else if (st.kind === 'fullpack') g.keepGoing();
     else if (st.kind === 'fallen') g.acknowledgeFall();
+    else if (st.kind === 'merchant') g.leaveMerchant();
+    else if (st.kind === 'loot') g.takeLoot();
   }
 }
 
@@ -102,13 +104,13 @@ describe('pack', () => {
     for (let n = 0; n < 20000 && g.s.run; n++) {
       const st = g.s.stop;
       if (!st) { g.advance(5); continue; }
-      if (st.kind === 'fullpack') { saw = true; expect(g.s.pack.length).toBe(packSize()); g.keepGoing(); }
+      if (st.kind === 'fullpack') { saw = true; expect(g.s.pack.length).toBe(packSize(g.s)); g.keepGoing(); }
       else if (st.kind === 'fork') g.chooseFork(1);
       else if (st.kind === 'boss') g.confirmBoss();
       else if (st.kind === 'levelup') g.spendByPreset();
       else if (st.kind === 'fallen') g.acknowledgeFall();
     }
-    expect(g.s.pack.length).toBeLessThanOrEqual(packSize());
+    expect(g.s.pack.length).toBeLessThanOrEqual(packSize(g.s));
     void saw;
   });
 });

@@ -107,8 +107,12 @@ const ITEM_PATHS: Record<string, string> = {
   leather: 'M8 3l4 3 4-3 4 3-2 4v10H6V10L4 6zM12 6v14M10.5 9.5h3M10.5 13h3M10.5 16.5h3',
   trinket: 'M12 3a5 5 0 1 1 0 10 5 5 0 1 1 0-10M12 6l1.5 2-1.5 2-1.5-2zM9.5 12.5 8 21l4-2.5 4 2.5-1.5-8.5',
   robes: 'M9 3h6l2 4 3 14H4L7 7zM7.3 11h9.4M12 11v10',
+  // trinkets (0.2): a ring with a stone, a talisman on a cord, an amulet
+  ring: 'M12 9.5a6 6 0 1 1 0 12 6 6 0 0 1 0-12M12 12.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6M9.5 6 12 3l2.5 3L12 9.5z',
+  talisman: 'M5 3c2 4 4.5 6 7 6s5-2 7-6M12 9v2M9 11h6l-1 5-2 5-2-5zM12 13.5v3',
+  amulet: 'M12 3a5 5 0 1 1 0 10 5 5 0 1 1 0-10M12 6l1.5 2-1.5 2-1.5-2zM9.5 12.5 8 21l4-2.5 4 2.5-1.5-8.5',
 };
-const SLOT_PLACEHOLDER: Record<string, string> = { main: 'sword', off: 'shield', armor: 'plate' };
+const SLOT_PLACEHOLDER: Record<string, string> = { main: 'sword', off: 'shield', armor: 'plate', t1: 'trinket', t2: 'trinket' };
 
 /** An item's icon by its base; with no item, a dim outline of the slot. */
 export function ItemIcon({ base, slot }: { base?: string; slot?: string }) {

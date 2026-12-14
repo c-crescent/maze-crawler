@@ -3,8 +3,8 @@ import type { Battle, Mod, SkillDef, Unit } from './battle';
 import { makeUnit, zeroStats } from './battle';
 import { CHARACTERS, type CharacterDef } from '../content/characters';
 import { CLASSES } from '../content/classes';
-import type { Attr, Item } from './items';
-import { makeItem } from './items';
+import type { Attr, GearSlot, Item } from './items';
+import { itemAttrs, itemHooks, itemMods, makeItem } from './items';
 import { TUNING as T } from './tuning';
 
 export interface Attrs { str: number; agi: number; int: number; vit: number }
@@ -19,6 +19,8 @@ export interface Hero {
   passives: (string | null)[];
   row: 'front' | 'back';
   hp: number; // current HP, carried between fights
+  /** Free respecs left: the first, plus one each time a skill slot opens (characters.md → Levels). */
+  freeRespecs: number;
 }
 
 export function def(h: Hero | string): CharacterDef {
@@ -53,6 +55,7 @@ export function newHero(id: string): Hero {
     passives: [null, null, null],
     row: d.defaultRow,
     hp: 0,
+    freeRespecs: 1,
   };
   h.hp = maxHpOf(h);
   return h;
@@ -64,16 +67,25 @@ export function applyLevelFixed(h: Hero): void {
   h.attrs.vit += T.hero.levelVit;
 }
 
+export const GEAR_SLOTS: GearSlot[] = ['main', 'off', 'armor', 't1', 't2'];
+
 export function gearMods(h: Hero): Mod[] {
   const out: Mod[] = [];
-  for (const it of Object.values(h.gear)) if (it) out.push(...it.mods);
+  for (const it of Object.values(h.gear)) if (it) out.push(...itemMods(it));
   return out;
+}
+
+/** Attributes with gear affixes added. Item requirements read the character's own attributes (h.attrs). */
+export function effectiveAttrs(h: Hero): Attrs {
+  const a = { ...h.attrs };
+  for (const it of Object.values(h.gear)) if (it) for (const [k, v] of Object.entries(itemAttrs(it))) a[k as Attr] += v ?? 0;
+  return a;
 }
 
 /** Base stats from attributes and gear (characters.md: Per-point values). */
 export function heroBaseStats(h: Hero) {
   const s = zeroStats();
-  const a = h.attrs;
+  const a = effectiveAttrs(h);
   const pp = T.hero.perPoint;
   s.maxHp = pp.vitHp * a.vit;
   s.physPower = pp.strPhysPower * a.str;
@@ -93,8 +105,9 @@ export function maxHpOf(h: Hero): number {
   return Math.round(heroBaseStats(h).maxHp);
 }
 
-export function canEquip(h: Hero, it: Item, slot: 'main' | 'off' | 'armor'): string | null {
+export function canEquip(h: Hero, it: Item, slot: GearSlot): string | null {
   if (h.attrs[it.attr] < it.req) return `Requires ${it.req} ${it.attr.toUpperCase()}`;
+  if (slot === 't1' || slot === 't2') return it.slot === 'trinket' ? null : 'Not a trinket';
   if (slot === 'armor') return it.slot === 'armor' ? null : 'Not armor';
   if (slot === 'main') return it.slot === 'main' ? null : 'Not a weapon';
   // offhand
@@ -125,14 +138,16 @@ export function buildHeroUnit(h: Hero, level: number): Unit {
     }
     : { dmg: T.hero.unarmedDmg, offDmg: 0, interval: T.hero.unarmedInterval, ranged: false, magic: d.cls === 'int' };
   const u = makeUnit({ name: d.name, side: 0, row: h.row, kind: 'hero', heroId: h.id, base, weapon });
-  u.res.str = h.attrs.str;
-  u.res.agi = h.attrs.agi;
-  u.res.int = h.attrs.int;
+  const ea = effectiveAttrs(h);
+  u.res.str = ea.str;
+  u.res.agi = ea.agi;
+  u.res.int = ea.int;
   if (isGunPair) { u.res.twinGuns = 1; u.res.offGun = off?.dmg ?? 0; }
   u.hp = Math.min(h.hp, base.maxHp);
   u.startHpFrac = Math.max(0, Math.min(1, h.hp / maxHpOf(h)));
   u.ward = base.wardMax;
   u.hooks.push(d.gimmick.hooks);
+  for (const it of Object.values(h.gear)) { const hk = it && itemHooks(it); if (hk) u.hooks.push(hk); }
   const nA = activeSlots(level);
   const nP = passiveSlots(level);
   for (const id of h.actives.slice(0, nA)) {

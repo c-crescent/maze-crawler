@@ -33,7 +33,8 @@ Costs: see [Costs](#costs).
   - Each hint belongs to **one god**, shown on the node.
   - Each hint **lowers the Shard cost** of that god's next shrine level. Hints for the same god stack: **−20% each, at most −60%** (3 hints) per level. Any further hints for that god carry over to the level after.
   - Hints come home **like loot**. They don't take a pack slot, and because a fall keeps the pack, a found hint is never lost.
-  - Once a god's followers are all unlocked, that god's hint nodes give **a few Relic Shards** instead.
+  - Once a god's followers are all unlocked, that god's hint nodes give **a few Relic Shards** instead. (0.2 placeholder: **2**.)
+- **Until every follower exists (Q1 a, 0.2):** a shrine level whose follower isn't in the game yet can't be raised. Its card says when the follower arrives (0.3 or 0.4); Shards and hints wait.
 
 ### Unlock order
 
@@ -68,6 +69,8 @@ Costs: see [Costs](#costs).
 | Shrine level | 10 Shards (Umbra shrine level 1: 3), minus up to 60% from recruit hints |
 | Shortcut | See [Shortcuts](#shortcuts-waygate) |
 | Respec | First is free. Then 10 × roster level in Gold, except that one respec is free each time a new skill slot opens (active: levels 5, 15, 30; passive: levels 10, 20, 40) |
+
+**Respec (filled in for 0.2):** free respecs are counted **per character**: each starts with one, and every new skill slot gives each character another. A respec gives back all free attribute points (2 per level after the first), which are spent again on the level-up card. Only at camp.
 
 ## Bench
 
