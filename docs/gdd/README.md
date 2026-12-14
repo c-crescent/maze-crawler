@@ -1,6 +1,6 @@
 # Maze Crawler — Game Design Document
 
-Status: draft v0.1 (2026-12-13). Mechanics only; narrative is deliberately left for last.
+Status: draft v0.2 (2026-12-14). Mechanics, tuning (starting values) and tech are settled; narrative is deliberately left for last.
 
 ## Pitch
 

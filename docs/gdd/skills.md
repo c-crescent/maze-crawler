@@ -3,7 +3,7 @@
 The skill pools (structure, slots and design order) are in [combat.md](combat.md#skills). This file holds the skills themselves.
 
 - Damage is written as a **% of the user's power**: physical power for physical skills and magic power for spells. The damage formula is in [combat.md](combat.md#damage-formula).
-- Status effects assumed here (the final rules are still open in [combat.md](combat.md#open)): a **stun** stops all actions, a **silence** stops skills but not basic attacks, a **slow** stretches cooldowns, and **Dread** makes the target deal less damage for **4 s** (the amount is set by the source).
+- Status effects (full rules in [combat.md](combat.md#status-effects)): a **stun** stops all actions, a **silence** stops skills but not basic attacks, a **slow** stretches cooldowns, and **Dread** makes the target deal less damage for **4 s** (the amount is set by the source).
 - **Damage over time:** a **bleed** is physical. **Poison, burn and holy fire** are all magic damage over time; the names are flavor only. Rot is its own mechanic (the Obsidian's gimmick).
 - **Allies** means the **party members** only. Summons and constructs are affected only by skills that name them, and they don't trigger "when an ally falls" effects.
 - **Taunts:** the **newest taunt wins**. "Targeted more often" (Zombie, Iron Sentinel) applies only when no taunt is active.
@@ -57,7 +57,7 @@ The Agi class gets its damage from crit, weapons and skills, so "%" here means *
 |---|---|---|
 | 1 | **Keen Edge** | **+15% crit damage** |
 | 2 | **Fleet-Footed** | **+15% evasion rating** |
-| 3 | **Opportunist** | **+25% damage** against **stunned, slowed or rooted** enemies |
+| 3 | **Opportunist** | **+25% damage** against **stunned or slowed** enemies |
 | 4 | **Deadly Rhythm** | Each **crit** takes **0.3 s** off all the user's skill cooldowns |
 | 5 | **Riposte** | After **evading** an attack, the next attack deals **+30% damage** |
 | 6 | **Swift** | **+10% haste** |
@@ -305,7 +305,7 @@ Brands is left to the Zealot. **Filled out to 6 + 6.**
 |---|---|---|---|---|
 | 1 | **Vanish** | Shadow | 12 s | **Enters Blur right away**, so the next attack is guaranteed to come out of Blur |
 | 2 | **Backstab** | Shadow | 8 s | Hits for **200%**. **Out of Blur**, it deals **double damage** (400%) |
-| 3 | **Venom Blade** | Rot | 10 s | Hits for **100%** and **poisons** the target for **150%** over **6 s** (physical damage over time, separate from the Obsidian's Rot) |
+| 3 | **Venom Blade** | Rot | 10 s | Hits for **100%**, and the target **bleeds** for **150%** over **6 s** (physical damage over time, separate from the Obsidian's Rot) |
 | 4 | **Coup de Grâce** | Shadow | 14 s | Strikes the **lowest-HP enemy in either row**, but targets **a boss or Warden in execute range first**. Below **20% HP** the target **dies outright** (**30%** out of Blur). **Bosses and Wardens** die outright **below 8%** (**12%** out of Blur); above that it deals **300%**. A kill puts the Stalker in **Blur** |
 | 5 | **Garrote** | Shadow | 12 s | Hits for **100%** and **silences** the target for **2 s** (**3 s** out of Blur) |
 | 6 | **Shade Twin** | Summons | 18 s | A **shadow body double** appears in the **front row** for **6 s**. It **deals no damage**. **Every enemy must target it** while it stands. It has **40% of the Stalker's max HP**; if destroyed, the skill ends early |
@@ -462,5 +462,5 @@ There's no hard safety net (no "survive at 1 HP"); Resurrection is a chance, not
 | Augur | **Last Oath:** when an ally falls, the rest heal **15%** | Passive | Martyr |
 | Ironclad | **Piston Rhythm:** every 4th basic attack **can't be evaded** and deals **+50%** | Passive | Hammer Drone |
 | Ironclad | **Unshakable:** control on the Ironclad lasts **half as long** | Passive | Boar, Judgment, Unyielding |
-| Penitent | **Defiance:** after being controlled, **+10% damage, plus 0.25% for every 1% of HP missing**, for 4 s | Passive | Zealot Guard |
+| Penitent | **Defiance:** after being controlled, **+10% damage, plus 0.25% for every 1% of HP missing**, for 4 s | Passive | Temple Guard |
 | Marrow | **Bone Splinter:** when a Zombie takes a **crit**, it splits off a small copy | Passive | Mirror Shade |

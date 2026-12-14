@@ -2,7 +2,7 @@
 
 ## Model
 
-- **Real-time with cooldowns.** Each unit has a basic attack and equipped skills, each on its own timer. Only **haste** from gear affixes and skills shortens cooldowns (see [Stacking limits](#stacking-limits)).
+- **Real-time with cooldowns.** Each unit has a basic attack and equipped skills, each on its own timer. Cooldowns get shorter only through **haste**. Every cooldown cut (haste affixes, skills, gimmicks such as Salvage or Fervor) counts as haste (see [Stacking limits](#stacking-limits)).
 - Fights are fully automatic. You shape them beforehand with formation, skills, gear and attribute points.
 
 ## Formation
@@ -12,7 +12,7 @@
 - The **back row** is attacked less but does reduced melee damage. Ranged attacks and spells work from either row.
 - **Changing rows during a fight:** party members normally keep their formation row. Some skills move them (for example, the Wildwalker's Bear and Stag forms), and they stay in the new row until something moves them again.
 - **Enemy rows:** enemies also stand in front and back rows. Their casters and archers stand in back. Attacks mostly hit the front row, unless a skill reaches past it (for example, the Wildwalker's Wolf form).
-- Exact targeting weights and the melee penalty: TBD.
+- Targeting weights and the melee penalty: see [Targeting](#targeting).
 
 ## Skills
 
@@ -109,11 +109,32 @@ Starting values (Tuning 3), to adjust in play. These apply to **both sides**, fo
 
 Starting values (Tuning 4), to adjust in play.
 
-- **Haste** cuts cooldowns directly: cooldown × (1 − net haste), where **net haste = haste − slow**. Net haste is capped at **+75%** (cooldowns at a quarter). Below zero it lengthens cooldowns, at most **doubling** them (net −100%).
+- **Haste** cuts cooldowns directly. **Every cooldown cut counts as haste**, including skill-specific ones (Fervor, Salvage, Deadly Rhythm, the Wildwalker's Agi tie-in), so all of them share the cap: cooldown × (1 − net haste), where **net haste = haste − slow**. Net haste is capped at **+75%** (cooldowns at a quarter). Below zero it lengthens cooldowns, at most **doubling** them (net −100%).
 - **Enemy "deals less damage" debuffs** (Rot's curse, Dread, Enfeeble…) **add together**, capped at **−50%**.
 - **Party "takes less damage" effects** (Last Rites, Hallowed Line, Necrotic Bond…) **add together**, capped at **−75%**.
 - **Control on bosses:** after **any stun**, a boss or Warden is **immune to stuns for 8 s**.
 - Every gimmick number in [characters.md](characters.md#gimmicks) stays as drafted for the first playable build. The flagged combos (Festering with Deep Curse, Cloak and Dagger with Backstab, Coup de Grâce with Killing Rhythm, Overdrive Core with Reinforced Frame) are kept as they are, except that **Overclock is capped at +50% haste and +50% physical power**, whatever the Pressure and Str.
+
+## Status effects
+
+Settled 2026-12-14 (open question 11).
+
+| Status | Effect |
+|---|---|
+| **Stun** | Stops all actions |
+| **Silence** | Stops skills; basic attacks go on |
+| **Slow** | Subtracts from haste (see [Stacking limits](#stacking-limits)) |
+| **Bleed** | Physical damage over time |
+| **Poison, burn, holy fire** | Magic damage over time (the names are flavor) |
+| **Dread** | The target deals less damage for 4 s (the amount is set by the source) |
+| **Taunt** | Forces the target; the newest taunt wins |
+
+- **Cooldowns keep ticking** while a unit is stunned or silenced.
+- **Reapplying** a status refreshes its duration, and the **stronger version wins**. Statuses don't stack unless the skill says so (Brands, Rot, the Chainbow's slow).
+- **Damage over time** ticks **once per second**. Its strength is **fixed when applied** (from the attacker's power then), and it **doesn't crit**.
+- **Mitigation:** armor reduces bleeds; magic resistance reduces magic damage over time.
+- **Cleanses** (Brand of Purity, Coolant Purge) remove damage over time, stun, silence, slow and Dread.
+- **Bosses and Wardens** are immune to stuns for 8 s after any stun (see [Stacking limits](#stacking-limits)).
 
 ## Falling
 
@@ -126,7 +147,22 @@ Starting values (Tuning 4), to adjust in play.
 - **Elites** get random **modifiers** (for example: hasted, armored, vampiric).
 - Enemy stats scale by depth (see [maze.md](maze.md#scaling)).
 
-## Open
+### Base stats (tier 1)
 
-- Status effect rules.
+Starting values (open question 12), to adjust in play. Enemies hit softly but have plenty of HP, so damage builds up over many fights. A 4-enemy fight should last about 15–20 s at level 1.
+
+| Role | HP | Attack | Armor | Evasion | Magic resistance |
+|---|---|---|---|---|---|
+| Bruiser | 300 | 8 every 2 s | 20 | 10 | 0 |
+| Tank | 500 | 5 every 2 s | 60 | 5 | 0 |
+| Caster | 180 | 10 magic every 3 s (can't be evaded) | 10 | 0 | 20 |
+| Archer | 200 | 7 every 2 s | 10 | 20 | 0 |
+| Special | about 250 | Fitted to its twist | — | — | — |
+
+- **Multipliers:** Elite ×2.5 HP and ×1.5 damage (plus modifiers). Boss ×8 HP and ×2 damage. Warden ×15 HP and ×2.5 damage.
+- **Group sizes:** a Fight has **3–5 enemies**, always at least one in the front row. An Elite fight is **1 elite + 2 normal**. A boss comes with **2 normal** enemies.
+- **Basic attack interval:** **2 s** for everyone (casters 3 s), and weapons change it for the party (see [items-economy.md](items-economy.md)).
+
+## Notes
+
 - Hidden tabs are handled by the fixed-step time model (see [README](README.md#time-model)). Cooldowns count in game steps, not browser timers.

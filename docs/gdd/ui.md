@@ -28,7 +28,7 @@ After the game has caught up on missed time (see [README](README.md#time-model))
 
 ## Speed
 
-1× by default. **2×** unlocks later (camp upgrade or milestone, TBD).
+1× by default. **2×** unlocks after the **first fall**: the scripted first run plays at 1×, and every run after can go faster.
 
 ## Audio
 

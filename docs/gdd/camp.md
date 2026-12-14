@@ -50,7 +50,7 @@ Costs: see [Costs](#costs).
 
 ## Shortcuts (Waygate)
 
-- Shortcuts match the **difficulty tiers**: depth 10, 20, 30 and so on, each the start of a tier (see [maze.md](maze.md#scaling)). Each is unlocked by Waygate level, probably also gated by your depth record.
+- Shortcuts match the **difficulty tiers**: depth 10, 20, 30 and so on, each the start of a tier (see [maze.md](maze.md#scaling)). Each is unlocked by Waygate level and gated by your depth record.
 - **Shortcut cost per run:** starting **2 or more tiers below** your deepest unlocked shortcut tier is **free**. Starting closer to it costs **2 × the starting tier** in Shards.
   - Example: with shortcuts up to tier 5, starting at tier 2 or 3 is free, tier 4 costs 8 and tier 5 costs 10.
 - Starting at depth 0 is always free.

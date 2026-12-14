@@ -106,7 +106,7 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 
 | Role | Enemy | Row | Twist |
 |---|---|---|---|
-| Bruiser | **Zealot Guard** | Front | **Wrath:** when it's **stunned, slowed or silenced**, it gets **+30% damage** for 4 s afterwards |
+| Bruiser | **Temple Guard** | Front | **Wrath:** when it's **stunned, slowed or silenced**, it gets **+30% damage** for 4 s afterwards |
 | Tank | **Iron Saint** | Front | **Immune to control.** Every **10 s**, **Rebuke** forces **the party's front row** to target it for **3 s** |
 | Caster | **Silencer** | Back | Every **9 s**, it **silences** the party member whose skills have the **shortest cooldowns** for **2 s** |
 | Archer | **Chainbow** | Back | Bolts **slow** by **20%** for 3 s, stacking 2 times |

@@ -39,14 +39,14 @@ Working titles only; names and flavor come in the narrative pass. Each theme is 
 
 - Each theme also has one **elite modifier** that its elites always get, on top of the random ones.
 
-| # | Working title | Region rule (both sides) | Enemy family idea | Status |
-|---|---|---|---|---|
-| 1 | **Mire** | Damage over time **+25%** | Poisoners and bleeders | Approved |
-| 2 | **Foundry** | Armor **+20%** | Armored machines | Approved |
-| 3 | **Crypt** | Healing **−30%** | Undead that wear the party down | Approved |
-| 4 | **Wildwood** | Haste **+15%** | Fast beasts that hunt in packs | Approved |
-| 5 | **Sanctum** | **Judgment:** every 10 s, the top damage dealer on each side is stunned for 1 s | Zealots who punish control and big hitters | Approved |
-| 6 | **Abyss** | Crit chance **+15%** | Evasive shadow things | Approved |
+| # | Working title | Region rule (both sides) | Enemy family idea |
+|---|---|---|---|
+| 1 | **Mire** | Damage over time **+25%** | Poisoners and bleeders|
+| 2 | **Foundry** | Armor **+20%** | Armored machines|
+| 3 | **Crypt** | Healing **−30%** | Undead that wear the party down|
+| 4 | **Wildwood** | Haste **+15%** | Fast beasts that hunt in packs|
+| 5 | **Sanctum** | **Judgment:** every 10 s, the top damage dealer on each side is stunned for 1 s | Zealots who punish control and big hitters|
+| 6 | **Abyss** | Crit chance **+15%** | Evasive shadow things|
 
 ## Node types
 
@@ -61,6 +61,23 @@ Working titles only; names and flavor come in the narrative pass. Each theme is 
 | Shrine | Belongs to one of the 4 gods. Its effect depends on whether that god's followers are in the party |
 | Merchant | A wandering trader buying and selling for Gold |
 | Recruit hint | Shows its god. Gives a hint that lowers that god's next shrine level cost, or a few Shards once the god's shrine is complete (see [camp.md](camp.md#recruitment)) |
+
+### Shrines, events and rests
+
+Settled 2026-12-14 (open question 14). All writing comes in the narrative pass.
+
+- **Shrine, with that god's follower in the party:** a **blessing** for the rest of the region.
+  - **Primal:** +10% max HP, and regen in fights is doubled.
+  - **Machina:** +15% armor and magic resistance.
+  - **Devotion:** each fight starts with a party-wide ward worth **10% of max HP**.
+  - **Umbra:** +10% crit chance.
+- **Shrine, without a follower:** an **offering**: pay **20 × tier Gold** for the blessing at **half strength**, or walk on.
+- **Event:** **2–3 choices**, built from shared parts.
+  - **Gains:** Gold, an item, healing, a region-long blessing, or (rarely) a Relic Shard.
+  - **Costs:** HP, Gold, a fight, or a region-long **curse** (a small debuff).
+  - Some choices **appear only** with a certain **god's follower** or **class** in the party, and these are usually the best.
+  - **At launch: 20 events** (8 general, plus 2 per region theme).
+- **Rest:** heals **40%** of max HP (see [combat.md](combat.md#hp-and-attrition)).
 
 ### Node frequencies
 
@@ -110,7 +127,7 @@ Each stop type can be turned off in settings. **All are on for a new player.** A
 - **Stepped walls:** enemy stats are **flat within a tier**, then jump at each boundary.
 - **Additive steps:** each tier adds **+50% of base stats**, so tier *n* = base × (1 + 0.5 × (n − 1)). Tier 20 is about 10.5 times the base.
 - **Wardens:** the last region of each tier ends in a **Warden** instead of a normal boss. A Warden is a tougher boss, and beating it breaks through to the next tier.
-- The **depth factors** for armor and evasion step with the tiers, so gear keeps its value within a tier.
+- The **depth factors** for armor and evasion step with the tiers, so gear keeps its value within a tier (formula in [combat.md](combat.md#armor-and-evasion)).
 - **Waygate shortcuts** start you at the beginning of a tier (see [camp.md](camp.md#shortcuts-waygate)).
 
 ## Onboarding

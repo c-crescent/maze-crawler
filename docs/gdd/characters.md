@@ -9,11 +9,11 @@
 
 |            | Primal | Machina | Devotion | Umbra |
 |------------|-------|-------|-------|-------|
-| **Str class** | 1 | 2 | 3 | 4 |
-| **Agi class** | 5 | 6 | 7 | 8 |
-| **Int class** | 9 | 10 | 11 | 12 |
+| **Str class** | Ravager | Ironclad | Justiciar | Obsidian |
+| **Agi class** | Wildwalker | Pistoleer | Penitent | Stalker |
+| **Int class** | Augur | Rustmancer | Zealot | Marrow |
 
-The names of the classes, gods and characters come in the narrative pass.
+The 12 subclass names were chosen early and can still change. Class names, gods' names and all lore come in the narrative pass.
 
 ## Classes (base)
 
@@ -30,7 +30,7 @@ The names of the classes, gods and characters come in the narrative pass.
 - The 4 gods' themes are **Devotion, Umbra, Machina and Primal**. Gods' names and lore come in the narrative pass.
 - A god's blessing gives a **playstyle twist** in two ways:
   - **A passive gimmick** that combines the god's theme with the class's attribute. Each of the 12 characters has its own unique gimmick (for example, Devotion × Str is different from Devotion × Int).
-  - **Themed skills.** Each god adds its own skills to each class's skill pool.
+  - **God skills.** Each character has their own **6 active and 6 passive** god skills, on top of the class skills (see [skills.md](skills.md#god-skills)).
 - Each god twists all 3 classes in its own direction, so the 4 followers of one class feel different from each other.
 - A twist is **fixed**: it doesn't grow over the game. Growth comes from levels, skill slots and gear.
 - There's **no bonus for party makeup**: no reward for stacking one god or for mixing all four.
@@ -49,7 +49,7 @@ Each theme has several **strands**: sub-themes that its passives and skills draw
 
 - **Starter gods:** Str = Primal, Agi = Machina, Int = Devotion.
 - **Umbra is the late god.** Its Str follower is the cheap 4th party member after run 1.
-- 
+
 ### Strand per follower
 
 |            | Primal | Machina | Devotion | Umbra |
@@ -69,13 +69,13 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 **Passive: Hunger**
 - Gains **1 Hunger** each time they **deal a hit**.
 - Each stack gives **+3% physical power**. The maximum is **10 stacks**.
-- The passive only builds Hunger. **Certain Primal skills spend it** for bigger effects (designed in 8c).
+- The passive only builds Hunger. **Certain Primal skills spend it** for bigger effects (see [skills.md](skills.md#1-ravager-primal--str)).
 - Stacks **reset at the start of every fight**.
 - **Str tie-in:** every **20 Str** adds **+0.5%** to the bonus per stack. For example, at 60 Str each stack gives +4.5%, so a full 10 stacks give +45%.
 
 **Role:** an attacker who starts slow in every fight and builds up by hitting. They pick when to spend the built-up Hunger on a Primal skill.
 
-**Themed skills** draw on all 4 Primal strands, including Wild regen. Some of them spend Hunger (8c).
+**God skills** draw on all 4 Primal strands, including Wild regen. Some of them spend Hunger.
 
 ### 2. Machina × Agi: Pistoleer (Guns)
 
@@ -89,7 +89,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** ranged damage from either row that rises and falls in short, sharp waves. It builds quickly, peaks just before a jam, and then drops back to zero.
 
-**Themed skills** draw on all 3 Machina strands. Some of them could **vent Heat** to put off a jam (8c).
+**God skills** draw on all 3 Machina strands. **Cooldown Cycle** clears Heat without a jam.
 
 ### 3. Devotion × Int: Zealot (Brands)
 
@@ -98,12 +98,12 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - Only Brand skills put Brands on targets. The basic attack doesn't.
 - **Each Brand skill has its own brand type:**
   - **Damage brands** go on **enemies** (for example, holy fire). They **stack up to 3 times** per type, and each stack makes the effect stronger.
-  - **Control brands** go on **enemies** (for example, stun, root or slow). They also **stack up to 3 times** per type.
+  - **Control brands** go on **enemies** (for example, stun or slow). They also **stack up to 3 times** per type.
   - **Support brands** go on **allies** (for example, haste or ward). They **don't stack**: each ally carries at most one of each type.
 - **Brands have an ongoing effect** for as long as they stay on the target. One target can carry several types at once.
 - Brands last **10 seconds**, and each new cast resets the timer.
 - **Ignition:** Brands never ignite on their own. The Zealot has a **built-in ignite skill** (cooldown **6 s**) that's always available and **doesn't use a skill slot**. It spends the Brands on **the enemy with the most stacks**, for a burst based on the type and the number of stacks. **If an ally with a support brand is below 50% HP**, it ignites that ally's brand instead.
-- **Bosses and Wardens** take control effects for the **full duration**. After a control brand ignites on them, they're **immune to that type for 8 seconds**.
+- **Bosses and Wardens** take control effects for the **full duration**. After a control brand ignites on them, they're **immune to that type for 8 seconds** (the general rule, immunity to stuns for 8 s after any stun, is in [combat.md](combat.md#stacking-limits)).
 - **Int tie-in:** every **20 Int** makes brand effects **+10% stronger** (or longer, for timed effects).
 
 **Role:** a back-row caster who lays down Brands on both sides of the fight and then picks the moment to ignite them. The equipped Brand skills decide the mix of damage, control and support.
@@ -122,7 +122,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a front-liner who wears down whole groups. The more enemies are rotting, the tougher the knight gets, both from the armor bonus and because cursed enemies hit softer.
 
-**Themed skills** draw on all 3 Umbra strands (8c).
+**God skills** draw on all 3 Umbra strands. See [skills.md](skills.md#god-skills).
 
 ### 5. Primal × Agi: Wildwalker (Beasts)
 
@@ -131,7 +131,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
   - **Bear:** a tankier bruiser.
   - **Wolf:** a swift jumper. Its attacks **reach the enemy back row**, past the front line (see [combat.md](combat.md#formation)).
   - **Stag:** a spellcaster. Its spells scale from **Int** (magic power), so a Stag build needs to put points into Int.
-- Using a beast-form skill **shifts** the Wildwalker into that form, and they **stay in it until the next shift**. Each form changes the **basic attack** and gives its own bonuses. The details of each form are designed in 8c.
+- Using a beast-form skill **shifts** the Wildwalker into that form, and they **stay in it until the next shift**. Each form changes the **basic attack** and gives its own bonuses. The forms are detailed in [skills.md](skills.md#5-wildwalker-primal--agi).
 - **Return:** a **built-in skill** that takes them back to human form. It doesn't use a skill slot.
 - Every fight **starts in human form**.
 - **Pounce (Wolf only):** the **first hit after shifting into Wolf** is a **guaranteed crit**.
@@ -139,12 +139,12 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a shapeshifter whose role is set by the forms equipped: the Bear holds the front, the Wolf dives for enemy casters, and the Stag casts from the back.
 
-**Themed skills** draw on all 4 Primal strands. The form skills come from the Beasts strand (8c).
+**God skills** draw on all 4 Primal strands. The form skills come from the Beasts strand.
 
 ### 6. Machina × Int: Rustmancer (Constructs)
 
 **Passive: Scrapcraft**
-- **Constructs are skills.** The Constructs strand adds **construct skills** to the Rustmancer's skill pool. The specific constructs are designed in 8c. There are two kinds:
+- **Constructs are skills.** The Constructs strand adds **construct skills** to the Rustmancer's skill pool. There are two kinds:
   - **Turrets** act as **back-row units**. **Enemies can target them** like anyone in the back row. Each one lasts **15 seconds** unless it's destroyed first.
   - **Automatons** act as **front-row units**. **Enemies can target them**, and they last until destroyed.
 - No more than **2 constructs** can be out at once. All constructs fall apart at the end of a fight. They don't count as party members.
@@ -153,7 +153,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a back-row engineer who fills the field. Automatons hold the front, turrets add damage from behind, and both soak up attacks that would otherwise hit the party.
 
-**Themed skills** draw on all 3 Machina strands (8c).
+**God skills** draw on all 3 Machina strands. See [skills.md](skills.md#god-skills).
 
 ### 7. Devotion × Str: Justiciar (Protection)
 
@@ -164,7 +164,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a front-line protector. They take the hits themselves and turn that damage into healing and shields for whoever is worst off.
 
-**Themed skills** draw on all 3 Devotion strands (8c).
+**God skills** draw on all 3 Devotion strands. See [skills.md](skills.md#god-skills).
 
 ### 8. Umbra × Agi: Stalker (Shadow)
 
@@ -176,7 +176,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a **melee assassin** in the front row. They slip out of reach, then strike from Blur, often at enemy casters and archers, with a likely crit. Past 100% crit chance, the bonus turns into overcrits.
 
-**Themed skills** draw on all 3 Umbra strands (8c).
+**God skills** draw on all 3 Umbra strands. See [skills.md](skills.md#god-skills).
 
 ### 9. Primal × Int: Augur (Fate)
 
@@ -199,7 +199,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a back-row gambler. On average the wheel helps the party, and their skills can push the odds further.
 
-**Themed skills** draw on all 4 Primal strands (8c).
+**God skills** draw on all 4 Primal strands. See [skills.md](skills.md#god-skills).
 
 ### 10. Machina × Str: Ironclad (Machines instead of flesh)
 
@@ -214,22 +214,22 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a front-line brute who welcomes hits. Every blow builds Pressure, which automatically becomes either repair or a burst of power, depending on how hurt they are.
 
-**Themed skills** draw on all 3 Machina strands (8c).
+**God skills** draw on all 3 Machina strands. See [skills.md](skills.md#god-skills).
 
 ### 11. Devotion × Agi: Penitent (Sacrifice)
 
 **Passive: Mortification**
 - **No ward:** the Penitent **can never have ward**.
-  - **Ward from allies** (the Justiciar's Guard, the Augur's *Stars Shelter*, the Zealot's ward brands) is turned into **healing** for the same amount, 1 to 1.
+  - **Ward from allies** (the Justiciar's Guard, the Augur's *Stars Shelter*, the Zealot's Sheltering Oath) is turned into **healing** for the same amount, 1 to 1.
   - **Their own ward from Int** is turned into **max HP** instead, point for point (+3 max HP per Int).
 - **Blood offering:** each **skill** the Penitent uses costs **10% of their current HP**. Because it's a share of *current* HP, the cost alone can never kill them, but it does keep pulling them down.
 - **Strength through suffering:** their **skills** deal **+1% damage for every 1% of HP missing**, so +80% at 20% HP. The basic attack doesn't get this bonus.
-- **Recovery** comes only from **their own skills**. The Devotion themed skills include self-heals (8c). The passive itself doesn't heal.
+- **The passive itself doesn't heal.** His self-heals come from his skills (Absolution, Sanguine Grace). Other healing works on him normally.
 - **Agi tie-in:** for every **20 Agi**, they gain **+2% evasion rating for every 10% of HP missing**.
 
 **Role:** a fast, risky damage dealer who bleeds to power their skills. They're strongest and hardest to hit near death, and they pull themselves back up with their own skills.
 
-**Themed skills** draw on all 3 Devotion strands (8c).
+**God skills** draw on all 3 Devotion strands. See [skills.md](skills.md#god-skills).
 
 ### 12. Umbra × Int: Marrow (Summons)
 
@@ -238,7 +238,6 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
   - **Zombies** (front row) are **tanks**.
   - **Wraiths** (back row) **cast spells**.
   - **Skeleton archers** (back row) are **snipers**, and their shots **reach the enemy back row**.
-  The details of each are designed in 8c.
 - No more than **3 summons** can be out at once. All summons **crumble at the end of each fight**.
 - Summons are units that **enemies can target**, and they don't count as party members.
 - **Undead:** summons **can't be healed**. Ward shields still work on them.
@@ -247,7 +246,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a back-row necromancer whose squad snowballs. Once the summons start landing kills, the whole group grows stronger, but they can't be patched up, so losses have to be replaced.
 
-**Themed skills** draw on all 3 Umbra strands (8c).
+**God skills** draw on all 3 Umbra strands. See [skills.md](skills.md#god-skills).
 
 ## Attributes
 

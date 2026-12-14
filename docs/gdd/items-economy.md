@@ -9,6 +9,32 @@
 | Armor | |
 | Trinket ×2 | Carry most build-defining effects |
 
+### Weapons and base stats
+
+Starting values (open question 13). Base stats scale with the item level's depth factor.
+
+**Weapons** (tier 1). Two-handed weapons fill the offhand too.
+
+| Weapon | Attribute | Hands | Damage | Interval | Also |
+|---|---|---|---|---|---|
+| Sword | Str | 1 | 10 | 2.0 s | |
+| Mace | Str | 1 | 12 | 2.2 s | |
+| Greataxe | Str | 2 | 18 | 2.6 s | |
+| Dagger | Agi | 1 | 7 | 1.5 s | |
+| Gun | Agi | 1, ranged | 8 | 2.0 s | |
+| Bow | Agi | 2, ranged | 14 | 2.4 s | |
+| Wand | Int | 1 | 4 | 2.0 s | +8 magic power |
+| Staff | Int | 2 | 6 | 2.4 s | +15 magic power |
+
+- The weapon sets the **basic attack interval**.
+- **Dual-wielding:** any one-handed weapon can go in the offhand and **adds 50% of its damage** to the mainhand's. The mainhand sets the interval. **Guns are the exception:** only the Pistoleer can put a gun in the offhand, and fires it as a full second shot (see [Guns](#guns)).
+
+**Offhand items:** **Shield** (Str) +15 armor · **Focus** (Int) +8 magic power · **Charm** (Agi) +3% crit chance · or a one-handed weapon.
+
+**Armor:** **Plate** (Str) 20 armor · **Leather** (Agi) 8 armor and 10 evasion · **Robes** (Int) 3 armor and 15 ward.
+
+**Trinkets** have no base stat, only affixes (and a unique's special effect).
+
 ### Guns
 
 - Guns are a **one-handed Agi weapon** that goes in the mainhand. Any character who meets the requirements can use one.
@@ -26,7 +52,7 @@
 
 - **Item level** comes from the depth where the item dropped and scales base stats and affix size.
 - **Requirements:** items need minimum attributes to equip. There are no class locks.
-- Affix list: TBD. Confirmed so far: **haste**, **magic resistance**, **accuracy**.
+- **Affixes** (18): Str, Agi, Int, Vit · physical power, magic power · +% damage · crit chance, crit damage · haste · max HP, ward, regen · armor, magic resistance, evasion, accuracy · healing done. Their tier-1 sizes are set in play.
 
 ## Drops
 
@@ -71,7 +97,7 @@ The Forge works on items you already have. It **doesn't craft new items**: gear 
 
 | Currency | Source | Spent on |
 |---|---|---|
-| **Gold** | Fight **5 × tier**, Elite **15 × tier**, Boss **30 × tier**, Warden **100 × tier**, Treasure **20 × tier** (plus an item), selling. About 75–90 per region in tier 1 | Merchants, building upgrades, respecs |
+| **Gold** | Fight **5 × tier**, Elite **15 × tier**, Boss **30 × tier**, Warden **100 × tier**, Treasure **20 × tier** (plus 2–3 items), selling. About 75–90 per region in tier 1 | Merchants, building upgrades, respecs |
 | **Scrap** | Salvaged items: 1 / 2 / 4 / 8 by rarity (Common / Uncommon / Rare / Epic), scaled up by item level | Forge: rerolling and tempering |
 | **Relic Shards** | **1 per boss**, **5 per Warden**, a **2% chance of 1** per fight in tier 3 and deeper, recruit hints for finished shrines, and the one-time first-fall reward (3). A full tier gives about 14 | Shortcuts (Waygate), shrine levels (recruits, Shards only) |
 
