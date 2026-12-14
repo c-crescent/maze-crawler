@@ -162,8 +162,36 @@ Settled 2026-12-14 (open question 11).
 ## Enemies
 
 - Each **region theme has its own family** of 5–6 enemy types in fixed roles (see [maze.md](maze.md#region-themes)), plus elites and a boss.
-- **Elites** get random **modifiers** (for example: hasted, armored, vampiric).
+- **Elites** get their theme's modifier plus random **modifiers** (see [Elite modifiers](#elite-modifiers)).
 - Enemy stats scale by depth (see [maze.md](maze.md#scaling)).
+
+### Elite modifiers
+
+Settled 2026-12-15 (0.5 sheet 1). Numbers are starting values, to adjust in play.
+
+- Every elite has its **theme's modifier** (see [regions.md](regions.md)), plus **random modifiers by tier** (Q1 a):
+  - **1** at tiers 1–2
+  - **2** at tiers 3–4
+  - **3** from tier 5 on
+- **No repeats** on one elite. Foundry elites never roll **Hasted** (Overclocked already gives haste). **Vampiric** and **Regenerating** never come together.
+- **Name:** the theme modifier stays in the name ("Toxic Bog Brute"). The random ones show as chips on the card.
+- **Loot (Q3 b):** **+1 item drop** for each random modifier past the first (+1 at tiers 3–4, +2 from tier 5).
+- **Enemy damage cuts (Q4 b):** no cap while Commander is the only source.
+
+The 12 random modifiers (Q2 a):
+
+1. **Hasted:** +25% haste.
+2. **Armored:** ×1.5 armor.
+3. **Vampiric:** heals for 20% of the damage it deals.
+4. **Warded:** starts the fight with a ward worth 25% of its max HP.
+5. **Thorned:** sends 15% of the physical damage it takes back at the attacker.
+6. **Frenzied:** below 50% HP, +30% damage and +20% haste.
+7. **Regenerating:** heals 1% of max HP per second. It counts as healing, so Grievous Wounds and the Crypt's cut apply.
+8. **Commander:** while it stands, every other enemy takes 15% less damage.
+9. **Volatile:** when it dies, it deals 3× its attack as magic damage to the whole front row.
+10. **Marksman:** its basic attacks always hit the hero with the lowest HP %.
+11. **Arcane:** its basic attacks are magic and can't be evaded.
+12. **Dreadful:** each of its hits inflicts Dread (−10% damage dealt, 4 s).
 
 ### Base stats (tier 1)
 

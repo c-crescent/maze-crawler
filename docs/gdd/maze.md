@@ -17,7 +17,7 @@ The maze reshapes itself whenever a run ends, whether the party falls or you ret
 
 - You see **only as far as the next fork**. The types of the nodes beyond are hidden until you reach them.
 - **Once you choose a path**, its rooms up to the next fork are shown.
-- **Forks are blind:** a fork shows only how many paths there are, not what is down them. Hints from events, shrines or items (0.5) can reveal a path's first room.
+- **Forks are blind:** a fork shows only how many paths there are, not what is down them. Hints from shrines, events and the Foresight affix can reveal a path's first room (see [Fork hints](#fork-hints)).
 
 ## Region themes
 
@@ -74,11 +74,30 @@ Settled 2026-12-14 (open question 14). All writing comes in the narrative pass.
   - **Devotion:** each fight starts with a party-wide ward worth **10% of max HP**.
   - **Umbra:** +10% crit chance.
 - **Shrine, without a follower:** an **offering**: pay **20 × tier Gold** for the blessing at **half strength**, or walk on.
+- **Shrine details** (0.5 sheet 2, Q5 a):
+  - The shrine's **god** is rolled when the region is made, at random among the 4, and shown on the node (like recruit hints).
+  - **Stacking:** blessings from different gods stack. The same god's blessing twice doesn't: the **stronger one is kept** (a full blessing replaces a half-strength one).
+  - The **offering is a decision stop**, counted as an Event stop. With Event stops off, the default is to **pay if you have the Gold** (Q9 a).
+  - A blessing ends when the **region ends** (after the boss) or the **run ends**.
+  - A visit (blessing or offering) **lifts one curse** and **reveals the next fork**. Walking on does neither.
 - **Event:** **2–3 choices**, built from shared parts.
   - **Gains:** Gold, an item, healing, a region-long blessing, or (rarely) a Relic Shard.
   - **Costs:** HP, Gold, a fight, or a region-long **curse** (a small debuff).
   - Some choices **appear only** with a certain **god's follower** or **class** in the party, and these are usually the best.
-  - **At launch: 20 events** (8 general, plus 2 per region theme).
+  - **At launch: 20 events** (8 general, plus 2 per region theme). The list is in [events.md](events.md).
+- **Curses** (Q6 a; numbers are starting values): region-long debuffs from events.
+  1. **Frail:** −10% max HP.
+  2. **Sluggish:** −10% haste (counts as slow, so it adds to net haste).
+  3. **Exposed:** −15% armor and magic resistance.
+  4. **Unlucky:** −5% crit chance (never below 0).
+  5. **Weary:** the heal after each fight is halved.
+  6. **Haunted:** enemies start each fight with a ward worth 10% of their max HP.
+  - Different curses stack; the same curse twice only refreshes it. A curse ends with the **region**, when a **shrine lifts it**, or when the **run ends**.
+  - Curses and blessings show as **chips under the Maze view's region banner**.
+- **Event blessings** (Q7 a): an event's "region-long blessing" is one of:
+  - one of the **4 god blessings at full strength** (no follower needed; the event names the god), or
+  - one of **4 event-only boons**: **Fortune** (+25% Gold), **Bounty** (+25% XP), **Keen Eye** (every fork reveals each path's first room), **Vigor** (the heal after each fight is doubled).
+  - Same stacking and duration rules as shrine blessings.
 - **Rest:** heals **40%** of max HP (see [combat.md](combat.md#hp-and-attrition)).
 
 ### Node frequencies
@@ -101,6 +120,17 @@ Starting values (Tuning 5), to adjust in play. Each node before the boss rolls i
 - **Guarantees:** the **first node** of a region is always a **Fight**. **No two Elites in a row.** **At most one** Merchant and one Recruit hint per region. A fork's paths never start with the **same type**.
 - **Before the boss:** the last fork is always a **Rest or a Merchant**, to prepare.
 - **Shape:** **2–3 regular forks** per region (a 3rd one **1 time in 3**), each with **2 paths of 2 rooms** that merge into one room, then the **last fork** (Rest or Merchant) before the boss. That makes **8 or 11 rooms** before the boss, **about 9** on average (EU a).
+
+### Fork hints
+
+Settled 2026-12-15 (0.5 sheet 2, Q8 a).
+
+- A revealed fork shows the **type of each path's first room**, and the god for a Shrine or Recruit hint.
+- **Sources:**
+  1. **Shrines:** a visit reveals the **next fork**.
+  2. **Events:** some choices give **Scout ahead** (the next **2 forks**); the **Keen Eye** boon reveals every fork for the rest of the region.
+  3. **Items:** the trinket-only affix **Foresight**: a **25% chance per fork** to reveal it. The party's chances add up, to at most 100% (see [items-economy.md](items-economy.md#rarity-and-affixes)).
+- With fork stops off, the default is still a random path.
 
 ## Travel
 
