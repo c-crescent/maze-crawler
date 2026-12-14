@@ -5,7 +5,7 @@ import { MIRE } from '../content/mire';
 import type { ComponentChildren } from 'preact';
 import type { Battle, Unit } from '../sim/battle';
 import { HeroCard, UnitCard } from './Cards';
-import { StatusIcon } from './Icons';
+import { CampIcon, StatusIcon } from './Icons';
 import type { Ui } from './App';
 
 function NodeName({ n }: { n: NodeType }) {
@@ -17,7 +17,7 @@ export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
   const b = g.battle;
   const ahead = b ? g.visibleAhead().slice(1) : g.visibleAhead(); // while fighting, the first entry is the current room
   return (
-    <div>
+    <div class="maze">
       <header class="region">
         <div class="kick">Depth {run.depth + 1}</div>
         <h2>The {MIRE.name}</h2>
@@ -43,7 +43,10 @@ export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
       {!g.s.stop && <Formation g={g} b={b} />}
 
       {!b && !g.s.stop && (
-        <button class="quiet" onClick={() => g.returnToCamp()}>Return to camp (the maze shifts)</button>
+        <div class="return-camp">
+          <button onClick={() => g.returnToCamp()}><CampIcon k="camp" />Return to camp</button>
+          <div class="rc-note">The maze shifts behind you: this path is lost.</div>
+        </div>
       )}
     </div>
   );
