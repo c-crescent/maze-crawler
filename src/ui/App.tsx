@@ -106,7 +106,7 @@ export function App() {
     <div class={`app mode-${mode}`}>
       <header class="top">
         <div class="top-left">
-          <div class="brand">Maze Crawler <span class="ver">0.1 test build</span></div>
+          <div class="brand">Maze Crawler <span class="ver">0.1.1 test build</span></div>
           <div class="res"><Speed r={r} /></div>
         </div>
         <div class="res">
