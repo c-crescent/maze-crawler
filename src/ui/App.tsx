@@ -32,6 +32,7 @@ export function App() {
         <div class="res">
           <span>Level {g.s.level} <small>({Math.floor(g.s.xp)}/{Math.round(xpToNext(g.s.level))} XP)</small></span>
           <span>{g.s.gold} Gold</span>
+          <span title="For the Forge (coming in 0.2)">{g.s.scrap} Scrap</span>
           <span>{g.s.shards} Shards</span>
           <span>Record: depth {g.s.depthRecord + (g.s.runs ? 1 : 0)}</span>
           <Speed g={g} />

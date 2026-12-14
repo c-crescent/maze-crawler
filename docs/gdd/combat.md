@@ -62,6 +62,7 @@
 - **Armor** reduces physical damage only. **Magic resistance** comes only from gear affixes.
 - **Recovery** (Tuning 6, starting values):
   - **After each fight:** heal **10% of max HP + the Vit regen %** (+0.5% per Vit point), plus the Quartermaster bonus.
+  - Members who fell in a fight the party **won** get back up with this heal. They sit out only the rest of that fight.
   - **Rest node:** heal **40%** of max HP.
   - **In-fight trickle:** **a tenth** of the Vit regen % per second.
 - A run's risk therefore builds up over a run, and a fall is usually the end of a slow decline.
@@ -93,6 +94,7 @@ Starting values (Tuning 2), to adjust in play.
   - "+X% evasion rating" effects (Smoke Bomb, Shadow Veil, Hunter's Eye) **multiply the rating**.
   - Example in tier 1: 15 evasion gives 13% evade, 60 gives 38%, and 60 with Smoke Bomb gives 44%.
 - Attacks that **can't be evaded** (spells, area attacks, boss slams) skip the evasion roll.
+- **Wand and staff basic attacks** deal magic damage (against magic resistance) but **can be evaded**: only skills count as spells. Enemy Casters' attacks still can't be evaded.
 
 ## Targeting
 
@@ -109,7 +111,7 @@ Starting values (Tuning 3), to adjust in play. These apply to **both sides**, fo
 
 Starting values (Tuning 4), to adjust in play.
 
-- **Haste** cuts cooldowns directly. **Every cooldown cut counts as haste**, including skill-specific ones (Fervor, Salvage, Deadly Rhythm, the Wildwalker's Agi tie-in), so all of them share the cap: cooldown × (1 − net haste), where **net haste = haste − slow**. Net haste is capped at **+75%** (cooldowns at a quarter). Below zero it lengthens cooldowns, at most **doubling** them (net −100%).
+- **Haste** cuts cooldowns directly. **Every cooldown cut counts as haste**, including skill-specific ones (Fervor, Salvage, Deadly Rhythm, the Wildwalker's Agi tie-in), so all of them share the cap: cooldown × (1 − net haste), where **net haste = haste − slow**. Net haste is capped at **+75%** (cooldowns at a quarter). Below zero it lengthens cooldowns, at most **doubling** them (net −100%). Net haste also applies to the **basic attack interval** in the same way, so haste and slow make every attack faster or slower.
 - **Enemy "deals less damage" debuffs** (Rot's curse, Dread, Enfeeble…) **add together**, capped at **−50%**.
 - **Party "takes less damage" effects** (Last Rites, Hallowed Line, Necrotic Bond…) **add together**, capped at **−75%**.
 - **Control on bosses:** after **any stun**, a boss or Warden is **immune to stuns for 8 s**.
@@ -159,9 +161,14 @@ Starting values (open question 12), to adjust in play. Enemies hit softly but ha
 | Archer | 200 | 7 every 2 s | 10 | 20 | 0 |
 | Special | about 250 | Fitted to its twist | — | — | — |
 
-- **Multipliers:** Elite ×2.5 HP and ×1.5 damage (plus modifiers). Boss ×8 HP and ×2 damage. Warden ×15 HP and ×2.5 damage.
+- **Multipliers:** Elite ×2.5 HP and ×1.5 damage (plus modifiers). Boss ×6 HP and ×1.5 damage. Warden ×15 HP and ×2.5 damage.
 - **Group sizes:** a Fight has **3–5 enemies**, always at least one in the front row. An Elite fight is **1 elite + 2 normal**. A boss comes with **2 normal** enemies.
 - **Basic attack interval:** **2 s** for everyone (casters 3 s), and weapons change it for the party (see [items-economy.md](items-economy.md)).
+- **Enemy crits:** every enemy has a flat **5%** crit chance (×1.5 damage). Enemies have no attributes, so this replaces Agi.
+
+## Time limit
+
+A fight still going at **300 s** counts as a **loss**: the party falls. This stops fights where both sides out-heal each other from running forever. Normal fights aim for 15–20 s, so only stalemates and badly outmatched boss fights reach it.
 
 ## Notes
 

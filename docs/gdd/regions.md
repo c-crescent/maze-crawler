@@ -22,8 +22,8 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 **Elite modifier: Toxic.** Every hit adds a poison.
 
 **Boss: Mire Mother** (front row)
-- Calls in **2 Leech Swarms** every **12 s**.
-- Below **50% HP**, she floods the field. **Every party member** takes a damage over time that **stacks every 5 s** until the fight ends.
+- Calls in **2 Leech Swarms** every **12 s**, unless **6 enemies** are already up.
+- Below **30% HP**, she floods the field. **Every party member** takes a damage over time that **stacks every 5 s** until the fight ends: **1 magic damage per second per stack**, × the depth factor.
 - The fight is a race: kill her fast, or outheal the flood.
 
 **Warden: The Drowned Titan** (working name; front row, with 2 Bog Brutes; Warden multipliers ×15 HP, ×2.5 damage)
@@ -32,6 +32,15 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 - **Bloat** (at **66% and 33% HP**): spits out **2 Bloaters**.
 - **Rising Water** (a soft time limit): every **30 s**, damage over time the party takes gets **+10%**, stacking until the fight ends.
 - **Leans:** cleanses, area damage against the Bloaters, and fast single-target damage to beat the Rising Water.
+
+**Numbers (0.1, retune in 0.7):**
+- **Leech Swarm:** 120 HP, 4 damage every 1.5 s, 0 armor, 15 evasion. Each hit adds a bleed (its attack over 4 s). Spawns in pairs.
+- **Bloater:** 250 HP, 6 damage every 2 s, 5 armor. Its burst poisons the front row for 3 × its attack over 6 s.
+- **Fen Witch:** the poison cloud replaces her basic attack: her attack as magic damage over 4 s on the whole front row, every 3 s.
+- **Thorn Archer** and **Toxic** poison: 30% of the attack over 4 s per hit.
+- **Elite modifiers:** hasted +25% haste, armored ×1.5 armor, vampiric heals 20% of damage dealt.
+- **Toxin:** 1.5 magic damage per second per stack, × the depth factor.
+- **Family weights:** Bog Brute 3, Mudback 2, Fen Witch 2, Thorn Archer 2, Leech Swarm 1, Bloater 1.
 
 **Leans:** damage-over-time builds (Rot, bleeds, Venom Blade) get the +25% too. Parties without healing feel the pressure.
 

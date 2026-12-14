@@ -60,7 +60,7 @@ export function generateRegion(rng: Rng, depth: number, firstRun: boolean): Regi
   let prev: NodeType = 'fight';
   for (let f = 0; f < 2; f++) {
     const a = path(rng, prev, ctx, 2);
-    const b = path(rng, prev, ctx, 2, a[0]); // a fork's paths never start with the same type
+    const b = path(rng, prev, ctx, 2, a[0]); // a fork's paths never start with the same type (matters once hints reveal them)
     steps.push({ t: 'fork', paths: [a, b] });
     prev = 'fight';
     const mid = roll(rng, undefined, ctx);

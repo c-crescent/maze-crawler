@@ -28,6 +28,7 @@ Decided 2026-12-14 (open question 10). Nothing is built yet.
 - Forks, nodes, decision stops and level-ups.
 - Basic gear drops.
 - Saving, with text export and import.
+  - A fight in progress isn't saved. On load, the party **restarts that fight** from its pre-fight HP, with a fresh enemy roll.
 
 ## Hosting
 

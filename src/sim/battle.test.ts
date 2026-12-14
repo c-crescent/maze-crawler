@@ -130,7 +130,12 @@ describe('the four characters', () => {
       const rng = Rng.seed(5);
       const lines: string[] = [];
       const b = new Battle({ tier: 1, rng, dotMult: 1.25, log: (l) => lines.push(l.text) });
-      for (const id of ['ravager', 'pistoleer', 'zealot', 'obsidian']) b.add(buildHeroUnit(newHero(id), 1));
+      // A sturdy test party, so every mechanic gets time to show.
+      for (const id of ['ravager', 'pistoleer', 'zealot', 'obsidian']) {
+        const u = b.add(buildHeroUnit(newHero(id), 1));
+        u.base.maxHp *= 20;
+        u.hp = u.base.maxHp;
+      }
       for (const e of mireEncounter(rng, kind, 1)) b.add(e);
       b.runToEnd(400);
       if (kind === 'warden') {

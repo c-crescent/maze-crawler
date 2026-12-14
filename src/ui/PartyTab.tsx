@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { PACK_SIZE, type Game } from '../sim/game';
+import { PACK_SIZE, scrapValue, type Game } from '../sim/game';
 import { activePool, activeSlots, canEquip, def, heroBaseStats, maxHpOf, passivePool, passiveSlots } from '../sim/hero';
 import { describeItem, type Item } from '../sim/items';
 import { CLASSES } from '../content/classes';
@@ -104,7 +104,7 @@ export function PartyTab({ g }: { g: Game }) {
         {g.s.pack.map((p: Item) => (
           <div class="pack-row">
             <span>{p.name} <span class="muted">· {describeItem(p)}</span></span>
-            <button class="quiet" onClick={() => g.discard(p.id)}>Discard</button>
+            <button class="quiet" onClick={() => g.discard(p.id)}>Salvage (+{scrapValue(p)} Scrap)</button>
           </div>
         ))}
       </section>

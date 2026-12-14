@@ -105,8 +105,16 @@ const agiPassives: SkillDef[] = [
   passive('opportunist', 'Opportunist', '+25% damage against stunned or slowed enemies.', {
     beforeHit: (b, _u, t, o) => { if (t.stun > 0 || b.stat(t, 'slow') > 0) o.pct *= 1.25; },
   }),
-  passive('deadly-rhythm', 'Deadly Rhythm', "Each crit takes 0.3 s off all the user's skill cooldowns.", {
-    onHit: (_b, u, _t, r) => { if (r.crit) for (const s of u.skills) s.cd = Math.max(0, s.cd - 0.3); },
+  passive('deadly-rhythm', 'Deadly Rhythm', 'Each crit gives +3% haste for 4 s, stacking up to 10 times (+30%). Counts toward the haste cap.', {
+    onHit: (_b, u, _t, r) => {
+      if (!r.crit) return;
+      u.res.rhythm = Math.min(10, (u.res.rhythm ?? 0) + 1);
+      u.res.rhythmT = 4;
+    },
+    onTick: (_b, u, dt) => {
+      if ((u.res.rhythmT ?? 0) > 0) { u.res.rhythmT -= dt; if (u.res.rhythmT <= 0) u.res.rhythm = 0; }
+    },
+    mods: (_b, u) => (u.res.rhythm ? [{ stat: 'haste', flat: 0.03 * u.res.rhythm }] : undefined),
   }),
   passive('riposte', 'Riposte', 'After evading an attack, the next attack deals +30% damage.', {
     onEvade: (_b, u) => { u.res.riposte = 1; },

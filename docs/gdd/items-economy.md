@@ -51,7 +51,7 @@ Starting values (open question 13). Base stats scale with the item level's depth
 | Unique | Hand-made, with a fixed special effect |
 
 - **Item level** comes from the depth where the item dropped and scales base stats and affix size.
-- **Requirements:** items need minimum attributes to equip. There are no class locks.
+- **Requirements:** items need minimum attributes to equip. There are no class locks. An item needs **10** in its own attribute (Str, Agi or Int), whatever its tier; **Rare +5, Epic +10**.
 - **Affixes** (18): Str, Agi, Int, Vit · physical power, magic power · +% damage · crit chance, crit damage · haste · max HP, ward, regen · armor, magic resistance, evasion, accuracy · healing done. Their tier-1 sizes are set in play.
 
 ## Drops
@@ -98,7 +98,7 @@ The Forge works on items you already have. It **doesn't craft new items**: gear 
 | Currency | Source | Spent on |
 |---|---|---|
 | **Gold** | Fight **5 × tier**, Elite **15 × tier**, Boss **30 × tier**, Warden **100 × tier**, Treasure **20 × tier** (plus 2–3 items), selling. About 75–90 per region in tier 1 | Merchants, building upgrades, respecs |
-| **Scrap** | Salvaged items: 1 / 2 / 4 / 8 by rarity (Common / Uncommon / Rare / Epic), scaled up by item level | Forge: rerolling and tempering |
+| **Scrap** | Salvaged items: 1 / 2 / 4 / 8 by rarity (Common / Uncommon / Rare / Epic), **× the item's tier** | Forge: rerolling and tempering |
 | **Relic Shards** | **1 per boss**, **5 per Warden**, a **2% chance of 1** per fight in tier 3 and deeper, recruit hints for finished shrines, and the one-time first-fall reward (3). A full tier gives about 14 | Shortcuts (Waygate), shrine levels (recruits, Shards only) |
 
 Costs are listed in [camp.md](camp.md#costs).

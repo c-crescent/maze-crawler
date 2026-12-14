@@ -131,7 +131,6 @@ export interface Unit {
   owner?: number;
   canBeHealed: boolean;
   lastHit?: { dmg: number; crit: number; t: number; heal?: boolean; evaded?: boolean };
-  xp?: number; // XP value for enemies
 }
 
 export interface LogLine { t: number; text: string; kind?: 'skill' | 'kill' | 'info' | 'warn' }
@@ -170,8 +169,8 @@ export class Battle {
   private logFn?: (l: LogLine) => void;
   /** Fight-wide hooks (region rules, boss phases). */
   globalHooks: { onTick?: (b: Battle, dt: number) => void }[] = [];
-  /** Escalation after a long stalemate (placeholder safety, see README notes). */
-  static readonly STALEMATE_START = 180;
+  /** Fights that last this long count as a loss (combat.md: Time limit). */
+  static readonly TIME_LIMIT = 300;
 
   constructor(o: BattleOptions) {
     this.tier = o.tier;
@@ -461,19 +460,21 @@ export class Battle {
         this.basicAttack(u);
       }
     }
-    // Stalemate safety: past 3 minutes, all damage grows (placeholder, flagged in the 0.1 notes).
-    if (this.time > Battle.STALEMATE_START) {
-      const extra = Math.floor((this.time - Battle.STALEMATE_START) / 10) * 0.25;
-      for (const u of this.units) if (u.alive) this.addBuff(u, { id: 'stalemate', mods: [{ stat: 'dmgPct', flat: extra }], t: Infinity, power: extra });
-    }
     this.checkEnd();
+    // Hard limit (EA c): a fight still going at 300 s is a loss, and the party falls.
+    if (!this.over && this.time >= Battle.TIME_LIMIT) {
+      this.over = 'lost';
+      this.log('The fight has dragged on too long. The party is overwhelmed.', 'warn');
+    }
   }
 
   basicAttack(u: Unit): void {
     for (const h of u.hooks) if (h.basicAttack?.(this, u)) return;
     const tgt = this.pickTarget(u);
     if (!tgt) return;
-    this.hit(u, tgt, { pct: 1, type: u.weapon.magic ? 'magic' : 'phys', tag: 'basic' });
+    // Party wand and staff basic attacks are magic but can still be evaded (DY b); only skills count as spells.
+    // Enemy Caster attacks stay unevadable (combat.md: Base stats).
+    this.hit(u, tgt, { pct: 1, type: u.weapon.magic ? 'magic' : 'phys', tag: 'basic', canEvade: u.side === 0 ? true : undefined });
   }
 
   private tickStatuses(u: Unit, dt: number): void {

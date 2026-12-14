@@ -34,7 +34,7 @@ export function MazeTab({ g, go }: { g: Game; go: (t: Tab) => void }) {
             {i > 0 && ' → '}
             {a.node && <NodeName n={a.node} />}
             {!a.node && !a.fork && <span class="muted">?</span>}
-            {a.fork && <span>fork ({a.fork.map((n, j) => <span key={j}>{j > 0 && ' / '}<NodeName n={n} /></span>)})</span>}
+            {a.fork && <span>a fork ({a.fork.length} paths)</span>}
           </span>
         ))}
       </div>
@@ -70,10 +70,10 @@ function StopPrompt({ g, go }: { g: Game; go: (t: Tab) => void }) {
           <div class="stop-title">A fork. Which way?</div>
           <div class="choices">
             {st.options.map((n, i) => (
-              <button class="primary" onClick={() => g.chooseFork(i)}>{i === 0 ? 'Left' : 'Right'}: <NodeName n={n} /></button>
+              <button class="primary" key={n + i} onClick={() => g.chooseFork(i)}>{i === 0 ? 'Left path' : 'Right path'}</button>
             ))}
           </div>
-          <div class="muted">You see only the first room of each path.</div>
+          <div class="muted">The paths are dark; you can't tell what lies down either one.</div>
         </>
       )}
       {st.kind === 'boss' && (
@@ -96,7 +96,7 @@ function StopPrompt({ g, go }: { g: Game; go: (t: Tab) => void }) {
             <button onClick={() => g.keepGoing()}>Keep going (new finds are salvaged)</button>
             <button onClick={() => go('party')}>Sort the pack (Party tab)</button>
           </div>
-          <div class="muted">Salvage gives Scrap from 0.2; in 0.1 salvaged items are just lost.</div>
+          <div class="muted">Salvaged items become Scrap, for the Forge (coming in 0.2).</div>
         </>
       )}
       {st.kind === 'fallen' && (

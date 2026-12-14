@@ -46,6 +46,10 @@ export const BASES: BaseDef[] = [
   { base: 'robes', name: 'Robes', slot: 'armor', attr: 'int', hands: 1, mods: [{ stat: 'armor', flat: 3 }, { stat: 'wardMax', flat: 15 }] },
 ];
 
+/** Attribute requirement: flat, tier doesn't matter. Rarity adds to it from 0.2. */
+export const ITEM_REQ_BASE = 10;
+export const ITEM_REQ_RARITY = { common: 0, uncommon: 0, rare: 5, epic: 10 } as const;
+
 let itemSeq = 1;
 export function setItemSeq(n: number): void { itemSeq = Math.max(itemSeq, n); }
 export function currentItemSeq(): number { return itemSeq; }
@@ -62,8 +66,8 @@ export function makeItem(base: string, tier: number): Item {
     dmg: d.dmg !== undefined ? Math.round(d.dmg * f) : undefined,
     interval: d.interval, ranged: d.ranged, magic: d.magic,
     mods: d.mods.map((m) => (m.stat === 'crit' ? { ...m } : { ...m, flat: Math.round((m.flat ?? 0) * f) })),
-    // Placeholder requirement: 10 × depth factor in the item's attribute (TBD in 0.2 with affixes).
-    req: Math.round(10 * f),
+    // Requirement (DX d): 10 in the item's attribute; rarity adds +5 for Rare, +10 for Epic (0.2).
+    req: ITEM_REQ_BASE,
     rarity: 'common',
   };
 }

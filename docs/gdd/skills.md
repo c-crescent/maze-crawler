@@ -58,7 +58,7 @@ The Agi class gets its damage from crit, weapons and skills, so "%" here means *
 | 1 | **Keen Edge** | **+15% crit damage** |
 | 2 | **Fleet-Footed** | **+15% evasion rating** |
 | 3 | **Opportunist** | **+25% damage** against **stunned or slowed** enemies |
-| 4 | **Deadly Rhythm** | Each **crit** takes **0.3 s** off all the user's skill cooldowns |
+| 4 | **Deadly Rhythm** | Each **crit** gives **+3% haste for 4 s**, stacking up to **10** times (+30%). Counts toward the haste cap |
 | 5 | **Riposte** | After **evading** an attack, the next attack deals **+30% damage** |
 | 6 | **Swift** | **+10% haste** |
 

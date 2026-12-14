@@ -1,7 +1,7 @@
 // The game state machine: camp, runs, nodes, fights, decision stops, levels and loot.
 // Pure and deterministic: the same state + the same inputs always play out the same.
-import { Battle, type LogLine, type Unit } from './battle';
-import { STEP, tierOf, xpToNext } from './formulas';
+import { Battle, type LogLine } from './battle';
+import { depthFactor, STEP, tierOf, xpToNext } from './formulas';
 import { Rng, type RngState } from './rng';
 import { generateRegion, NODE_LABEL, NOT_READY, type NodeType, type Region } from './maze';
 import { activePool, activeSlots, applyLevelFixed, buildHeroUnit, canEquip, def, maxHpOf, newHero, passivePool, passiveSlots, type Hero } from './hero';
@@ -13,9 +13,14 @@ export const PACK_SIZE = 20;
 export const PARTY_MAX = 4;
 export const UMBRA_SHRINE_COST = 3;
 export const FIRST_FALL_SHARDS = 3;
-/** Placeholder: seconds of walking between nodes. */
-export const TRAVEL_MIN = 6;
-export const TRAVEL_MAX = 8;
+/** Seconds of walking between rooms (DV d). */
+export const TRAVEL_MIN = 3;
+export const TRAVEL_MAX = 4;
+/** XP per won fight (DU d), × the depth factor. Big and small groups pay the same. */
+/** Scrap per salvaged item: 1 / 2 / 4 / 8 by rarity, × the item's tier (items-economy.md: Currencies). */
+export const SCRAP_BY_RARITY = { common: 1, uncommon: 2, rare: 4, epic: 8 } as const;
+export function scrapValue(it: Item): number { return SCRAP_BY_RARITY[it.rarity] * it.tier; }
+export const FIGHT_XP = { fight: 150, elite: 300, boss: 600, warden: 1500 } as const;
 
 export type Stop =
   | { kind: 'fork'; options: NodeType[] }
@@ -52,6 +57,7 @@ export interface GameState {
   pendingPoints: Record<string, number>;
   pack: Item[];
   gold: number;
+  scrap: number;
   shards: number;
   umbraShrine: number;
   depthRecord: number;
@@ -70,7 +76,7 @@ export function newGame(seed = Date.now()): GameState {
   return {
     v: SAVE_VERSION, rng: { s: seed >>> 0 }, itemSeq: currentItemSeq(), time: 0, savedAt: Date.now(),
     level: 1, xp: 0, heroes, unlocked: starters, party: [...starters], pendingPoints: {},
-    pack: [], gold: 0, shards: 0, umbraShrine: 0, depthRecord: 0, falls: 0, runs: 0, speed: 1,
+    pack: [], gold: 0, scrap: 0, shards: 0, umbraShrine: 0, depthRecord: 0, falls: 0, runs: 0, speed: 1,
     run: null, stop: null, log: [],
   };
 }
@@ -357,7 +363,7 @@ export class Game {
       return;
     }
     if (this.summary) this.summary.fights++;
-    const xp = b.units.filter((u: Unit) => u.side === 1 && !u.alive).reduce((a, u) => a + (u.xp ?? 0), 0);
+    const xp = Math.round(FIGHT_XP[node] * depthFactor(tier));
     const gold = { fight: 5, elite: 15, boss: 30, warden: 100 }[node] * tier;
     this.s.gold += gold;
     this.log(`Victory in ${b.time.toFixed(0)} s: +${xp} XP, +${gold} Gold.`, 'kill');
@@ -390,9 +396,8 @@ export class Game {
   private addLoot(it: Item): void {
     const run = this.s.run;
     if (this.s.pack.length >= PACK_SIZE) {
-      if (run?.autoSalvage || !run) { this.log(`${it.name} is salvaged (pack full).`); return; }
-      this.log(`${it.name} is salvaged (pack full).`);
-      if (!this.s.stop) this.setStop({ kind: 'fullpack' });
+      this.salvageItem(it, 'pack full');
+      if (run && !run.autoSalvage && !this.s.stop) this.setStop({ kind: 'fullpack' });
       return;
     }
     this.s.pack.push(it);
@@ -519,9 +524,19 @@ export class Game {
     return null;
   }
 
+  /** Salvage an item from the pack into Scrap. */
   discard(itemId: number): void {
+    const it = this.s.pack.find((i) => i.id === itemId);
+    if (!it) return;
     this.s.pack = this.s.pack.filter((i) => i.id !== itemId);
+    this.salvageItem(it);
     this.rev++;
+  }
+
+  private salvageItem(it: Item, why?: string): void {
+    const n = scrapValue(it);
+    this.s.scrap += n;
+    this.log(`${it.name} is salvaged${why ? ` (${why})` : ''}: +${n} Scrap.`);
   }
 
   setSkill(heroId: string, kind: 'active' | 'passive', idx: number, skillId: string | null): string | null {

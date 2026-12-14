@@ -17,16 +17,14 @@ export const ROLE_STATS: Record<Role, RoleStats> = {
 
 export const MULT = {
   elite: { hp: 2.5, dmg: 1.5 },
-  boss: { hp: 8, dmg: 2 },
+  boss: { hp: 6, dmg: 1.5 },
   warden: { hp: 15, dmg: 2.5 },
 };
 
 /** Enemy crit chance (not set in the GDD; placeholder). */
 const ENEMY_CRIT = 0.05;
-/** XP per enemy (placeholder, tuned with the balance runner): 50 × depth factor; elites ×3, bosses ×10, Wardens ×20. */
-const XP_BASE = 50;
 
-export interface EnemyOpts { tier: number; hpMult?: number; dmgMult?: number; xpMult?: number }
+export interface EnemyOpts { tier: number; hpMult?: number; dmgMult?: number }
 
 function enemy(name: string, role: Role, row: 'front' | 'back', o: EnemyOpts, over: Partial<RoleStats> = {}): Unit {
   const s = { ...ROLE_STATS[role], ...over };
@@ -42,7 +40,6 @@ function enemy(name: string, role: Role, row: 'front' | 'back', o: EnemyOpts, ov
     weapon: { dmg: s.atk * f * (o.dmgMult ?? 1), offDmg: 0, interval: s.interval, ranged: !!s.ranged, magic: !!s.magic },
   });
   u.hp = base.maxHp;
-  u.xp = Math.round(XP_BASE * f * (o.xpMult ?? 1));
   return u;
 }
 
@@ -110,7 +107,7 @@ const ELITE_MODS: EliteMod[] = ['hasted', 'armored', 'vampiric'];
 
 function makeElite(rng: Rng, o: EnemyOpts): Unit {
   const make = rng.weighted(FAMILY.map((f) => ({ item: f.make, w: f.w })));
-  const u = make({ ...o, hpMult: MULT.elite.hp, dmgMult: MULT.elite.dmg, xpMult: 3 });
+  const u = make({ ...o, hpMult: MULT.elite.hp, dmgMult: MULT.elite.dmg });
   u.flags.add('elite');
   // Toxic: the Mire's elite modifier. Every hit adds a poison.
   u.hooks.push({ onHit: (b, me, t, r) => { if (!r.evaded && t.alive) b.addDot(me, t, { id: 'toxic', total: atk(me) * 0.3, seconds: 4, type: 'magic', label: 'Toxic' }); } });
@@ -124,8 +121,13 @@ function makeElite(rng: Rng, o: EnemyOpts): Unit {
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 // ---------------- boss and Warden ----------------
+/** Mire Mother (EI b): Flood damage per second per stack × depth factor; Leech calls stop at this many enemies. */
+const FLOOD_PER_STACK = 1.0;
+const MOTHER_ENEMY_CAP = 6;
+/** Flood starts below this HP fraction (EJ d). */
+const FLOOD_AT = 0.3;
 export function mireMother(o: EnemyOpts): Unit {
-  const u = enemy('Mire Mother', 'bruiser', 'front', { ...o, hpMult: MULT.boss.hp, dmgMult: MULT.boss.dmg, xpMult: 10 });
+  const u = enemy('Mire Mother', 'bruiser', 'front', { ...o, hpMult: MULT.boss.hp, dmgMult: MULT.boss.dmg });
   u.boss = true;
   u.res.callT = 12;
   u.hooks.push({
@@ -133,12 +135,12 @@ export function mireMother(o: EnemyOpts): Unit {
       me.res.callT -= dt;
       if (me.res.callT <= 0) {
         me.res.callT = 12;
-        if (b.side(1).length < 8) {
-          for (let i = 0; i < 2; i++) b.add(leechSwarm({ tier: o.tier, xpMult: 0.2 }));
+        if (b.side(1).length < MOTHER_ENEMY_CAP) {
+          for (let i = 0; i < 2; i++) b.add(leechSwarm({ tier: o.tier }));
           b.log('The Mire Mother calls in Leech Swarms.', 'warn');
         }
       }
-      if (!me.res.flood && b.hpFrac(me) < 0.5) {
+      if (!me.res.flood && b.hpFrac(me) < FLOOD_AT) {
         me.res.flood = 1;
         me.res.floodT = 0;
         b.log('The Mire Mother floods the field!', 'warn');
@@ -150,7 +152,7 @@ export function mireMother(o: EnemyOpts): Unit {
           me.res.floodN = (me.res.floodN ?? 0) + 1;
           for (const t of b.side(0)) {
             t.dots = t.dots.filter((d) => d.id !== 'flood');
-            b.addDot(me, t, { id: 'flood', total: 1.5 * depthFactor(o.tier) * me.res.floodN * 999, seconds: 999, type: 'magic', label: `Flood ×${me.res.floodN}` });
+            b.addDot(me, t, { id: 'flood', total: FLOOD_PER_STACK * depthFactor(o.tier) * me.res.floodN * 999, seconds: 999, type: 'magic', label: `Flood ×${me.res.floodN}` });
           }
         }
       }
@@ -161,7 +163,7 @@ export function mireMother(o: EnemyOpts): Unit {
 
 export function drownedTitan(o: EnemyOpts & { firstRun?: boolean }): Unit {
   const hpMult = MULT.warden.hp * (o.firstRun ? 3 : 1);
-  const u = enemy('The Drowned Titan', 'bruiser', 'front', { ...o, hpMult, dmgMult: MULT.warden.dmg, xpMult: 20 });
+  const u = enemy('The Drowned Titan', 'bruiser', 'front', { ...o, hpMult, dmgMult: MULT.warden.dmg });
   u.boss = true;
   u.flags.add('warden');
   u.res.engulfT = 12;
@@ -191,7 +193,7 @@ export function drownedTitan(o: EnemyOpts & { firstRun?: boolean }): Unit {
         const key = `bloat${thr}`;
         if (!me.res[key] && b.hpFrac(me) < thr) {
           me.res[key] = 1;
-          for (let i = 0; i < 2; i++) b.add(bloater({ tier: o.tier, xpMult: 0.5 }));
+          for (let i = 0; i < 2; i++) b.add(bloater({ tier: o.tier }));
           b.log('The Titan spits out Bloaters.', 'warn');
         }
       }
