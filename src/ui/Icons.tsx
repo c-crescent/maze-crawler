@@ -220,3 +220,25 @@ export const StatusIcon = ({ k }: { k: string }) => (
   <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" class="icon status-icon" fill="currentColor"
     dangerouslySetInnerHTML={{ __html: STATUS_SVG[k] ?? STATUS_SVG.down }} />
 );
+
+// ---- camp buildings (24 × 24) ----
+const CAMP_ICONS: Record<string, string> = {
+  // a campfire: flame over crossed logs
+  camp: '<path d="M12 2.5c.8 2.8 4.2 4.3 4.2 8.3a4.2 4.2 0 0 1-8.4 0c0-1.9.9-3.2 2-4.1 0 1.6.8 2.6 2 2.9-.9-2.4-.8-4.7.2-7.1z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 21.2 20 17M4 17l16 4.2"/>',
+  // the Tent: where the party is chosen
+  tent: '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" d="M2.5 20.5 12 4l9.5 16.5zM12 4v-1.5M12 20.5l-2.6-7h5.2zM12 2.5l3.5 1.2L12 5"/>',
+  // the Shrines: a standing stone with a star
+  shrines: '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" d="M7 20.5V8.5a5 5 0 0 1 10 0v12M4 20.5h16"/><path d="M12 7.6l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/>',
+  // the Forge: an anvil
+  forge: '<path d="M2.5 7h13.5c.3 2.4 2.2 3.4 5.5 3.4V12c-3.2 0-5.4.7-6.4 2.4h-1.4v2.1h2.8V20H7.5v-3.5h2.8v-2.1H9C7.6 12 5.5 10.6 2.5 10.2z"/>',
+  // the Quartermaster: a supply crate
+  quartermaster: '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 7.5 12 3.5l9 4v9.5l-9 4-9-4zM3 7.5l9 4 9-4M12 11.5V21M7.5 5.5l9 4v3.5"/>',
+  // the Waygate: an arch with an inner door
+  waygate: '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5 21V10a7 7 0 0 1 14 0v11M2.5 21h19M9 21v-7.5a3 3 0 0 1 6 0V21"/><circle cx="12" cy="6.2" r="1.1"/>',
+};
+
+/** A camp building's symbol. */
+export const CampIcon = ({ k }: { k: string }) => (
+  <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" class="icon camp-icon" fill="currentColor"
+    dangerouslySetInnerHTML={{ __html: CAMP_ICONS[k] ?? '' }} />
+);

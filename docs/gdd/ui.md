@@ -17,6 +17,18 @@ Text and icons, like *A Dark Room* or *Kittens Game*. The dark fantasy mood come
 - **Save:** Export, Import and New game, in both modes. Later also the settings.
 - **On phones:** the middle fills the screen. **Party** and **Pack** become buttons on the left edge that slide their pane in from the left; **Log** is a button on the right edge that slides in from the right. Tapping a name in the Party pane shows that character's sheet in the same slide-out, with a ← Party button back; only one slide-out is open at a time.
 
+## Camp view
+
+- **Banner** like the Maze view's region banner (a small label, the camp's name, a campfire rule, an italic line), then the record: Deepest, Runs, Falls.
+- **A tab per facility:** Tent (who goes and their order), Shrines, Forge, Quartermaster, Waygate. Each tab shows the facility's symbol, its name and a short note (Tent "3/4 going", Shrines "3 followers" or "Can be raised" with a violet dot, others "Not built").
+- **Not built:** the tab is dimmed with a dashed symbol. Its panel shows what the facility does and the offer to build level 1 (cost, any requirement such as the Waygate's depth record, and the Build button). When it can't be built, the panel says why (in 0.1: "Unavailable: coming in 0.2").
+- **Shrines tab:** one card per god with its followers in unlock order (STR/AGI/INT tags; later ones "Unknown"), level, Shard cost and Raise. Levels that don't exist yet show "Coming in 0.2".
+- **Tent tab:** one ordered list of everyone unlocked, no checkboxes. The top 4 are the party, in card order, numbered 1–4; anyone below is on the bench (under a "Bench" label). ▲/▼ move a character up or down the whole list, so moving someone into the top 4 brings them along. Only at camp.
+- **Height:** the tab panel reaches the bottom of the middle column, the same for every tab; longer contents scroll inside it. Phones (where the page scrolls) use a fixed height the Forge's build panel fits.
+- **Phones (GV a):** the tab row keeps full tabs and swipes sideways.
+- **Comes back to the Tent (GW a):** the camp always opens on the Tent tab after a run.
+- **Descend** sits between the record and the tabs, always visible whichever tab is open: a big Descend button on its own, centered (full width only on phones).
+
 ## Character sheet
 
 Opens from a name in the Party pane. A panel about 480 px wide, sliding out beside the Party pane over the middle, so part of the Maze view stays visible (full width on phones). Laid out like an action-RPG character panel, in the game's own text-and-icons style (no portrait art or ornaments).

@@ -139,3 +139,21 @@ describe('revision answers (EL, EO)', () => {
     }
   });
 });
+
+describe('camp roster', () => {
+  it('the top of the roster is the party, in order, and arrows move through it', () => {
+    const g = new Game(newGame());
+    g.s.shards = 3;
+    g.raiseUmbraShrine();
+    expect(g.roster()).toEqual(['ravager', 'pistoleer', 'zealot', 'obsidian']);
+    g.moveInRoster('obsidian', -1);
+    g.moveInRoster('obsidian', -1);
+    g.moveInRoster('obsidian', -1);
+    g.moveInRoster('obsidian', -1); // already at the top: no change
+    expect(g.roster()).toEqual(['obsidian', 'ravager', 'pistoleer', 'zealot']);
+    expect(g.s.party).toEqual(['obsidian', 'ravager', 'pistoleer', 'zealot']);
+    g.startRun();
+    g.moveInRoster('zealot', -1); // not during a run
+    expect(g.s.party).toEqual(['obsidian', 'ravager', 'pistoleer', 'zealot']);
+  });
+});

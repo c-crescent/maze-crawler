@@ -112,6 +112,11 @@ export const TUNING = {
   economy: {
     packSize: 20,
     umbraShrineCost: 3,
+    /** camp.md → Costs (0.2; shown on the camp's disabled buildings until then). */
+    shrineCost: 10,
+    forgeGold: 100, forgeScrap: 20,
+    quartermasterGold: 150,
+    waygateGold: 200,
   },
 
   items: {

@@ -154,12 +154,13 @@ export class Game {
   // ---------------- runs ----------------
   canStartRun(): string | null {
     if (this.s.run) return 'A run is already going';
-    if (!this.s.party.length) return 'Choose at least one party member';
+    if (!this.s.unlocked.length) return 'No one to send';
     return null;
   }
 
   startRun(): void {
     if (this.canStartRun()) return;
+    this.s.party = this.roster().slice(0, PARTY_MAX); // the top of the roster always goes
     // EL a: the scripted first run repeats until the first fall, so leaving early doesn't skip it.
     const firstRun = this.s.falls === 0;
     this.s.runs++;
@@ -484,6 +485,23 @@ export class Game {
     this.log('The Umbra shrine is raised. The Obsidian joins the roster.', 'kill');
     this.rev++;
     return null;
+  }
+
+  /** Everyone unlocked, in camp order: the party first, then the bench. The top PARTY_MAX always go. */
+  roster(): string[] {
+    return [...this.s.party, ...this.s.unlocked.filter((id) => !this.s.party.includes(id))];
+  }
+
+  /** At camp: move a character up or down the roster; the top PARTY_MAX become the party. */
+  moveInRoster(id: string, dir: -1 | 1): void {
+    if (this.s.run) return;
+    const r = this.roster();
+    const i = r.indexOf(id), j = i + dir;
+    if (i < 0 || j < 0 || j >= r.length) return;
+    [r[i], r[j]] = [r[j], r[i]];
+    this.s.unlocked = r;
+    this.s.party = r.slice(0, PARTY_MAX);
+    this.rev++;
   }
 
   togglePartyMember(id: string): void {
