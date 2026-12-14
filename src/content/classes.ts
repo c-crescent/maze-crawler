@@ -156,8 +156,9 @@ const intPassives: SkillDef[] = [
   passive('arcane-focus', 'Arcane Focus', '+15% magic power.', { mods: () => [{ stat: 'magicPower', pct: 0.15 }] }),
   passive('deep-ward', 'Deep Ward', '+25% ward.', { mods: () => [{ stat: 'wardMax', pct: 0.25 }] }),
   passive('dominion', 'Dominion', 'Rustmancer and Marrow: constructs and summons +15% HP and damage. Zealot and Augur: every enemy −15% armor.', {
-    onFightStart: (b, u) => {
-      for (const t of b.enemies(u)) b.addBuff(t, { id: 'dominion', mods: [{ stat: 'armor', pct: -0.15 }], t: Infinity, power: 0.15, debuff: true, label: 'Dominion' });
+    // Checked every step, so enemies that join mid-fight (Leech Swarms, Bloaters) get it too.
+    onTick: (b, u) => {
+      for (const t of b.enemies(u)) if (!b.hasBuff(t, 'dominion')) b.addBuff(t, { id: 'dominion', mods: [{ stat: 'armor', pct: -0.15 }], t: Infinity, power: 0.15, debuff: true, label: 'Dominion' });
     },
   }),
   passive('clarity', 'Clarity', "Each skill cast restores 10% of the user's max ward.", {

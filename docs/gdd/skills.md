@@ -103,7 +103,7 @@ Each character's own skills: **6 actives and 6 passives** (designed as a first s
 | 1 | **Devour** | Hunger (spends) | 10 s | **Spends all Hunger.** Hits one enemy for **100% + 30% per Hunger spent** (400% at 10) and **heals** for **20%** of the damage dealt |
 | 2 | **Rampage** | Hunger (spends) | 14 s | **Spends all Hunger.** For **6 s**, the Ravager gets **+5% haste per Hunger spent** (+50% at 10) |
 | 3 | **Primal Roar** | Beasts | 12 s | **Slows every enemy in the front row** by **25%** for **4 s**, and the Ravager **gains 3 Hunger** |
-| 4 | **Gnash** | Hunger (builds) | 6 s | **3 quick bites** on one enemy for **50%** each, for **+3 Hunger** |
+| 4 | **Gnash** | Hunger (builds) | 6 s | **3 quick bites** on one enemy for **50%** each. Each bite that lands gives **1 Hunger** through the gimmick, so up to **+3** |
 | 5 | **Thrash** | Hunger (spends) | 12 s | **Spends all Hunger.** Hits **every enemy in the front row** for **40% per Hunger spent** (400% at 10) |
 | 6 | **Omen of the Kill** | Fate | 15 s | **Marks** the lowest-HP enemy. If it **dies within 6 s**, the Ravager **fills Hunger to the maximum** |
 

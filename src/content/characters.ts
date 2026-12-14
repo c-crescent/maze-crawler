@@ -69,7 +69,7 @@ const ravager: CharacterDef = {
       for (const t of b.frontRow(foesOf(u))) b.slow(t, 0.25, 4, u);
       gainHunger(u, 3);
     }, { canUse: hasEnemies, strand: 'Beasts' }),
-    active('gnash', 'Gnash', 6, '3 quick bites on one enemy for 50% each.', (b, u) => {
+    active('gnash', 'Gnash', 6, '3 quick bites on one enemy for 50% each. Each bite that lands gives 1 Hunger (up to +3).', (b, u) => {
       const t = b.pickTarget(u);
       if (!t) return false;
       for (let i = 0; i < 3 && t.alive; i++) b.hit(u, t, { pct: 0.5, isSkill: true });
@@ -140,8 +140,8 @@ const pistoleer: CharacterDef = {
   gimmick: {
     name: 'Twin Barrels',
     desc: [
-      'The basic attack fires both guns: 2 shots of 60% each, each rolling crit on its own.',
-      'Each shot adds 1 Heat. At 10 Heat the guns jam for 3 s (skills keep working). A jam resets Heat.',
+      'With a gun in each hand, the basic attack fires both guns: 2 shots of 60% each, each rolling crit on its own. Otherwise it is a normal basic attack.',
+      'Each shot adds 1 Heat. At 10 Heat the guns jam for 3 s: no basic attack, but skills keep working. A jam resets Heat.',
       'Steady Aim: each shot that hits adds +4% crit chance until the next jam.',
       'Every 20 Agi adds +10% crit damage.',
     ],
@@ -156,6 +156,8 @@ const pistoleer: CharacterDef = {
       ],
       basicAttack: (b, u) => {
         if ((u.res.jam ?? 0) > 0) return true;
+        // Without a gun in each hand, a normal basic attack (EN a). Heat then comes only from skill shots.
+        if (!u.res.twinGuns) return false;
         const crit = hasPassive(u, 'quickdraw') && u.res.firstVolley === 1;
         u.res.firstVolley = 0;
         for (const second of [false, true]) {

@@ -129,17 +129,23 @@ const FLOOD_AT = 0.3;
 export function mireMother(o: EnemyOpts): Unit {
   const u = enemy('Mire Mother', 'bruiser', 'front', { ...o, hpMult: MULT.boss.hp, dmgMult: MULT.boss.dmg });
   u.boss = true;
-  u.res.callT = 12;
-  u.hooks.push({
-    onTick: (b, me, dt) => {
-      me.res.callT -= dt;
-      if (me.res.callT <= 0) {
-        me.res.callT = 12;
+  // A skill (EM a): silence and stun pause it, slow stretches it, Toll of Silence delays it.
+  u.skills.push({
+    cd: 12,
+    def: {
+      id: 'leech-call', name: 'Leech Call', kind: 'active', cd: 12,
+      desc: 'Calls in 2 Leech Swarms, unless 6 enemies are already up.',
+      use: (b, me) => {
         if (b.side(1).length < MOTHER_ENEMY_CAP) {
           for (let i = 0; i < 2; i++) b.add(leechSwarm({ tier: o.tier }));
           b.log('The Mire Mother calls in Leech Swarms.', 'warn');
         }
-      }
+        void me;
+      },
+    },
+  });
+  u.hooks.push({
+    onTick: (b, me, dt) => {
       if (!me.res.flood && b.hpFrac(me) < FLOOD_AT) {
         me.res.flood = 1;
         me.res.floodT = 0;
@@ -166,7 +172,6 @@ export function drownedTitan(o: EnemyOpts & { firstRun?: boolean }): Unit {
   const u = enemy('The Drowned Titan', 'bruiser', 'front', { ...o, hpMult, dmgMult: MULT.warden.dmg });
   u.boss = true;
   u.flags.add('warden');
-  u.res.engulfT = 12;
   u.res.riseT = o.firstRun ? 0 : 30;
   const toxinPerStack = 1.5 * depthFactor(o.tier);
   const setToxin = (b: Battle, me: Unit, t: Unit, n: number) => {
@@ -174,21 +179,26 @@ export function drownedTitan(o: EnemyOpts & { firstRun?: boolean }): Unit {
     t.dots = t.dots.filter((d) => d.id !== 'toxin');
     if (t.res.toxin > 0) b.addDot(me, t, { id: 'toxin', total: toxinPerStack * t.res.toxin * 999, seconds: 999, type: 'magic', label: `Toxin ×${t.res.toxin}` });
   };
+  // A skill (EM a): silence and stun pause it, slow stretches it, Toll of Silence delays it.
+  u.skills.push({
+    cd: 12,
+    def: {
+      id: 'engulf', name: 'Engulf', kind: 'active', cd: 12,
+      desc: 'Drags the front-row member with the most HP under: stunned 2 s and +3 Toxin.',
+      use: (b, me) => {
+        const t = b.highestHp(b.frontRow(0));
+        if (!t) return false;
+        b.stunUnit(t, 2, undefined);
+        setToxin(b, me, t, (t.res.toxin ?? 0) + 3);
+        b.log(`The Titan engulfs ${t.name}!`, 'warn');
+      },
+    },
+  });
   u.hooks.push({
     onHit: (b, me, t, r) => { if (!r.evaded && t.alive) setToxin(b, me, t, (t.res.toxin ?? 0) + 1); },
     onTick: (b, me, dt) => {
       // Cleansed targets lose their Toxin count too.
       for (const t of b.side(0)) if ((t.res.toxin ?? 0) > 0 && !t.dots.some((d) => d.id === 'toxin')) t.res.toxin = 0;
-      me.res.engulfT -= dt;
-      if (me.res.engulfT <= 0) {
-        me.res.engulfT = 12;
-        const t = b.highestHp(b.frontRow(0));
-        if (t) {
-          b.stunUnit(t, 2, undefined);
-          setToxin(b, me, t, (t.res.toxin ?? 0) + 3);
-          b.log(`The Titan engulfs ${t.name}!`, 'warn');
-        }
-      }
       for (const thr of [0.66, 0.33]) {
         const key = `bloat${thr}`;
         if (!me.res[key] && b.hpFrac(me) < thr) {

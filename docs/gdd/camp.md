@@ -28,7 +28,7 @@ Costs: see [Costs](#costs).
 - Shrine levels cost **Relic Shards only**: a flat **10 Shards** per level. The Umbra shrine's first level costs **3**.
 - **Start:** Str/Primal, Agi/Machina and Int/Devotion. Umbra has no followers yet.
 - **The 4th member:** The Umbra shrine's first level is cheap, so you can buy it after run 1, and your first full party has all 4 gods.
-- **Run 1 pays for it:** the first run always ends in a fall at a scripted Warden at depth 2 (see [maze.md](maze.md#onboarding)). That **first fall** gives enough Shards for the Umbra shrine's first level, once, as a tutorial reward.
+- **Run 1 pays for it:** the first run always ends in a fall at a scripted Warden at depth 2 (see [maze.md](maze.md#onboarding)). Returning to camp early doesn't skip it: the scripted run repeats until the first fall. That **first fall** gives enough Shards for the Umbra shrine's first level, once, as a tutorial reward.
 - **Recruit hints** (found at recruit-hint nodes in the maze) make shrine levels cheaper:
   - Each hint belongs to **one god**, shown on the node.
   - Each hint **lowers the Shard cost** of that god's next shrine level. Hints for the same god stack: **−20% each, at most −60%** (3 hints) per level. Any further hints for that god carry over to the level after.

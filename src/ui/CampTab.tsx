@@ -52,7 +52,7 @@ export function CampTab({ r, go }: { r: Runtime; go: (t: Tab) => void }) {
       <section>
         <h4>Tester notes (0.1)</h4>
         <ul class="desc">
-          <li>Balance isn't tuned yet (that's 0.7). The first fall comes at about 5 minutes instead of 15, and after the first run the party outgrows the Mire and rarely falls.</li>
+          <li>Balance isn't tuned yet (that's 0.7). The first fall comes after about 3–5 minutes instead of 15, and after the first run the party outgrows the Mire and rarely falls.</li>
           <li>Rooms marked <b>Not ready yet</b> (Shrine, Event, Merchant, Recruit hint) do nothing for now.</li>
           <li>All names and text are placeholders.</li>
         </ul>

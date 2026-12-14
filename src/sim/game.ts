@@ -4,7 +4,7 @@ import { Battle, type LogLine } from './battle';
 import { depthFactor, STEP, tierOf, xpToNext } from './formulas';
 import { Rng, type RngState } from './rng';
 import { generateRegion, NODE_LABEL, NOT_READY, type NodeType, type Region } from './maze';
-import { activePool, activeSlots, applyLevelFixed, buildHeroUnit, canEquip, def, maxHpOf, newHero, passivePool, passiveSlots, type Hero } from './hero';
+import { activePool, activeSlots, applyLevelFixed, buildHeroUnit, canEquip, def, maxHpOf, newHero, passivePool, passiveSlots, syncHeroFromUnit, type Hero } from './hero';
 import { currentItemSeq, randomItem, setItemSeq, type Item } from './items';
 import { mireEncounter, MIRE, type EncounterKind } from '../content/mire';
 
@@ -13,13 +13,15 @@ export const PACK_SIZE = 20;
 export const PARTY_MAX = 4;
 export const UMBRA_SHRINE_COST = 3;
 export const FIRST_FALL_SHARDS = 3;
+/** Chance of 1 Relic Shard per won Fight or Elite, from tier 3 on (ER a). */
+export const SHARD_CHANCE_TIER3 = 0.02;
 /** Seconds of walking between rooms (DV d). */
 export const TRAVEL_MIN = 3;
 export const TRAVEL_MAX = 4;
-/** XP per won fight (DU d), × the depth factor. Big and small groups pay the same. */
 /** Scrap per salvaged item: 1 / 2 / 4 / 8 by rarity, × the item's tier (items-economy.md: Currencies). */
 export const SCRAP_BY_RARITY = { common: 1, uncommon: 2, rare: 4, epic: 8 } as const;
 export function scrapValue(it: Item): number { return SCRAP_BY_RARITY[it.rarity] * it.tier; }
+/** XP per won fight (DU d), × the depth factor. Big and small groups pay the same. */
 export const FIGHT_XP = { fight: 150, elite: 300, boss: 600, warden: 1500 } as const;
 
 export type Stop =
@@ -159,7 +161,8 @@ export class Game {
 
   startRun(): void {
     if (this.canStartRun()) return;
-    const firstRun = this.s.falls === 0 && this.s.runs === 0;
+    // EL a: the scripted first run repeats until the first fall, so leaving early doesn't skip it.
+    const firstRun = this.s.falls === 0;
     this.s.runs++;
     for (const id of this.s.party) this.s.heroes[id].hp = maxHpOf(this.s.heroes[id]);
     this.s.run = this.newRegionRun(0, firstRun);
@@ -193,7 +196,7 @@ export class Game {
     const run = this.s.run;
     if (!run) return [];
     const out: { node?: NodeType; fork?: NodeType[] }[] = [];
-    if (run.path) for (let i = run.pathIdx; i < run.path.length; i++) out.push({ node: i === run.pathIdx ? run.path[i] : undefined });
+    if (run.path) for (let i = run.pathIdx; i < run.path.length; i++) out.push({ node: run.path[i] }); // EO a: the chosen path is visible
     for (let i = run.stepIdx + (run.path ? 1 : 0); i < run.region.steps.length; i++) {
       const st = run.region.steps[i];
       if (st.t === 'fork') { out.push({ fork: st.paths.map((p) => p[0]) }); break; }
@@ -357,7 +360,7 @@ export class Game {
     const node = run.node as EncounterKind;
     const tier = tierOf(run.depth);
     this.battle = null;
-    for (const u of b.units) if (u.kind === 'hero' && u.heroId) this.s.heroes[u.heroId].hp = Math.max(0, Math.round(u.hp));
+    for (const u of b.units) if (u.kind === 'hero' && u.heroId) syncHeroFromUnit(this.s.heroes[u.heroId], u, b);
     if (result === 'lost') {
       this.fall(run);
       return;
@@ -374,6 +377,7 @@ export class Game {
       h.hp = Math.min(m, h.hp + Math.round(m * (0.1 + 0.005 * h.attrs.vit)));
     }
     if (node === 'boss') { this.s.shards += 1; this.log('+1 Relic Shard.', 'info'); }
+    if ((node === 'fight' || node === 'elite') && tier >= 3 && this.rng.chance(SHARD_CHANCE_TIER3)) { this.s.shards += 1; this.log('+1 Relic Shard.', 'info'); }
     if (node === 'warden') { this.s.shards += 5; this.log('+5 Relic Shards.', 'info'); }
     this.advanceCursor();
     const drops = { fight: 1, elite: 1, boss: 2, warden: 3 }[node];

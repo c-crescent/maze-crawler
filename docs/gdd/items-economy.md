@@ -38,7 +38,7 @@ Starting values (open question 13). Base stats scale with the item level's depth
 ### Guns
 
 - Guns are a **one-handed Agi weapon** that goes in the mainhand. Any character who meets the requirements can use one.
-- Only the **Pistoleer** (Machina × Agi) can **dual-wield** guns, with a second one in the offhand (see [characters.md](characters.md#2-machina--agi-pistoleer-guns)).
+- Only the **Pistoleer** (Machina × Agi) can **dual-wield** guns, with a second one in the offhand (see [characters.md](characters.md#2-machina--agi-pistoleer-guns)). A gun in the offhand behind a mainhand that isn't a gun counts as an ordinary dual-wielded weapon (+50% of its damage).
 
 ## Rarity and affixes
 
@@ -99,7 +99,7 @@ The Forge works on items you already have. It **doesn't craft new items**: gear 
 |---|---|---|
 | **Gold** | Fight **5 × tier**, Elite **15 × tier**, Boss **30 × tier**, Warden **100 × tier**, Treasure **20 × tier** (plus 2–3 items), selling. About 75–90 per region in tier 1 | Merchants, building upgrades, respecs |
 | **Scrap** | Salvaged items: 1 / 2 / 4 / 8 by rarity (Common / Uncommon / Rare / Epic), **× the item's tier** | Forge: rerolling and tempering |
-| **Relic Shards** | **1 per boss**, **5 per Warden**, a **2% chance of 1** per fight in tier 3 and deeper, recruit hints for finished shrines, and the one-time first-fall reward (3). A full tier gives about 14 | Shortcuts (Waygate), shrine levels (recruits, Shards only) |
+| **Relic Shards** | **1 per boss**, **5 per Warden**, a **2% chance of 1** per won **Fight or Elite** in tier 3 and deeper, recruit hints for finished shrines, and the one-time first-fall reward (3). A full tier gives about 14 | Shortcuts (Waygate), shrine levels (recruits, Shards only) |
 
 Costs are listed in [camp.md](camp.md#costs).
 

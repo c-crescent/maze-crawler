@@ -131,6 +131,8 @@ export interface Unit {
   owner?: number;
   canBeHealed: boolean;
   lastHit?: { dmg: number; crit: number; t: number; heal?: boolean; evaded?: boolean };
+  /** Heroes carry HP between fights as a share of max HP, so in-fight max HP bonuses (Thick Hide) count. */
+  startHpFrac?: number;
 }
 
 export interface LogLine { t: number; text: string; kind?: 'skill' | 'kill' | 'info' | 'warn' }
@@ -414,6 +416,9 @@ export class Battle {
   // ---------- lifecycle ----------
   start(): void {
     for (const u of this.units) {
+      if (u.startHpFrac !== undefined) u.hp = u.startHpFrac * this.maxHp(u);
+      // Ward refills at the start of each fight, including % bonuses (Deep Ward).
+      u.ward = Math.max(u.ward, this.stat(u, 'wardMax'));
       u.atkTimer = u.weapon.interval * (0.3 + 0.7 * this.rng.next());
       for (const h of u.hooks) h.onFightStart?.(this, u);
     }

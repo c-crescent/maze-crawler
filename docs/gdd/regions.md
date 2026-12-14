@@ -22,16 +22,17 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 **Elite modifier: Toxic.** Every hit adds a poison.
 
 **Boss: Mire Mother** (front row)
-- Calls in **2 Leech Swarms** every **12 s**, unless **6 enemies** are already up.
+- **Leech Call** (a skill, 12 s): calls in **2 Leech Swarms**, unless **6 enemies** are already up.
 - Below **30% HP**, she floods the field. **Every party member** takes a damage over time that **stacks every 5 s** until the fight ends: **1 magic damage per second per stack**, × the depth factor.
 - The fight is a race: kill her fast, or outheal the flood.
 
 **Warden: The Drowned Titan** (working name; front row, with 2 Bog Brutes; Warden multipliers ×15 HP, ×2.5 damage)
 - **Toxin:** each of its hits adds **1 Toxin** to the target, up to **10**. Toxin is a poison (magic damage over time) that grows with the stacks and lasts until **cleansed** or the fight ends.
-- **Engulf** (every **12 s**): drags the **front-row member with the most HP** under: **stunned 2 s** and **+3 Toxin**.
+- **Engulf** (a skill, 12 s): drags the **front-row member with the most HP** under: **stunned 2 s** and **+3 Toxin**.
 - **Bloat** (at **66% and 33% HP**): spits out **2 Bloaters**.
 - **Rising Water** (a soft time limit): every **30 s**, damage over time the party takes gets **+10%**, stacking until the fight ends.
 - **Leans:** cleanses, area damage against the Bloaters, and fast single-target damage to beat the Rising Water.
+- **Skills vs triggers:** Leech Call and Engulf are **skills**: stun and silence hold them, slow stretches them, and Toll of Silence delays them. Flood, Bloat and Rising Water are **triggers** (HP thresholds and the fight clock) and can't be stopped.
 
 **Numbers (0.1, retune in 0.7):**
 - **Leech Swarm:** 120 HP, 4 damage every 1.5 s, 0 armor, 15 evasion. Each hit adds a bleed (its attack over 4 s). Spawns in pairs.

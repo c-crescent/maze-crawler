@@ -82,6 +82,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 **Passive: Twin Barrels**
 - Fights with a **gun in each hand**. Guns are a general Agi weapon: other Agi characters use one gun in the mainhand, and only the Pistoleer can **dual-wield** them (see [items-economy.md](items-economy.md#guns)).
 - The **basic attack fires both guns**: 2 shots, each doing **60% damage**. Each shot rolls crit on its own. Guns are ranged, so they do full damage from either row.
+- **Without a gun in each hand**, the basic attack is a normal one (no shots, no Heat). Skill shots still add Heat and Steady Aim, and a jam still stops the basic attack.
 - **Heat:** each shot adds **1 Heat**, and Heat never cools on its own. At **10 Heat** (5 attacks), the guns **jam** for **3 seconds** of game time. During a jam the basic attack stops but equipped skills keep working. A jam resets Heat to 0.
 - **Steady Aim:** each shot that **hits** (isn't evaded) adds **+4% crit chance** until the next jam. **A jam resets it.** A full Heat cycle builds up to +40%.
 - **Agi tie-in:** every **20 Agi** adds **+10% crit damage** to the Pistoleer's crits.

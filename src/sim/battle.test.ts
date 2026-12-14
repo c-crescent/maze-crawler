@@ -147,3 +147,83 @@ describe('the four characters', () => {
     }
   });
 });
+
+describe('passive stat bonuses at fight start', () => {
+  it('Deep Ward fills the bigger ward, and Thick Hide starts the fight at the bigger max HP', () => {
+    const z = newHero('zealot');
+    z.passives = ['deep-ward', null, null];
+    const r = newHero('ravager');
+    r.passives = ['thick-hide', null, null];
+    const b = battle();
+    const zu = b.add(buildHeroUnit(z, 10));
+    const ru = b.add(buildHeroUnit(r, 10));
+    b.add(dummy(1));
+    b.start();
+    expect(zu.ward).toBeCloseTo(b.stat(zu, 'wardMax'));
+    expect(ru.hp).toBeCloseTo(b.maxHp(ru));
+    expect(b.maxHp(ru)).toBeGreaterThan(r.hp);
+  });
+  it('carries HP between fights as a share of max HP', async () => {
+    const { syncHeroFromUnit, maxHpOf } = await import('./hero');
+    const r = newHero('ravager');
+    r.passives = ['thick-hide', null, null];
+    r.hp = Math.round(maxHpOf(r) / 2);
+    const b = battle();
+    const u = b.add(buildHeroUnit(r, 10));
+    b.add(dummy(1));
+    b.start();
+    expect(b.hpFrac(u)).toBeCloseTo(0.5, 2);
+    syncHeroFromUnit(r, u, b);
+    expect(r.hp).toBe(Math.round(maxHpOf(r) / 2));
+  });
+  it('Dominion also reaches enemies that join mid-fight', () => {
+    const z = newHero('zealot');
+    z.passives = ['dominion', null, null];
+    const b = battle();
+    const zu = b.add(buildHeroUnit(z, 10));
+    b.add(dummy(1));
+    b.start();
+    const late = b.add(dummy(1));
+    b.step(0.1);
+    expect(b.hasBuff(late, 'dominion')).toBe(true);
+    void zu;
+  });
+});
+
+describe('revision answers (EM, EN)', () => {
+  it("silence pauses the Mire Mother's Leech Call, and Toll of Silence delays it (EM a)", async () => {
+    const { mireMother } = await import('../content/mire');
+    const b = battle();
+    b.add(dummy(0, { maxHp: 1e6 }));
+    const m = b.add(mireMother({ tier: 1 }));
+    b.start();
+    const call = m.skills.find((s) => s.def.id === 'leech-call')!;
+    expect(call.cd).toBe(12);
+    m.silence = 30;
+    for (let i = 0; i < 150; i++) b.step(0.1); // 15 s: the cooldown runs out, but it can't fire
+    expect(b.side(1).length).toBe(1);
+    m.silence = 0;
+    b.step(0.1);
+    expect(b.side(1).length).toBe(3);
+    expect(call.cd).toBeCloseTo(12);
+  });
+  it('the Pistoleer fires the twin volley only with a gun in each hand (EN a)', async () => {
+    const { makeItem } = await import('./items');
+    const shots = (main: string, off?: string) => {
+      const p = newHero('pistoleer');
+      p.gear.main = makeItem(main, 1);
+      p.gear.off = off ? makeItem(off, 1) : undefined;
+      const b = battle(2);
+      const u = b.add(buildHeroUnit(p, 1));
+      b.add(dummy(1, { maxHp: 1e6 }));
+      let n = 0;
+      u.hooks.push({ onHit: (_b, _u, _t, _r, o) => { if (o.tag === 'shot') n++; } });
+      b.start();
+      for (let i = 0; i < 100; i++) b.step(0.1);
+      return n;
+    };
+    expect(shots('gun', 'gun')).toBeGreaterThan(0);
+    expect(shots('dagger')).toBe(0);
+    expect(shots('gun')).toBe(0);
+  });
+});

@@ -33,6 +33,21 @@
 - **Passive slots** are **separate** and open at levels **10, 20 and 40** (3 at most).
 - Each new slot of either kind gives a free respec (see [characters.md](characters.md#levels)).
 
+### Skill use
+
+Starting values (ES a, from the 0.1 build), to adjust in play. Fights are automatic, so each skill follows these rules.
+
+- **Fight start:** equipped skills start at **30%** of their cooldown, built-in skills at **50%**.
+- **One skill at a time:** a unit uses at most **one skill per step** (100 ms), checking its slots **in order**. Put the skill you want first in the first slot.
+- A skill with no valid target or nothing to do waits, and doesn't spend its cooldown.
+- **Skills that wait for a condition:**
+  - **Devour, Thrash and Rampage** wait for **80%** of maximum Hunger.
+  - **Ignite** (Zealot) waits for an enemy with **2 or more** brand stacks, or an ally below 50% HP with a support brand.
+  - **Mend** waits for an ally below **80%** HP.
+  - **Brand of Purity** waits for an ally with damage over time or control on them, or below **70%** HP.
+  - **Cooldown Cycle** waits for **6 Heat**.
+- **Targets the skill text doesn't name:** **Expose** and **Long Shot** pick the enemy with the **most HP**. **Omen of the Kill** picks the **lowest HP %**. **Hush** prefers an enemy that has skills.
+
 ### Design order
 
 - **Class skills** are designed at the full **6 + 6** from the start (36 in total).
@@ -131,7 +146,8 @@ Settled 2026-12-14 (open question 11).
 | **Dread** | The target deals less damage for 4 s (the amount is set by the source) |
 | **Taunt** | Forces the target; the newest taunt wins |
 
-- **Cooldowns keep ticking** while a unit is stunned or silenced.
+- **Cooldowns keep ticking** while a unit is stunned or silenced. A skill whose cooldown is up waits until the unit can act again.
+- **Boss and enemy abilities on a timer are skills** (for example, the Mire Mother's Leech Call), so stun, silence, slow and Toll of Silence work on them. Abilities set off by HP thresholds or the fight clock are triggers and can't be stopped.
 - **Reapplying** a status refreshes its duration, and the **stronger version wins**. Statuses don't stack unless the skill says so (Brands, Rot, the Chainbow's slow).
 - **Damage over time** ticks **once per second**. Its strength is **fixed when applied** (from the attacker's power then), and it **doesn't crit**.
 - **Mitigation:** armor reduces bleeds; magic resistance reduces magic damage over time.

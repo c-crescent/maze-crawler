@@ -15,6 +15,7 @@ The maze reshapes itself whenever a run ends, whether the party falls or you ret
 ## Visibility
 
 - You see **only as far as the next fork**. The types of the nodes beyond are hidden until you reach them.
+- **Once you choose a path**, its rooms up to the next fork are shown.
 - **Forks are blind:** a fork shows only how many paths there are, not what is down them. Hints from events, shrines or items (0.5) can reveal a path's first room.
 
 ## Region themes
@@ -139,6 +140,7 @@ Each stop type can be turned off in settings. **All are on for a new player.** A
 A new player should reach their **first fall and shift after about 15 minutes**, so the core loop is taught early.
 
 - **The first run is scripted.** At **depth 2**, the run ends at a **Warden the party can't beat**. It shows the tier wall early, and the party falls there. The first-run Warden gets an **extra ×3 HP**, and its time-limit mechanic (such as the Drowned Titan's Rising Water) **starts at once**. It's a real fight, just nearly impossible.
+- **The scripted run repeats until the first fall.** If you return to camp before falling, the next run is scripted again, so the Warden and the first-fall reward can't be skipped.
 - The Warden ends the **2nd region** of the run (shown as Depth 2). If the party falls earlier on run 1 (for example to the first boss), that still counts as the first fall.
 - That first fall gives the one-time **Relic Shard reward** for the Umbra shrine's first level (see [camp.md](camp.md#recruitment)).
 - From the second run on, the maze follows the normal rules: tiers of 10 regions, with a Warden at the end of each.

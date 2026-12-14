@@ -114,7 +114,8 @@ export function buildHeroUnit(h: Hero, level: number): Unit {
   const base = heroBaseStats(h);
   const main = h.gear.main;
   const off = h.gear.off;
-  const isGunPair = h.id === 'pistoleer' && off?.base === 'gun';
+  // Twin Barrels needs a gun in each hand (EN a). Otherwise an offhand gun dual-wields like any one-handed weapon.
+  const isGunPair = h.id === 'pistoleer' && main?.base === 'gun' && off?.base === 'gun';
   const weapon = main
     ? {
       dmg: main.dmg ?? 0,
@@ -127,8 +128,9 @@ export function buildHeroUnit(h: Hero, level: number): Unit {
   u.res.str = h.attrs.str;
   u.res.agi = h.attrs.agi;
   u.res.int = h.attrs.int;
-  if (isGunPair) u.res.offGun = off?.dmg ?? 0;
+  if (isGunPair) { u.res.twinGuns = 1; u.res.offGun = off?.dmg ?? 0; }
   u.hp = Math.min(h.hp, base.maxHp);
+  u.startHpFrac = Math.max(0, Math.min(1, h.hp / maxHpOf(h)));
   u.ward = base.wardMax;
   u.hooks.push(d.gimmick.hooks);
   const nA = activeSlots(level);
@@ -145,8 +147,9 @@ export function buildHeroUnit(h: Hero, level: number): Unit {
   return u;
 }
 
-/** After a fight, write HP back from the unit. Fallen heroes stay at 0 until healed. */
+/** After a fight, write HP back from the unit as the same share of max HP. Fallen heroes stay at 0 until healed. */
 export function syncHeroFromUnit(h: Hero, u: Unit, b: Battle): void {
-  h.hp = Math.max(0, Math.min(maxHpOf(h), Math.round(u.hp)));
-  void b;
+  const frac = u.alive ? Math.max(0, Math.min(1, u.hp / b.maxHp(u))) : 0;
+  h.hp = Math.round(frac * maxHpOf(h));
+  if (u.alive && h.hp <= 0) h.hp = 1;
 }

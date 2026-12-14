@@ -106,3 +106,30 @@ describe('pack', () => {
     void saw;
   });
 });
+
+describe('revision answers (EL, EO)', () => {
+  it('the scripted first run repeats if the player returns before the first fall (EL a)', () => {
+    const g = new Game(newGame(9));
+    g.startRun();
+    g.returnToCamp();
+    if (g.s.stop?.kind === 'levelup') g.spendByPreset();
+    g.startRun();
+    expect(g.s.run?.firstRun).toBe(true);
+  });
+  it('a chosen path shows its rooms up to the next fork (EO a)', () => {
+    const g = new Game(newGame(4));
+    g.startRun();
+    for (let n = 0; n < 2000 && g.s.stop?.kind !== 'fork'; n++) {
+      if (g.s.stop?.kind === 'levelup') g.spendByPreset();
+      else if (g.s.stop?.kind === 'fullpack') g.keepGoing();
+      else g.advance(1);
+    }
+    expect(g.s.stop?.kind).toBe('fork');
+    g.chooseFork(0);
+    const run = g.s.run!;
+    if (run.path && run.pathIdx < run.path.length) {
+      const ahead = g.visibleAhead();
+      expect(ahead.slice(0, run.path.length - run.pathIdx).every((a) => a.node)).toBe(true);
+    }
+  });
+});

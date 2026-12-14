@@ -60,7 +60,13 @@ export class Runtime {
   catchUp(seconds: number): void {
     const capped = Math.min(seconds, CATCH_UP_CAP) * this.game.s.speed;
     const sum = this.game.catchUp(capped);
-    if (sum.seconds > 1) this.away = sum;
+    if (sum.seconds <= 1) return;
+    // A hidden tab may catch up many times (browsers wake it about once a minute): add them up
+    // until the player closes the panel.
+    const a = this.away;
+    this.away = a
+      ? { seconds: a.seconds + sum.seconds, fights: a.fights + sum.fights, xp: a.xp + sum.xp, items: a.items + sum.items, levels: a.levels + sum.levels, gold: a.gold + sum.gold }
+      : sum;
   }
 
   save(): void {
