@@ -12,10 +12,23 @@ Text and icons, like *A Dark Room* or *Kittens Game*. The dark fantasy mood come
   - **Pack** (bottom): the shared pack. Each item has a Salvage button (a hammer icon, the Scrap it gives on hover) beside it, on the same line.
 - **Middle:** the **Camp** view or the **Maze** view (node map and combat). It switches by itself: Maze while a run is on, Camp otherwise. Camp keeps choosing who goes and their order.
 - **Right:** the event log.
-- **Character slider:** clicking a name in the Party pane (party or bench) slides that character's sheet over the middle: stats, attributes and preset, row, gimmick, skills, and gear, equipped from the pack. Another name switches it; the same name, ✕ or Esc closes it. **An open slider pauses the maze** (see [combat.md](combat.md#changes-during-a-run)); during a fight it is read-only.
+- **Character slider:** clicking a name in the Party pane (party or bench) slides that character's sheet out over part of the middle (see [Character sheet](#character-sheet)). Another name switches it; the same name, ✕ or Esc closes it. **An open slider pauses the maze** (see [combat.md](combat.md#changes-during-a-run)); during a fight it is read-only.
 - **Codex:** opens as a panel over the middle with Close. The maze keeps running.
 - **Save:** Export, Import and New game, in both modes. Later also the settings.
 - **On phones:** the middle fills the screen. **Party** and **Pack** become buttons on the left edge that slide their pane in from the left; **Log** is a button on the right edge that slides in from the right. Tapping a name in the Party pane shows that character's sheet in the same slide-out, with a ← Party button back; only one slide-out is open at a time.
+
+## Character sheet
+
+Opens from a name in the Party pane. A panel about 480 px wide, sliding out beside the Party pane over the middle, so part of the Maze view stays visible (full width on phones). Laid out like an action-RPG character panel, in the game's own text-and-icons style (no portrait art or ornaments).
+
+- **Title bar:** name, ✕ (← Party on phones).
+- **Labels in capitals:** the identity block, attribute names, tab names, section headings and detail labels are set in capitals (LEVEL 1, MAXIMUM HP).
+- **Identity block:** left: level, the class's main attribute in full (STRENGTH, not "Str class") and god (rows are switched in the Party pane only); middle: a **class emblem** (a code-drawn icon per class); right: Strength, Agility, Intellect and Vitality. The spend preset is the highlighted attribute; clicking another one makes it the preset.
+- **Tabs: Stats · Skills · Gear.** The title, identity block and tabs stay in place; only the open tab's content scrolls.
+- **Gear tab:** one row of fixed height per slot (Main hand, Offhand, Armor). Each row shows the item's icon (one drawn icon per item base: sword, mace, greataxe, dagger, gun, bow, wand, staff, shield, focus, charm, plate, leather, robes), the slot name, the item name, and its stats as small chips, with the requirement in full words. Swap/Equip and Unequip sit on the right. An empty slot is dashed with a dim outline icon; an offhand blocked by a two-handed weapon says so. The two **Trinket** rows are shown from 0.1, locked and marked "Coming in 0.2" (FT a), since trinkets carry only affixes.
+  - **Stats:** main tiles (icon, label, big number): HP, Ward, Physical power, Magic power. Then smaller tiles that show **effects, not raw values**, at the current tier (at camp: the tier the next run starts in): Armor (% less physical damage taken), Magic resist (% less magic damage taken), Evasion (% of enemy attacks dodged), Accuracy (% chance to hit an enemy of average evasion), Crit (% chance). Then detail sections, label left and value right: Life, Ward, Offense, Defense. Lines that are zero and can't change yet are hidden.
+  - **Skills:** the gimmick, active and passive slots.
+  - **Gear:** the three slots, equipping from the pack.
 
 ## Combat view
 
@@ -41,6 +54,8 @@ After the game has caught up on missed time (see [README](README.md#time-model))
 ## Speed
 
 1× by default. **2×** unlocks after the **first fall**: the scripted first run plays at 1×, and every run after can go faster.
+
+The header's speed control is **Pause · 1× · 2×**. Pause stops the game until you press it again or pick a speed. Whenever the game is paused (by this button or by an open character sheet), Pause is lit instead of the speed. The sheet itself shows no pause banner.
 
 ## Audio
 

@@ -4,7 +4,7 @@ import { MazeView } from './MazeView';
 import { CampView } from './CampView';
 import { CharacterSheet } from './CharacterSheet';
 import { SavePanel } from './SavePanel';
-import { CodexIcon, GoldIcon, SalvageIcon, ScrapIcon, ShardIcon } from './Icons';
+import { CodexIcon, GoldIcon, PauseIcon, SalvageIcon, ScrapIcon, ShardIcon } from './Icons';
 import { xpToNext } from '../sim/formulas';
 import { Game, newGame, packSize, scrapValue } from '../sim/game';
 import { describeItem } from '../sim/items';
@@ -112,7 +112,7 @@ export function App() {
           <span class="resv" title="Gold" aria-label={`${g.s.gold} Gold`}><GoldIcon />{g.s.gold}</span>
           <span class="resv" title="Scrap, for the Forge (coming in 0.2)" aria-label={`${g.s.scrap} Scrap`}><ScrapIcon />{g.s.scrap}</span>
           <span class="resv" title="Relic Shards" aria-label={`${g.s.shards} Relic Shards`}><ShardIcon />{g.s.shards}</span>
-          <Speed g={g} />
+          <Speed r={r} />
           <button class={`iconbtn ${overlay === 'codex' ? 'on' : ''}`} title="Codex" aria-label="Codex" onClick={() => toggleOverlay('codex')}><CodexIcon /></button>
           <button class={overlay === 'save' ? 'on' : ''} onClick={() => toggleOverlay('save')}>Save</button>
           <button class="newgame" onClick={() => {
@@ -147,7 +147,7 @@ export function App() {
         </aside>
         <section class="center">
           <div class="center-body">{mode === 'maze' ? <MazeView g={g} ui={ui} /> : <CampView g={g} />}</div>
-          {!phone && open && <div class="slider">{sheetEl}</div>}
+          {!phone && open && <div class="slider sheet-slider">{sheetEl}</div>}
           {overlay && (
             <div class="slider overlay">
               <div class="slider-head">
@@ -172,12 +172,18 @@ export function App() {
   );
 }
 
-function Speed({ g }: { g: Game }) {
-  if (g.s.falls === 0) return <span class="muted speedlock" title="2× unlocks after the first fall">1×</span>;
+/** Pause, 1× and 2×. Any pause (the button, or an open character sheet) lights Pause instead of the speed. */
+function Speed({ r }: { r: Runtime }) {
+  const g = r.game;
+  const paused = r.userPaused || r.paused;
+  const locked = g.s.falls === 0;
+  const set = (speed: 1 | 2) => { r.userPaused = false; g.setSpeed(speed); r.emit(); };
   return (
     <span class="speed">
-      <button class={g.s.speed === 1 ? 'on' : ''} onClick={() => g.setSpeed(1)}>1×</button>
-      <button class={g.s.speed === 2 ? 'on' : ''} onClick={() => g.setSpeed(2)}>2×</button>
+      <button class={`iconbtn ${paused ? 'on' : ''}`} title={r.paused && !r.userPaused ? 'Paused while a character sheet is open' : r.userPaused ? 'Paused: click to resume' : 'Pause'}
+        aria-label="Pause" onClick={() => { r.userPaused = !r.userPaused; r.emit(); }}><PauseIcon /></button>
+      <button class={!paused && g.s.speed === 1 ? 'on' : ''} onClick={() => set(1)}>1×</button>
+      <button class={!paused && g.s.speed === 2 ? 'on' : ''} disabled={locked} title={locked ? '2× unlocks after the first fall' : undefined} onClick={() => set(2)}>2×</button>
     </span>
   );
 }

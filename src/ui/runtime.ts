@@ -12,6 +12,7 @@ type Listener = () => void;
 export class Runtime {
   game: Game;
   paused = false; // an open character sheet pauses the maze
+  userPaused = false; // the header's pause button
   away: Summary | null = null;
   loadError: string | null = null;
   private last = performance.now();
@@ -60,7 +61,7 @@ export class Runtime {
     const now = performance.now();
     const dt = (now - this.last) / 1000;
     this.last = now;
-    if (!this.paused) {
+    if (!this.paused && !this.userPaused) {
       if (dt > AWAY_THRESHOLD) this.catchUp(dt);
       else this.game.advance(dt * this.game.s.speed);
     }
