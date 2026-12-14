@@ -54,6 +54,7 @@ Camp ──▶ choose 4, gear, formation, start depth ──▶ Maze run
 | [combat.md](combat.md) | Real-time cooldown combat, formation, skills, HP |
 | [skills.md](skills.md) | Class and god skills |
 | [maze.md](maze.md) | Node map, regions, nodes, decision stops, scaling |
+| [regions.md](regions.md) | The 6 region themes in detail |
 | [items-economy.md](items-economy.md) | Gear, rarity, salvage, currencies, pack |
 | [camp.md](camp.md) | Buildings, recruitment, shortcuts |
 | [ui.md](ui.md) | Layout, combat view, speed, saving |

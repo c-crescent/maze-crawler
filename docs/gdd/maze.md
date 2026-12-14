@@ -4,7 +4,7 @@
 
 - A **branching node map**: rooms joined by paths, revealed as the party walks.
 - The maze is a chain of **regions** of about **10 nodes**, each ending in a **boss**.
-- **6–8 region themes** at launch. Themes appear in **random order**, and difficulty depends on depth, not on theme.
+- **6 region themes** at launch (see [Region themes](#region-themes)). Themes appear in **random order**, and difficulty depends on depth, not on theme.
 - **Depth** counts regions cleared in the current run, plus the start depth.
 - The **depth record** is a persistent number you chase.
 
@@ -16,6 +16,37 @@ The maze reshapes itself whenever a run ends, whether the party falls or you ret
 
 - You see **only as far as the next fork**. The types of the nodes beyond are hidden until you reach them.
 - Forks are usually blind choices. Some hints may come from events, shrines or items (TBD).
+
+## Region themes
+
+- **Region rule:** each theme has **one rule** that applies to **both sides** in every fight there.
+- **Enemy family (fixed roles):**
+
+| Role | Row | Job |
+|---|---|---|
+| **Bruiser** | Front | Steady physical damage |
+| **Tank** | Front | High HP and armor. It protects the back row |
+| **Caster** | Back | Magic damage or control, which can't be evaded |
+| **Archer** | Back | Physical ranged damage |
+| **Special** ×1–2 | Either | The family's own twist |
+
+- Plus **elites** (any role with random modifiers) and **one boss** per theme.
+- **Counters are very soft.** A theme can lean against a character, but only a little (as a rough guide, **no more than about 10–15%** on any one thing). The region rule, applying to both sides, is the main way a theme leans.
+
+### The 6 themes
+
+Working titles only; names and flavor come in the narrative pass. Each theme is designed one at a time (rule, family, elites, boss), and the details are in [regions.md](regions.md).
+
+- Each theme also has one **elite modifier** that its elites always get, on top of the random ones.
+
+| # | Working title | Region rule (both sides) | Enemy family idea | Status |
+|---|---|---|---|---|
+| 1 | **Mire** | Damage over time **+25%** | Poisoners and bleeders | Approved |
+| 2 | **Foundry** | Armor **+20%** | Armored machines | Approved |
+| 3 | **Crypt** | Healing **−30%** | Undead that wear the party down | Approved |
+| 4 | **Wildwood** | Haste **+15%** | Fast beasts that hunt in packs | Approved |
+| 5 | **Sanctum** | **Judgment:** every 10 s, the top damage dealer on each side is stunned for 1 s | Zealots who punish control and big hitters | Approved |
+| 6 | **Abyss** | Crit chance **+15%** | Evasive shadow things | Approved |
 
 ## Node types
 

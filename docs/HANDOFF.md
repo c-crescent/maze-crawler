@@ -6,8 +6,8 @@ Last updated 2026-12-14. Read this first when picking the work back up.
 
 - The project was reset on 2026-12-13 ("Start over", `9ef55b9`). The old design is history only and should not be reused.
 - The new GDD lives in `docs/gdd/`: a README (pitch, pillars, core loop, time model) and one file per system (`characters.md`, `combat.md`, `maze.md`, `items-economy.md`, `camp.md`, `ui.md`), plus `open-questions.md`.
-- Commits so far: `3f2dd6b` (draft v0.1), `dc5e783` (open questions 1–7) and `e59cb0b` (8a and this handoff).
-- Open question 8a and this handoff are committed (`e59cb0b`). Nothing is waiting to be committed.
+- Commits so far: `3f2dd6b` (draft v0.1), `dc5e783` (1–7), `e59cb0b` (8a), `44faf7d` (8b gimmicks), `444a6bb` (8c skills).
+- Uncommitted: the region-theme structure (9) and this handoff. Ask before committing.
 
 ## How the designer works
 
@@ -27,9 +27,8 @@ From `docs/gdd/open-questions.md`:
    - **8a. Approved and committed.** Themes are Devotion, Umbra, Machina and Primal. Each character has a unique **passive gimmick** (god theme × class attribute) plus **god-themed skills** in its class pool. Twists are fixed and don't grow, and there's no party-makeup bonus. Starter gods: Str = Primal, Agi = Machina, Int = Devotion. Umbra is the late god.
    - **8b. Done (2026-12-14):** the 12 passive gimmicks, each approved one at a time. The strand for each character is in the table in `characters.md` ("Strand per follower").
    - **8c. First set done (2026-12-14):** skill structure in `combat.md` → Skills; 36 class skills (full 6+6) and 72 god skills (3+3 per character) in `skills.md`. Filling god skills out to 6+6 comes later.
-   - **Next: open question 9 (region themes).**
    - **Held for 8b:** all settled (AL Pistoleer, AM Ironclad, AN Marrow, AO Augur).
-9. Region themes: 6–8 themes and their enemy families.
+9. **Region themes: done (2026-12-14).** Structure in `maze.md` → Region themes; all 6 themes (Mire, Foundry, Crypt, Wildwood, Sanctum, Abyss) in `regions.md`. Each has a both-sides rule, a fixed-role family, an elite modifier and a boss.
 10. Engine / tech stack: deferred.
 
 There's also a **Tuning** list in `open-questions.md`: values to set in play, not design questions.
@@ -55,6 +54,6 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 
 ## After 8
 
-- 9 region themes (current). The 6+6 fill-out of god skills can come after 9 or after playtesting.
+- All mechanics questions (1–9) are answered. Remaining options: the narrative pass, the 6+6 god-skill fill-out (plus a cleanse), the Tuning list, or picking an engine (10). Ask the designer which comes next.
 - Then the narrative pass: the maze's goal or ending, names and lore for gods, classes and characters, backstories, bonds, and event writing.
 - Engine choice is deferred. The time model in the README (fixed steps, catch-up capped at 10 minutes) is engine-neutral.

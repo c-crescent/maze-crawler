@@ -10,7 +10,7 @@
 6. ~~Numbers.~~ Resolved: see [characters.md](characters.md#number-scale), [maze.md](maze.md#scaling), [items-economy.md](items-economy.md) and [camp.md](camp.md#costs). Smaller values are left for tuning in play (below).
 7. ~~Forge crafting.~~ Resolved: see [items-economy.md](items-economy.md#forge).
 8. **The gods' signature mechanics** and the 3 class skill pools. Themes and strands (8a) and the 12 passive gimmicks (8b) are resolved: see [characters.md](characters.md#gimmicks). The skill structure and the first set of skills (8c) are resolved: see [combat.md](combat.md#skills) and [skills.md](skills.md). **Still to do later:** fill the god skills out to 6 + 6 per character.
-9. **Region themes.** The 6–8 themes and their enemy families (mechanics first).
+9. ~~Region themes.~~ Structure resolved (6 themes, region rules, fixed-role families): see [maze.md](maze.md#region-themes). All 6 themes are detailed in [regions.md](regions.md). Resolved.
 10. **Engine / tech stack.** Deferred.
 
 ## Tuning (set in play, not design questions)

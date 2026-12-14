@@ -338,3 +338,4 @@ Shadow and Rot are left to the Stalker and Obsidian.
 ## Later
 
 - Fill each character's god skills out to **6 actives and 6 passives**, using the strands left unused in the first set.
+- Add a **cleanse** (removes poisons, bleeds and other damage over time) somewhere in the class skills. Requested during the Mire design.

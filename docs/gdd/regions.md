@@ -1,0 +1,147 @@
+# Regions
+
+The region structure (rules, fixed-role families, counters) is in [maze.md](maze.md#region-themes). This file holds each theme in detail. Titles and enemy names are working names; real names and flavor come in the narrative pass.
+
+- Each theme's **elite modifier** is always on its elites, on top of their random modifiers.
+
+## 1. Mire
+
+**Region rule:** **damage over time +25%**, for both sides.
+
+**Enemy family**
+
+| Role | Enemy | Row | Twist |
+|---|---|---|---|
+| Bruiser | **Bog Brute** | Front | Each hit **bleeds** the target for **20%** over 4 s |
+| Tank | **Mudback** | Front | When hit, a **20% chance** to cake itself in mud: **+30% armor** for 3 s |
+| Caster | **Fen Witch** | Back | **Poison cloud:** a magic damage over time on **the party's whole front row** |
+| Archer | **Thorn Archer** | Back | Poisoned arrows: physical damage plus a **poison** |
+| Special | **Leech Swarm** | Front | Weak and comes in pairs. It **heals itself** for the damage-over-time damage it deals |
+| Special | **Bloater** | Front | **Bursts when killed**, poisoning **the party's whole front row** |
+
+**Elite modifier: Toxic.** Every hit adds a poison.
+
+**Boss: Mire Mother** (front row)
+- Calls in **2 Leech Swarms** every **12 s**.
+- Below **50% HP**, she floods the field. **Every party member** takes a damage over time that **stacks every 5 s** until the fight ends.
+- The fight is a race: kill her fast, or outheal the flood.
+
+**Leans:** damage-over-time builds (Rot, bleeds, Venom Blade) get the +25% too. Parties without healing feel the pressure.
+
+## 2. Foundry
+
+**Region rule:** **armor +20%**, for both sides.
+
+**Enemy family**
+
+| Role | Enemy | Row | Twist |
+|---|---|---|---|
+| Bruiser | **Hammer Drone** | Front | Every **4th hit** is a heavy slam that **can't be evaded** |
+| Tank | **Bulwark Engine** | Front | While it stands, the **enemy back row** gets **+20% armor** |
+| Caster | **Arc Coil** | Back | Lightning that jumps between **3 party members** (magic) |
+| Archer | **Rivet Gunner** | Back | Rapid shots. Each hit **lowers armor by 5%**, stacking 3 times, for 5 s |
+| Special | **Repair Bot** | Back | Every **4 s**, it repairs the most damaged machine for **10% of max HP** |
+| Special | **Scrap Golem** | Front | The first time it's killed, it **pulls itself back together** at **30% HP** |
+
+**Elite modifier: Overclocked.** **+20% haste.**
+
+**Boss: The Great Furnace** (front row)
+- Builds heat. Every **10 s**, a **heat wave** hits **the whole party** (magic).
+- After each wave, it **vents** for **3 s** and takes **+50% damage** during that time: the window to burst.
+- Below **50% HP**, it calls in **2 Repair Bots**.
+
+**Leans:** magic gets around the extra armor (Int class, Stag). Armor shred cuts both ways. Pure physical parties fight a bit slower.
+
+## 3. Crypt
+
+**Region rule:** **healing −30%**, for both sides.
+
+**Enemy family**
+
+| Role | Enemy | Row | Twist |
+|---|---|---|---|
+| Bruiser | **Ghoul** | Front | **Gnaw:** each hit gives the target **−20% healing received** for 4 s, on top of the region rule |
+| Tank | **Bone Knight** | Front | **Bone shield:** blocks the **first hit every 5 s** completely |
+| Caster | **Lich Acolyte** | Back | **Drain:** magic damage, and it heals itself for **50%** of it (the region rule applies to it too) |
+| Archer | **Grave Archer** | Back | Aims at the party member with the **lowest HP %** |
+| Special | **Wailing Spirit** | Back | **Fades** every **6 s** and can't be targeted for **2 s**. Its wail **slows the party by 15%** |
+| Special | **Gravedigger** | Back | Every **8 s**, it **raises a fallen enemy** as a weak zombie (**50% HP**) |
+
+**Elite modifier: Withering.** Each hit lowers the target's **max HP by 2%** until the fight ends, stacking up to **10 times**.
+
+**Boss: The Hollow King** (front row)
+- Every **15 s**, he puts **Mark of the Grave** on the party member with the **highest HP**: they lose **5% of max HP per second** for **5 s**. **Ward absorbs it.**
+- Below **50% HP**, he **raises every fallen enemy** at once.
+
+**Leans:** ward does well (shields aren't healing). Heal-heavy parties, the Ironclad and the Penitent's ward conversion feel the rule more. The Marrow's summons can't be healed anyway. Back-row reach (Stalker, Wolf) helps against the Gravedigger.
+
+## 4. Wildwood
+
+**Region rule:** **haste +15%**, for both sides.
+
+**Enemy family**
+
+| Role | Enemy | Row | Twist |
+|---|---|---|---|
+| Bruiser | **Dire Wolf** | Front | **Pack:** +10% damage for each **other** Dire Wolf still standing |
+| Tank | **Ironhide Boar** | Front | Every **8 s**, it **charges**, and the party member in front of it is **stunned** for **1 s** |
+| Caster | **Thornspeaker** | Back | **Brambles:** a damage over time on **2 party members**, and it heals the beasts a little |
+| Archer | **Hunt-Marker** | Back | **Marks** the party member dealing the most damage: every beast deals **+20% damage** to them for 5 s |
+| Special | **Shadow Panther** | Front | Its attacks **reach the party's back row**, and it has **high evasion** |
+| Special | **Moss Shambler** | Front | Regenerates **3% of max HP per second** (counts as healing) |
+
+**Elite modifier: Alpha.** While it stands, **every other enemy** deals **+10% damage**.
+
+**Boss: The Hunt-Lord** (front row)
+- Every **12 s**, he calls **the Hunt**: **every enemy** focuses one party member for **4 s**.
+- Below **50% HP**, he goes into a frenzy: **+30% haste**.
+
+**Leans:** skill-heavy builds get more turns. Fragile back-row characters have to deal with the Panther. Taunts (Challenge, Magnet Field) answer the Hunt.
+
+## 5. Sanctum
+
+**Region rule: Judgment.** Every **10 s**, the unit **on each side** that dealt the **most damage** in those 10 s is **stunned for 1 s**.
+
+**Enemy family**
+
+| Role | Enemy | Row | Twist |
+|---|---|---|---|
+| Bruiser | **Zealot Guard** | Front | **Wrath:** when it's **stunned, slowed or silenced**, it gets **+30% damage** for 4 s afterwards |
+| Tank | **Iron Saint** | Front | **Immune to control.** Every **10 s**, **Rebuke** forces **the party's front row** to target it for **3 s** |
+| Caster | **Silencer** | Back | Every **9 s**, it **silences** the party member whose skills have the **shortest cooldowns** for **2 s** |
+| Archer | **Chainbow** | Back | Bolts **slow** by **20%** for 3 s, stacking 2 times |
+| Special | **Bell-Ringer** | Back | Every **12 s**, the **toll** adds **+2 s** to every party skill that's on cooldown |
+| Special | **Martyr** | Front | When killed, **every enemy** heals **15%** and becomes **immune to control** for **3 s** |
+
+**Elite modifier: Unyielding.** Control effects on it last **half as long**.
+
+**Boss: The Arbiter** (front row)
+- Every **12 s**, he announces a **Verdict 3 s in advance** (in the log and on his card):
+  - **Silence:** the party **can't use skills** for **3 s**, or
+  - **Stillness:** the party's **basic attacks stop** for **3 s**.
+- Below **50% HP**, **Judgment** fires every **5 s** instead of 10.
+
+**Leans:** spread-out damage does well; one huge hitter gets stunned more often. Control-heavy builds are a little weaker. Back-row reach helps against the Bell-Ringer and Silencer.
+
+## 6. Abyss
+
+**Region rule:** **crit chance +15%**, for both sides.
+
+**Enemy family**
+
+| Role | Enemy | Row | Twist |
+|---|---|---|---|
+| Bruiser | **Gloomfang** | Front | Its crits inflict **Dread**: the target deals **−10% damage** for 4 s |
+| Tank | **Veil Hulk** | Front | **Crits against it** do only **half their extra damage** |
+| Caster | **Void Seer** | Back | **Gaze:** every **8 s**, the party member with the **highest evasion** loses **30% of their evasion rating** for **5 s** |
+| Archer | **Shade Archer** | Back | **High evasion.** Its **first shot each fight** is a guaranteed crit |
+| Special | **Flicker** | Back | After each attack, it **can't be targeted** for **2 s** |
+| Special | **Mirror Shade** | Front | The first time it takes a **crit**, it **splits off a copy** with **30% HP** |
+
+**Elite modifier: Umbral.** **+25% evasion rating.**
+
+**Boss: The Lightless One** (front row)
+- Every **15 s**, **Darkness** falls for **5 s**: the party's **single-target attacks miss 30% of the time** (area attacks and spells aren't affected), and the boss gets **+30% crit chance**. This miss chance is separate from evasion and only this boss uses it.
+- Below **50% HP**, it calls in **2 Flickers**.
+
+**Leans:** the Agi class gets +15% crit, but so do the enemies. Evasion builds run into the Void Seer. Area attacks and spells do well against the evasive family and the Darkness.

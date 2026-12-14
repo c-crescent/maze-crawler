@@ -70,7 +70,7 @@
 
 ## Enemies
 
-- Each **region theme has its own family** of 4–6 enemy types, plus elites and a boss.
+- Each **region theme has its own family** of 5–6 enemy types in fixed roles (see [maze.md](maze.md#region-themes)), plus elites and a boss.
 - **Elites** get random **modifiers** (for example: hasted, armored, vampiric).
 - Enemy stats scale by depth (see [maze.md](maze.md#scaling)).
 
