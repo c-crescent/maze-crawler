@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maze header and path options (HD, AH) · samples</title>
+<style>
+  @font-face { font-family: 'Lining Digits'; src: local('Palatino Linotype'), local('Book Antiqua'), local('Cambria'); unicode-range: U+0030-0039; }
+  :root { --bg: #141011; --panel: #1c1617; --line: #3a2e2c; --text: #e6d6bc; --muted: #9a8b78; --accent: #6f93b0; --tint: #1b2630; --warn: #d0763a;
+    --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-family: 'Lining Digits', Georgia, serif; color: var(--text); background: var(--bg); }
+  body { margin: 0; padding: 1.2rem; max-width: 760px; margin-inline: auto; }
+  h1 { font-weight: normal; font-size: 1.5rem; margin: 0 0 0.3rem; }
+  .intro { color: var(--muted); margin: 0 0 1.2rem; }
+  section { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 0.9rem 1rem 1.1rem; margin-bottom: 1rem; }
+  h2 { font-weight: normal; font-size: 1.15rem; margin: 0 0 0.2rem; color: var(--accent); }
+  h2 b { color: var(--text); font-weight: normal; }
+  .why { color: var(--muted); font-size: 0.9rem; margin: 0 0 0.8rem; }
+  .lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: 0.6rem 0 0.3rem; }
+  .stage { border: 1px solid var(--line); border-radius: 6px; background: #181213; padding: 0.8rem 0.9rem; }
+  .icon { width: 1em; height: 1em; vertical-align: -0.15em; fill: currentColor; }
+  button { font: inherit; font-family: var(--sans); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.9em; color: var(--text); background: #2a2120; border: 1px solid var(--line); border-radius: 4px; padding: 0.3rem 0.7rem; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+
+  /* the current look */
+  .now .region b { font-weight: bold; }
+  .now .ahead { font-size: 0.9rem; margin-top: 0.3rem; }
+  .now .stop { margin-top: 0.5rem; border: 1px solid var(--warn); border-radius: 6px; padding: 0.5rem 0.7rem; background: #22160f; }
+  .now .stop-title { margin-bottom: 0.4rem; }
+  .now .stop p { color: var(--muted); margin: 0.4rem 0 0; font-size: 0.9rem; }
+
+  /* ---------- HD a: title plate ---------- */
+  .hda { display: flex; align-items: center; gap: 0.8rem; }
+  .hda .crest { width: 2.6rem; height: 2.6rem; flex: none; border-radius: 50%; border: 1px solid var(--accent); display: grid; place-items: center; color: var(--accent); background: radial-gradient(#22303c, #141b22); }
+  .hda .crest svg { width: 1.5rem; height: 1.5rem; }
+  .hda h3 { margin: 0; font-weight: normal; font-size: 1.45rem; letter-spacing: 0.02em; }
+  .hda h3 .d { color: var(--accent); }
+  .hda .sub { color: var(--muted); font-size: 0.9rem; margin-top: 0.1rem; }
+  .hda .sub b { color: #c9a77a; font-weight: normal; }
+
+  /* ---------- HD b: banner with ornament rule ---------- */
+  .hdb { text-align: center; }
+  .hdb .kick { font-family: var(--sans); font-size: 0.68rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); }
+  .hdb h3 { margin: 0.1rem 0 0.25rem; font-weight: normal; font-size: 1.7rem; letter-spacing: 0.06em; }
+  .hdb .rule { display: flex; align-items: center; gap: 0.6rem; color: var(--accent); }
+  .hdb .rule::before, .hdb .rule::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--accent)); }
+  .hdb .rule::after { background: linear-gradient(90deg, var(--accent), transparent); }
+  .hdb .rule svg { width: 0.8rem; height: 0.8rem; }
+  .hdb .sub { color: var(--muted); font-size: 0.9rem; margin-top: 0.35rem; font-style: italic; }
+
+  /* ---------- HD c: depth gauge ---------- */
+  .hdc { display: grid; grid-template-columns: auto 1fr; gap: 0 0.9rem; align-items: center; border-left: 3px solid var(--accent); padding-left: 0.8rem; }
+  .hdc .depth { grid-row: span 2; text-align: center; line-height: 1; }
+  .hdc .depth small { display: block; font-family: var(--sans); font-size: 0.6rem; letter-spacing: 0.2em; color: var(--muted); }
+  .hdc .depth span { font-size: 2.2rem; color: var(--accent); }
+  .hdc h3 { margin: 0; font-weight: normal; font-size: 1.4rem; }
+  .hdc .sub { color: var(--muted); font-size: 0.88rem; }
+  .hdc .rulechip { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.2rem; font-size: 0.82rem; color: #c9a77a; border: 1px solid #4a3a2a; background: #22190f; border-radius: 999px; padding: 0.1rem 0.55rem; }
+
+  /* ---------- AH a: trail of node icons ---------- */
+  .trail { display: flex; align-items: center; flex-wrap: wrap; gap: 0.2rem; margin-top: 0.4rem; }
+  .trail .tl { font-family: var(--sans); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-right: 0.4rem; }
+  .node { width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 1px solid var(--line); background: #201819; display: grid; place-items: center; color: #c9b89c; position: relative; }
+  .node svg { width: 1rem; height: 1rem; }
+  .node.here { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(111,147,176,0.2); color: var(--accent); }
+  .node.unknown { color: var(--muted); border-style: dashed; }
+  .node.fight { color: #e07a5f; }
+  .node.fork { color: #d8b45a; border-color: #6a5630; }
+  .link { width: 1.1rem; height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 7px); }
+  .node[data-t]:hover::after { content: attr(data-t); position: absolute; top: 2.2rem; white-space: nowrap; font-size: 0.75rem; background: #000; padding: 0.1rem 0.35rem; border-radius: 3px; }
+  .fork-a { margin-top: 0.7rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .door { border: 1px solid #5a4a30; border-radius: 6px; padding: 0.7rem; text-align: center; cursor: pointer; background: linear-gradient(#1e1814, #120e0c); transition: border-color 0.15s, transform 0.15s; }
+  .door:hover { border-color: #d8b45a; transform: translateY(-2px); }
+  .door svg { width: 2.6rem; height: 2.6rem; color: #6a5a40; }
+  .door .t { font-family: var(--sans); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.3rem; }
+  .door .s { font-size: 0.78rem; color: var(--muted); font-style: italic; }
+  .forkq { margin-top: 0.8rem; text-align: center; color: #d8b45a; font-size: 1.05rem; }
+  .forkq small { display: block; color: var(--muted); font-size: 0.85rem; font-style: italic; }
+
+  /* ---------- AH b: map strip with a branching end ---------- */
+  .strip { position: relative; margin-top: 0.6rem; height: 4.4rem; }
+  .strip svg.map { width: 100%; height: 100%; overflow: visible; }
+  .strip .path { stroke: #4a3c33; stroke-width: 2; fill: none; stroke-dasharray: 4 4; }
+  .strip .done { stroke: var(--accent); stroke-dasharray: none; }
+  .strip circle { fill: #201819; stroke: #6a5a48; stroke-width: 1.5; }
+  .strip circle.here { stroke: var(--accent); fill: #1b2630; }
+  .strip circle.boss { stroke: #c0503f; }
+  .strip text { fill: var(--muted); font-size: 11px; font-family: var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
+  .stopb { margin-top: 0.4rem; border: 1px solid #6a5630; border-left: 3px solid #d8b45a; border-radius: 4px; padding: 0.6rem 0.8rem; background: linear-gradient(90deg, #2a2012, #1a1512 60%); display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+  .stopb .q { flex: 1; min-width: 14rem; }
+  .stopb .q b { display: block; font-weight: normal; font-size: 1.1rem; color: #ecd59a; }
+  .stopb .q span { color: var(--muted); font-size: 0.85rem; font-style: italic; }
+  .stopb .btns { display: flex; gap: 0.4rem; }
+  .stopb button { border-color: #8a7040; }
+  .stopb button:hover { border-color: #d8b45a; background: #3a2c16; }
+
+  /* ---------- AH c: compact line plus decision card ---------- */
+  .aheadc { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.92rem; padding: 0.35rem 0.6rem; border-radius: 4px; background: #1e1718; border: 1px solid var(--line); }
+  .aheadc .tl { font-family: var(--sans); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+  .aheadc .chip { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .aheadc .arr { color: var(--muted); }
+  .cardc { margin-top: 0.7rem; position: relative; border: 1px solid #6a5630; border-radius: 8px; padding: 1rem 1rem 0.9rem; text-align: center; background: radial-gradient(ellipse at top, #2a2012, #161112 70%); }
+  .cardc::before { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(216,180,90,0.18); border-radius: 5px; pointer-events: none; }
+  .cardc .kick { font-family: var(--sans); font-size: 0.66rem; letter-spacing: 0.3em; text-transform: uppercase; color: #d8b45a; }
+  .cardc h4 { margin: 0.2rem 0 0.15rem; font-weight: normal; font-size: 1.3rem; }
+  .cardc p { margin: 0 0 0.7rem; color: var(--muted); font-style: italic; font-size: 0.88rem; }
+  .cardc .btns { display: flex; justify-content: center; gap: 0.6rem; }
+  .cardc button { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 1rem; border-color: #8a7040; }
+  .cardc button svg { width: 1rem; height: 1rem; }
+  .cardc button:hover { border-color: #d8b45a; background: #3a2c16; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-swamp" viewBox="0 0 24 24"><path d="M12 3c-1 3-4 4-4 7a4 4 0 0 0 8 0c0-3-3-4-4-7z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M2 18c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0M4 21.5c2-1 4-1 5.5 0s4 1 5.5 0 3.5-1 5 0"/></symbol>
+    <symbol id="i-diamond" viewBox="0 0 24 24"><path d="M12 3l6 9-6 9-6-9z"/></symbol>
+    <symbol id="i-swords" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 4l11 11M20 4L9 15M13 17l4 4M11 17l-4 4M15 15l2 2M9 15l-2 2"/></symbol>
+    <symbol id="i-fork" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 22V13M12 13L5 5M12 13l7-8M5 5v4M5 5h4M19 5v4M19 5h-4"/></symbol>
+    <symbol id="i-q" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 9a3 3 0 1 1 4 2.8c-.8.3-1 1-1 1.7V15"/><circle cx="12" cy="18.5" r="1.2"/></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24"><path d="M5 22V9a7 7 0 0 1 14 0v13zM8 22V10a4 4 0 0 1 8 0v12z" fill-rule="evenodd"/><circle cx="14.2" cy="16" r="0.8"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M14 20V12a4 4 0 0 0-4-4H5M8 4L4 8l4 4"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M10 20V12a4 4 0 0 1 4-4h5M16 4l4 4-4 4"/></symbol>
+  </defs>
+</svg>
+
+<h1>Maze header and path options</h1>
+<p class="intro">HD is the region header (depth, region name, region rule). AH is the "Ahead" line and the decision box, shown here with the fork. The same box style would carry over to the other stops (boss, full pack, fallen, level up). Mix and match: one HD plus one AH.</p>
+
+<section>
+  <h2>Now</h2>
+  <div class="stage now">
+    <div class="region"><b>Depth 2</b> · the Mire · <span style="color:var(--muted)">Region rule: Damage over time +25%, for both sides.</span></div>
+    <div class="ahead">Ahead: a fork (2 paths)</div>
+    <div class="stop"><div class="stop-title">A fork. Which way?</div><button>Left path</button> <button>Right path</button><p>The paths are dark; you can't tell what lies down either one.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>HD a) <b>Title plate</b></h2>
+  <p class="why">A round region crest on the left, a big title with the depth in the accent color, and the rule as a subtitle underneath.</p>
+  <div class="stage">
+    <div class="hda">
+      <div class="crest"><svg class="icon"><use href="#i-swamp"/></svg></div>
+      <div>
+        <h3>The Mire <span class="d">· Depth 2</span></h3>
+        <div class="sub"><b>Region rule:</b> damage over time +25%, for both sides.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>HD b) <b>Centered banner</b></h2>
+  <p class="why">A small "Depth 2" kicker above a large centered region name, an ornament rule, and the rule as an italic subtitle. The most ceremonial.</p>
+  <div class="stage">
+    <div class="hdb">
+      <div class="kick">Depth 2</div>
+      <h3>The Mire</h3>
+      <div class="rule"><svg class="icon"><use href="#i-diamond"/></svg></div>
+      <div class="sub">Damage over time +25%, for both sides.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>HD c) <b>Depth gauge</b></h2>
+  <p class="why">A big depth number on the left, read like a dial, with the region name beside it and the rule as a gold chip. Puts the depth first.</p>
+  <div class="stage">
+    <div class="hdc">
+      <div class="depth"><small>DEPTH</small><span>2</span></div>
+      <h3>The Mire</h3>
+      <div><span class="rulechip"><svg class="icon"><use href="#i-swamp"/></svg>Damage over time +25%, for both sides</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>AH a) <b>Icon trail and two doors</b></h2>
+  <p class="why">"Ahead" becomes a row of round room icons joined by dotted links (hover names each). At a fork the choice is two big dark doorways you click.</p>
+  <div class="stage">
+    <div class="trail">
+      <span class="tl">Ahead</span>
+      <span class="node here" data-t="Here"><svg class="icon"><use href="#i-swords"/></svg></span><span class="link"></span>
+      <span class="node fight" data-t="Fight"><svg class="icon"><use href="#i-swords"/></svg></span><span class="link"></span>
+      <span class="node fork" data-t="A fork (2 paths)"><svg class="icon"><use href="#i-fork"/></svg></span>
+    </div>
+    <div class="forkq">A fork. Which way?<small>The paths are dark; you can't tell what lies down either one.</small></div>
+    <div class="fork-a">
+      <div class="door"><svg class="icon"><use href="#i-door"/></svg><div class="t">Left path</div><div class="s">Unknown</div></div>
+      <div class="door"><svg class="icon"><use href="#i-door"/></svg><div class="t">Right path</div><div class="s">Unknown</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>AH b) <b>Map strip and a side-lit bar</b></h2>
+  <p class="why">A small drawn map of the region: rooms passed are lit, the next ones dotted, and the path splits at the fork. The choice is a slim bar with a gold edge, question on the left and buttons on the right.</p>
+  <div class="stage">
+    <div class="strip">
+      <svg class="map" viewBox="0 0 640 70" preserveAspectRatio="xMidYMid meet">
+        <path class="path done" d="M20 35 H170"/>
+        <path class="path" d="M170 35 H330 M330 35 C380 35 390 12 440 12 H600 M330 35 C380 35 390 58 440 58 H600"/>
+        <circle cx="20" cy="35" r="6"/><circle cx="95" cy="35" r="6"/><circle class="here" cx="170" cy="35" r="8"/>
+        <circle cx="250" cy="35" r="6"/><circle cx="330" cy="35" r="7" style="stroke:#d8b45a"/>
+        <circle cx="440" cy="12" r="5"/><circle cx="520" cy="12" r="5"/><circle cx="440" cy="58" r="5"/><circle cx="520" cy="58" r="5"/>
+        <circle class="boss" cx="600" cy="12" r="6"/><circle class="boss" cx="600" cy="58" r="6"/>
+        <text x="170" y="62" text-anchor="middle">Here</text><text x="330" y="66" text-anchor="middle">Fork</text>
+      </svg>
+    </div>
+    <div class="stopb">
+      <div class="q"><b>A fork. Which way?</b><span>The paths are dark; you can't tell what lies down either one.</span></div>
+      <div class="btns"><button>Left path</button><button>Right path</button></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>AH c) <b>Ahead bar and a decision card</b></h2>
+  <p class="why">"Ahead" is a slim bar with small icons and words. The choice is a centered card with a gold double frame, a kicker ("Crossroads"), a title, the flavor line and arrow buttons.</p>
+  <div class="stage">
+    <div class="aheadc">
+      <span class="tl">Ahead</span>
+      <span class="chip" style="color:#e07a5f"><svg class="icon"><use href="#i-swords"/></svg>Fight</span><span class="arr">→</span>
+      <span class="chip" style="color:#d8b45a"><svg class="icon"><use href="#i-fork"/></svg>A fork (2 paths)</span>
+    </div>
+    <div class="cardc">
+      <div class="kick">Crossroads</div>
+      <h4>Which way?</h4>
+      <p>The paths are dark; you can't tell what lies down either one.</p>
+      <div class="btns"><button><svg class="icon"><use href="#i-left"/></svg>Left path</button><button>Right path<svg class="icon"><use href="#i-right"/></svg></button></div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

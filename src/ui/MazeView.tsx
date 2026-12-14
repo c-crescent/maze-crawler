@@ -5,10 +5,11 @@ import { MIRE } from '../content/mire';
 import type { ComponentChildren } from 'preact';
 import type { Battle, Unit } from '../sim/battle';
 import { HeroCard, UnitCard } from './Cards';
+import { StatusIcon } from './Icons';
 import type { Ui } from './App';
 
 function NodeName({ n }: { n: NodeType }) {
-  return <span class={`node n-${n}`}>{NODE_LABEL[n]}{NOT_READY[n] ? <em class="unready"> (Not ready yet)</em> : null}</span>;
+  return <span class={`node n-${n}`}><StatusIcon k={`node-${n}`} />{NODE_LABEL[n]}{NOT_READY[n] ? <em class="unready"> (Not ready yet)</em> : null}</span>;
 }
 
 export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
@@ -17,25 +18,29 @@ export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
   const ahead = b ? g.visibleAhead().slice(1) : g.visibleAhead(); // while fighting, the first entry is the current room
   return (
     <div>
-      <div class="region">
-        <b>Depth {run.depth + 1}</b> · the {MIRE.name} · <span class="muted">Region rule: {MIRE.rule}</span>
-      </div>
+      <header class="region">
+        <div class="kick">Depth {run.depth + 1}</div>
+        <h2>The {MIRE.name}</h2>
+        <div class="rule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 9-6 9-6-9z" fill="currentColor" /></svg></div>
+        <div class="sub" title="Region rule">{MIRE.rule}</div>
+      </header>
       <div class="ahead">
-        Ahead:{' '}
+        <span class="tl">Ahead</span>
         {ahead.length === 0 && <span class="muted">the region's end</span>}
         {ahead.map((a, i) => (
-          <span key={i}>
-            {i > 0 && ' → '}
+          <span key={i} class="step">
+            {i > 0 && <span class="arr">→</span>}
             {a.node && <NodeName n={a.node} />}
-            {!a.node && !a.fork && <span class="muted">?</span>}
-            {a.fork && <span>a fork ({a.fork.length} paths)</span>}
+            {!a.node && !a.fork && <span class="node n-unknown"><StatusIcon k="node-unknown" />Unknown</span>}
+            {a.fork && <span class="node n-fork"><StatusIcon k="node-fork" />A fork ({a.fork.length} paths)</span>}
           </span>
         ))}
       </div>
 
       {g.s.stop && <StopPrompt g={g} ui={ui} />}
 
-      <Formation g={g} b={b} />
+      {/* While a choice is showing, the party steps aside so the choice has the room. */}
+      {!g.s.stop && <Formation g={g} b={b} />}
 
       {!b && !g.s.stop && (
         <button class="quiet" onClick={() => g.returnToCamp()}>Return to camp (the maze shifts)</button>
@@ -46,51 +51,46 @@ export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
 
 function StopPrompt({ g, ui }: { g: Game; ui: Ui }) {
   const st = g.s.stop!;
-  return (
-    <div class="stop">
-      {st.kind === 'fork' && (
-        <>
-          <div class="stop-title">A fork. Which way?</div>
-          <div class="choices">
-            {st.options.map((n, i) => (
-              <button class="primary" key={n + i} onClick={() => g.chooseFork(i)}>{i === 0 ? 'Left path' : 'Right path'}</button>
-            ))}
-          </div>
-          <div class="muted">The paths are dark; you can't tell what lies down either one.</div>
-        </>
-      )}
-      {st.kind === 'boss' && (
-        <>
-          <div class="stop-title">{st.node === 'warden' ? `A Warden blocks the way: ${MIRE.warden}.` : `The region's boss waits: ${MIRE.boss}.`}</div>
-          {g.s.run?.firstRun && st.node === 'warden' && <div class="muted">It looks far too strong.</div>}
-          <div class="choices">
-            <button class="primary" onClick={() => g.confirmBoss()}>Fight</button>
-            <button onClick={() => ui.sheet(g.s.party[0])}>Prepare first (character sheets)</button>
-            <button class="quiet" onClick={() => g.returnToCamp()}>Return to camp</button>
-          </div>
-        </>
-      )}
-      {st.kind === 'levelup' && <LevelUp g={g} />}
-      {st.kind === 'fullpack' && (
-        <>
-          <div class="stop-title">The pack is full.</div>
-          <div class="choices">
-            <button class="primary" onClick={() => g.returnToCamp()}>Return to camp (the maze shifts)</button>
-            <button onClick={() => g.keepGoing()}>Keep going (new finds are salvaged)</button>
-            <button onClick={() => ui.pack()}>Sort the pack</button>
-          </div>
-          <div class="muted">Salvaged items become Scrap, for the Forge (coming in 0.2).</div>
-        </>
-      )}
-      {st.kind === 'fallen' && (
-        <>
-          <div class="stop-title">The party has fallen.</div>
-          <div class="muted">Levels, gear and the pack are kept. The maze shifts.</div>
-          <div class="choices"><button class="primary" onClick={() => g.acknowledgeFall()}>Back to camp</button></div>
-        </>
-      )}
+  const card = (kick: string, title: ComponentChildren, flavor: ComponentChildren, buttons: ComponentChildren, tone = '') => (
+    <div class={`stop ${tone}`}>
+      <div class="kick">{kick}</div>
+      <h4>{title}</h4>
+      {flavor && <p>{flavor}</p>}
+      <div class="choices">{buttons}</div>
     </div>
   );
+  if (st.kind === 'fork') {
+    return card('Crossroads', 'Which way?', "The paths are dark; you can't tell what lies down either one.",
+      st.options.map((n, i) => (
+        <button class="primary" key={n + i} onClick={() => g.chooseFork(i)}>
+          {i === 0 ? <><StatusIcon k="turn-left" />Left path</> : <>Right path<StatusIcon k="turn-right" /></>}
+        </button>
+      )));
+  }
+  if (st.kind === 'boss') {
+    const warden = st.node === 'warden';
+    return card(warden ? 'Warden' : 'Boss', warden ? MIRE.warden : MIRE.boss,
+      <>{warden ? 'A Warden blocks the way down.' : "The region's boss waits."}{g.s.run?.firstRun && warden ? ' It looks far too strong.' : ''}</>,
+      <>
+        <button class="primary" onClick={() => g.confirmBoss()}>Fight</button>
+        <button onClick={() => ui.sheet(g.s.party[0])}>Prepare first</button>
+        <button class="quiet" onClick={() => g.returnToCamp()}>Return to camp</button>
+      </>, 'danger');
+  }
+  if (st.kind === 'levelup') return <div class="stop"><LevelUp g={g} /></div>;
+  if (st.kind === 'fullpack') {
+    return card('Pack full', 'The pack is full.', 'Keep going and new finds are salvaged into Scrap, for the Forge (coming in 0.2).',
+      <>
+        <button class="primary" onClick={() => g.returnToCamp()}>Return to camp</button>
+        <button onClick={() => g.keepGoing()}>Keep going</button>
+        <button onClick={() => ui.pack()}>Sort the pack</button>
+      </>);
+  }
+  if (st.kind === 'fallen') {
+    return card('Defeat', 'The party has fallen.', 'Levels, gear and the pack are kept. The maze shifts.',
+      <button class="primary" onClick={() => g.acknowledgeFall()}>Back to camp</button>, 'danger');
+  }
+  return null;
 }
 
 const ATTRS = ['str', 'agi', 'int', 'vit'] as const;
@@ -99,8 +99,9 @@ export function LevelUp({ g }: { g: Game }) {
   const entries = Object.entries(g.s.pendingPoints).filter(([, n]) => n > 0);
   return (
     <div class="levelup">
-      <div class="stop-title">Level up! The roster is level {g.s.level}.</div>
-      <div class="muted">Each level gives +1 to the main attribute and +1 Vit automatically, plus 2 free points.</div>
+      <div class="kick">Level up</div>
+      <h4>The roster is level {g.s.level}.</h4>
+      <p>Each level gives +1 to the main attribute and +1 Vit automatically, plus 2 free points.</p>
       {entries.map(([id, n]) => {
         const h = g.s.heroes[id];
         return (

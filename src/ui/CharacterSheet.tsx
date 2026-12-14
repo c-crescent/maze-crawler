@@ -5,7 +5,8 @@ import { TUNING as T } from '../sim/tuning';
 import { baseAccuracy, depthFactor, evadeChance, mitigation, tierOf } from '../sim/formulas';
 import { ArmorIcon, AimIcon, CritIcon, Emblem, GodIcon, ItemIcon, PronounIcon, EvadeIcon, HpIcon, MagicIcon, PhysIcon, ResistIcon, WardIcon } from './Icons';
 import { activePool, activeSlots, canEquip, def, heroBaseStats, maxHpOf, passivePool, passiveSlots } from '../sim/hero';
-import { describeItem, type Item } from '../sim/items';
+import { describeItem } from '../sim/items';
+import { ItemLines } from './Cards';
 import { CLASSES } from '../content/classes';
 import { GODS, PRONOUNS } from '../content/characters';
 
@@ -184,7 +185,7 @@ function GearTab({ g, id, ro, say }: { g: Game; id: string; ro: boolean; say: (m
               {it ? (
                 <>
                   <div class="gear-name">{it.name}</div>
-                  <div class="gear-stats">{itemChips(it).map((c) => <span>{c}</span>)}</div>
+                  <ItemLines it={it} have={h.attrs[it.attr]} />
                 </>
               ) : (
                 <div class="gear-name muted">{blocked ? 'Held by the two-handed weapon' : 'Empty'}</div>
@@ -216,15 +217,6 @@ function GearTab({ g, id, ro, say }: { g: Game; id: string; ro: boolean; say: (m
       ))}
     </div>
   );
-}
-
-const ATTR_FULL = { str: 'Strength', agi: 'Agility', int: 'Intellect' } as const;
-
-/** An item's stats as short chips, with its requirement in full words. */
-function itemChips(it: Item): string[] {
-  const parts = describeItem(it).split(' · ').filter((p) => !p.startsWith('needs '));
-  parts.push(`Needs ${it.req} ${ATTR_FULL[it.attr]}`);
-  return parts;
 }
 
 function SkillSelect({ locked, ro, value, pool, onChange }: {

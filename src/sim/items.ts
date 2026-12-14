@@ -68,8 +68,25 @@ export function describeItem(it: Item): string {
     if (m.stat === 'crit') parts.push(`+${Math.round((m.flat ?? 0) * 100)}% crit`);
     else parts.push(`+${m.flat} ${STAT_LABEL[m.stat] ?? m.stat}`);
   }
-  parts.push(`needs ${it.req} ${it.attr.toUpperCase()}`);
+  parts.push(`requires ${it.req} ${it.attr.toUpperCase()}`);
   return parts.join(' · ');
+}
+
+export const ATTR_FULL = { str: 'Strength', agi: 'Agility', int: 'Intellect' } as const;
+const STAT_FULL: Record<string, string> = { magicPower: 'Magic Power', armor: 'Armor', evasion: 'Evasion', wardMax: 'Ward' };
+
+/** An item's lines for display, one per stat (affix), then traits, then the requirement. */
+export function itemLines(it: Item): { text: string; kind: 'stat' | 'trait' | 'req' }[] {
+  const out: { text: string; kind: 'stat' | 'trait' | 'req' }[] = [];
+  if (it.dmg !== undefined) out.push({ kind: 'stat', text: `${it.dmg} ${it.magic ? 'Magic Damage' : 'Damage'} every ${it.interval} s` });
+  for (const m of it.mods) {
+    if (m.stat === 'crit') out.push({ kind: 'stat', text: `+${Math.round((m.flat ?? 0) * 100)}% Crit Chance` });
+    else out.push({ kind: 'stat', text: `+${m.flat} ${STAT_FULL[m.stat] ?? m.stat}` });
+  }
+  const traits = [it.hands === 2 ? 'Two-handed' : '', it.ranged && !it.magic ? 'Ranged' : ''].filter(Boolean);
+  if (traits.length) out.push({ kind: 'trait', text: traits.join(' · ') });
+  out.push({ kind: 'req', text: `Requires ${it.req} ${ATTR_FULL[it.attr]}` });
+  return out;
 }
 
 const STAT_LABEL: Record<string, string> = {

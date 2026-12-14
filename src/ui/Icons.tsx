@@ -196,6 +196,21 @@ const STATUS_SVG: Record<string, string> = {
   'role-caster': '<path d="M12 2l2 5 5 .5-4 3.5 1.3 5L12 13.3 7.7 16 9 11 5 7.5l5-.5z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 16v6"/>',
   'role-archer': '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 3c7 2 7 16 0 18M6 3v18M3 12h17M17 9l3 3-3 3"/>',
   'role-special': '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 12a2 2 0 1 1 2-2c0 3-3 5-6 4.5S3 11 4 7.5 9 2.5 13 3s7 4 7 8-3 8-7.5 8.5"/>',
+  // rooms ahead (AH c)
+  'node-fight': '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 4l11 11M20 4L9 15M13 17l4 4M11 17l-4 4M15 15l2 2M9 15l-2 2"/>',
+  'node-elite': '<path d="M12 2l2.6 6.2L21 9l-5 4.4L17.5 21 12 17.3 6.5 21 8 13.4 3 9l6.4-.8z"/>',
+  'node-treasure': '<path fill-rule="evenodd" d="M3 10a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v1H3zm0 3h18v7H3zm7.5 0v3h3v-3z"/>',
+  'node-rest': '<path d="M12 3c1 3 4 4 4 7.5a4 4 0 0 1-8 0C8 8 10 7 12 3z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 20l16-3M4 17l16 3"/>',
+  'node-shrine': '<path d="M12 2l3 4h-6zM7 7h10v2H7zm1 3h2v8H8zm6 0h2v8h-2zM5 19h14v2H5z"/>',
+  'node-event': '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 9a3 3 0 1 1 4 2.8c-.8.3-1 1-1 1.7V15"/><circle cx="12" cy="18.5" r="1.3"/>',
+  'node-merchant': '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6.5l1.5 4h-3zM10.5 13.5h3l-1.5 4z"/>',
+  'node-recruit': '<circle cx="12" cy="7.5" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/>',
+  'node-boss': '<path d="M12 3c-4.4 0-8 3.2-8 7.5 0 2.6 1.3 4.3 3 5.3V19h10v-3.2c1.7-1 3-2.7 3-5.3C20 6.2 16.4 3 12 3zM9 9.5a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zm6 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM3 2l3.5 3.5-1.4 1.4L2 4zm18 0l1 2-3.1 2.9-1.4-1.4z"/>',
+  'node-warden': '<path d="M5 2l2.5 3L12 2l4.5 3L19 2v5H5zM12 8c-4.4 0-8 2.5-8 6.5 0 2.3 1.3 3.8 3 4.6V22h10v-2.9c1.7-.8 3-2.3 3-4.6C20 10.5 16.4 8 12 8zm-3 4.5a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zm6 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/>',
+  'node-fork': '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 22V13M12 13L5 5M12 13l7-8M5 5v4M5 5h4M19 5v4M19 5h-4"/>',
+  'node-unknown': '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 9a3 3 0 1 1 4 2.8c-.8.3-1 1-1 1.7V15"/><circle cx="12" cy="18.5" r="1.3"/>',
+  'turn-left': '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M14 20V12a4 4 0 0 0-4-4H5M8 4L4 8l4 4"/>',
+  'turn-right': '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M10 20V12a4 4 0 0 1 4-4h5M16 4l4 4-4 4"/>',
   // fallen
   grave: '<path fill-rule="evenodd" d="M7 21V10a5 5 0 0 1 10 0v11zM11 8.5v2H9v2h2v4h2v-4h2v-2h-2v-2z"/>',
 };

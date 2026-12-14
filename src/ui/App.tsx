@@ -7,8 +7,8 @@ import { SavePanel } from './SavePanel';
 import { CodexIcon, GoldIcon, PauseIcon, SalvageIcon, ScrapIcon, ShardIcon } from './Icons';
 import { xpToNext } from '../sim/formulas';
 import { Game, newGame, packSize, scrapValue } from '../sim/game';
-import { describeItem } from '../sim/items';
-import { MIRE } from '../content/mire';
+import { ItemLines } from './Cards';
+import { canEquip } from '../sim/hero';
 
 /** What the UI can open, besides the Camp or Maze view in the middle. */
 export type Ui = {
@@ -105,14 +105,15 @@ export function App() {
   return (
     <div class={`app mode-${mode}`}>
       <header class="top">
-        <div class="brand">Maze Crawler <span class="ver">0.1 test build</span></div>
-        <div class="where">{g.s.run ? <>The {MIRE.name} · depth {g.s.run.depth + 1}</> : 'At camp'}</div>
+        <div class="top-left">
+          <div class="brand">Maze Crawler <span class="ver">0.1 test build</span></div>
+          <div class="res"><Speed r={r} /></div>
+        </div>
         <div class="res">
           <span>Level {g.s.level} <small>({Math.floor(g.s.xp)}/{Math.round(xpToNext(g.s.level))} XP)</small></span>
           <span class="resv" title="Gold" aria-label={`${g.s.gold} Gold`}><GoldIcon />{g.s.gold}</span>
           <span class="resv" title="Scrap, for the Forge (coming in 0.2)" aria-label={`${g.s.scrap} Scrap`}><ScrapIcon />{g.s.scrap}</span>
           <span class="resv" title="Relic Shards" aria-label={`${g.s.shards} Relic Shards`}><ShardIcon />{g.s.shards}</span>
-          <Speed r={r} />
           <button class={`iconbtn ${overlay === 'codex' ? 'on' : ''}`} title="Codex" aria-label="Codex" onClick={() => toggleOverlay('codex')}><CodexIcon /></button>
           <button class={overlay === 'save' ? 'on' : ''} onClick={() => toggleOverlay('save')}>Save</button>
           <button class="newgame" onClick={() => {
@@ -218,22 +219,52 @@ function PartyPane({ g, open, ui }: { g: Game; open: string | null; ui: Ui }) {
 }
 
 function PackPane({ g }: { g: Game }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const toggle = (id: number) => { setMsg(null); setOpen(open === id ? null : id); };
+  // Party first, then the bench.
+  const roster = [...g.s.party, ...g.s.unlocked.filter((id) => !g.s.party.includes(id))];
   return (
     <>
       <h3>Pack <span class="muted small">({g.s.pack.length}/{packSize()})</span></h3>
       {g.s.pack.length === 0 && <div class="muted small">Empty.</div>}
-      {g.s.pack.map((p) => (
-        <div class="pack-item" key={p.id}>
-          <div class="pack-text">
-            <div>{p.name}</div>
-            <div class="muted small">{describeItem(p)}</div>
+      {g.s.pack.map((p) => {
+        const slot = p.slot === 'trinket' ? null : p.slot;
+        return (
+          <div class={`pack-entry ${open === p.id ? 'open' : ''}`} key={p.id}>
+            <div class="pack-item">
+              <div class="pack-text" role="button" tabIndex={0} aria-expanded={open === p.id} title="Equip on…"
+                onClick={() => toggle(p.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(p.id); } }}>
+                <div>{p.name}</div>
+                <ItemLines it={p} />
+              </div>
+              <button class="iconbtn salvagebtn" title={`Salvage: +${scrapValue(p)} Scrap`} aria-label={`Salvage ${p.name} for ${scrapValue(p)} Scrap`} onClick={() => g.discard(p.id)}>
+                <SalvageIcon />
+              </button>
+            </div>
+            {open === p.id && slot && (
+              <div class={`equip-menu ${g.canEdit() ? "" : "locked"}`}>
+                <div class="em-head">Equip on</div>
+                {!g.canEdit() && <div class="em-note">Not during a fight.</div>}
+                {roster.map((hid) => {
+                  const h = g.s.heroes[hid];
+                  const why = canEquip(h, p, slot);
+                  const cur = h.gear[slot];
+                  return (
+                    <button class={`em-row ${why ? 'unmet' : ''}`} disabled={!!why || !g.canEdit()} title={why ?? undefined}
+                      onClick={() => { const r = g.equip(hid, p.id, slot); if (r) setMsg(r); else { setOpen(null); setMsg(null); } }}>
+                      <span class="em-name">{g.heroName(hid)}{!g.s.party.includes(hid) && <small> · bench</small>}</span>
+                      <span class="em-info">{why ? why.replace(/Requires (\d+) (STR|AGI|INT)/, (_m, n, a) => `Requires ${n} ${({ STR: 'Strength', AGI: 'Agility', INT: 'Intellect' } as Record<string, string>)[a]}`) : cur ? `Replaces ${cur.name}` : 'Empty slot'}</span>
+                    </button>
+                  );
+                })}
+                {msg && <div class="em-note warn">{msg}</div>}
+              </div>
+            )}
           </div>
-          <button class="iconbtn salvagebtn" title={`Salvage: +${scrapValue(p)} Scrap`} aria-label={`Salvage ${p.name} for ${scrapValue(p)} Scrap`} onClick={() => g.discard(p.id)}>
-            <SalvageIcon />
-          </button>
-        </div>
-      ))}
-      <div class="muted small pack-note">Equip items from a character's sheet: click a name in the Party pane.</div>
+        );
+      })}
+      <div class="muted small pack-note">Click an item to equip it on someone.</div>
     </>
   );
 }

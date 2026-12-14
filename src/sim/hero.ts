@@ -94,7 +94,7 @@ export function maxHpOf(h: Hero): number {
 }
 
 export function canEquip(h: Hero, it: Item, slot: 'main' | 'off' | 'armor'): string | null {
-  if (h.attrs[it.attr] < it.req) return `Needs ${it.req} ${it.attr.toUpperCase()}`;
+  if (h.attrs[it.attr] < it.req) return `Requires ${it.req} ${it.attr.toUpperCase()}`;
   if (slot === 'armor') return it.slot === 'armor' ? null : 'Not armor';
   if (slot === 'main') return it.slot === 'main' ? null : 'Not a weapon';
   // offhand

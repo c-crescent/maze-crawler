@@ -3,6 +3,7 @@ import type { Battle, Unit } from '../sim/battle';
 import type { Game } from '../sim/game';
 import { activeSlots, def, findSkill, heroBaseStats, maxHpOf } from '../sim/hero';
 import { BossIcon, StatusIcon, WardenIcon } from './Icons';
+import { itemLines, type Item } from '../sim/items';
 
 function Bar({ v, max, cls, ghost }: { v: number; max: number; cls: string; ghost?: boolean }) {
   const p = max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0;
@@ -178,3 +179,17 @@ export function HeroCard({ g, id, name }: { g: Game; id: string; name?: Componen
 }
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+/**
+ * An item's stats, one row each, then its traits and its requirement in their own colors.
+ * Given `have` (the wearer's attribute), an unmet requirement shows in red.
+ */
+export function ItemLines({ it, have }: { it: Item; have?: number }) {
+  return (
+    <div class="item-lines">
+      {itemLines(it).map((l) => (
+        <div class={`il ${l.kind} ${l.kind === 'req' && have !== undefined && have < it.req ? 'unmet' : ''}`}>{l.text}</div>
+      ))}
+    </div>
+  );
+}
