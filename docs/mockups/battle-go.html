@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battle UI options (GO) · samples</title>
+<style>
+  @font-face { font-family: 'Lining Digits'; src: local('Palatino Linotype'), local('Book Antiqua'), local('Cambria'); unicode-range: U+0030-0039; }
+  :root { --bg: #141011; --panel: #1c1617; --line: #3a2e2c; --text: #e6d6bc; --muted: #9a8b78; --accent: #6f93b0; --tint: #1b2630;
+    --hp: #a8362b; --ward: #5b7fa3; --cd: #8a7448; font-family: 'Lining Digits', Georgia, serif; color: var(--text); background: var(--bg); }
+  body { margin: 0; padding: 1.2rem; max-width: 1100px; margin-inline: auto; }
+  h1 { font-weight: normal; font-size: 1.5rem; margin: 0 0 0.3rem; }
+  .intro { color: var(--muted); margin: 0 0 1.2rem; }
+  section { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 0.9rem 1rem 1.1rem; margin-bottom: 1rem; }
+  h2 { font-weight: normal; font-size: 1.15rem; margin: 0 0 0.2rem; color: var(--accent); }
+  h2 b { color: var(--text); font-weight: normal; }
+  .why { color: var(--muted); font-size: 0.9rem; margin: 0 0 0.8rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+  .lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.3rem; }
+
+  .card { position: relative; width: 230px; padding: 0.4rem 0.5rem; border: 1px solid var(--line); border-radius: 6px; background: #181213; box-sizing: border-box; }
+  .name { display: flex; justify-content: space-between; font-size: 1.05rem; }
+  .bar { position: relative; height: 6px; background: #2c2222; border-radius: 3px; overflow: hidden; margin: 0.22rem 0; }
+  .bar > i { position: absolute; inset: 0 auto 0 0; }
+  .hp > i { background: var(--hp); } .ward > i { background: var(--ward); }
+  .nums { font-size: 0.8rem; color: var(--muted); }
+  .cdrow { display: grid; grid-template-columns: 1fr 42%; gap: 0.5rem; align-items: center; font-size: 0.74rem; color: var(--muted); }
+  .cdrow .bar { height: 3px; margin: 0; } .cdrow .bar > i { background: var(--cd); }
+  .status { font-size: 0.8rem; color: #d8b07a; margin-top: 0.2rem; }
+  .icon { width: 1em; height: 1em; vertical-align: -0.15em; }
+
+  /* a) skill rings */
+  .skills { display: flex; gap: 0.45rem; margin-top: 0.35rem; }
+  .sk { position: relative; width: 34px; height: 34px; }
+  .sk svg { position: absolute; left: 0; top: 0; width: 34px; height: 34px; }
+  .sk svg.glyph { left: 8px; top: 8px; width: 18px; height: 18px; color: #d9c6a3; }
+  .sk.ready .glyph { color: #fff2d6; filter: drop-shadow(0 0 3px var(--accent)); }
+  .sk .num { position: absolute; right: -3px; bottom: -4px; font-size: 0.62rem; background: #120e0f; border: 1px solid var(--line); border-radius: 3px; padding: 0 2px; color: var(--muted); }
+
+  /* b) status icons */
+  .chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
+  .chip { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--line); background: #120e0f; font-size: 15px; }
+  .chip b { position: absolute; right: -4px; bottom: -5px; font-size: 0.6rem; font-weight: normal; background: #120e0f; border: 1px solid var(--line); border-radius: 3px; padding: 0 2px; color: var(--text); }
+  .chip.bad { color: #d66a52; } .chip.ctl { color: #c9a0e0; } .chip.good { color: #7fb08a; } .chip.res { color: #d8b45a; }
+
+  /* c) streaks */
+  .arena { position: relative; width: 620px; max-width: 100%; height: 210px; }
+  .arena .card { position: absolute; width: 170px; }
+  .arena .sep { position: absolute; left: 50%; top: 0; bottom: 0; width: 26px; margin-left: -13px; border-inline: 2px solid var(--accent); background: var(--tint); }
+  .arena svg.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .tracer { stroke: #ffe3a0; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 40 400; animation: tracer 1.6s linear infinite; filter: drop-shadow(0 0 3px #ffb64a); }
+  @keyframes tracer { 0% { stroke-dashoffset: 40; opacity: 1; } 35% { stroke-dashoffset: -360; opacity: 1; } 36%, 100% { opacity: 0; } }
+  .slash { fill: none; stroke: #e8d6b0; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 90; animation: slash 1.6s ease-out infinite 0.5s; opacity: 0; }
+  @keyframes slash { 0% { stroke-dashoffset: 90; opacity: 0.95; } 25% { stroke-dashoffset: 0; opacity: 0.9; } 45%, 100% { opacity: 0; stroke-dashoffset: 0; } }
+  .bolt { fill: none; stroke: #b48cf0; stroke-width: 2.5; stroke-linecap: round; filter: drop-shadow(0 0 5px #9c6cf0); stroke-dasharray: 30 600; animation: bolt 1.6s ease-in infinite 1s; opacity: 0; }
+  @keyframes bolt { 0% { stroke-dashoffset: 30; opacity: 1; } 40% { stroke-dashoffset: -560; opacity: 1; } 41%, 100% { opacity: 0; } }
+
+  /* d) roles */
+  .role { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; border: 1px solid #5a3a33; background: #2a1715; color: #e07a5f; align-items: center; justify-content: center; font-size: 13px; margin-right: 0.3rem; flex: none; }
+  .ename { display: flex; align-items: center; font-size: 1.05rem; }
+
+  /* e) fallen */
+  .card.fallen { filter: grayscale(1) brightness(0.65); }
+  .card.fallen .crack { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .card.fallen .tomb { position: absolute; right: 0.5rem; top: 0.35rem; font-size: 1.4rem; color: #cfc5b5; }
+
+  /* f) numbers */
+  .numstage { position: relative; width: 230px; height: 110px; }
+  .pop { position: absolute; font-size: 1.15rem; animation: rise 1.8s ease-out infinite; opacity: 0; }
+  .pop.crit { font-size: 1.5rem; color: #ffb44a; animation-delay: 0.6s; }
+  .pop.heal { color: #7fd08a; animation-delay: 1.2s; }
+  .pop.plain { color: #e8d6b0; }
+  .pop.crit::before { content: ''; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; z-index: -1;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23a8362b' d='M12 1l2.2 6.3L20.5 4l-3.3 6 6.3 2-6.3 2 3.3 6-6.3-3.3L12 23l-2.2-6.3L3.5 20l3.3-6L.5 12l6.3-2-3.3-6 6.3 3.3z'/%3E%3C/svg%3E") center/contain no-repeat; opacity: 0.85; }
+  @keyframes rise { 0% { transform: translateY(10px) scale(0.8); opacity: 0; } 12% { transform: translateY(0) scale(1.1); opacity: 1; } 30% { transform: translateY(-4px) scale(1); opacity: 1; } 60% { transform: translateY(-22px); opacity: 0; } 100% { opacity: 0; } }
+
+  /* g) timer */
+  .sepv { width: 70px; height: 180px; border-inline: 2px solid var(--accent); background: var(--tint); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; }
+  .sepv .t { font-size: 0.8rem; color: var(--accent); }
+  .sepv.late { border-color: #c0503f; background: #2a1414; }
+  .sepv.late .t { color: #e07a5f; }
+
+  /* h) target */
+  .tgt { position: absolute; right: -9px; top: -9px; width: 26px; height: 26px; color: #e05a48; filter: drop-shadow(0 0 4px #e05a48); animation: spin 6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tgtcount { position: absolute; right: 18px; top: -8px; font-size: 0.65rem; color: #e05a48; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .pop, .slash, .bolt { opacity: 1; } }
+</style>
+</head>
+<body>
+<h1>Battle UI: more visual options (GO)</h1>
+<p class="intro">Samples of each option, drawn in the game's style with maze colors. Pick any; nothing here is in the game yet.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="g-brand" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c1.5 3.5 5 5 5 9.5a5 5 0 0 1-10 0c0-2 1-3.3 2-4.3.2 1.8 1 2.8 2 3.3C10.5 7.5 11 4.5 12 2z"/></symbol>
+    <symbol id="g-ignite" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></symbol>
+    <symbol id="g-mend" viewBox="0 0 24 24"><path fill="currentColor" d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/></symbol>
+    <symbol id="g-devour" viewBox="0 0 24 24"><path fill="currentColor" d="M3 8c3-4 15-4 18 0l-2 2-1.5-1.5L16 10l-1.5-1.5L13 10l-1-1-1 1-1.5-1.5L8 10 6.5 8.5 5 10zM3 16c3 4 15 4 18 0l-2-2-1.5 1.5L16 14l-1.5 1.5L13 14l-1 1-1-1-1.5 1.5L8 14l-1.5 1.5L5 14z"/></symbol>
+    <symbol id="s-stun" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l1.6 4.5L18 5l-2 4.2L20.5 11l-4.5 1.3L18 17l-4.4-1.8L12 20l-1.6-4.8L6 17l2-4.7L3.5 11 8 9.2 6 5l4.4 1.5z"/></symbol>
+    <symbol id="s-silence" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 9h3l4-4v14l-4-4H5zM16 9l5 6M21 9l-5 6"/></symbol>
+    <symbol id="s-bleed" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5C9 7 6.5 10 6.5 14a5.5 5.5 0 0 0 11 0c0-4-2.5-7-5.5-11.5z"/></symbol>
+    <symbol id="s-rot" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a4 4 0 0 1 4 4c2.5 0 4.5 2 4.5 4.5S18.5 16 16 16H8c-2.5 0-4.5-2-4.5-4.5S5.5 7 8 7a4 4 0 0 1 4-4zM8 18h1.6v3H8zm3.2 0h1.6v3h-1.6zm3.2 0H16v3h-1.6z"/></symbol>
+    <symbol id="s-leech" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M4 15c2-5 4-5 6 0s4 5 6 0 3-4 4-3"/><circle cx="20" cy="11.5" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="s-toxin" viewBox="0 0 24 24"><path fill="currentColor" d="M9 2h6v2h-1v4.5l5 8.5a2.5 2.5 0 0 1-2.2 4H7.2A2.5 2.5 0 0 1 5 17l5-8.5V4H9zM8 15l-1.6 2.7c-.2.3 0 .8.5.8h10.2c.4 0 .7-.5.5-.8L16 15z"/></symbol>
+    <symbol id="s-hunger" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4l4 6-3 1 5 9-1-7 3-1-3-6zm9 0l3 6-2 1 4 9-.5-7 2.5-1-3-8z"/></symbol>
+    <symbol id="s-heat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><circle cx="12" cy="17" r="2" fill="currentColor"/><path stroke="currentColor" stroke-width="2" d="M12 15V9"/></symbol>
+    <symbol id="s-haste" viewBox="0 0 24 24"><path fill="currentColor" d="M13 2L4 14h6l-1 8 9-12h-6z"/></symbol>
+    <symbol id="r-brute" viewBox="0 0 24 24"><path fill="currentColor" d="M5 11a3 3 0 0 1 3-3h1V5a2 2 0 0 1 4 0v3h3a3 3 0 0 1 3 3v3a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6z"/></symbol>
+    <symbol id="r-archer" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 3c7 2 7 16 0 18M6 3v18M3 12h17M17 9l3 3-3 3"/></symbol>
+    <symbol id="r-caster" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2 5 5 .5-4 3.5 1.3 5L12 13.3 7.7 16 9 11 5 7.5l5-.5z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 16v6"/></symbol>
+    <symbol id="r-swarm" viewBox="0 0 24 24"><circle cx="7" cy="8" r="2.6" fill="currentColor"/><circle cx="16" cy="7" r="2.2" fill="currentColor"/><circle cx="12" cy="14" r="2.8" fill="currentColor"/><circle cx="18" cy="16" r="2" fill="currentColor"/><circle cx="6" cy="17" r="1.8" fill="currentColor"/></symbol>
+    <symbol id="r-bruiser" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l7 2.5c0 6.5-2.6 11-7 13.5C7.6 16.5 5 12 5 5.5z"/></symbol>
+    <symbol id="h-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<section>
+  <h2>a) <b>Skill icons with cooldown rings</b></h2>
+  <p class="why">Each skill is a drawn icon. A ring fills clockwise as it recharges; a full ring glows. Hover shows the name, description and seconds left. Frees three lines on each card, and no name gets cut off.</p>
+  <div class="row">
+    <div><div class="lbl">Now</div>
+      <div class="card"><div class="name">Zealot</div><div class="bar hp"><i style="width:100%"></i></div><div class="nums">100/100 · ward 60</div><div class="bar ward"><i style="width:100%"></i></div>
+        <div class="cdrow"><span>Brand of Wr…</span><div class="bar"><i style="width:30%"></i></div></div>
+        <div class="cdrow"><span>Mend</span><div class="bar"><i style="width:85%"></i></div></div>
+        <div class="cdrow"><span>Ignite</span><div class="bar"><i style="width:100%"></i></div></div></div></div>
+    <div><div class="lbl">With rings</div>
+      <div class="card"><div class="name">Zealot</div><div class="bar hp"><i style="width:100%"></i></div><div class="nums">100/100 · ward 60</div><div class="bar ward"><i style="width:100%"></i></div>
+        <div class="skills">
+          <div class="sk" title="Brand of Wrath · 7 s"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#120e0f" stroke="#2c2222" stroke-width="3"/><circle cx="18" cy="18" r="16" fill="none" stroke="#8a7448" stroke-width="3" stroke-dasharray="30 100.5" transform="rotate(-90 18 18)"/></svg><svg class="glyph"><use href="#g-brand"/></svg><span class="num">7</span></div>
+          <div class="sk" title="Mend · 1 s"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#120e0f" stroke="#2c2222" stroke-width="3"/><circle cx="18" cy="18" r="16" fill="none" stroke="#8a7448" stroke-width="3" stroke-dasharray="85 100.5" transform="rotate(-90 18 18)"/></svg><svg class="glyph"><use href="#g-mend"/></svg><span class="num">1</span></div>
+          <div class="sk ready" title="Ignite · ready"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#120e0f" stroke="var(--accent)" stroke-width="3"/></svg><svg class="glyph"><use href="#g-ignite"/></svg></div>
+        </div>
+        <div class="status">Wrath brand ×2</div></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>b) <b>Status icons</b></h2>
+  <p class="why">Small symbols with stack counts instead of the text line. Colors by kind: red harm, violet control, green help, gold resources. Hover shows the words and time left.</p>
+  <div class="row">
+    <div><div class="lbl">Now</div><div class="card"><div class="name">Ravager</div><div class="bar hp"><i style="width:72%"></i></div><div class="nums">72/100 · ward 12</div>
+      <div class="status">Rising Water ×1 · Bleed · Toxin ×2 · Stunned 1.2s · Hunger 4</div></div></div>
+    <div><div class="lbl">With icons</div><div class="card"><div class="name">Ravager</div><div class="bar hp"><i style="width:72%"></i></div><div class="nums">72/100 · ward 12</div>
+      <div class="chips">
+        <span class="chip bad" title="Bleed"><svg class="icon"><use href="#s-bleed"/></svg></span>
+        <span class="chip bad" title="Toxin ×2"><svg class="icon"><use href="#s-toxin"/></svg><b>2</b></span>
+        <span class="chip bad" title="Leeches"><svg class="icon"><use href="#s-leech"/></svg></span>
+        <span class="chip ctl" title="Stunned 1.2 s"><svg class="icon"><use href="#s-stun"/></svg><b>1.2</b></span>
+        <span class="chip res" title="Hunger 4"><svg class="icon"><use href="#s-hunger"/></svg><b>4</b></span>
+      </div></div></div>
+    <div><div class="lbl">The set</div><div class="chips" style="max-width:260px">
+      <span class="chip ctl" title="Stun"><svg class="icon"><use href="#s-stun"/></svg></span>
+      <span class="chip ctl" title="Silence"><svg class="icon"><use href="#s-silence"/></svg></span>
+      <span class="chip bad" title="Bleed"><svg class="icon"><use href="#s-bleed"/></svg></span>
+      <span class="chip bad" title="Rot"><svg class="icon"><use href="#s-rot"/></svg><b>3</b></span>
+      <span class="chip bad" title="Leeches"><svg class="icon"><use href="#s-leech"/></svg></span>
+      <span class="chip bad" title="Toxin"><svg class="icon"><use href="#s-toxin"/></svg></span>
+      <span class="chip bad" title="Wrath brand"><svg class="icon"><use href="#g-brand"/></svg><b>2</b></span>
+      <span class="chip good" title="Haste"><svg class="icon"><use href="#s-haste"/></svg></span>
+      <span class="chip res" title="Heat"><svg class="icon"><use href="#s-heat"/></svg><b>7</b></span>
+      <span class="chip res" title="Hunger"><svg class="icon"><use href="#s-hunger"/></svg><b>4</b></span>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <h2>c) <b>Attack streaks</b></h2>
+  <p class="why">A faint line drawn from attacker to target across the divider as the hit lands, gone in a fraction of a second. Gun: a fast golden tracer. Melee: a short slash on the target. Spell: a violet bolt. (Looping here; in the game only on real hits.)</p>
+  <div class="arena">
+    <div class="card" style="left:0;top:10px"><div class="name">Pistoleer</div><div class="bar hp"><i style="width:100%"></i></div></div>
+    <div class="card" style="left:0;top:110px"><div class="name">Zealot</div><div class="bar hp"><i style="width:100%"></i></div></div>
+    <div class="sep"></div>
+    <div class="card" style="right:0;top:10px"><div class="name">Bog Brute</div><div class="bar hp"><i style="width:80%"></i></div></div>
+    <div class="card" style="right:0;top:110px"><div class="name">Fen Witch</div><div class="bar hp"><i style="width:60%"></i></div></div>
+    <svg class="fx" viewBox="0 0 620 210" preserveAspectRatio="none">
+      <line class="tracer" x1="170" y1="30" x2="450" y2="30"/>
+      <path class="slash" d="M470 15 Q500 40 535 55"/>
+      <path class="bolt" d="M170 130 L250 120 L300 138 L370 118 L450 130"/>
+    </svg>
+  </div>
+</section>
+
+<section>
+  <h2>d) <b>Enemy role icons</b></h2>
+  <p class="why">A small badge before each enemy's name, so the enemy line-up reads at a glance. Hover names the role.</p>
+  <div class="row">
+    <div class="card"><div class="ename"><span class="role" title="Brute: hits hard"><svg class="icon"><use href="#r-brute"/></svg></span>Bog Brute</div><div class="bar hp"><i style="width:100%"></i></div><div class="nums">300/300</div></div>
+    <div class="card"><div class="ename"><span class="role" title="Bruiser: soaks hits"><svg class="icon"><use href="#r-bruiser"/></svg></span>Mudback</div><div class="bar hp"><i style="width:100%"></i></div><div class="nums">500/500</div></div>
+    <div class="card"><div class="ename"><span class="role" title="Archer: hits the back row"><svg class="icon"><use href="#r-archer"/></svg></span>Thorn Archer</div><div class="bar hp"><i style="width:100%"></i></div><div class="nums">200/200</div></div>
+    <div class="card"><div class="ename"><span class="role" title="Caster: magic and curses"><svg class="icon"><use href="#r-caster"/></svg></span>Fen Witch</div><div class="bar hp"><i style="width:100%"></i></div><div class="nums">180/180</div></div>
+    <div class="card"><div class="ename"><span class="role" title="Swarm: many weak bodies"><svg class="icon"><use href="#r-swarm"/></svg></span>Leech Swarm</div><div class="bar hp"><i style="width:100%"></i></div><div class="nums">120/120</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>e) <b>Falling</b></h2>
+  <p class="why">A fallen card goes grey with a cracked overlay and a small grave marker, instead of just dimming. Fallen party members rise after a won fight, so the cracks clear then.</p>
+  <div class="row">
+    <div><div class="lbl">Now</div><div class="card" style="opacity:0.45"><div class="name">Ravager</div><div class="bar hp"><i style="width:0"></i></div><div class="nums">0/100</div><div class="status">&nbsp;</div></div></div>
+    <div><div class="lbl">Fallen</div><div class="card fallen"><div class="name">Ravager</div><div class="bar hp"><i style="width:0"></i></div><div class="nums">0/100 · fallen</div><div class="status">&nbsp;</div>
+      <svg class="tomb icon" viewBox="0 0 24 24"><path fill="currentColor" d="M7 21V10a5 5 0 0 1 10 0v11zM11 9v2H9v2h2v4h2v-4h2v-2h-2V9z" fill-rule="evenodd"/></svg>
+      <svg class="crack" viewBox="0 0 230 90" preserveAspectRatio="none"><path d="M120 0 L112 22 L128 34 L104 58 L118 72 L108 90 M112 22 L92 28 M104 58 L80 62 M128 34 L150 30" fill="none" stroke="#d8cbb4" stroke-width="1.4" opacity="0.7"/></svg></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>f) <b>Crit and heal numbers</b></h2>
+  <p class="why">Normal hits stay as they are. Crits pop bigger in orange over a red starburst; heals are green with a plus and drift upward. (Looping here.)</p>
+  <div class="numstage card">
+    <div class="name">Bog Brute</div><div class="bar hp"><i style="width:70%"></i></div>
+    <span class="pop plain" style="left:150px;top:4px">14</span>
+    <span class="pop crit" style="left:95px;top:30px">41!</span>
+    <span class="pop heal" style="left:30px;top:50px">+12</span>
+  </div>
+</section>
+
+<section>
+  <h2>g) <b>Fight timer ring</b></h2>
+  <p class="why">The divider shows a slim ring for the time against the 300 s limit (a fight that reaches it is a loss). It fills slowly and turns red in the last minute.</p>
+  <div class="row">
+    <div><div class="lbl">Early</div><div class="sepv"><svg width="44" height="44" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2a3a48" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="8 94.2" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg><span class="t">24 s</span></div></div>
+    <div><div class="lbl">Last minute</div><div class="sepv late"><svg width="44" height="44" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#4a2420" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#e05a48" stroke-width="3" stroke-dasharray="82 94.2" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg><span class="t">262 s</span></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>h) <b>Target marker</b></h2>
+  <p class="why">A small slowly turning crosshair on the party member most enemies are attacking, with how many. Shows who's taking the pressure, and when a taunt is working.</p>
+  <div class="row">
+    <div class="card"><svg class="tgt"><use href="#h-target"/></svg><span class="tgtcount">×3</span><div class="name">Ravager</div><div class="bar hp"><i style="width:58%"></i></div><div class="nums">58/100 · ward 0</div></div>
+    <div class="card"><div class="name">Pistoleer</div><div class="bar hp"><i style="width:100%"></i></div><div class="nums">100/100 · ward 30</div></div>
+  </div>
+</section>
+</body>
+</html>

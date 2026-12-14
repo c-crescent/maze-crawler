@@ -1,59 +1,178 @@
 import type { ComponentChildren } from 'preact';
 import type { Battle, Unit } from '../sim/battle';
 import type { Game } from '../sim/game';
-import { maxHpOf, heroBaseStats } from '../sim/hero';
+import { activeSlots, def, findSkill, heroBaseStats, maxHpOf } from '../sim/hero';
+import { BossIcon, StatusIcon, WardenIcon } from './Icons';
 
-function Bar({ v, max, cls }: { v: number; max: number; cls: string }) {
+function Bar({ v, max, cls, ghost }: { v: number; max: number; cls: string; ghost?: boolean }) {
   const p = max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0;
-  return <div class={`bar ${cls}`}><div style={{ width: `${p}%` }} /></div>;
+  // The ghost is a pale copy that follows the real bar after a short delay, so each hit
+  // leaves a brief trail showing how much was lost.
+  return (
+    <div class={`bar ${cls}`}>
+      {ghost && <div class="ghost" style={{ width: `${p}%` }} />}
+      <div class="fill" style={{ width: `${p}%` }} />
+    </div>
+  );
+}
+
+/**
+ * What changed on a unit since the last frame, for the hit and attack effects. Kept outside the
+ * simulation: it only compares HP and damage dealt between renders. Stamps restart the CSS
+ * animations by re-keying their overlay.
+ */
+const fxSeen = new WeakMap<Unit, { hp: number; dealt: number; hitN: number; dealN: number; heavy: boolean }>();
+/** Counts casts of a skill slot: its cooldown jumps back up when it's used. */
+const castSeen = new WeakMap<object, { cd: number; n: number }>();
+function castCount(slot: { cd: number }): number {
+  let c = castSeen.get(slot);
+  if (!c) { c = { cd: slot.cd, n: 0 }; castSeen.set(slot, c); }
+  if (slot.cd > c.cd + 0.5) c.n++;
+  c.cd = slot.cd;
+  return c.n;
+}
+
+function unitFx(u: Unit, max: number) {
+  let f = fxSeen.get(u);
+  if (!f) { f = { hp: u.hp, dealt: u.dmgDealt, hitN: 0, dealN: 0, heavy: false }; fxSeen.set(u, f); }
+  if (u.hp < f.hp - 0.5) { f.hitN++; f.heavy = (f.hp - u.hp) >= max * 0.15; }
+  if (u.dmgDealt > f.dealt + 0.5) f.dealN++;
+  f.hp = u.hp; f.dealt = u.dmgDealt;
+  return f;
 }
 
 export function UnitCard({ b, u, name }: { b: Battle; u: Unit; name?: ComponentChildren }) {
   const max = b.maxHp(u);
   const ward = b.stat(u, 'wardMax');
-  const statuses: string[] = [];
-  if (u.stun > 0) statuses.push(`Stunned ${u.stun.toFixed(1)}s`);
-  if (u.silence > 0) statuses.push(`Silenced ${u.silence.toFixed(1)}s`);
-  for (const bf of u.buffs) if (bf.label) statuses.push(bf.label);
-  for (const d of u.dots) statuses.push(d.label);
-  if (u.res.hunger) statuses.push(`Hunger ${u.res.hunger}`);
-  if (u.res.heat !== undefined && u.heroId === 'pistoleer') statuses.push(u.res.jam > 0 ? `JAMMED ${u.res.jam.toFixed(1)}s` : `Heat ${u.res.heat}/10 · Aim ${u.res.steady ?? 0}`);
-  for (const k of ['wrath', 'chains', 'valor', 'purity']) if (u.res[k]) statuses.push(`${cap(k)} brand${u.res[k] > 1 ? ` ×${u.res[k]}` : ''}`);
+  const statuses = statusChips(u);
   const hit = u.lastHit && b.time - u.lastHit.t < 0.8 ? u.lastHit : undefined;
   const skills = u.skills.filter((s) => s.def.cd);
+  const fx = unitFx(u, max);
   return (
-    <div class={`card ${u.alive ? '' : 'dead'} ${u.boss ? 'boss' : ''} ${u.flags.has('elite') ? 'elite' : ''}`}>
+    <div class={`card unit ${u.side === 0 ? 'ally' : 'enemy'} ${u.alive ? '' : 'dead'} ${u.boss ? 'boss' : ''} ${u.flags.has('warden') ? 'warden' : ''} ${u.flags.has('elite') ? 'elite' : ''}`}>
+      {fx.hitN > 0 && <div key={`h${fx.hitN}`} class={`fx-hit ${fx.heavy ? 'heavy' : ''}`} aria-hidden="true" />}
+      {fx.dealN > 0 && <div key={`d${fx.dealN}`} class="fx-deal" aria-hidden="true" />}
+      {u.boss && (
+        <div class="boss-tag" title={u.flags.has('warden') ? 'Warden: the end of a tier. Beat it to go deeper.' : 'Boss: the end of a region.'}>
+          {u.flags.has('warden') ? <WardenIcon /> : <BossIcon />}
+          <span>{u.flags.has('warden') ? 'Warden' : 'Boss'}</span>
+          <span class="boss-pct">{Math.max(0, Math.ceil((u.hp / max) * 100))}%</span>
+        </div>
+      )}
       <div class="name">
-        <span>{name ?? u.name}</span>
-        {hit && <span class={`float ${hit.heal ? 'heal' : ''} ${hit.crit ? 'crit' : ''}`}>{hit.evaded ? 'miss' : `${hit.heal ? '+' : ''}${hit.dmg}${hit.crit ? '!' : ''}`}</span>}
+        <span title={u.name}>{u.kind === 'enemy' && u.role && <span class="role" title={ROLE_TITLE[u.role] ?? u.role}><StatusIcon k={`role-${u.role}`} /></span>}{name ?? u.name}</span>
+        {hit && <span key={`f${hit.t}`} class={`float ${hit.heal ? 'heal' : ''} ${hit.crit ? 'crit' : ''} ${hit.evaded ? 'miss' : ''}`}>{hit.evaded ? 'miss' : `${hit.heal ? '+' : ''}${hit.dmg}${hit.crit ? '!' : ''}`}</span>}
       </div>
-      <Bar v={u.hp} max={max} cls="hp" />
+      <Bar v={u.hp} max={max} cls="hp" ghost />
       <div class="nums">{Math.ceil(u.hp)}/{Math.round(max)}{u.ward > 0 && ward > 0 ? ` · ward ${Math.round(u.ward)}` : ''}</div>
-      {u.ward > 0 && <Bar v={u.ward} max={Math.max(ward, u.ward)} cls="ward" />}
-      {skills.length > 0 && (
+      {/* The ward bar keeps its space when empty, so the card doesn't change height. */}
+      <Bar v={u.ward} max={Math.max(ward, u.ward)} cls={`ward ${u.ward > 0 ? '' : 'none'}`} ghost />
+      {(
         <div class="cds">
-          {skills.map((s) => (
+          {skills.map((s) => {
+            const n = castCount(s);
+            return (
             <div class="cd" title={s.def.desc}>
+              {n > 0 && <div key={`c${n}`} class="fx-cast" aria-hidden="true" />}
               <span>{s.def.name}</span>
               <Bar v={(s.def.cd ?? 1) - s.cd} max={s.def.cd ?? 1} cls="cdbar" />
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
-      {statuses.length > 0 && <div class="status">{statuses.join(' · ')}</div>}
+      <div class="status chips">
+        {statuses.map((c) => (
+          <span class={`chip k-${c.kind}`} title={c.title}>
+            <StatusIcon k={c.icon} />
+            {c.n !== undefined && <b>{c.n}</b>}
+          </span>
+        ))}
+      </div>
+      {!u.alive && <Fallen />}
     </div>
   );
 }
 
+/** Cracks and a grave marker over a fallen unit's card. */
+function Fallen() {
+  return (
+    <>
+      <svg class="crack" viewBox="0 0 230 160" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M120 0 L110 30 L130 52 L102 86 L120 108 L106 160 M110 30 L86 40 M102 86 L74 92 M130 52 L158 44 M120 108 L146 120" />
+      </svg>
+      <span class="grave" title="Fallen"><StatusIcon k="grave" /></span>
+    </>
+  );
+}
+
+type Chip = { icon: string; kind: 'bad' | 'ctl' | 'good' | 'res'; title: string; n?: string | number };
+
+/** Statuses as small symbols: red harm, violet control, green help, gold resources (GO b). */
+function statusChips(u: Unit): Chip[] {
+  const out: Chip[] = [];
+  const stacks = (label: string) => { const m = /×\s*(\d+)/.exec(label); return m ? Number(m[1]) : undefined; };
+  if (u.stun > 0) out.push({ icon: 'stun', kind: 'ctl', title: `Stunned: ${u.stun.toFixed(1)} s`, n: u.stun.toFixed(1) });
+  if (u.silence > 0) out.push({ icon: 'silence', kind: 'ctl', title: `Silenced: ${u.silence.toFixed(1)} s`, n: u.silence.toFixed(1) });
+  for (const bf of u.buffs) {
+    if (!bf.label) continue;
+    const secs = Number.isFinite(bf.t) ? ` (${bf.t.toFixed(1)} s)` : '';
+    if (bf.status === 'slow') out.push({ icon: 'slow', kind: 'ctl', title: bf.label + secs });
+    else if (bf.status === 'dread') out.push({ icon: 'dread', kind: 'ctl', title: bf.label + secs });
+    else if (/water|flood/i.test(bf.label)) out.push({ icon: 'water', kind: 'bad', title: bf.label + secs, n: stacks(bf.label) });
+    else out.push({ icon: bf.debuff ? 'down' : 'up', kind: bf.debuff ? 'bad' : 'good', title: bf.label + secs, n: stacks(bf.label) });
+  }
+  for (const d of u.dots) {
+    const l = d.label;
+    const icon = /bleed/i.test(l) ? 'bleed' : /poison|toxi/i.test(l) ? 'toxin' : /leech/i.test(l) ? 'leech' : /rot|wither/i.test(l) ? 'rot'
+      : /fire/i.test(l) ? 'fire' : /water|flood/i.test(l) ? 'water' : 'bleed';
+    out.push({ icon, kind: 'bad', title: `${l} (${d.t.toFixed(1)} s)`, n: stacks(l) });
+  }
+  for (const [k, kind] of [['wrath', 'bad'], ['chains', 'ctl'], ['valor', 'good'], ['purity', 'good']] as const) {
+    if (u.res[k]) out.push({ icon: 'brand', kind, title: `${cap(k)} brand ×${u.res[k]}`, n: u.res[k] > 1 ? u.res[k] : undefined });
+  }
+  if (u.res.hunger) out.push({ icon: 'hunger', kind: 'res', title: `Hunger ${u.res.hunger}`, n: u.res.hunger });
+  if (u.res.heat !== undefined && u.heroId === 'pistoleer') {
+    if (u.res.jam > 0) out.push({ icon: 'jam', kind: 'ctl', title: `Jammed: ${u.res.jam.toFixed(1)} s`, n: u.res.jam.toFixed(1) });
+    else out.push({ icon: 'heat', kind: 'res', title: `Heat ${u.res.heat}/10`, n: u.res.heat });
+    if (u.res.steady) out.push({ icon: 'aim', kind: 'res', title: `Steady Aim ${u.res.steady}`, n: u.res.steady });
+  }
+  return out;
+}
+
+const ROLE_TITLE: Record<string, string> = {
+  bruiser: 'Bruiser: hits hard up front', tank: 'Tank: soaks up hits', caster: 'Caster: magic from the back',
+  archer: 'Archer: shoots from the back', special: 'Special: has its own trick',
+};
+
+/**
+ * A party member between fights. Same fixed size and layout as their battle card, so nothing
+ * jumps when a fight starts or ends: HP, ward (full; it refills each fight) and every skill ready.
+ */
 export function HeroCard({ g, id, name }: { g: Game; id: string; name?: ComponentChildren }) {
   const h = g.s.heroes[id];
   const max = maxHpOf(h);
   const s = heroBaseStats(h);
+  const skills = [
+    ...h.actives.slice(0, activeSlots(g.s.level)).map((sid) => (sid ? findSkill(h, sid) : undefined)),
+    ...def(h).builtIns,
+  ].filter((k): k is NonNullable<typeof k> => !!k && !!k.cd);
   return (
-    <div class={`card ${h.hp <= 0 ? 'dead' : ''}`}>
+    <div class={`card unit ally resting ${h.hp <= 0 ? 'dead' : ''}`}>
       <div class="name"><span>{name ?? g.heroName(id)}</span></div>
-      <Bar v={h.hp} max={max} cls="hp" />
+      <Bar v={h.hp} max={max} cls="hp" ghost />
       <div class="nums">{Math.ceil(h.hp)}/{max}{s.wardMax ? ` · ward ${Math.round(s.wardMax)}` : ''}</div>
+      <Bar v={s.wardMax} max={s.wardMax} cls={`ward ${s.wardMax > 0 ? '' : 'none'}`} />
+      <div class="cds">
+        {skills.map((k) => (
+          <div class="cd" title={k.desc}>
+            <span>{k.name}</span>
+            <Bar v={1} max={1} cls="cdbar" />
+          </div>
+        ))}
+      </div>
+      <div class="status" />
+      {h.hp <= 0 && <Fallen />}
     </div>
   );
 }

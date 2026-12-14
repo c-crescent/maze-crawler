@@ -40,6 +40,17 @@ Both sides in formation, in the Maze view. It stays on screen for the whole run:
 - Each row is labeled **Front** or **Back**. When a side's whole front row has fallen, its back row moves into the Front column, since it is hit as the front.
 - **Unit cards** show everything in the fight: name, HP and ward bars, cooldown bars per skill, statuses, gimmick counters and floating numbers. Fallen allies stay in place, dimmed. The log gives the detail.
 
+- **Fixed-size cards (2026-12-14):** every battle card has a fixed height, so nothing moves as statuses and ward come and go: party cards one size, enemy cards a shorter one. The ward bar keeps its space when empty, skills are one line each (name, then bar), and statuses get two lines (the full list on hover). Between fights the party keeps the same card, with ward full and every skill ready, so the cards don't shrink after a fight.
+- **Hit and attack effects:** a unit that takes damage gets a short red wash from its edges and a 2 px shake (a hit for 15%+ of max HP is a little stronger). A pale trail on the HP and ward bars shows what was just lost, then catches up. A unit that deals damage flashes a thin accent line on the edge facing the enemy. When a skill is cast, its row on the card lights up in the accent color and fades over about a second. The shake and trails are off under reduced motion.
+- **Bosses:** a taller card with a red frame and a slow red pulse, a horned-skull badge, "BOSS" and the HP %, a larger name and a thicker HP bar.
+- **Wardens** (a step above bosses): taller still, a double gold frame with a slow gold glow and a gold light sweeping across, a crowned-skull badge, "WARDEN" (hover: the end of a tier), and an HP bar marked in tenths.
+
+- **Status symbols (GO b):** statuses show as small symbols with counts instead of a text line: red for harm (bleed, poison and toxin, leeches, rot, holy fire, rising water), violet for control (stun, silence, slow, dread, jammed), green for help, gold for resources (Hunger, Heat, Steady Aim). Other buffs and debuffs show as up and down arrows. Hovering a symbol gives its name and time left.
+- **Enemy roles (GO d):** a round badge before each enemy's name: bruiser (hammer), tank (shield), caster (star staff), archer (bow), special (swirl). Hover names the role. Bosses and Wardens show their own badge instead.
+- **Fallen (GO e):** a fallen unit's card goes grey with cracks across it and a grave marker; its skills and statuses are hidden. Party members keep this look between fights until they rise.
+- **Numbers (GO f):** damage numbers pop in and fade; crits are bigger and orange over a red starburst; heals are green and drift upward; misses are grey italic.
+- **Fight timer (GO g):** the divider shows a ring filling toward the 300 s limit, with the seconds beside it. In the last minute the ring, text and divider turn red.
+
 ## Decision stops
 
 A clear prompt in the Maze view. A browser tab that is waiting signals it in three ways:

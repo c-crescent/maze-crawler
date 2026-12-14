@@ -1,3 +1,4 @@
+import { TUNING as T } from '../sim/tuning';
 import type { Game } from '../sim/game';
 import { NODE_LABEL, NOT_READY, type NodeType } from '../sim/maze';
 import { MIRE } from '../content/mire';
@@ -155,7 +156,7 @@ function Formation({ g, b }: { g: Game; b: Battle | null }) {
       {col('ally back', 'Back', ally.back)}
       {col('ally front', 'Front', ally.front)}
       <div class="fsep">
-        {b ? <span>Fighting · {b.time.toFixed(0)} s</span> : <span class="muted">vs</span>}
+        {b ? <FightTimer t={b.time} /> : <span class="muted">vs</span>}
       </div>
       {foe ? (
         <>
@@ -168,6 +169,23 @@ function Formation({ g, b }: { g: Game; b: Battle | null }) {
             : <span>The party walks on… <span class="muted">({Math.max(0, run.travelT).toFixed(0)} s)</span></span>}
         </div>
       )}
+    </div>
+  );
+}
+
+/** The divider's timer: a slim ring for time against the fight limit, red in the last minute (GO g). */
+function FightTimer({ t }: { t: number }) {
+  const limit = T.combat.timeLimit;
+  const late = t >= limit - 60;
+  const C = 2 * Math.PI * 15;
+  const f = Math.min(1, t / limit);
+  return (
+    <div class={`ftimer ${late ? 'late' : ''}`} title={`Fight time: ${t.toFixed(0)} of ${limit} s. A fight that reaches ${limit} s is a loss.`}>
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" class="track" />
+        <circle cx="18" cy="18" r="15" class="prog" stroke-dasharray={`${(f * C).toFixed(2)} ${C.toFixed(2)}`} transform="rotate(-90 18 18)" />
+      </svg>
+      <span>Fighting · {t.toFixed(0)} s</span>
     </div>
   );
 }

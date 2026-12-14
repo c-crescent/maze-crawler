@@ -153,3 +153,55 @@ export const PronounIcon = ({ p, title }: { p: string; title: string }) => (
     <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d={PRONOUN_PATHS[p] ?? ''} />
   </svg>
 );
+
+/** Horned skull: marks a boss on its battle card. */
+export const BossIcon = () => (
+  <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" class="icon boss-icon" fill="currentColor">
+    <path d="M2 3c1.5 3.5 3 5 5.2 5.6M22 3c-1.5 3.5-3 5-5.2 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    <path fill-rule="evenodd" d="M12 5c-4.1 0-7 2.8-7 6.6 0 2.3 1.1 4 2.8 4.9V19a1 1 0 0 0 1 1h6.4a1 1 0 0 0 1-1v-2.5c1.7-.9 2.8-2.6 2.8-4.9C19 7.8 16.1 5 12 5zM9.2 10.4a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zm5.6 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zM12 14.6l-1 1.8h2zM10 17.4v2M12 17.4v2M14 17.4v2" />
+  </svg>
+);
+
+/** Crown over a skull: marks a Warden, the end of a tier. */
+export const WardenIcon = () => (
+  <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" class="icon boss-icon" fill="currentColor">
+    <path d="M5 2.5l2.8 2.6L12 1.5l4.2 3.6L19 2.5l-.8 4.5H5.8z" />
+    <path fill-rule="evenodd" d="M12 8c-3.9 0-6.6 2.5-6.6 6 0 2.1 1 3.6 2.6 4.4v2.1a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.1c1.6-.8 2.6-2.3 2.6-4.4 0-3.5-2.7-6-6.6-6zM9.4 12.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm5.2 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM12 16.8l-.9 1.6h1.8z" />
+  </svg>
+);
+
+// ---- battle status symbols (24 × 24, filled) ----
+const STATUS_SVG: Record<string, string> = {
+  stun: '<path d="M12 2l1.6 4.5L18 5l-2 4.2L20.5 11l-4.5 1.3L18 17l-4.4-1.8L12 20l-1.6-4.8L6 17l2-4.7L3.5 11 8 9.2 6 5l4.4 1.5z"/>',
+  silence: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9h3l4-4v14l-4-4H4zM15.5 9l5 6M20.5 9l-5 6"/>',
+  slow: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/>',
+  dread: '<path d="M12 4C6.5 4 2.5 12 2.5 12s4 8 9.5 8 9.5-8 9.5-8-4-8-9.5-8zm0 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z" fill-rule="evenodd"/><circle cx="12" cy="12" r="1.6"/>',
+  up: '<path d="M12 4l7 8h-4.5v8h-5v-8H5z"/>',
+  down: '<path d="M12 20l7-8h-4.5V4h-5v8H5z"/>',
+  bleed: '<path d="M12 2.5C9 7 6.5 10 6.5 14a5.5 5.5 0 0 0 11 0c0-4-2.5-7-5.5-11.5z"/>',
+  toxin: '<path fill-rule="evenodd" d="M9 2h6v2h-1v4.5l5 8.5a2.5 2.5 0 0 1-2.2 4H7.2A2.5 2.5 0 0 1 5 17l5-8.5V4H9zM8 15l-1.6 2.7c-.2.3 0 .8.5.8h10.2c.4 0 .7-.5.5-.8L16 15z"/>',
+  leech: '<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3.5 15c2-5 4-5 6 0s4 5 6 0 3-4 4-3"/><circle cx="20" cy="11.5" r="1.7"/>',
+  rot: '<path d="M12 3a4 4 0 0 1 4 4c2.5 0 4.5 2 4.5 4.5S18.5 16 16 16H8c-2.5 0-4.5-2-4.5-4.5S5.5 7 8 7a4 4 0 0 1 4-4zM8 18h1.6v3H8zm3.2 0h1.6v3h-1.6zm3.2 0H16v3h-1.6z"/>',
+  fire: '<path d="M12 2c1.5 3.5 5 5 5 9.5a5 5 0 0 1-10 0c0-2 1-3.3 2-4.3.2 1.8 1 2.8 2 3.3C10.5 7.5 11 4.5 12 2z"/>',
+  water: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+  hunger: '<path d="M4 4l4 6-3 1 5 9-1-7 3-1-3-6zm9 0l3 6-2 1 4 9-.5-7 2.5-1-3-8z"/>',
+  heat: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 15V9"/><circle cx="12" cy="17" r="2"/>',
+  jam: '<path fill-rule="evenodd" d="M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/>',
+  aim: '<circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.8"/>',
+  brand: '<path d="M12 2l2.5 5.5L20 8l-4 4.3 1 6.2-5-3-5 3 1-6.2L4 8l5.5-.5z"/>',
+  ward: '<path d="M12 2.5l7.5 3V11c0 5-3.2 8.6-7.5 10.5C7.7 19.6 4.5 16 4.5 11V5.5z"/>',
+  // enemy roles
+  'role-bruiser': '<g transform="rotate(-40 12 12)"><rect x="5" y="3" width="14" height="7" rx="1.2"/><rect x="10.6" y="10" width="2.8" height="11.5" rx="1"/></g>',
+  'role-tank': '<path d="M12 3l7 2.5c0 6.5-2.6 11-7 13.5C7.6 16.5 5 12 5 5.5z"/>',
+  'role-caster': '<path d="M12 2l2 5 5 .5-4 3.5 1.3 5L12 13.3 7.7 16 9 11 5 7.5l5-.5z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 16v6"/>',
+  'role-archer': '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 3c7 2 7 16 0 18M6 3v18M3 12h17M17 9l3 3-3 3"/>',
+  'role-special': '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 12a2 2 0 1 1 2-2c0 3-3 5-6 4.5S3 11 4 7.5 9 2.5 13 3s7 4 7 8-3 8-7.5 8.5"/>',
+  // fallen
+  grave: '<path fill-rule="evenodd" d="M7 21V10a5 5 0 0 1 10 0v11zM11 8.5v2H9v2h2v4h2v-4h2v-2h-2v-2z"/>',
+};
+
+/** A filled battle symbol by key (statuses, enemy roles, grave). */
+export const StatusIcon = ({ k }: { k: string }) => (
+  <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" class="icon status-icon" fill="currentColor"
+    dangerouslySetInnerHTML={{ __html: STATUS_SVG[k] ?? STATUS_SVG.down }} />
+);
