@@ -13,7 +13,13 @@ At camp you choose the 4 for the next run, equip gear, set formation and skills,
 | **Quartermaster** | More pack slots, better regen between fights, more Gold |
 | **Shrines ×4** | One per god. Each level unlocks that god's next follower (Shards only) |
 
-Per-level effects: TBD. Costs: see [Costs](#costs).
+Per-level effects (Tuning 6, starting values):
+
+- **Quartermaster:** each level gives **+5 pack slots**, **+2% post-fight healing** and **+10% Gold** from every source.
+- **Waygate:** level *n* unlocks the shortcut to the **start of tier n + 1** (depth 10 × n), once your depth record has reached it.
+- **Forge:** see [items-economy.md](items-economy.md#forge).
+
+Costs: see [Costs](#costs).
 
 ## Recruitment
 

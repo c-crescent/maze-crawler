@@ -60,7 +60,10 @@
 - Vit's regen also gives a **small trickle during fights**.
 - **Ward** (from Int) is each character's own shield. It is refilled at the start of each fight and absorbs damage before HP.
 - **Armor** reduces physical damage only. **Magic resistance** comes only from gear affixes.
-- Rest nodes heal more.
+- **Recovery** (Tuning 6, starting values):
+  - **After each fight:** heal **10% of max HP + the Vit regen %** (+0.5% per Vit point), plus the Quartermaster bonus.
+  - **Rest node:** heal **40%** of max HP.
+  - **In-fight trickle:** **a tenth** of the Vit regen % per second.
 - A run's risk therefore builds up over a run, and a fall is usually the end of a slow decline.
 
 ## Damage formula

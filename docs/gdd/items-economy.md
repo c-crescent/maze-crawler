@@ -71,11 +71,19 @@ The Forge works on items you already have. It **doesn't craft new items**: gear 
 
 | Currency | Source | Spent on |
 |---|---|---|
-| **Gold** | Fights (5 × tier each), treasure, selling | Merchants, building upgrades, respecs |
+| **Gold** | Fight **5 × tier**, Elite **15 × tier**, Boss **30 × tier**, Warden **100 × tier**, Treasure **20 × tier** (plus an item), selling. About 75–90 per region in tier 1 | Merchants, building upgrades, respecs |
 | **Scrap** | Salvaged items: 1 / 2 / 4 / 8 by rarity (Common / Uncommon / Rare / Epic), scaled up by item level | Forge: rerolling and tempering |
 | **Relic Shards** | **1 per boss**, **5 per Warden**, a **2% chance of 1** per fight in tier 3 and deeper, recruit hints for finished shrines, and the one-time first-fall reward (3). A full tier gives about 14 | Shortcuts (Waygate), shrine levels (recruits, Shards only) |
 
 Costs are listed in [camp.md](camp.md#costs).
+
+## Merchant
+
+Starting values (Tuning 6).
+
+- Sells **4–6 items** of the current tier, with random rarity.
+- **Buy prices × tier:** Common **20**, Uncommon **50**, Rare **120**, Epic **300** Gold.
+- **Selling** gives **20%** of the buy price.
 
 ## Pack
 
