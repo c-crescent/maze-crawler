@@ -2,7 +2,7 @@
 
 ## Model
 
-- **Real-time with cooldowns.** Each unit has a basic attack and equipped skills, each on its own timer. Only **haste** from gear affixes and skills shortens cooldowns.
+- **Real-time with cooldowns.** Each unit has a basic attack and equipped skills, each on its own timer. Only **haste** from gear affixes and skills shortens cooldowns (see [Stacking limits](#stacking-limits)).
 - Fights are fully automatic. You shape them beforehand with formation, skills, gear and attribute points.
 
 ## Formation
@@ -63,6 +63,55 @@
 - Rest nodes heal more.
 - A run's risk therefore builds up over a run, and a fall is usually the end of a slow decline.
 
+## Damage formula
+
+Starting values (Tuning 1), to adjust in play. Each hit goes through these steps in order:
+
+1. **Base:** physical = **weapon damage + physical power**. Magic = **magic power** (a focus in the offhand adds magic power).
+2. **Skill %:** base × the skill's %. A basic attack is **100%**.
+3. **Bonuses:** two pools that multiply together.
+   - **The user's** "+X% damage" bonuses (Hunger, Overclock, Alpha…) **add together**.
+   - **The target's** "takes +X%" effects (Ill Omen, Mark of Contrition…) **add together**.
+4. **Crit:** **×1.5**, and "+crit damage" adds to the 1.5. An **overcrit** applies the crit multiplier **twice** (×2.25 by default).
+5. **Mitigation:** armor against physical, **magic resistance against magic**. Both use the same ratio: value / (value + K × depth factor), with the same K.
+6. **Variance:** **±10%**.
+
+Example at level 1: 15 Str gives 30 physical power. With a 10-damage weapon, Cleave does (10 + 30) × 120% = **48** to each front-row enemy before armor.
+
+## Armor and evasion
+
+Starting values (Tuning 2), to adjust in play.
+
+- **Depth factor = 1 + 0.5 × (tier − 1)**, the same steps as enemy stats.
+- **Armor and magic resistance:** reduction = value / (value + **100** × depth factor). Example: 40 armor gives −29% in tier 1, and 150 armor gives −33% in tier 5.
+- **Evasion:** evade chance = evasion rating / (evasion rating + the attacker's accuracy). **No hard cap**; the ratio keeps it below 100%.
+  - **Enemy accuracy = 100 × depth factor.**
+  - **Party accuracy = 100 × depth factor + Agi (+1 per point) + gear** (an accuracy affix).
+  - "+X% evasion rating" effects (Smoke Bomb, Shadow Veil, Hunter's Eye) **multiply the rating**.
+  - Example in tier 1: 15 evasion gives 13% evade, 60 gives 38%, and 60 with Smoke Bomb gives 44%.
+- Attacks that **can't be evaded** (spells, area attacks, boss slams) skip the evasion roll.
+
+## Targeting
+
+Starting values (Tuning 3), to adjust in play. These apply to **both sides**, for any attack that doesn't name its own target.
+
+- **Weights:** each unit has a weight of **3 in the front row** and **1 in the back row**, and targets are picked at random by weight. Example: with 2 in front and 2 in back, each front-row member takes 37.5% of attacks and each back-row member 12.5%.
+- **"Targeted more often"** (Zombie, Iron Sentinel) **doubles** the unit's weight.
+- **Ranged attacks and spells** use the same weights. They just don't take the melee penalty.
+- **Empty front row:** that side's back row counts as the front row (weight 3, and no melee penalty against it).
+- **Taunts** override the weights, and the newest taunt wins (see [skills.md](skills.md)).
+- **Back-row melee penalty:** melee **from** the back row deals **−50%** damage. Skills that "reach the back row" refer to the target's row and don't lift this penalty.
+
+## Stacking limits
+
+Starting values (Tuning 4), to adjust in play.
+
+- **Haste** cuts cooldowns directly: cooldown × (1 − net haste), where **net haste = haste − slow**. Net haste is capped at **+75%** (cooldowns at a quarter). Below zero it lengthens cooldowns, at most **doubling** them (net −100%).
+- **Enemy "deals less damage" debuffs** (Rot's curse, Dread, Enfeeble…) **add together**, capped at **−50%**.
+- **Party "takes less damage" effects** (Last Rites, Hallowed Line, Necrotic Bond…) **add together**, capped at **−75%**.
+- **Control on bosses:** after **any stun**, a boss or Warden is **immune to stuns for 8 s**.
+- Every gimmick number in [characters.md](characters.md#gimmicks) stays as drafted for the first playable build. The flagged combos (Festering with Deep Curse, Cloak and Dagger with Backstab, Coup de Grâce with Killing Rhythm, Overdrive Core with Reinforced Frame) are kept as they are, except that **Overclock is capped at +50% haste and +50% physical power**, whatever the Pressure and Str.
+
 ## Falling
 
 - When all 4 are down, the **party falls**. The run ends, the party returns to camp at full HP, and the maze shifts.
@@ -76,5 +125,5 @@
 
 ## Open
 
-- Damage formula, crit and evasion, status effects.
+- Status effect rules.
 - Hidden tabs are handled by the fixed-step time model (see [README](README.md#time-model)). Cooldowns count in game steps, not browser timers.

@@ -208,7 +208,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **Iron plating:** **+20% armor**.
 - **Pressure:** each hit the Ironclad **takes** builds **1 Pressure**, up to **10**. At full Pressure, it's spent **automatically**:
   - **Vent**, if they're **below 40% HP**: spends all Pressure and repairs **3% of max HP per Pressure** (30% at 10). This is self-repair, so the 50% healing rule doesn't apply.
-  - **Overclock**, otherwise: spends all Pressure. For **6 seconds** they get **+4% haste and +4% physical power per Pressure** (+40% each at 10).
+  - **Overclock**, otherwise: spends all Pressure. For **6 seconds** they get **+4% haste and +4% physical power per Pressure** (+40% each at 10). Capped at **+50%** each (Tuning 4).
 - Pressure **resets at the start of every fight**.
 - **Str tie-in:** every **20 Str** adds **+0.5%** per Pressure to both Vent and Overclock. For example, at 60 Str: 4.5% repair, or +5.5% haste and physical power per Pressure.
 
@@ -254,7 +254,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 | Attribute | Gives |
 |---|---|
 | Str | Physical power, armor |
-| Agi | Crit chance, evasion |
+| Agi | Crit chance, evasion, accuracy |
 | Int | Magic power, ward |
 | Vit | Max HP, regen |
 
@@ -268,7 +268,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 ## Number scale
 
 - **Numbers start small and grow slowly.** Long-term growth comes mostly from **percentages**, not from ever-bigger raw numbers. Tens of thousands late in the game is fine. No suffixes (K, M) or scientific notation are needed.
-- **Armor uses a ratio scaled by depth:** reduction = armor / (armor + K × depth factor). Old armor loses value as you go deeper.
+- **Armor uses a ratio scaled by depth:** reduction = armor / (armor + K × depth factor). Old armor loses value as you go deeper. Values are in [combat.md](combat.md#armor-and-evasion).
 - **Crit chance has no cap.** Past 100%, every hit crits, and the extra chance rolls an **overcrit** (a double crit) for even more damage. For example, 130% crit gives a 30% overcrit chance on every hit.
 - **Evasion has no cap**, but it is kept in check two ways:
   - Enemies gain **accuracy** with depth, and evasion is measured against it as a ratio (like armor), so it never reaches 100%.
@@ -279,7 +279,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 | Attribute | Per point |
 |---|---|
 | Str | +2 physical power, +1 armor |
-| Agi | +0.5% crit chance, +1 evasion rating |
+| Agi | +0.4% crit chance, +1 evasion rating, +1 accuracy |
 | Int | +2 magic power, +3 ward |
 | Vit | +10 max HP, +0.5% regen |
 

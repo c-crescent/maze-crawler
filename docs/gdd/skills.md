@@ -2,7 +2,7 @@
 
 The skill pools (structure, slots and design order) are in [combat.md](combat.md#skills). This file holds the skills themselves.
 
-- Damage is written as a **% of the user's power**: physical power for physical skills and magic power for spells. The damage formula is on the Tuning list.
+- Damage is written as a **% of the user's power**: physical power for physical skills and magic power for spells. The damage formula is in [combat.md](combat.md#damage-formula).
 - Status effects assumed here (the final rules are still open in [combat.md](combat.md#open)): a **stun** stops all actions, a **silence** stops skills but not basic attacks, a **slow** stretches cooldowns, and **Dread** makes the target deal less damage for **4 s** (the amount is set by the source).
 - **Damage over time:** a **bleed** is physical. **Poison, burn and holy fire** are all magic damage over time; the names are flavor only. Rot is its own mechanic (the Obsidian's gimmick).
 - **Allies** means the **party members** only. Summons and constructs are affected only by skills that name them, and they don't trigger "when an ally falls" effects.
@@ -203,7 +203,7 @@ Hail of Lead at high Heat forces a jam; pairing it with Cooldown Cycle is the in
 | 5 | **Blight** (enemy map) | Rot | Rot also lowers the enemy's **max HP by 1% per stack** while it lasts |
 | 6 | **Carrion Aegis** | Rot | Each **Rot spread** (every 5th hit) also gives her a **ward** worth **20% of physical power** |
 
-Festering with Deep Curse reaches −40% enemy damage at 8 stacks (on the Tuning list). **Filled out to 6 + 6.**
+Festering with Deep Curse reaches −40% enemy damage at 8 stacks (kept; enemy damage debuffs cap at −50%). **Filled out to 6 + 6.**
 
 ### 5. Wildwalker (Primal × Agi)
 
@@ -321,7 +321,7 @@ Brands is left to the Zealot. **Filled out to 6 + 6.**
 | 5 | **Dread Strikes** (enemy map) | Shadow | Crits inflict **Dread** (−10%) |
 | 6 | **Killing Rhythm** | Shadow | Each **kill** **resets Vanish's cooldown** |
 
-With Cloak and Dagger, Venom Blade → Backstab is a guaranteed out-of-Blur Backstab, and Killing Rhythm with Coup de Grâce can chain kills (both on the Tuning list). **Filled out to 6 + 6.**
+With Cloak and Dagger, Venom Blade → Backstab is a guaranteed out-of-Blur Backstab, and Killing Rhythm with Coup de Grâce can chain kills (both kept in Tuning 4). **Filled out to 6 + 6.**
 
 ### 9. Augur (Primal × Int)
 

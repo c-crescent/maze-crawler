@@ -26,7 +26,7 @@
 
 - **Item level** comes from the depth where the item dropped and scales base stats and affix size.
 - **Requirements:** items need minimum attributes to equip. There are no class locks.
-- Affix list: TBD.
+- Affix list: TBD. Confirmed so far: **haste**, **magic resistance**, **accuracy**.
 
 ## Drops
 
