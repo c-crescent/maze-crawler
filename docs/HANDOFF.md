@@ -6,8 +6,8 @@ Last updated 2026-12-14. Read this first when picking the work back up.
 
 - The project was reset on 2026-12-13 ("Start over", `9ef55b9`). The old design is history only and should not be reused.
 - The new GDD lives in `docs/gdd/`: a README (pitch, pillars, core loop, time model) and one file per system (`characters.md`, `combat.md`, `maze.md`, `items-economy.md`, `camp.md`, `ui.md`), plus `open-questions.md`.
-- Commits so far: `3f2dd6b` (draft v0.1), `dc5e783` (1–7), `e59cb0b` (8a), `44faf7d` (8b gimmicks), `444a6bb` (8c skills).
-- Uncommitted: the region-theme structure (9) and this handoff. Ask before committing.
+- Commits so far: `3f2dd6b` (draft v0.1), `dc5e783` (1–7), `e59cb0b` (8a), `44faf7d` (8b gimmicks), `444a6bb` (8c skills), region themes (9).
+- Uncommitted: the god-skill fill-out (enemy map, 6+6 for all 12). Ask before committing.
 
 ## How the designer works
 
@@ -54,6 +54,6 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 
 ## After 8
 
-- All mechanics questions (1–9) are answered. Remaining options: the narrative pass, the 6+6 god-skill fill-out (plus a cleanse), the Tuning list, or picking an engine (10). Ask the designer which comes next.
+- All mechanics questions (1–9) are answered. **Now (designer's pick, 2026-12-14): the god-skill fill-out**, one character at a time in the 8b order, starting with the Ravager. The **enemy map** (20 skills giving enemy mechanics a player version or soft counter, 1–2 per character, cleanse = Zealot's Purify) is approved and recorded in `skills.md` → Later; each character's sheet includes its map skills. Ravager filled out. Pistoleer filled out. Zealot filled out. Obsidian filled out (her horse is flavor, and its own unit in Nightmare Steed). Wildwalker filled out (new skills change with forms). Rustmancer filled out. Justiciar filled out. Stalker filled out (has an execute that works on bosses at a lower threshold). Augur filled out. Ironclad filled out. Penitent filled out. Marrow filled out (she/her, per the designer). **The fill-out is done: 180 skills.** A consistency pass followed (renames: Cooldown Cycle, Surge Field, Brand of Wrath, Toll of Silence, Stalwart, Lucky Streak; new rules for allies, taunts, damage over time and Dread; Coolant Purge fires on its own when stunned or silenced). After that: narrative pass, Tuning list, engine (10).
 - Then the narrative pass: the maze's goal or ending, names and lore for gods, classes and characters, backstories, bonds, and event writing.
 - Engine choice is deferred. The time model in the README (fixed steps, catch-up capped at 10 minutes) is engine-neutral.

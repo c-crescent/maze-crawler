@@ -3,7 +3,10 @@
 The skill pools (structure, slots and design order) are in [combat.md](combat.md#skills). This file holds the skills themselves.
 
 - Damage is written as a **% of the user's power**: physical power for physical skills and magic power for spells. The damage formula is on the Tuning list.
-- Status effects assumed here (the final rules are still open in [combat.md](combat.md#open)): a **stun** stops all actions, a **silence** stops skills but not basic attacks, a **slow** stretches cooldowns, and a **bleed** is physical damage over time.
+- Status effects assumed here (the final rules are still open in [combat.md](combat.md#open)): a **stun** stops all actions, a **silence** stops skills but not basic attacks, a **slow** stretches cooldowns, and **Dread** makes the target deal less damage for **4 s** (the amount is set by the source).
+- **Damage over time:** a **bleed** is physical. **Poison, burn and holy fire** are all magic damage over time; the names are flavor only. Rot is its own mechanic (the Obsidian's gimmick).
+- **Allies** means the **party members** only. Summons and constructs are affected only by skills that name them, and they don't trigger "when an ally falls" effects.
+- **Taunts:** the **newest taunt wins**. "Targeted more often" (Zombie, Iron Sentinel) applies only when no taunt is active.
 
 ## Class skills
 
@@ -89,7 +92,7 @@ Damage and healing are **% of magic power**. Spells **can't be evaded**.
 
 ## God skills
 
-Each character's own skills: **3 actives and 3 passives** in the first set, filled out to 6 + 6 later. Each skill is tagged with the god strand it draws on.
+Each character's own skills: **6 actives and 6 passives** (designed as a first set of 3 + 3, then filled out). Each skill is tagged with the god strand it draws on.
 
 ### 1. Ravager (Primal × Str)
 
@@ -100,6 +103,9 @@ Each character's own skills: **3 actives and 3 passives** in the first set, fill
 | 1 | **Devour** | Hunger (spends) | 10 s | **Spends all Hunger.** Hits one enemy for **100% + 30% per Hunger spent** (400% at 10) and **heals** for **20%** of the damage dealt |
 | 2 | **Rampage** | Hunger (spends) | 14 s | **Spends all Hunger.** For **6 s**, the Ravager gets **+5% haste per Hunger spent** (+50% at 10) |
 | 3 | **Primal Roar** | Beasts | 12 s | **Slows every enemy in the front row** by **25%** for **4 s**, and the Ravager **gains 3 Hunger** |
+| 4 | **Gnash** | Hunger (builds) | 6 s | **3 quick bites** on one enemy for **50%** each, for **+3 Hunger** |
+| 5 | **Thrash** | Hunger (spends) | 12 s | **Spends all Hunger.** Hits **every enemy in the front row** for **40% per Hunger spent** (400% at 10) |
+| 6 | **Omen of the Kill** | Fate | 15 s | **Marks** the lowest-HP enemy. If it **dies within 6 s**, the Ravager **fills Hunger to the maximum** |
 
 **Passives**
 
@@ -108,8 +114,11 @@ Each character's own skills: **3 actives and 3 passives** in the first set, fill
 | 1 | **Wild Blood** | Wild regen | Below **50% HP**, the Ravager regenerates **1% of max HP per second** |
 | 2 | **Gorge** | Hunger | Each **kill** gives **+2 Hunger** |
 | 3 | **Insatiable** | Hunger | Maximum Hunger **+5** (10 → 15) |
+| 4 | **Alpha** (enemy map) | Beasts | **Allies** get **+5% damage** while the Ravager is **above 50% HP** |
+| 5 | **Regenerative Hide** | Wild regen | Each Hunger **spent** heals **1% of max HP** |
+| 6 | **Fated Hunt** | Fate | Spenders that spend **10 or more Hunger** are **guaranteed crits** |
 
-Spending Hunger also drops its physical-power bonus, so every spend is a trade-off. Fate is left for the fill-out to 6 + 6.
+Spending Hunger also drops its physical-power bonus, so every spend is a trade-off. Alpha pulls against the class passive Bloodied Resolve on purpose. **Filled out to 6 + 6.**
 
 ### 2. Pistoleer (Machina × Agi)
 
@@ -117,9 +126,12 @@ Spending Hunger also drops its physical-power bonus, so every spend is a trade-o
 
 | # | Skill | Strand | Cooldown | Effect |
 |---|---|---|---|---|
-| 1 | **Vent** | Guns | 12 s | **Clears all Heat without jamming**, so **Steady Aim is kept** |
+| 1 | **Cooldown Cycle** | Guns | 12 s | **Clears all Heat without jamming**, so **Steady Aim is kept** |
 | 2 | **Hail of Lead** | Guns | 10 s | Fires **6 shots** at random enemies in either row, for **60%** each. Each shot adds Heat and can build Steady Aim |
 | 3 | **Long Shot** | Guns | 12 s | One shot at the enemy with the **highest HP** in either row, for **300%**. This shot counts **Steady Aim double** (+8% crit per stack), and it adds **3 Heat** |
+| 4 | **Hunter's Eye** (enemy map) | Guns | 10 s | The target loses **30% evasion rating** for **5 s**, for the whole party |
+| 5 | **Ricochet** | Guns | 9 s | One shot that **bounces between up to 4 enemies** in either row, for **70%** each. Adds only **1 Heat** |
+| 6 | **Scrap Grenade** | Machines instead of flesh | 12 s | Hits **every enemy in the back row** for **90%**. Adds **no Heat** |
 
 **Passives**
 
@@ -128,8 +140,11 @@ Spending Hunger also drops its physical-power bonus, so every spend is a trade-o
 | 1 | **Hair Trigger** | Guns | Jams last **2 s** instead of 3 |
 | 2 | **Overpressure** | Guns | At **7 Heat or more**, shots deal **+20% damage** |
 | 3 | **Steel Nerves** | Machines instead of flesh | A jam keeps **half** of Steady Aim instead of resetting it |
+| 4 | **Tracer Rounds** (enemy map) | Guns | Shots can hit **untargetable** enemies (not the Lightless One's Darkness miss chance) |
+| 5 | **Lockdown** | Machines instead of flesh | During a **jam**, the Pistoleer gets **+40% armor** |
+| 6 | **Quickdraw** | Guns | The **first volley** of each fight is a **guaranteed crit** on both shots |
 
-Hail of Lead at high Heat forces a jam; pairing it with Vent is the intended combo.
+Hail of Lead at high Heat forces a jam; pairing it with Cooldown Cycle is the intended combo. **Filled out to 6 + 6.**
 
 ### 3. Zealot (Devotion × Int)
 
@@ -137,9 +152,10 @@ Hail of Lead at high Heat forces a jam; pairing it with Vent is the intended com
 
 | # | Skill | Kind | Cooldown | Ongoing effect | When ignited |
 |---|---|---|---|---|---|
-| 1 | **Brand of Judgment** | Damage (enemy) | 4 s | **Holy fire:** **20% magic damage per second per stack** | Deals **100% magic damage per stack** spent |
+| 1 | **Brand of Wrath** | Damage (enemy) | 4 s | **Holy fire:** **20% magic damage per second per stack** | Deals **100% magic damage per stack** spent |
 | 2 | **Brand of Chains** | Control (enemy) | 5 s | The target is **slowed by 10% per stack** | **Stuns** for **0.5 s per stack** spent (1.5 s at 3) |
 | 3 | **Brand of Valor** | Support (ally) | 6 s | The ally deals **+15% damage** | **Heals** the ally for **100%** of magic power |
+| 4 | **Brand of Purity** (enemy map: the cleanse) | Support (ally) | 12 s | **On cast:** removes all **damage over time and control** from the ally. **Ongoing:** immune to **new damage over time** (not control) | **Heals** the ally for **80%** of magic power |
 
 **Passives**
 
@@ -148,10 +164,20 @@ Hail of Lead at high Heat forces a jam; pairing it with Vent is the intended com
 | 1 | **Searing Faith** | Brands | Ignitions are **+30% stronger** |
 | 2 | **Wide Brand** | Brands | Enemy brand skills (damage and control) also put **1 stack on a second enemy** |
 | 3 | **Sheltering Oath** | Protection | Igniting a support brand also gives that ally a **ward shield** worth **50%** of magic power |
+| 4 | **Everburning** | Brands | Brands last **14 s** instead of 10 |
+| 5 | **Kindling** | Brands | An ignition leaves **1 stack** of that brand behind on the enemy |
+| 6 | **Martyr's Zeal** | Sacrifice | Below **50% HP**, the ignite's cooldown is **2 s shorter** (6 → 4 s) |
+
+**More actives** (not brands)
+
+| # | Skill | Strand | Cooldown | Effect |
+|---|---|---|---|---|
+| 5 | **Toll of Silence** (enemy map) | Devotion | 14 s | A bell toll adds **+2 s** to every **enemy skill on cooldown** |
+| 6 | **Zealous Offering** | Sacrifice | 14 s | The Zealot **spends 15% of current HP**. Every enemy brand on the field **gains 1 stack**, and every Brand **resets its timer** |
 
 - **Targeting:** enemy brands go on the enemy that already has the most stacks of that type. Valor goes on the ally dealing the most damage.
 - **Built-in ignite:** see the gimmick in [characters.md](characters.md#3-devotion--int-zealot-brands) (6 s cooldown, the top enemy target, or an ally below 50% HP).
-- Sacrifice is left for the fill-out to 6 + 6.
+- The ignite's emergency rule (an ally below 50% HP) also covers Brand of Purity. **Filled out to 6 + 6.**
 
 ### 4. Obsidian (Umbra × Str)
 
@@ -162,6 +188,9 @@ Hail of Lead at high Heat forces a jam; pairing it with Vent is the intended com
 | 1 | **Wither** | Rot (damage over time) | 10 s | Hits for **100%** and adds a separate **damage over time** to the target: **10% of physical power per second for each Rot stack** on it (counted when it lands), for **6 s**. Magic damage, like Rot |
 | 2 | **Plague Strike** | Rot (applies and spreads) | 10 s | Hits for **120%**, puts **2 Rot** on the target, and puts **1 Rot** on **every other enemy** |
 | 3 | **Obsidian Shell** | Rot | 16 s | The Obsidian **wards herself** for **100% of physical power**. When the ward **breaks** or **6 s** are up, the shell **explodes** and puts **2 Rot** on **every enemy**. No direct damage |
+| 4 | **Reap** | Rot | 12 s | **Consumes all Rot** on one enemy and deals **everything it had left to deal, at once, ×1.5**. The curse ends with it |
+| 5 | **Night's Embrace** | Shadow | 15 s | For **4 s**, she gets **+30% evasion rating**, and each attack she **evades** puts **1 Rot** on the attacker |
+| 6 | **Nightmare Steed** | Rot | 20 s | Her **horse** (she rides it, as flavor) leaves her and becomes **its own unit** in the **back row** for **10 s**. It has **40% of her max HP** and **can be targeted**; if destroyed, the skill ends early. Every **2 s** it casts a curse on a random enemy, in rotation: **Rot Curse** (2 Rot) → **Dread** (−15%) → **Mire Hex** (slowed by 20% for 4 s) → repeat |
 
 **Passives**
 
@@ -170,8 +199,11 @@ Hail of Lead at high Heat forces a jam; pairing it with Vent is the intended com
 | 1 | **Festering** | Rot | Maximum Rot **+3** (5 → 8) |
 | 2 | **Black Blood** | Rot | The Obsidian **heals** for **15%** of the Rot damage she deals |
 | 3 | **Deep Curse** | Rot | The curse becomes **−5% enemy damage per stack** (instead of −3%) |
+| 4 | **Final Rot** (enemy map) | Rot | Enemies that **die with Rot** on them **can't be raised or reassemble** |
+| 5 | **Blight** (enemy map) | Rot | Rot also lowers the enemy's **max HP by 1% per stack** while it lasts |
+| 6 | **Carrion Aegis** | Rot | Each **Rot spread** (every 5th hit) also gives her a **ward** worth **20% of physical power** |
 
-Festering with Deep Curse reaches −40% enemy damage at 8 stacks (on the Tuning list). Shadow and Summons are left for the fill-out to 6 + 6.
+Festering with Deep Curse reaches −40% enemy damage at 8 stacks (on the Tuning list). **Filled out to 6 + 6.**
 
 ### 5. Wildwalker (Primal × Agi)
 
@@ -185,6 +217,16 @@ Festering with Deep Curse reaches −40% enemy damage at 8 stacks (on the Tuning
 
 Human form (Return) also stays in the current row. The Wildwalker doesn't go back to their formation row on their own.
 
+**More actives** (each changes with the current form)
+
+| # | Skill | Strand | Cooldown | Human | Bear | Wolf | Stag |
+|---|---|---|---|---|---|---|---|
+| 4 | **Primal Strike** | Beasts | 9 s | Hits for **150%** | Hits for **200%** and **taunts** the target for 2 s | Hits an enemy **in either row** for **120%**, plus a **bleed** of 100% over 4 s | **Heals** the lowest-HP ally for **100%** magic |
+| 5 | **Wild Surge** | Hunger | 16 s | For 6 s: **+3% damage** per hit (up to 10) | For 6 s: **+3% armor** per hit **taken** (up to 10) | For 6 s: **+3% haste** per hit (up to 10) | For 6 s: **+3% magic power** per spell (up to 10) |
+| 6 | **Thorn Bloom** | Wild regen | 16 s | Party regenerates **1.5% of max HP per second** for 5 s | The **front row reflects 15%** of damage taken for 5 s | The party gets **+15% evasion rating** for 5 s | Party regenerates **2.5% of max HP per second** for 5 s |
+
+Each skill uses the version for the form the Wildwalker is in when it triggers.
+
 **Passives**
 
 | # | Skill | Strand | Effect |
@@ -193,7 +235,15 @@ Human form (Return) also stays in the current row. The Wildwalker doesn't go bac
 | 2 | **Savage Pounce** | Beasts | **Pounce** deals **+50% crit damage** |
 | 3 | **Lingering Instinct** | Beasts | After a shift, the **previous form's bonuses** stay for **3 s** |
 
-Hunger and Fate are left for the fill-out to 6 + 6.
+**More passives** (each changes with the current form; the version can change mid-fight)
+
+| # | Skill | Strand | Human | Bear | Wolf | Stag |
+|---|---|---|---|---|---|---|
+| 4 | **Pack Tactics** (enemy map) | Beasts | **+5% damage** per ally in the same row | **+5% armor** per ally in the same row | **+5% crit chance** per ally in the same row | **+5% healing done** per ally in the same row |
+| 5 | **Thick Fur** (enemy map) | Beasts | Crits against them do **−25%** of their extra damage | Crits against them do **half** their extra damage | After being crit: **+20% evasion rating** for 3 s | After being crit: heals **5% of max HP** |
+| 6 | **Instinctive Shift** | Fate | **Once per fight**, below **30% HP**: they **shift into Bear**, and Bear Form's cooldown resets | Once per fight, below 30%: heal **20% of max HP** | Once per fight, below 30%: they **can't be targeted** for **2 s** | Once per fight, below 30%: the **whole party** heals **15%** |
+
+The first-set passives (1–3) don't change with forms. **Filled out to 6 + 6.**
 
 ### 6. Rustmancer (Machina × Int)
 
@@ -204,6 +254,9 @@ Hunger and Fate are left for the fill-out to 6 + 6.
 | 1 | **Bolt Turret** | Constructs (turret) | 12 s | Builds a turret that fires once per second at a random enemy in either row, for **80%** magic damage |
 | 2 | **Iron Sentinel** | Constructs (automaton) | 18 s | Builds an automaton with HP worth **150% of the Rustmancer's max HP**. It hits for **60%** magic damage, and **enemies target it more often** than the party's front row |
 | 3 | **Overload** | Constructs | 14 s | **Detonates one construct** (the turret closest to running out first, then the automaton with the lowest HP). It deals **200%** magic damage to **every enemy in the front row**, and **Salvage** triggers. Can't be used with no construct out |
+| 4 | **Flame Turret** | Constructs (turret) | 14 s | Builds a turret that sprays **every enemy in the front row** for **40%** magic damage every 2 s, and sets them **burning** (damage over time) |
+| 5 | **Mender Drone** | Constructs (turret) | 18 s | Builds a turret that **heals** the lowest-HP ally **or construct** for **40%** of magic power every 3 s |
+| 6 | **Surge Field** | Machines instead of flesh | 16 s | For **5 s**, every construct gets **+40% haste and damage** |
 
 **Passives**
 
@@ -212,6 +265,11 @@ Hunger and Fate are left for the fill-out to 6 + 6.
 | 1 | **Reinforced Plating** | Constructs | Automatons get **+30% HP** |
 | 2 | **Extended Coils** | Constructs | Turrets last **20 s** instead of 15 |
 | 3 | **Corrosive Rounds** | Machines instead of flesh | Each construct hit lowers the target's **armor by 3%**, stacking up to **15%**, for **5 s** |
+| 4 | **Bulwark Protocol** (enemy map) | Constructs | While an **automaton** stands, the **front row** gets **+10% armor** |
+| 5 | **Self-Assembly** (enemy map) | Constructs | Each automaton **reassembles once** at **30% HP** after it's destroyed. Salvage triggers only when it's destroyed for good |
+| 6 | **Spare Parts** | Machines instead of flesh | Each time **Salvage** triggers, the Rustmancer heals **8% of max HP** |
+
+Constructs can be healed (unlike the Marrow's undead). **Filled out to 6 + 6.**
 
 ### 7. Justiciar (Devotion × Str)
 
@@ -222,16 +280,22 @@ Hunger and Fate are left for the fill-out to 6 + 6.
 | 1 | **Intervene** | Protection | 16 s | For **5 s**, the Justiciar takes **all** the damage aimed at the **lowest-HP ally** instead. Everything taken this way feeds Mercy |
 | 2 | **Verdict** | Protection (payback) | 10 s | Hits one enemy for **150%** plus **50% of the damage the Justiciar took in the last 5 s** |
 | 3 | **Steadfast Prayer** | Protection | 14 s | The Justiciar **heals themselves** for **15% of max HP plus 100% of physical power** |
+| 4 | **Shield Bash** | Protection | 10 s | Hits for **120%**, **stuns** for **1 s**, and **refreshes Guard** right away |
+| 5 | **Oath of Blood** | Sacrifice | 16 s | The Justiciar **spends 20% of current HP**, and **every ally** gets a **ward** worth **150% of the HP spent** (the Penitent's share becomes healing) |
+| 6 | **Hallowed Line** | Protection | 15 s | For **5 s**, **every ally in the front row** takes **−20% damage** |
 
 **Passives**
 
 | # | Skill | Strand | Effect |
 |---|---|---|---|
-| 1 | **Bulwark** | Protection | Guard shields are **+30% stronger** |
+| 1 | **Stalwart** | Protection | Guard shields are **+30% stronger** |
 | 2 | **Shared Burden** | Sacrifice | Mercy turns **35%** of damage taken into healing (instead of 25%), but the Justiciar takes **+10% damage** |
 | 3 | **Vigilance** | Protection | Guard comes every **4 s** instead of 6 |
+| 4 | **Aegis** (enemy map) | Protection | Blocks **one hit every 6 s** completely |
+| 5 | **Blessed Vigor** (enemy map) | Protection | **+20% healing received** |
+| 6 | **Retribution** | Protection | When a **Guard shield breaks**, the attacker takes **50% of physical power** as damage |
 
-Brands is left to the Zealot.
+Brands is left to the Zealot. **Filled out to 6 + 6.**
 
 ### 8. Stalker (Umbra × Agi)
 
@@ -242,6 +306,9 @@ Brands is left to the Zealot.
 | 1 | **Vanish** | Shadow | 12 s | **Enters Blur right away**, so the next attack is guaranteed to come out of Blur |
 | 2 | **Backstab** | Shadow | 8 s | Hits for **200%**. **Out of Blur**, it deals **double damage** (400%) |
 | 3 | **Venom Blade** | Rot | 10 s | Hits for **100%** and **poisons** the target for **150%** over **6 s** (physical damage over time, separate from the Obsidian's Rot) |
+| 4 | **Coup de Grâce** | Shadow | 14 s | Strikes the **lowest-HP enemy in either row**, but targets **a boss or Warden in execute range first**. Below **20% HP** the target **dies outright** (**30%** out of Blur). **Bosses and Wardens** die outright **below 8%** (**12%** out of Blur); above that it deals **300%**. A kill puts the Stalker in **Blur** |
+| 5 | **Garrote** | Shadow | 12 s | Hits for **100%** and **silences** the target for **2 s** (**3 s** out of Blur) |
+| 6 | **Shade Twin** | Summons | 18 s | A **shadow body double** appears in the **front row** for **6 s**. It **deals no damage**. **Every enemy must target it** while it stands. It has **40% of the Stalker's max HP**; if destroyed, the skill ends early |
 
 **Passives**
 
@@ -250,8 +317,11 @@ Brands is left to the Zealot.
 | 1 | **Cloak and Dagger** | Shadow | **Every skill use** puts the Stalker in **Blur** when it finishes, guaranteed. The skill itself doesn't come out of Blur, but the next attack always does |
 | 2 | **Assassin's Mark** | Shadow | Attacks **out of Blur** deal **+30% crit damage** |
 | 3 | **Deep Shadows** | Shadow | **+5% Blur chance** |
+| 4 | **Grievous Wounds** (enemy map) | Rot | Hits give the target **−30% healing received** for 4 s |
+| 5 | **Dread Strikes** (enemy map) | Shadow | Crits inflict **Dread** (−10%) |
+| 6 | **Killing Rhythm** | Shadow | Each **kill** **resets Vanish's cooldown** |
 
-With Cloak and Dagger, Venom Blade → Backstab is a guaranteed out-of-Blur Backstab (on the Tuning list). Summons is left to the Marrow.
+With Cloak and Dagger, Venom Blade → Backstab is a guaranteed out-of-Blur Backstab, and Killing Rhythm with Coup de Grâce can chain kills (both on the Tuning list). **Filled out to 6 + 6.**
 
 ### 9. Augur (Primal × Int)
 
@@ -262,6 +332,9 @@ With Cloak and Dagger, Venom Blade → Backstab is a guaranteed out-of-Blur Back
 | 1 | **Wrath of the Wild** | Primal (offense) | 8 s | Hits one enemy for **220%** magic damage. **After a positive result: +50%.** **After a negative result:** the target is cursed with **Ill Omen** (+20% damage taken) for **5 s**. Nothing extra after a mixed result |
 | 2 | **Read the Omens** | Fate (foresight) | 12 s | **Shows the next result in advance** on the Augur's unit card and in the log. If it's **negative**, it **rerolls** it right away (once per use) |
 | 3 | **Rejuvenate** | Wild regen | 16 s | The **whole party** regenerates **2% of max HP per second** for **6 s** |
+| 4 | **Spin Again** | Fate | 18 s | **An extra spin right now.** It doesn't change when the regular spin comes |
+| 5 | **Fateweave** | Fate | 14 s | **Links two enemies** (highest and lowest HP) for **6 s**: **30%** of the damage either one takes is **also dealt to the other** |
+| 6 | **Wild Growth** | Wild regen | 10 s | **Heals** the lowest-HP ally for **120%** of magic power. If the **last result was positive**, they also get a **ward** worth **50%** |
 
 **Passives**
 
@@ -270,6 +343,11 @@ With Cloak and Dagger, Venom Blade → Backstab is a guaranteed out-of-Blur Back
 | 1 | **Tempered Blessings** | Fate | **Mixed** results lose half their downside. *The Hunt Quickens* gives enemies only +15% haste, and *The Blood Price Is Paid* costs only 2.5% of max HP |
 | 2 | **Quickened Wheel** | Fate | The wheel spins every **6 s** instead of 8 |
 | 3 | **Echoing Omen** | Fate | Positive results are **+25% stronger**, and timed ones last **+2 s** |
+| 4 | **Last Oath** (enemy map) | Fate | When an **ally falls**, the rest of the party heals **15%** |
+| 5 | **Lucky Streak** | Fate | Every **3rd positive result** also triggers **a second random positive result** |
+| 6 | **Hungry Stars** | Hunger | Each **spin** gives the Augur **+3% magic power**, stacking up to **10 times**, until the fight ends |
+
+**Filled out to 6 + 6.**
 
 ### 10. Ironclad (Machina × Str)
 
@@ -279,7 +357,10 @@ With Cloak and Dagger, Venom Blade → Backstab is a guaranteed out-of-Blur Back
 |---|---|---|---|---|
 | 1 | **Magnet Field** | Machines instead of flesh | 14 s | For **4 s**, **every enemy must target the Ironclad** |
 | 2 | **Piston Slam** | Machines instead of flesh | 8 s | Hits for **150% + 20% per Pressure** held (350% at 10). It **doesn't spend** Pressure |
-| 3 | **Steam Burst** | Machines instead of flesh | 12 s | Hits **every enemy in the front row** for **100%** and **gains 3 Pressure** (the one exception to "Pressure comes from hits taken") |
+| 3 | **Steam Burst** | Machines instead of flesh | 12 s | Hits **every enemy in the front row** for **100%** and **gains 3 Pressure** (one of the exceptions to "Pressure comes from hits taken") |
+| 4 | **Coolant Purge** | Machines instead of flesh | 14 s | **Removes all damage over time and control** from the Ironclad and **gains 3 Pressure**. If it's off cooldown, it **fires on its own** the moment the Ironclad is **stunned or silenced** |
+| 5 | **Arm Cannon** | Guns | 10 s | Fires **3 shots** at **enemies in the back row** for **60%** each (no Heat) |
+| 6 | **Overdrive Core** | Machines instead of flesh | 18 s | **Doubles current Pressure** (up to the maximum). If that fills it, the automatic spend fires right away |
 
 **Passives**
 
@@ -288,8 +369,11 @@ With Cloak and Dagger, Venom Blade → Backstab is a guaranteed out-of-Blur Back
 | 1 | **Reinforced Frame** | Machines instead of flesh | Maximum Pressure **+5** (10 → 15) |
 | 2 | **Redline** | Machines instead of flesh | Overclock lasts **9 s** instead of 6 |
 | 3 | **Emergency Protocol** | Machines instead of flesh | Vent kicks in **below 60% HP** instead of 40% |
+| 4 | **Piston Rhythm** (enemy map) | Machines instead of flesh | Every **4th basic attack** **can't be evaded** and deals **+50%** |
+| 5 | **Unshakable** (enemy map) | Machines instead of flesh | **Control** on the Ironclad lasts **half as long** |
+| 6 | **Heat Sink** | Machines instead of flesh | **Overclock** also gives **+20% armor** while it lasts |
 
-Magnet Field overlaps with the Str class's Challenge on purpose: Challenge adds armor, Magnet Field builds Pressure. Guns and Constructs are left to the Pistoleer and Rustmancer.
+Magnet Field overlaps with the Str class's Challenge on purpose: Challenge adds armor, Magnet Field builds Pressure. Constructs is left to the Rustmancer. **Filled out to 6 + 6.**
 
 ### 11. Penitent (Devotion × Agi)
 
@@ -302,6 +386,9 @@ Every skill interacts with **missing HP** (always a % of max HP). The gimmick's 
 | 1 | **Lash of Penance** | Sacrifice | 6 s | Hits one enemy for **120%**. **Below 50% HP**, it strikes a **second time** |
 | 2 | **Absolution** | Protection (self-heal) | 14 s | Heals him for **10% of max HP, plus 0.5% for every 1% of HP missing** (50% at 80% missing) |
 | 3 | **Martyrdom** | Sacrifice (control) | 14 s | Costs **an extra 20% of current HP**, then **stuns every enemy in the front row** for **0.5 s, plus 0.025 s for every 1% of HP missing** (2.5 s at 80% missing). No damage. A boss or Warden stunned by it is **immune to Martyrdom's stun for 8 s** |
+| 4 | **Bloodletting** | Sacrifice | 8 s | Hits for **100%**. The target **bleeds** for **50%, plus 2% for every 1% of his HP missing**, over **5 s** (210% at 80% missing) |
+| 5 | **Shared Suffering** | Sacrifice | 14 s | **Links him to one enemy** for **6 s**: a share of the damage **he** takes (not his Blood offering costs) is also dealt to that enemy, equal to **half his missing HP %** (40% at 80% missing) |
+| 6 | **Mark of Contrition** | Brands | 12 s | **Marks one enemy** for **6 s**: it takes **+0.25% damage from every source for every 1% of his HP missing** (+20% at 80%). Not a Zealot Brand: no stacks, no ignition |
 
 **Passives**
 
@@ -310,8 +397,11 @@ Every skill interacts with **missing HP** (always a % of max HP). The gimmick's 
 | 1 | **Sanguine Grace** | Sacrifice | Skill hits **heal** him for a share of the damage dealt **equal to a quarter of his missing HP %** (20% lifesteal at 80% missing) |
 | 2 | **Last Rites** | Protection | He takes **−0.4% damage for every 1% of HP missing** (−32% at 80% missing) |
 | 3 | **Fervor** | Sacrifice | Skill cooldowns get **0.25% shorter for every 1% of HP missing** (−20% at 80% missing) |
+| 4 | **Defiance** (enemy map) | Sacrifice | After being **controlled**, he gets **+10% damage, plus 0.25% for every 1% of HP missing**, for **4 s** (+30% at 80%) |
+| 5 | **Undying Faith** | Protection | **+0.5% healing received for every 1% of HP missing** (+40% at 80%) |
+| 6 | **Resurrection** | Sacrifice | When he **falls**, a chance to **rise again** at **20% HP**, **once per fight**. The chance is **5%, plus 1% for every 10% of max HP paid in Blood offering** this fight (Martyrdom's extra cost counts), up to **25%** |
 
-There's no hard safety net (no "survive at 1 HP"). Brands is left to the Zealot.
+There's no hard safety net (no "survive at 1 HP"); Resurrection is a chance, not a guarantee. **Filled out to 6 + 6.**
 
 ### 12. Marrow (Umbra × Int)
 
@@ -323,7 +413,16 @@ There's no hard safety net (no "survive at 1 HP"). Brands is left to the Zealot.
 | 2 | **Summon Wraith** | 12 s | **40%** | A spirit bolt for **70%** magic damage that **can't be evaded** and **slows** the target by **10%** for 3 s |
 | 3 | **Raise Skeleton Archer** | 12 s | **30%** | A shot for **60%** magic damage that **reaches the enemy back row** and aims at the **lowest-HP enemy** |
 
+**More actives**
+
+| # | Skill | Strand | Cooldown | Effect |
+|---|---|---|---|---|
+| 4 | **Raise Abomination** | Summons | 30 s | A huge summon in the **front row** that **takes up 2 summon spots**. It has **200% of her max HP**, and its slam hits **every enemy in the front row** for **60%** magic damage |
+| 5 | **Dark Pact** | Summons | 16 s | **Sacrifices the weakest summon**: **every ally** heals for **30% of its remaining HP**. Counts as **destroyed** (Corpse Explosion triggers) |
+| 6 | **Ossuary Shield** | Summons | 15 s | For **6 s**, **all her summons** take **−25% damage** and each gets a **ward** worth **60% of her magic power** |
+
 - Summoning at the cap **replaces the oldest summon**. It crumbles without triggering Corpse Explosion.
+- At the cap, the Abomination replaces the 2 oldest summons.
 
 **Passives**
 
@@ -332,10 +431,36 @@ There's no hard safety net (no "survive at 1 HP"). Brands is left to the Zealot.
 | 1 | **Grave Ward** | Summons | Each new summon starts with a **ward** worth **50% of the Marrow's ward** |
 | 2 | **Corpse Explosion** | Summons | When a summon is **destroyed**, it bursts for **100%** magic damage on **every enemy in the front row**. These kills count as the Marrow's, not as summon kills, so they don't feed Harvest |
 | 3 | **Reaper's Due** | Summons | The Harvest maximum goes up by **5** (10 → 15 kills, +75%) |
+| 4 | **Bone Splinter** (enemy map) | Summons | When a **Zombie** takes a **crit**, it **splits off a small copy** (**30% of its HP**, once per Zombie). The copy ignores the cap |
+| 5 | **Shadow Veil** | Shadow | Summons get **+20% evasion rating** |
+| 6 | **Necrotic Bond** | Summons | The Marrow takes **−5% damage for each summon** standing, up to **−15%** (Bone Splinter copies count, but not past the cap) |
 
-Shadow and Rot are left to the Stalker and Obsidian.
+**Filled out to 6 + 6.**
 
 ## Later
 
-- Fill each character's god skills out to **6 actives and 6 passives**, using the strands left unused in the first set.
-- Add a **cleanse** (removes poisons, bleeds and other damage over time) somewhere in the class skills. Requested during the Mire design.
+- ~~Fill each character's god skills out to 6 actives and 6 passives.~~ Done 2026-12-14 (180 skills in total).
+- **Enemy map:** the fill-out gives each enemy mechanic from [regions.md](regions.md) a **player version** or a **soft counter**. These 20 skills are placed first (1–2 per character); the remaining slots are filled the normal way.
+
+| Character | Map skills | Kind | Answers |
+|---|---|---|---|
+| Ravager | **Alpha:** allies get **+5% damage** while the Ravager is above 50% HP | Passive | Alpha elites |
+| Pistoleer | **Tracer Rounds:** shots can hit **untargetable** enemies | Passive | Wailing Spirit, Flicker |
+| Pistoleer | **Hunter's Eye:** the target loses **30% evasion rating** for 5 s | Active | Void Seer, Umbral, Shade Archer |
+| Zealot | **Brand of Purity:** removes damage over time and control from one ally, and heals them (the cleanse) | Active | the Mire, Mark of the Grave, silences and stuns |
+| Zealot | **Toll of Silence:** adds **+2 s** to enemy skills on cooldown | Active | Bell-Ringer |
+| Obsidian | **Final Rot:** enemies that die with Rot **can't be raised or reassemble** | Passive | Scrap Golem, Gravedigger, Hollow King |
+| Obsidian | **Blight:** Rot also lowers max HP by **1% per stack** | Passive | Withering |
+| Wildwalker | **Pack Tactics:** **+5% damage** for each ally in the same row | Passive | Dire Wolf |
+| Wildwalker | **Thick Fur** (Bear): crits against the Wildwalker do **half their extra damage** | Passive | Veil Hulk |
+| Rustmancer | **Bulwark Protocol:** while an automaton stands, the front row gets **+10% armor** | Passive | Bulwark Engine |
+| Rustmancer | **Self-Assembly:** an automaton **reassembles once** at **30% HP** | Passive | Scrap Golem |
+| Justiciar | **Aegis:** blocks **one hit every 6 s** | Passive | Bone Knight |
+| Justiciar | **Blessed Vigor:** **+20% healing received** | Passive | the Crypt, Ghoul |
+| Stalker | **Grievous Wounds:** hits give the target **−30% healing** | Passive | Ghoul, Moss Shambler, Lich Drain |
+| Stalker | **Dread Strikes:** crits inflict **Dread** (−10%) | Passive | Gloomfang |
+| Augur | **Last Oath:** when an ally falls, the rest heal **15%** | Passive | Martyr |
+| Ironclad | **Piston Rhythm:** every 4th basic attack **can't be evaded** and deals **+50%** | Passive | Hammer Drone |
+| Ironclad | **Unshakable:** control on the Ironclad lasts **half as long** | Passive | Boar, Judgment, Unyielding |
+| Penitent | **Defiance:** after being controlled, **+10% damage, plus 0.25% for every 1% of HP missing**, for 4 s | Passive | Zealot Guard |
+| Marrow | **Bone Splinter:** when a Zombie takes a **crit**, it splits off a small copy | Passive | Mirror Shade |

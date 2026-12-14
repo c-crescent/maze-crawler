@@ -36,7 +36,7 @@
 ### Design order
 
 - **Class skills** are designed at the full **6 + 6** from the start (36 in total).
-- **God skills** start with a smaller first set of **3 actives and 3 passives** per character (72 in total), enough to test in play. They're filled out to 6 + 6 later (180 skills in total).
+- **God skills** were designed as a first set of **3 + 3** per character, then filled out to **6 + 6** (180 skills in total), with part of the fill-out answering enemy mechanics (see [skills.md](skills.md#later)).
 - The skills themselves are in [skills.md](skills.md).
 - Equipped skills can be changed at camp, and during a run outside fights (see [Changes during a run](#changes-during-a-run)).
 

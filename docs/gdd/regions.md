@@ -131,7 +131,7 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 
 | Role | Enemy | Row | Twist |
 |---|---|---|---|
-| Bruiser | **Gloomfang** | Front | Its crits inflict **Dread**: the target deals **−10% damage** for 4 s |
+| Bruiser | **Gloomfang** | Front | Its crits inflict **Dread** (−10% damage dealt for 4 s; a shared status, see [skills.md](skills.md)) |
 | Tank | **Veil Hulk** | Front | **Crits against it** do only **half their extra damage** |
 | Caster | **Void Seer** | Back | **Gaze:** every **8 s**, the party member with the **highest evasion** loses **30% of their evasion rating** for **5 s** |
 | Archer | **Shade Archer** | Back | **High evasion.** Its **first shot each fight** is a guaranteed crit |
