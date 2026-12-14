@@ -7,22 +7,13 @@ import { generateRegion, NODE_LABEL, NOT_READY, type NodeType, type Region } fro
 import { activePool, activeSlots, applyLevelFixed, buildHeroUnit, canEquip, def, maxHpOf, newHero, passivePool, passiveSlots, syncHeroFromUnit, type Hero } from './hero';
 import { currentItemSeq, randomItem, setItemSeq, type Item } from './items';
 import { mireEncounter, MIRE, type EncounterKind } from '../content/mire';
+import { TUNING as T } from './tuning';
 
 export const SAVE_VERSION = 1;
-export const PACK_SIZE = 20;
 export const PARTY_MAX = 4;
-export const UMBRA_SHRINE_COST = 3;
-export const FIRST_FALL_SHARDS = 3;
-/** Chance of 1 Relic Shard per won Fight or Elite, from tier 3 on (ER a). */
-export const SHARD_CHANCE_TIER3 = 0.02;
-/** Seconds of walking between rooms (DV d). */
-export const TRAVEL_MIN = 3;
-export const TRAVEL_MAX = 4;
-/** Scrap per salvaged item: 1 / 2 / 4 / 8 by rarity, × the item's tier (items-economy.md: Currencies). */
-export const SCRAP_BY_RARITY = { common: 1, uncommon: 2, rare: 4, epic: 8 } as const;
-export function scrapValue(it: Item): number { return SCRAP_BY_RARITY[it.rarity] * it.tier; }
-/** XP per won fight (DU d), × the depth factor. Big and small groups pay the same. */
-export const FIGHT_XP = { fight: 150, elite: 300, boss: 600, warden: 1500 } as const;
+/** Scrap per salvaged item: by rarity, × the item's tier (items-economy.md: Currencies). */
+export function scrapValue(it: Item): number { return T.rewards.scrap[it.rarity] * it.tier; }
+export function packSize(): number { return T.economy.packSize; }
 
 export type Stop =
   | { kind: 'fork'; options: NodeType[] }
@@ -83,6 +74,13 @@ export function newGame(seed = Date.now()): GameState {
   };
 }
 
+export interface FightInfo { node: EncounterKind; depth: number; tier: number; level: number; firstRun: boolean }
+/** Optional listener for the headless balance runner. */
+export interface GameObserver {
+  fightStart?(b: Battle, info: FightInfo): void;
+  fightEnd?(b: Battle, result: 'won' | 'lost', info: FightInfo): void;
+}
+
 export interface Summary { seconds: number; fights: number; xp: number; items: number; levels: number; gold: number }
 
 /** Wraps state with the parts that live only in memory (the running fight). */
@@ -92,6 +90,7 @@ export class Game {
   /** Bumped on every change so the UI can re-render. */
   rev = 0;
   summary: Summary | null = null;
+  observer?: GameObserver;
 
   constructor(public s: GameState) {
     this.rng = new Rng(s.rng);
@@ -180,7 +179,7 @@ export class Game {
     };
   }
 
-  private travelTime(): number { return TRAVEL_MIN + this.rng.next() * (TRAVEL_MAX - TRAVEL_MIN); }
+  private travelTime(): number { return T.time.travelMin + this.rng.next() * (T.time.travelMax - T.time.travelMin); }
 
   /** The node the party is walking toward, or null if a fork comes next. */
   nextNode(): NodeType | null {
@@ -234,13 +233,13 @@ export class Game {
     } else if (node === 'rest') {
       for (const id of this.s.party) {
         const h = this.s.heroes[id];
-        h.hp = Math.min(maxHpOf(h), h.hp + Math.round(maxHpOf(h) * 0.4));
+        h.hp = Math.min(maxHpOf(h), h.hp + Math.round(maxHpOf(h) * T.recovery.rest));
       }
-      this.log('Rest: the party heals 40% of max HP.', 'info');
+      this.log(`Rest: the party heals ${Math.round(T.recovery.rest * 100)}% of max HP.`, 'info');
     } else if (node === 'treasure') {
-      const gold = 20 * tier;
+      const gold = T.rewards.treasureGold * tier;
       this.s.gold += gold;
-      const n = this.rng.int(2, 3);
+      const n = this.rng.int(T.rewards.treasureItemsMin, T.rewards.treasureItemsMax);
       this.log(`Treasure: ${gold} Gold and ${n} items.`, 'info');
       for (let i = 0; i < n; i++) this.addLoot(randomItem(this.rng, tier));
     }
@@ -310,7 +309,7 @@ export class Game {
     this.s.stop = null;
     if (this.s.run) this.s.run.phase = 'travel';
     this.checkLevelStop();
-    if (!this.s.stop && this.s.run && this.s.pack.length >= PACK_SIZE && !this.s.run.autoSalvage) this.setStop({ kind: 'fullpack' });
+    if (!this.s.stop && this.s.run && this.s.pack.length >= packSize() && !this.s.run.autoSalvage) this.setStop({ kind: 'fullpack' });
     this.rev++;
   }
 
@@ -337,11 +336,16 @@ export class Game {
   }
 
   // ---------------- fights ----------------
+  private fightInfo(): FightInfo {
+    const run = this.s.run!;
+    return { node: run.node as EncounterKind, depth: run.depth, tier: tierOf(run.depth), level: this.s.level, firstRun: run.firstRun };
+  }
+
   private startFight(): void {
     const run = this.s.run!;
     const node = run.node as EncounterKind;
     const tier = tierOf(run.depth);
-    const b = new Battle({ tier, rng: this.rng, dotMult: MIRE.dotMult, log: (l) => this.log(l.text, l.kind) });
+    const b = new Battle({ tier, rng: this.rng, dotMult: T.mire.dotMult, log: (l) => this.log(l.text, l.kind) });
     for (const id of this.s.party) {
       const h = this.s.heroes[id];
       if (h.hp <= 0) continue;
@@ -350,6 +354,7 @@ export class Game {
     for (const e of mireEncounter(this.rng, node, tier, run.firstRun && node === 'warden')) b.add(e);
     const foes = b.units.filter((u) => u.side === 1).map((u) => u.name);
     this.log(`${NODE_LABEL[node]}: ${foes.join(', ')}.`, node === 'fight' ? 'info' : 'warn');
+    this.observer?.fightStart?.(b, this.fightInfo());
     b.start();
     this.battle = b;
   }
@@ -359,6 +364,7 @@ export class Game {
     const run = this.s.run!;
     const node = run.node as EncounterKind;
     const tier = tierOf(run.depth);
+    this.observer?.fightEnd?.(b, result, this.fightInfo());
     this.battle = null;
     for (const u of b.units) if (u.kind === 'hero' && u.heroId) syncHeroFromUnit(this.s.heroes[u.heroId], u, b);
     if (result === 'lost') {
@@ -366,21 +372,22 @@ export class Game {
       return;
     }
     if (this.summary) this.summary.fights++;
-    const xp = Math.round(FIGHT_XP[node] * depthFactor(tier));
-    const gold = { fight: 5, elite: 15, boss: 30, warden: 100 }[node] * tier;
+    const xp = Math.round(T.rewards.xp[node] * depthFactor(tier));
+    const gold = T.rewards.gold[node] * tier;
     this.s.gold += gold;
     this.log(`Victory in ${b.time.toFixed(0)} s: +${xp} XP, +${gold} Gold.`, 'kill');
     // Post-fight recovery: 10% + the Vit regen %. Fallen members get back up with it (placeholder).
     for (const id of this.s.party) {
       const h = this.s.heroes[id];
       const m = maxHpOf(h);
-      h.hp = Math.min(m, h.hp + Math.round(m * (0.1 + 0.005 * h.attrs.vit)));
+      h.hp = Math.min(m, h.hp + Math.round(m * (T.recovery.postFight + T.hero.perPoint.vitRegen * h.attrs.vit)));
     }
-    if (node === 'boss') { this.s.shards += 1; this.log('+1 Relic Shard.', 'info'); }
-    if ((node === 'fight' || node === 'elite') && tier >= 3 && this.rng.chance(SHARD_CHANCE_TIER3)) { this.s.shards += 1; this.log('+1 Relic Shard.', 'info'); }
-    if (node === 'warden') { this.s.shards += 5; this.log('+5 Relic Shards.', 'info'); }
+    const R = T.rewards;
+    if (node === 'boss') { this.s.shards += R.shardsBoss; this.log(`+${R.shardsBoss} Relic Shard.`, 'info'); }
+    if ((node === 'fight' || node === 'elite') && tier >= R.shardChanceFromTier && this.rng.chance(R.shardChance)) { this.s.shards += 1; this.log('+1 Relic Shard.', 'info'); }
+    if (node === 'warden') { this.s.shards += R.shardsWarden; this.log(`+${R.shardsWarden} Relic Shards.`, 'info'); }
     this.advanceCursor();
-    const drops = { fight: 1, elite: 1, boss: 2, warden: 3 }[node];
+    const drops = T.rewards.drops[node];
     for (let i = 0; i < drops; i++) this.addLoot(randomItem(this.rng, tier));
     this.gainXp(xp);
   }
@@ -389,8 +396,8 @@ export class Game {
     this.s.falls++;
     this.log(`The party has fallen at depth ${run.depth + 1}. The maze shifts.`, 'warn');
     if (run.firstRun) {
-      this.s.shards += FIRST_FALL_SHARDS;
-      this.log(`First fall: +${FIRST_FALL_SHARDS} Relic Shards. The Umbra shrine at camp can now be raised. 2× speed is unlocked.`, 'info');
+      this.s.shards += T.rewards.firstFallShards;
+      this.log(`First fall: +${T.rewards.firstFallShards} Relic Shards. The Umbra shrine at camp can now be raised. 2× speed is unlocked.`, 'info');
     }
     this.s.run!.phase = 'stop';
     this.s.stop = { kind: 'fallen' };
@@ -399,7 +406,7 @@ export class Game {
   // ---------------- loot ----------------
   private addLoot(it: Item): void {
     const run = this.s.run;
-    if (this.s.pack.length >= PACK_SIZE) {
+    if (this.s.pack.length >= packSize()) {
       this.salvageItem(it, 'pack full');
       if (run && !run.autoSalvage && !this.s.stop) this.setStop({ kind: 'fullpack' });
       return;
@@ -407,7 +414,7 @@ export class Game {
     this.s.pack.push(it);
     this.s.itemSeq = currentItemSeq();
     this.log(`Found: ${it.name}.`);
-    if (this.s.pack.length >= PACK_SIZE && run && !run.autoSalvage && !this.s.stop) this.setStop({ kind: 'fullpack' });
+    if (this.s.pack.length >= packSize() && run && !run.autoSalvage && !this.s.stop) this.setStop({ kind: 'fullpack' });
   }
 
   // ---------------- levels ----------------
@@ -421,14 +428,14 @@ export class Game {
       for (const h of Object.values(this.s.heroes)) {
         applyLevelFixed(h);
         if (this.s.party.includes(h.id) && this.s.unlocked.includes(h.id)) {
-          this.s.pendingPoints[h.id] = (this.s.pendingPoints[h.id] ?? 0) + 2;
-        } else h.attrs[h.preset] += 2; // the bench follows presets
+          this.s.pendingPoints[h.id] = (this.s.pendingPoints[h.id] ?? 0) + T.hero.levelFree;
+        } else h.attrs[h.preset] += T.hero.levelFree; // the bench follows presets
       }
     }
     if (gained) {
       this.log(`Level up! The roster is now level ${this.s.level}.`, 'kill');
-      for (const n of [5, 15, 30]) if (this.s.level >= n && this.s.level - gained < n) this.log(`A new active skill slot opens.`, 'info');
-      for (const n of [10, 20, 40]) if (this.s.level >= n && this.s.level - gained < n) this.log(`A new passive skill slot opens.`, 'info');
+      for (const n of T.hero.activeSlotLevels.slice(1)) if (this.s.level >= n && this.s.level - gained < n) this.log(`A new active skill slot opens.`, 'info');
+      for (const n of T.hero.passiveSlotLevels) if (this.s.level >= n && this.s.level - gained < n) this.log(`A new passive skill slot opens.`, 'info');
       this.checkLevelStop();
     }
   }
@@ -441,7 +448,7 @@ export class Game {
     if ((this.s.pendingPoints[heroId] ?? 0) <= 0) return;
     this.s.pendingPoints[heroId]--;
     this.s.heroes[heroId].attrs[attr]++;
-    if (attr === 'vit') this.s.heroes[heroId].hp += 10;
+    if (attr === 'vit') this.s.heroes[heroId].hp += T.hero.perPoint.vitHp;
     this.rev++;
   }
 
@@ -449,7 +456,7 @@ export class Game {
     for (const [id, n] of Object.entries(this.s.pendingPoints)) {
       const h = this.s.heroes[id];
       h.attrs[h.preset] += n;
-      if (h.preset === 'vit') h.hp += 10 * n;
+      if (h.preset === 'vit') h.hp += T.hero.perPoint.vitHp * n;
     }
     this.s.pendingPoints = {};
     this.finishLevelUp();
@@ -465,8 +472,9 @@ export class Game {
   // ---------------- camp ----------------
   raiseUmbraShrine(): string | null {
     if (this.s.umbraShrine >= 1) return 'Already raised';
-    if (this.s.shards < UMBRA_SHRINE_COST) return `Needs ${UMBRA_SHRINE_COST} Relic Shards`;
-    this.s.shards -= UMBRA_SHRINE_COST;
+    const cost = T.economy.umbraShrineCost;
+    if (this.s.shards < cost) return `Needs ${cost} Relic Shards`;
+    this.s.shards -= cost;
     this.s.umbraShrine = 1;
     this.s.unlocked.push('obsidian');
     if (this.s.party.length < PARTY_MAX) this.s.party.push('obsidian');
@@ -507,7 +515,7 @@ export class Game {
     const freed: Item[] = [];
     if (h.gear[slot]) freed.push(h.gear[slot]!);
     if (slot === 'main' && it.hands === 2 && h.gear.off) freed.push(h.gear.off);
-    if (this.s.pack.length - 1 + freed.length > PACK_SIZE) return 'The pack is full';
+    if (this.s.pack.length - 1 + freed.length > packSize()) return 'The pack is full';
     this.s.pack.splice(idx, 1);
     if (slot === 'main' && it.hands === 2) h.gear.off = undefined;
     h.gear[slot] = it;
@@ -521,7 +529,7 @@ export class Game {
     const h = this.s.heroes[heroId];
     const it = h?.gear[slot];
     if (!it) return null;
-    if (this.s.pack.length >= PACK_SIZE) return 'The pack is full';
+    if (this.s.pack.length >= packSize()) return 'The pack is full';
     h.gear[slot] = undefined;
     this.s.pack.push(it);
     this.touch(h);

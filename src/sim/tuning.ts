@@ -1,0 +1,242 @@
+// Every system starting value in one place (GDD: Tuning 1–6, open questions 12–15, placeholders DT–EK).
+// The game reads these when it needs them, so the balance runner can override any value
+// with `--set path=value` and play again without editing code.
+//
+// Skill and gimmick numbers stay next to their skill text in src/content (characters.ts,
+// classes.ts), so a skill's description and its numbers can't drift apart.
+
+export const TUNING = {
+  time: {
+    /** Real seconds of catch-up at most (README: Time model). */
+    catchUpCap: 600,
+    /** Seconds of walking between rooms (DV d). */
+    travelMin: 3,
+    travelMax: 4,
+  },
+
+  scaling: {
+    /** Depth factor = 1 + this × (tier − 1). */
+    tierStep: 0.5,
+    /** Regions per tier. */
+    regionsPerTier: 10,
+  },
+
+  combat: {
+    /** Armor and magic resistance: value / (value + K × depth factor). */
+    armorK: 100,
+    /** Base accuracy for everyone, × the depth factor. */
+    baseAccuracy: 100,
+    critMult: 1.5,
+    /** Net haste cap, and the floor (−1 = cooldowns at most doubled). */
+    hasteCap: 0.75,
+    slowFloor: -1,
+    /** "Enemy deals less damage" cap, and "party takes less damage" cap. */
+    dealLessCap: 0.5,
+    takeLessCap: 0.75,
+    /** Melee from the back row deals this much. */
+    backRowMeleeMult: 0.5,
+    frontWeight: 3,
+    backWeight: 1,
+    /** ± damage variance. */
+    variance: 0.1,
+    /** Bosses and Wardens are immune to stuns this long after a stun. */
+    bossStunImmunity: 8,
+    /** A fight still going at this many seconds is a loss (EA c). */
+    timeLimit: 300,
+    /** Equipped skills start each fight at this share of their cooldown; built-ins at the second. */
+    skillStartCd: 0.3,
+    builtInStartCd: 0.5,
+  },
+
+  hero: {
+    startAttr: 10,
+    startMain: 15,
+    perPoint: {
+      strPhysPower: 2, strArmor: 1,
+      agiCrit: 0.004, agiEvasion: 1, agiAccuracy: 1,
+      intMagicPower: 2, intWard: 3,
+      vitHp: 10, vitRegen: 0.005,
+    },
+    /** Points per level: fixed main attribute, fixed Vit, free. */
+    levelMain: 1,
+    levelVit: 1,
+    levelFree: 2,
+    /** XP to next level = base × level^exp. */
+    xpBase: 50,
+    xpExp: 1.2,
+    /** Levels where active and passive slots open. */
+    activeSlotLevels: [1, 5, 15, 30],
+    passiveSlotLevels: [10, 20, 40],
+    /** A one-handed weapon in the offhand adds this share of its damage. */
+    dualWield: 0.5,
+    /** Fists, when no weapon is equipped. */
+    unarmedDmg: 3,
+    unarmedInterval: 2,
+  },
+
+  recovery: {
+    /** After each won fight: this share of max HP, plus the Vit regen %. */
+    postFight: 0.1,
+    /** In fights, a tenth of the Vit regen % per second. */
+    inFightRegenShare: 0.1,
+    rest: 0.4,
+  },
+
+  rewards: {
+    /** XP per won fight, × the depth factor (DU d). */
+    xp: { fight: 150, elite: 300, boss: 600, warden: 1500 },
+    /** Gold per won fight, × tier. */
+    gold: { fight: 5, elite: 15, boss: 30, warden: 100 },
+    treasureGold: 20,
+    treasureItemsMin: 2,
+    treasureItemsMax: 3,
+    drops: { fight: 1, elite: 1, boss: 2, warden: 3 },
+    shardsBoss: 1,
+    shardsWarden: 5,
+    /** Chance of 1 Shard per won Fight or Elite, from this tier on (ER a). */
+    shardChance: 0.02,
+    shardChanceFromTier: 3,
+    firstFallShards: 3,
+    /** Scrap per salvaged item by rarity, × the item's tier. */
+    scrap: { common: 1, uncommon: 2, rare: 4, epic: 8 },
+  },
+
+  economy: {
+    packSize: 20,
+    umbraShrineCost: 3,
+  },
+
+  items: {
+    /** Attribute requirement: flat, tier doesn't matter (DX d). Rarity adds from 0.2. */
+    reqBase: 10,
+    reqRarity: { common: 0, uncommon: 0, rare: 5, epic: 10 },
+    /** Weapon, offhand and armor bases at tier 1 (items-economy.md). */
+    bases: [
+      { base: 'sword', name: 'Sword', slot: 'main', attr: 'str', hands: 1, dmg: 10, interval: 2.0, mods: [] },
+      { base: 'mace', name: 'Mace', slot: 'main', attr: 'str', hands: 1, dmg: 12, interval: 2.2, mods: [] },
+      { base: 'greataxe', name: 'Greataxe', slot: 'main', attr: 'str', hands: 2, dmg: 18, interval: 2.6, mods: [] },
+      { base: 'dagger', name: 'Dagger', slot: 'main', attr: 'agi', hands: 1, dmg: 7, interval: 1.5, mods: [] },
+      { base: 'gun', name: 'Gun', slot: 'main', attr: 'agi', hands: 1, dmg: 8, interval: 2.0, ranged: true, mods: [] },
+      { base: 'bow', name: 'Bow', slot: 'main', attr: 'agi', hands: 2, dmg: 14, interval: 2.4, ranged: true, mods: [] },
+      { base: 'wand', name: 'Wand', slot: 'main', attr: 'int', hands: 1, dmg: 4, interval: 2.0, ranged: true, magic: true, mods: [{ stat: 'magicPower', flat: 8 }] },
+      { base: 'staff', name: 'Staff', slot: 'main', attr: 'int', hands: 2, dmg: 6, interval: 2.4, ranged: true, magic: true, mods: [{ stat: 'magicPower', flat: 15 }] },
+      { base: 'shield', name: 'Shield', slot: 'off', attr: 'str', hands: 1, mods: [{ stat: 'armor', flat: 15 }] },
+      { base: 'focus', name: 'Focus', slot: 'off', attr: 'int', hands: 1, mods: [{ stat: 'magicPower', flat: 8 }] },
+      { base: 'charm', name: 'Charm', slot: 'off', attr: 'agi', hands: 1, mods: [{ stat: 'crit', flat: 0.03 }] },
+      { base: 'plate', name: 'Plate', slot: 'armor', attr: 'str', hands: 1, mods: [{ stat: 'armor', flat: 20 }] },
+      { base: 'leather', name: 'Leather', slot: 'armor', attr: 'agi', hands: 1, mods: [{ stat: 'armor', flat: 8 }, { stat: 'evasion', flat: 10 }] },
+      { base: 'robes', name: 'Robes', slot: 'armor', attr: 'int', hands: 1, mods: [{ stat: 'armor', flat: 3 }, { stat: 'wardMax', flat: 15 }] },
+    ],
+  },
+
+  maze: {
+    /** Node chances (Tuning 5). */
+    nodeChances: { fight: 47, elite: 18, event: 10, treasure: 8, shrine: 6, rest: 5, merchant: 4, recruit: 2 },
+    /** Chance of a 3rd regular fork (EU a). 2 forks give 8 rooms before the boss, 3 give 11; 1 in 3 averages 9. */
+    thirdForkChance: 1 / 3,
+  },
+
+  enemies: {
+    /** Base stats at tier 1 (open question 12). */
+    roles: {
+      bruiser: { hp: 300, atk: 8, interval: 2, armor: 20, evasion: 10, mr: 0 },
+      tank: { hp: 500, atk: 5, interval: 2, armor: 60, evasion: 5, mr: 0 },
+      caster: { hp: 180, atk: 10, interval: 3, armor: 10, evasion: 0, mr: 20, magic: true, ranged: true },
+      archer: { hp: 200, atk: 7, interval: 2, armor: 10, evasion: 20, mr: 0, ranged: true },
+      special: { hp: 250, atk: 7, interval: 2, armor: 15, evasion: 10, mr: 0 },
+    },
+    mult: {
+      elite: { hp: 2.5, dmg: 1.5 },
+      boss: { hp: 6, dmg: 1.5 },
+      warden: { hp: 15, dmg: 2.5 },
+    },
+    /** The scripted first-run Warden's extra HP. */
+    firstRunWardenHp: 3,
+    crit: 0.05,
+    fightSizeMin: 3,
+    fightSizeMax: 5,
+    eliteMods: { hasted: 0.25, armored: 1.5, vampiric: 0.2 },
+  },
+
+  mire: {
+    /** Region rule: damage over time × this, for both sides. */
+    dotMult: 1.25,
+    familyWeights: { bogBrute: 3, mudback: 2, fenWitch: 2, thornArcher: 2, leechSwarm: 1, bloater: 1 },
+    /** Length of the family's bleeds and poisons (Bog Brute, Fen Witch, Thorn Archer, Leech Swarm, Toxic). */
+    dotSeconds: 4,
+    bruteBleed: 0.2,
+    mudChance: 0.2,
+    mudArmor: 0.3,
+    mudSeconds: 3,
+    /** Thorn Archer and Toxic poison: share of the attack over 4 s. */
+    poison: 0.3,
+    leech: { hp: 120, atk: 4, interval: 1.5, armor: 0, evasion: 15 },
+    bloater: { hp: 250, atk: 6, armor: 5, evasion: 0 },
+    bloaterBurst: 3,
+    bloaterBurstSeconds: 6,
+    motherCallCd: 12,
+    motherEnemyCap: 6,
+    floodAt: 0.3,
+    floodPerStack: 1.0,
+    floodEvery: 5,
+    titanEngulfCd: 12,
+    titanEngulfStun: 2,
+    titanEngulfToxin: 3,
+    toxinPerStack: 1.5,
+    toxinMax: 10,
+    risingWaterEvery: 30,
+    risingWaterStep: 0.1,
+  },
+};
+
+export type Tuning = typeof TUNING;
+
+/** A deep copy of the starting values, so overrides can be undone. */
+const DEFAULTS: Tuning = JSON.parse(JSON.stringify(TUNING));
+
+/** Set one value by its dotted path, e.g. `combat.armorK` or `enemies.mult.boss.hp`. */
+export function setTuning(path: string, value: number): void {
+  const keys = path.split('.');
+  let o: any = TUNING;
+  for (const k of keys.slice(0, -1)) {
+    if (typeof o[k] !== 'object' || o[k] === null) throw new Error(`No tuning group "${path}"`);
+    o = o[k];
+  }
+  const last = keys[keys.length - 1];
+  if (typeof o[last] !== 'number') throw new Error(`"${path}" is not a tuning number`);
+  if (!Number.isFinite(value)) throw new Error(`"${path}" needs a number`);
+  o[last] = value;
+}
+
+export function getTuning(path: string): number {
+  let o: any = TUNING;
+  for (const k of path.split('.')) o = o?.[k];
+  if (typeof o !== 'number') throw new Error(`"${path}" is not a tuning number`);
+  return o;
+}
+
+/** Undo every override. */
+export function resetTuning(): void {
+  const assign = (dst: any, src: any) => {
+    for (const [k, v] of Object.entries(src)) {
+      if (v && typeof v === 'object' && !Array.isArray(v) && dst[k] && typeof dst[k] === 'object') assign(dst[k], v);
+      else dst[k] = JSON.parse(JSON.stringify(v));
+    }
+  };
+  assign(TUNING, DEFAULTS);
+}
+
+/** Every tunable number with its path, for listing. */
+export function listTuning(): { path: string; value: number }[] {
+  const out: { path: string; value: number }[] = [];
+  const walk = (o: any, p: string) => {
+    if (Array.isArray(o)) return; // tables (item bases, slot levels) are edited in this file
+    for (const [k, v] of Object.entries(o)) {
+      const path = p ? `${p}.${k}` : k;
+      if (typeof v === 'number') out.push({ path, value: v });
+      else if (v && typeof v === 'object') walk(v, path);
+    }
+  };
+  walk(TUNING, '');
+  return out;
+}

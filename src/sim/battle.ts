@@ -1,9 +1,7 @@
 // Real-time cooldown combat (combat.md). One Battle runs a single fight in fixed steps.
 import { Rng } from './rng';
-import {
-  BACK_ROW_MELEE_MULT, BACK_WEIGHT, ENEMY_DEAL_LESS_CAP, FRONT_WEIGHT, PARTY_TAKE_LESS_CAP,
-  baseAccuracy, cooldownRate, depthFactor, evadeChance, mitigation, rollCrit,
-} from './formulas';
+import { baseAccuracy, cooldownRate, depthFactor, evadeChance, mitigation, rollCrit } from './formulas';
+import { TUNING as T } from './tuning';
 
 export type StatKey =
   | 'maxHp' | 'physPower' | 'magicPower' | 'armor' | 'mr' | 'evasion' | 'accuracy'
@@ -135,6 +133,18 @@ export interface Unit {
   startHpFrac?: number;
 }
 
+/**
+ * Optional listener for balance statistics. `label` names what did it: a skill id, 'basic',
+ * 'shot', 'dot:<id>' for damage over time, or 'proc' for gimmick and passive effects.
+ */
+export interface BattleObserver {
+  damage?(src: Unit | undefined, tgt: Unit, amount: number, label: string): void;
+  heal?(src: Unit | undefined, tgt: Unit, amount: number, label: string): void;
+  ward?(src: Unit | undefined, tgt: Unit, amount: number, label: string): void;
+  skill?(u: Unit, id: string): void;
+  death?(victim: Unit, killer: Unit | undefined, label: string): void;
+}
+
 export interface LogLine { t: number; text: string; kind?: 'skill' | 'kill' | 'info' | 'warn' }
 
 interface Taunt { side: Side; target: number; t: number; seq: number; attacker?: number }
@@ -169,10 +179,15 @@ export class Battle {
   taunts: Taunt[] = [];
   private tauntSeq = 0;
   private logFn?: (l: LogLine) => void;
+  /** Balance statistics listener (headless runner only). */
+  observer?: BattleObserver;
+  /** The unit acting right now and what it's using, so damage and healing can be credited. */
+  private acting: { uid: number; label: string } | null = null;
+  private labelFor(src: Unit | undefined, fallback: string): string {
+    return src && this.acting && this.acting.uid === src.uid ? this.acting.label : fallback;
+  }
   /** Fight-wide hooks (region rules, boss phases). */
   globalHooks: { onTick?: (b: Battle, dt: number) => void }[] = [];
-  /** Fights that last this long count as a loss (combat.md: Time limit). */
-  static readonly TIME_LIMIT = 300;
 
   constructor(o: BattleOptions) {
     this.tier = o.tier;
@@ -244,7 +259,7 @@ export class Battle {
       .find((t) => foes.some((f) => f.uid === t.target));
     if (taunt) return foes.find((f) => f.uid === taunt.target);
     return this.rng.weighted(
-      foes.map((f) => ({ item: f, w: (this.effectiveRow(f) === 'front' ? FRONT_WEIGHT : BACK_WEIGHT) * f.targetWeight })),
+      foes.map((f) => ({ item: f, w: (this.effectiveRow(f) === 'front' ? T.combat.frontWeight : T.combat.backWeight) * f.targetWeight })),
     );
   }
 
@@ -284,7 +299,7 @@ export class Battle {
     if (src) t *= 1 + this.stat(src, 'buffDuration');
     if (u.flags.has('controlHalf')) t /= 2;
     u.stun = Math.max(u.stun, t);
-    if (u.boss) u.stunImmune = t + 8;
+    if (u.boss) u.stunImmune = t + T.combat.bossStunImmunity;
     return true;
   }
   silenceUnit(u: Unit, seconds: number, src?: Unit): boolean {
@@ -306,7 +321,7 @@ export class Battle {
     if (!tgt.alive) return;
     if (tgt.flags.has('dotImmune') || this.hasBuff(tgt, 'purity')) return;
     // Strength is fixed when applied: the attacker's bonuses now, the target's mitigation at each tick.
-    const srcMult = (1 + this.stat(src, 'dmgPct')) * (1 - Math.min(ENEMY_DEAL_LESS_CAP, this.stat(src, 'dealLess')));
+    const srcMult = (1 + this.stat(src, 'dmgPct')) * (1 - Math.min(T.combat.dealLessCap, this.stat(src, 'dealLess')));
     const perSec = (d.total / d.seconds) * srcMult;
     const ex = tgt.dots.find((x) => x.id === d.id && x.src === src.uid);
     if (ex) {
@@ -340,11 +355,11 @@ export class Battle {
     }
     let dmg = (o.base ?? this.baseFor(src, type)) * o.pct;
     const ranged = o.ranged ?? (src.weapon.ranged || type === 'magic');
-    if (type === 'phys' && !ranged && src.row === 'back' && this.effectiveRow(src) === 'back') dmg *= BACK_ROW_MELEE_MULT;
+    if (type === 'phys' && !ranged && src.row === 'back' && this.effectiveRow(src) === 'back') dmg *= T.combat.backRowMeleeMult;
     dmg *= 1 + this.stat(src, 'dmgPct');
     dmg *= 1 + this.stat(tgt, 'takenPct');
-    dmg *= 1 - Math.min(ENEMY_DEAL_LESS_CAP, Math.max(0, this.stat(src, 'dealLess')));
-    dmg *= 1 - Math.min(PARTY_TAKE_LESS_CAP, Math.max(0, this.stat(tgt, 'dmgReduce')));
+    dmg *= 1 - Math.min(T.combat.dealLessCap, Math.max(0, this.stat(src, 'dealLess')));
+    dmg *= 1 - Math.min(T.combat.takeLessCap, Math.max(0, this.stat(tgt, 'dmgReduce')));
     if (!o.noCrit) {
       const c = o.forceCrit
         ? rollCrit(Math.max(1, this.stat(src, 'crit') + (o.critBonus ?? 0)), this.stat(src, 'critDmg') + this.stat(tgt, 'critTaken'), this.rng.next())
@@ -354,21 +369,22 @@ export class Battle {
     }
     if (type === 'phys') dmg *= 1 - mitigation(this.stat(tgt, 'armor'), this.tier);
     else dmg *= 1 - mitigation(this.stat(tgt, 'mr') * (1 - this.stat(src, 'mrPierce')), this.tier);
-    dmg *= 0.9 + 0.2 * this.rng.next();
+    dmg *= 1 - T.combat.variance + 2 * T.combat.variance * this.rng.next();
     dmg = Math.max(1, Math.round(dmg));
     res.dmg = dmg;
-    res.killed = this.applyDamage(tgt, dmg, src, res.crit);
+    res.killed = this.applyDamage(tgt, dmg, src, res.crit, this.labelFor(src, o.tag ?? 'proc'));
     if (!o.noHooks) {
       for (const h of src.hooks) h.onHit?.(this, src, tgt, res, o);
       if (tgt.alive || res.killed) for (const h of tgt.hooks) h.onHitTaken?.(this, tgt, src, res, o);
     }
-    if (res.killed) this.onKilled(tgt, src);
+    if (res.killed) this.onKilled(tgt, src, this.labelFor(src, o.tag ?? 'proc'));
     return res;
   }
 
   /** Raw damage (after all multipliers). Ward absorbs first. Returns true if it killed. */
-  applyDamage(tgt: Unit, dmg: number, src: Unit | undefined, crit = 0): boolean {
+  applyDamage(tgt: Unit, dmg: number, src: Unit | undefined, crit = 0, label?: string): boolean {
     if (!tgt.alive) return false;
+    this.observer?.damage?.(src, tgt, dmg, label ?? this.labelFor(src, 'proc'));
     let rest = dmg;
     if (tgt.ward > 0) {
       const a = Math.min(tgt.ward, rest);
@@ -387,8 +403,9 @@ export class Battle {
     return false;
   }
 
-  private onKilled(victim: Unit, killer: Unit | undefined): void {
+  private onKilled(victim: Unit, killer: Unit | undefined, label = 'proc'): void {
     victim.alive = false;
+    this.observer?.death?.(victim, killer, label);
     victim.dots = [];
     victim.buffs = [];
     this.log(`${victim.name} falls.`, 'kill');
@@ -402,6 +419,7 @@ export class Battle {
     let a = amount * (1 + (src ? this.stat(src, 'healDone') : 0)) * (1 + this.stat(tgt, 'healRecv'));
     a = Math.min(a, this.maxHp(tgt) - tgt.hp);
     if (a <= 0) return 0;
+    this.observer?.heal?.(src, tgt, a, this.labelFor(src, 'proc'));
     tgt.hp += a;
     tgt.lastHit = { dmg: Math.round(a), crit: 0, t: this.time, heal: true };
     return a;
@@ -409,6 +427,8 @@ export class Battle {
 
   addWard(tgt: Unit, amount: number): void {
     if (!tgt.alive || amount <= 0) return;
+    const by = this.acting ? this.units.find((x) => x.uid === this.acting!.uid) : undefined;
+    this.observer?.ward?.(by, tgt, amount, this.acting?.label ?? 'proc');
     tgt.ward += amount;
     tgt.flags.delete('wardBroke');
   }
@@ -450,8 +470,11 @@ export class Battle {
         for (const s of u.skills) {
           if (s.cd > 0 || !s.def.use) continue;
           if (s.def.canUse && !s.def.canUse(this, u)) continue;
+          this.acting = { uid: u.uid, label: s.def.id };
           const fired = s.def.use(this, u);
+          this.acting = null;
           if (fired === false) continue;
+          this.observer?.skill?.(u, s.def.id);
           s.cd = s.def.cd ?? 0;
           if (u.kind === 'hero' && !s.builtIn) this.log(`${u.name}: ${s.def.name}`, 'skill');
           for (const h of u.hooks) h.onSkill?.(this, u, s.def);
@@ -462,12 +485,14 @@ export class Battle {
       u.atkTimer -= dt * rate;
       if (u.atkTimer <= 0 && !u.flags.has('noBasic')) {
         u.atkTimer += u.weapon.interval;
+        this.acting = { uid: u.uid, label: 'basic' };
         this.basicAttack(u);
+        this.acting = null;
       }
     }
     this.checkEnd();
     // Hard limit (EA c): a fight still going at 300 s is a loss, and the party falls.
-    if (!this.over && this.time >= Battle.TIME_LIMIT) {
+    if (!this.over && this.time >= T.combat.timeLimit) {
       this.over = 'lost';
       this.log('The fight has dragged on too long. The party is overwhelmed.', 'warn');
     }
@@ -492,7 +517,7 @@ export class Battle {
     // Regen trickle: a tenth of the regen % per second (heroes only).
     const regen = this.stat(u, 'regen');
     if (regen > 0 && u.hp < this.maxHp(u)) {
-      u.hp = Math.min(this.maxHp(u), u.hp + (this.maxHp(u) * regen * 0.1 * dt));
+      u.hp = Math.min(this.maxHp(u), u.hp + (this.maxHp(u) * regen * T.recovery.inFightRegenShare * dt));
     }
     for (const d of u.dots) {
       d.t -= dt;
@@ -502,12 +527,12 @@ export class Battle {
         const src = this.units.find((x) => x.uid === d.src);
         let dmg = d.perSec * this.dotMult * (1 + this.stat(u, 'dotTaken'));
         dmg *= 1 + this.stat(u, 'takenPct');
-        dmg *= 1 - Math.min(PARTY_TAKE_LESS_CAP, Math.max(0, this.stat(u, 'dmgReduce')));
+        dmg *= 1 - Math.min(T.combat.takeLessCap, Math.max(0, this.stat(u, 'dmgReduce')));
         dmg *= 1 - mitigation(d.type === 'phys' ? this.stat(u, 'armor') : this.stat(u, 'mr'), this.tier);
         dmg = Math.max(1, Math.round(dmg));
-        const killed = this.applyDamage(u, dmg, src);
+        const killed = this.applyDamage(u, dmg, src, 0, `dot:${d.id}`);
         if (src) for (const h of src.hooks) h.onDotTick?.(this, src, u, dmg, d);
-        if (killed) { this.onKilled(u, src); return; }
+        if (killed) { this.onKilled(u, src, `dot:${d.id}`); return; }
       }
     }
     u.dots = u.dots.filter((d) => d.t > 0);

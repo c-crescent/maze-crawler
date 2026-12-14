@@ -3,38 +3,25 @@ import type { Battle, Unit } from '../sim/battle';
 import { makeUnit, zeroStats } from '../sim/battle';
 import { depthFactor } from '../sim/formulas';
 import type { Rng } from '../sim/rng';
+import { TUNING as T } from '../sim/tuning';
 
 export type Role = 'bruiser' | 'tank' | 'caster' | 'archer' | 'special';
 
 interface RoleStats { hp: number; atk: number; interval: number; armor: number; evasion: number; mr: number; magic?: boolean; ranged?: boolean }
-export const ROLE_STATS: Record<Role, RoleStats> = {
-  bruiser: { hp: 300, atk: 8, interval: 2, armor: 20, evasion: 10, mr: 0 },
-  tank: { hp: 500, atk: 5, interval: 2, armor: 60, evasion: 5, mr: 0 },
-  caster: { hp: 180, atk: 10, interval: 3, armor: 10, evasion: 0, mr: 20, magic: true, ranged: true },
-  archer: { hp: 200, atk: 7, interval: 2, armor: 10, evasion: 20, mr: 0, ranged: true },
-  special: { hp: 250, atk: 7, interval: 2, armor: 15, evasion: 10, mr: 0 },
-};
-
-export const MULT = {
-  elite: { hp: 2.5, dmg: 1.5 },
-  boss: { hp: 6, dmg: 1.5 },
-  warden: { hp: 15, dmg: 2.5 },
-};
-
-/** Enemy crit chance (not set in the GDD; placeholder). */
-const ENEMY_CRIT = 0.05;
+// Role stats, multipliers and every Mire number live in tuning.ts (T.enemies, T.mire).
+const M = () => T.mire;
 
 export interface EnemyOpts { tier: number; hpMult?: number; dmgMult?: number }
 
 function enemy(name: string, role: Role, row: 'front' | 'back', o: EnemyOpts, over: Partial<RoleStats> = {}): Unit {
-  const s = { ...ROLE_STATS[role], ...over };
+  const s: RoleStats = { ...(T.enemies.roles[role] as RoleStats), ...over };
   const f = depthFactor(o.tier);
   const base = zeroStats();
   base.maxHp = Math.round(s.hp * f * (o.hpMult ?? 1));
   base.armor = s.armor * f;
   base.evasion = s.evasion * f;
   base.mr = s.mr * f;
-  base.crit = ENEMY_CRIT;
+  base.crit = T.enemies.crit;
   const u = makeUnit({
     name, side: 1, row, kind: 'enemy', role, base,
     weapon: { dmg: s.atk * f * (o.dmgMult ?? 1), offDmg: 0, interval: s.interval, ranged: !!s.ranged, magic: !!s.magic },
@@ -49,14 +36,14 @@ const atk = (u: Unit) => u.weapon.dmg;
 export function bogBrute(o: EnemyOpts): Unit {
   const u = enemy('Bog Brute', 'bruiser', 'front', o);
   u.hooks.push({
-    onHit: (b, me, t, r) => { if (!r.evaded && t.alive && r.dmg) b.addDot(me, t, { id: 'brute-bleed', total: atk(me) * 0.2, seconds: 4, type: 'phys', label: 'Bleed' }); },
+    onHit: (b, me, t, r) => { if (!r.evaded && t.alive && r.dmg) b.addDot(me, t, { id: 'brute-bleed', total: atk(me) * M().bruteBleed, seconds: M().dotSeconds, type: 'phys', label: 'Bleed' }); },
   });
   return u;
 }
 export function mudback(o: EnemyOpts): Unit {
   const u = enemy('Mudback', 'tank', 'front', o);
   u.hooks.push({
-    onHitTaken: (b, me) => { if (me.alive && b.rng.chance(0.2)) b.addBuff(me, { id: 'mud', mods: [{ stat: 'armor', pct: 0.3 }], t: 3, power: 0.3, label: 'Caked in mud' }); },
+    onHitTaken: (b, me) => { if (me.alive && b.rng.chance(M().mudChance)) b.addBuff(me, { id: 'mud', mods: [{ stat: 'armor', pct: M().mudArmor }], t: M().mudSeconds, power: M().mudArmor, label: 'Caked in mud' }); },
   });
   return u;
 }
@@ -64,7 +51,7 @@ export function fenWitch(o: EnemyOpts): Unit {
   const u = enemy('Fen Witch', 'caster', 'back', o);
   u.hooks.push({
     basicAttack: (b, me) => {
-      for (const t of b.frontRow(0)) b.addDot(me, t, { id: 'poison-cloud', total: atk(me), seconds: 4, type: 'magic', label: 'Poison cloud' });
+      for (const t of b.frontRow(0)) b.addDot(me, t, { id: 'poison-cloud', total: atk(me), seconds: M().dotSeconds, type: 'magic', label: 'Poison cloud' });
       return true;
     },
   });
@@ -73,70 +60,69 @@ export function fenWitch(o: EnemyOpts): Unit {
 export function thornArcher(o: EnemyOpts): Unit {
   const u = enemy('Thorn Archer', 'archer', 'back', o);
   u.hooks.push({
-    onHit: (b, me, t, r) => { if (!r.evaded && t.alive) b.addDot(me, t, { id: 'thorn-poison', total: atk(me) * 0.3, seconds: 4, type: 'magic', label: 'Poison' }); },
+    onHit: (b, me, t, r) => { if (!r.evaded && t.alive) b.addDot(me, t, { id: 'thorn-poison', total: atk(me) * M().poison, seconds: M().dotSeconds, type: 'magic', label: 'Poison' }); },
   });
   return u;
 }
 export function leechSwarm(o: EnemyOpts): Unit {
-  const u = enemy('Leech Swarm', 'special', 'front', o, { hp: 120, atk: 4, interval: 1.5, armor: 0, evasion: 15 });
+  const u = enemy('Leech Swarm', 'special', 'front', o, { ...M().leech });
   u.hooks.push({
-    onHit: (b, me, t, r) => { if (!r.evaded && t.alive) b.addDot(me, t, { id: 'leech', total: atk(me), seconds: 4, type: 'phys', label: 'Leeches' }); },
+    onHit: (b, me, t, r) => { if (!r.evaded && t.alive) b.addDot(me, t, { id: 'leech', total: atk(me), seconds: M().dotSeconds, type: 'phys', label: 'Leeches' }); },
     onDotTick: (b, me, _t, dmg) => { b.heal(me, me, dmg); },
   });
   return u;
 }
 export function bloater(o: EnemyOpts): Unit {
-  const u = enemy('Bloater', 'special', 'front', o, { hp: 250, atk: 6, armor: 5, evasion: 0 });
+  const u = enemy('Bloater', 'special', 'front', o, { ...M().bloater });
   u.hooks.push({
     onDeath: (b, me) => {
       b.log('The Bloater bursts!', 'warn');
-      for (const t of b.frontRow(0)) b.addDot(me, t, { id: 'bloater', total: atk(me) * 3, seconds: 6, type: 'magic', label: 'Burst poison' });
+      for (const t of b.frontRow(0)) b.addDot(me, t, { id: 'bloater', total: atk(me) * M().bloaterBurst, seconds: M().bloaterBurstSeconds, type: 'magic', label: 'Burst poison' });
     },
   });
   return u;
 }
 
-const FAMILY: { make: (o: EnemyOpts) => Unit; w: number }[] = [
-  { make: bogBrute, w: 3 }, { make: mudback, w: 2 }, { make: fenWitch, w: 2 },
-  { make: thornArcher, w: 2 }, { make: leechSwarm, w: 1 }, { make: bloater, w: 1 },
-];
+const FAMILY = () => {
+  const w = M().familyWeights;
+  return [
+    { make: bogBrute, w: w.bogBrute }, { make: mudback, w: w.mudback }, { make: fenWitch, w: w.fenWitch },
+    { make: thornArcher, w: w.thornArcher }, { make: leechSwarm, w: w.leechSwarm }, { make: bloater, w: w.bloater },
+  ];
+};
 
 // ---------------- elites ----------------
 type EliteMod = 'hasted' | 'armored' | 'vampiric';
 const ELITE_MODS: EliteMod[] = ['hasted', 'armored', 'vampiric'];
 
 function makeElite(rng: Rng, o: EnemyOpts): Unit {
-  const make = rng.weighted(FAMILY.map((f) => ({ item: f.make, w: f.w })));
-  const u = make({ ...o, hpMult: MULT.elite.hp, dmgMult: MULT.elite.dmg });
+  const make = rng.weighted(FAMILY().map((f) => ({ item: f.make, w: f.w })));
+  const u = make({ ...o, hpMult: T.enemies.mult.elite.hp, dmgMult: T.enemies.mult.elite.dmg });
   u.flags.add('elite');
   // Toxic: the Mire's elite modifier. Every hit adds a poison.
-  u.hooks.push({ onHit: (b, me, t, r) => { if (!r.evaded && t.alive) b.addDot(me, t, { id: 'toxic', total: atk(me) * 0.3, seconds: 4, type: 'magic', label: 'Toxic' }); } });
+  u.hooks.push({ onHit: (b, me, t, r) => { if (!r.evaded && t.alive) b.addDot(me, t, { id: 'toxic', total: atk(me) * M().poison, seconds: M().dotSeconds, type: 'magic', label: 'Toxic' }); } });
   const mod = rng.pick(ELITE_MODS);
-  if (mod === 'hasted') u.base.haste = 0.25;
-  if (mod === 'armored') u.base.armor *= 1.5;
-  if (mod === 'vampiric') u.hooks.push({ onHit: (b, me, _t, r) => { if (r.dmg) b.heal(me, me, r.dmg * 0.2); } });
+  const em = T.enemies.eliteMods;
+  if (mod === 'hasted') u.base.haste = em.hasted;
+  if (mod === 'armored') u.base.armor *= em.armored;
+  if (mod === 'vampiric') u.hooks.push({ onHit: (b, me, _t, r) => { if (r.dmg) b.heal(me, me, r.dmg * em.vampiric); } });
   u.name = `${cap(mod)} Toxic ${u.name}`;
   return u;
 }
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 // ---------------- boss and Warden ----------------
-/** Mire Mother (EI b): Flood damage per second per stack × depth factor; Leech calls stop at this many enemies. */
-const FLOOD_PER_STACK = 1.0;
-const MOTHER_ENEMY_CAP = 6;
-/** Flood starts below this HP fraction (EJ d). */
-const FLOOD_AT = 0.3;
 export function mireMother(o: EnemyOpts): Unit {
-  const u = enemy('Mire Mother', 'bruiser', 'front', { ...o, hpMult: MULT.boss.hp, dmgMult: MULT.boss.dmg });
+  const u = enemy('Mire Mother', 'bruiser', 'front', { ...o, hpMult: T.enemies.mult.boss.hp, dmgMult: T.enemies.mult.boss.dmg });
   u.boss = true;
   // A skill (EM a): silence and stun pause it, slow stretches it, Toll of Silence delays it.
   u.skills.push({
-    cd: 12,
+    cd: M().motherCallCd,
     def: {
-      id: 'leech-call', name: 'Leech Call', kind: 'active', cd: 12,
+      id: 'leech-call', name: 'Leech Call', kind: 'active', cd: M().motherCallCd,
       desc: 'Calls in 2 Leech Swarms, unless 6 enemies are already up.',
       use: (b, me) => {
-        if (b.side(1).length < MOTHER_ENEMY_CAP) {
+        if (b.side(1).length < M().motherEnemyCap) {
           for (let i = 0; i < 2; i++) b.add(leechSwarm({ tier: o.tier }));
           b.log('The Mire Mother calls in Leech Swarms.', 'warn');
         }
@@ -146,7 +132,7 @@ export function mireMother(o: EnemyOpts): Unit {
   });
   u.hooks.push({
     onTick: (b, me, dt) => {
-      if (!me.res.flood && b.hpFrac(me) < FLOOD_AT) {
+      if (!me.res.flood && b.hpFrac(me) < M().floodAt) {
         me.res.flood = 1;
         me.res.floodT = 0;
         b.log('The Mire Mother floods the field!', 'warn');
@@ -154,11 +140,11 @@ export function mireMother(o: EnemyOpts): Unit {
       if (me.res.flood) {
         me.res.floodT -= dt;
         if (me.res.floodT <= 0) {
-          me.res.floodT = 5;
+          me.res.floodT = M().floodEvery;
           me.res.floodN = (me.res.floodN ?? 0) + 1;
           for (const t of b.side(0)) {
             t.dots = t.dots.filter((d) => d.id !== 'flood');
-            b.addDot(me, t, { id: 'flood', total: FLOOD_PER_STACK * depthFactor(o.tier) * me.res.floodN * 999, seconds: 999, type: 'magic', label: `Flood ×${me.res.floodN}` });
+            b.addDot(me, t, { id: 'flood', total: M().floodPerStack * depthFactor(o.tier) * me.res.floodN * 999, seconds: 999, type: 'magic', label: `Flood ×${me.res.floodN}` });
           }
         }
       }
@@ -168,28 +154,28 @@ export function mireMother(o: EnemyOpts): Unit {
 }
 
 export function drownedTitan(o: EnemyOpts & { firstRun?: boolean }): Unit {
-  const hpMult = MULT.warden.hp * (o.firstRun ? 3 : 1);
-  const u = enemy('The Drowned Titan', 'bruiser', 'front', { ...o, hpMult, dmgMult: MULT.warden.dmg });
+  const hpMult = T.enemies.mult.warden.hp * (o.firstRun ? T.enemies.firstRunWardenHp : 1);
+  const u = enemy('The Drowned Titan', 'bruiser', 'front', { ...o, hpMult, dmgMult: T.enemies.mult.warden.dmg });
   u.boss = true;
   u.flags.add('warden');
-  u.res.riseT = o.firstRun ? 0 : 30;
-  const toxinPerStack = 1.5 * depthFactor(o.tier);
+  u.res.riseT = o.firstRun ? 0 : M().risingWaterEvery;
+  const toxinPerStack = M().toxinPerStack * depthFactor(o.tier);
   const setToxin = (b: Battle, me: Unit, t: Unit, n: number) => {
-    t.res.toxin = Math.min(10, n);
+    t.res.toxin = Math.min(M().toxinMax, n);
     t.dots = t.dots.filter((d) => d.id !== 'toxin');
     if (t.res.toxin > 0) b.addDot(me, t, { id: 'toxin', total: toxinPerStack * t.res.toxin * 999, seconds: 999, type: 'magic', label: `Toxin ×${t.res.toxin}` });
   };
   // A skill (EM a): silence and stun pause it, slow stretches it, Toll of Silence delays it.
   u.skills.push({
-    cd: 12,
+    cd: M().titanEngulfCd,
     def: {
-      id: 'engulf', name: 'Engulf', kind: 'active', cd: 12,
+      id: 'engulf', name: 'Engulf', kind: 'active', cd: M().titanEngulfCd,
       desc: 'Drags the front-row member with the most HP under: stunned 2 s and +3 Toxin.',
       use: (b, me) => {
         const t = b.highestHp(b.frontRow(0));
         if (!t) return false;
-        b.stunUnit(t, 2, undefined);
-        setToxin(b, me, t, (t.res.toxin ?? 0) + 3);
+        b.stunUnit(t, M().titanEngulfStun, undefined);
+        setToxin(b, me, t, (t.res.toxin ?? 0) + M().titanEngulfToxin);
         b.log(`The Titan engulfs ${t.name}!`, 'warn');
       },
     },
@@ -209,9 +195,9 @@ export function drownedTitan(o: EnemyOpts & { firstRun?: boolean }): Unit {
       }
       me.res.riseT -= dt;
       if (me.res.riseT <= 0) {
-        me.res.riseT = 30;
+        me.res.riseT = M().risingWaterEvery;
         me.res.rise = (me.res.rise ?? 0) + 1;
-        for (const t of b.side(0)) b.addBuff(t, { id: 'rising-water', mods: [{ stat: 'dotTaken', flat: 0.1 * me.res.rise }], t: Infinity, power: me.res.rise, debuff: true, label: `Rising Water ×${me.res.rise}` });
+        for (const t of b.side(0)) b.addBuff(t, { id: 'rising-water', mods: [{ stat: 'dotTaken', flat: M().risingWaterStep * me.res.rise }], t: Infinity, power: me.res.rise, debuff: true, label: `Rising Water ×${me.res.rise}` });
         b.log('The water rises.', 'warn');
       }
     },
@@ -224,10 +210,10 @@ export type EncounterKind = 'fight' | 'elite' | 'boss' | 'warden';
 
 export function mireEncounter(rng: Rng, kind: EncounterKind, tier: number, firstRun = false): Unit[] {
   const o = { tier };
-  const pickNormal = () => rng.weighted(FAMILY.map((f) => ({ item: f.make, w: f.w })))(o);
+  const pickNormal = () => rng.weighted(FAMILY().map((f) => ({ item: f.make, w: f.w })))(o);
   let list: Unit[] = [];
   if (kind === 'fight') {
-    const n = rng.int(3, 5);
+    const n = rng.int(T.enemies.fightSizeMin, T.enemies.fightSizeMax);
     for (let i = 0; i < n; i++) {
       const u = pickNormal();
       list.push(u);
@@ -247,8 +233,7 @@ export function mireEncounter(rng: Rng, kind: EncounterKind, tier: number, first
 export const MIRE = {
   id: 'mire',
   name: 'Mire',
-  rule: 'Damage over time +25%, for both sides.',
-  dotMult: 1.25,
+  get rule() { return `Damage over time +${Math.round((T.mire.dotMult - 1) * 100)}%, for both sides.`; },
   boss: 'Mire Mother',
   warden: 'The Drowned Titan',
 };

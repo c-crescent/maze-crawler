@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
-import { Game, newGame, PARTY_MAX, UMBRA_SHRINE_COST } from '../sim/game';
+import { Game, newGame, PARTY_MAX } from '../sim/game';
+import { TUNING } from '../sim/tuning';
 import { exportSave, importSave } from '../sim/save';
 import type { Runtime } from './runtime';
 import type { Tab } from './App';
@@ -43,8 +44,8 @@ export function CampTab({ r, go }: { r: Runtime; go: (t: Tab) => void }) {
       <section>
         <h4>Shrines</h4>
         <div class="pack-row">
-          <span><b>Umbra shrine</b> · {g.s.umbraShrine ? 'Level 1: the Obsidian has joined.' : `Level 1 costs ${UMBRA_SHRINE_COST} Relic Shards and unlocks the Obsidian.`}</span>
-          {!g.s.umbraShrine && <button disabled={inRun || g.s.shards < UMBRA_SHRINE_COST} onClick={() => setMsg(g.raiseUmbraShrine())}>Raise</button>}
+          <span><b>Umbra shrine</b> · {g.s.umbraShrine ? 'Level 1: the Obsidian has joined.' : `Level 1 costs ${TUNING.economy.umbraShrineCost} Relic Shards and unlocks the Obsidian.`}</span>
+          {!g.s.umbraShrine && <button disabled={inRun || g.s.shards < TUNING.economy.umbraShrineCost} onClick={() => setMsg(g.raiseUmbraShrine())}>Raise</button>}
         </div>
         <div class="muted small">Primal, Machina and Devotion shrines, the Forge, the Quartermaster and the Waygate: <b>Not ready yet</b> (coming in 0.2).</div>
       </section>

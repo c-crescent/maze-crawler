@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { PACK_SIZE, scrapValue, type Game } from '../sim/game';
+import { packSize, scrapValue, type Game } from '../sim/game';
 import { activePool, activeSlots, canEquip, def, heroBaseStats, maxHpOf, passivePool, passiveSlots } from '../sim/hero';
 import { describeItem, type Item } from '../sim/items';
 import { CLASSES } from '../content/classes';
@@ -99,7 +99,7 @@ export function PartyTab({ g }: { g: Game }) {
       </section>
 
       <section>
-        <h4>Pack ({g.s.pack.length}/{PACK_SIZE})</h4>
+        <h4>Pack ({g.s.pack.length}/{packSize()})</h4>
         {g.s.pack.length === 0 && <div class="muted">Empty.</div>}
         {g.s.pack.map((p: Item) => (
           <div class="pack-row">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Game, newGame, PACK_SIZE } from './game';
+import { Game, newGame, packSize } from './game';
 import { deserialize, exportSave, importSave, serialize } from './save';
 import { generateRegion } from './maze';
 import { Rng } from './rng';
@@ -23,13 +23,19 @@ describe('maze generation', () => {
       const r = generateRegion(Rng.seed(seed), 0, false);
       expect(r.steps[0]).toEqual({ t: 'node', node: 'fight' });
       const forks = r.steps.filter((s) => s.t === 'fork');
-      expect(forks.length).toBe(3);
+      expect([3, 4]).toContain(forks.length);
       for (const f of forks) if (f.t === 'fork') expect(f.paths[0][0]).not.toBe(f.paths[1][0]);
-      const last = forks[2];
+      const last = forks[forks.length - 1];
       expect(last.t === 'fork' && last.paths.map((p) => p[0])).toEqual(['rest', 'merchant']);
       expect(r.steps[r.steps.length - 1]).toEqual({ t: 'node', node: 'boss' });
       // No two Elites in a row along any path.
       for (const f of forks) if (f.t === 'fork') for (const p of f.paths) for (let i = 1; i < p.length; i++) expect(p[i] === 'elite' && p[i - 1] === 'elite').toBe(false);
+      // ...and across a path's end into the room after the fork, or from that room into the next fork.
+      r.steps.forEach((st, i) => {
+        const next = r.steps[i + 1];
+        if (st.t === 'fork' && next?.t === 'node') for (const p of st.paths) expect(p.at(-1) === 'elite' && next.node === 'elite').toBe(false);
+        if (st.t === 'node' && next?.t === 'fork') for (const p of next.paths) expect(st.node === 'elite' && p[0] === 'elite').toBe(false);
+      });
     }
   });
   it('ends the last region of a tier and the first-run depth 2 in a Warden', () => {
@@ -96,13 +102,13 @@ describe('pack', () => {
     for (let n = 0; n < 20000 && g.s.run; n++) {
       const st = g.s.stop;
       if (!st) { g.advance(5); continue; }
-      if (st.kind === 'fullpack') { saw = true; expect(g.s.pack.length).toBe(PACK_SIZE); g.keepGoing(); }
+      if (st.kind === 'fullpack') { saw = true; expect(g.s.pack.length).toBe(packSize()); g.keepGoing(); }
       else if (st.kind === 'fork') g.chooseFork(1);
       else if (st.kind === 'boss') g.confirmBoss();
       else if (st.kind === 'levelup') g.spendByPreset();
       else if (st.kind === 'fallen') g.acknowledgeFall();
     }
-    expect(g.s.pack.length).toBeLessThanOrEqual(PACK_SIZE);
+    expect(g.s.pack.length).toBeLessThanOrEqual(packSize());
     void saw;
   });
 });

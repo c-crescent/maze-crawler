@@ -86,8 +86,8 @@ Starting values (Tuning 5), to adjust in play. Each node before the boss rolls i
 
 | Node | Chance | Typical region |
 |---|---|---|
-| Fight | 50% | about 4–5 |
-| Elite | 15% | about 1–2 |
+| Fight | 47% | about 4–5 |
+| Elite | 18% | about 1–2 |
 | Event | 10% | about 1 |
 | Treasure | 8% | about 1 |
 | Shrine | 6% | about 1 every 2 regions |
@@ -95,9 +95,10 @@ Starting values (Tuning 5), to adjust in play. Each node before the boss rolls i
 | Merchant | 4% | about 1 every 3 regions |
 | Recruit hint | 2% | about 1 every 5 regions |
 
+- **EV a:** Elite raised from 15% to 18% (Fight from 50% to 47%), because the no-two-Elites rule rejects some Elite rolls. Measured: about 1.1 Elites and 4.4 Fights per region.
 - **Guarantees:** the **first node** of a region is always a **Fight**. **No two Elites in a row.** **At most one** Merchant and one Recruit hint per region. A fork's paths never start with the **same type**.
 - **Before the boss:** the last fork is always a **Rest or a Merchant**, to prepare.
-- **Shape:** **2–3 forks per region**, each with **2 paths**. Paths can merge back together.
+- **Shape:** **2–3 regular forks** per region (a 3rd one **1 time in 3**), each with **2 paths of 2 rooms** that merge into one room, then the **last fork** (Rest or Merchant) before the boss. That makes **8 or 11 rooms** before the boss, **about 9** on average (EU a).
 
 ## Travel
 

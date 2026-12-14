@@ -5,6 +5,7 @@ import { CHARACTERS, type CharacterDef } from '../content/characters';
 import { CLASSES } from '../content/classes';
 import type { Attr, Item } from './items';
 import { makeItem } from './items';
+import { TUNING as T } from './tuning';
 
 export interface Attrs { str: number; agi: number; int: number; vit: number }
 
@@ -20,16 +21,13 @@ export interface Hero {
   hp: number; // current HP, carried between fights
 }
 
-export const START_ATTR = 10;
-export const START_MAIN = 15;
-
 export function def(h: Hero | string): CharacterDef {
   return CHARACTERS[typeof h === 'string' ? h : h.id];
 }
 export function mainAttr(h: Hero | string): Exclude<Attr, 'vit'> { return CLASSES[def(h).cls].main; }
 
-export function activeSlots(level: number): number { return level >= 30 ? 4 : level >= 15 ? 3 : level >= 5 ? 2 : 1; }
-export function passiveSlots(level: number): number { return level >= 40 ? 3 : level >= 20 ? 2 : level >= 10 ? 1 : 0; }
+export function activeSlots(level: number): number { return T.hero.activeSlotLevels.filter((l) => level >= l).length; }
+export function passiveSlots(level: number): number { return T.hero.passiveSlotLevels.filter((l) => level >= l).length; }
 
 /** The character's full pool: class skills, then god skills. */
 export function activePool(h: Hero | string): SkillDef[] { const d = def(h); return [...d.actives, ...CLASSES[d.cls].actives]; }
@@ -41,8 +39,9 @@ export function findSkill(h: Hero | string, id: string): SkillDef | undefined {
 export function newHero(id: string): Hero {
   const d = def(id);
   const main = CLASSES[d.cls].main;
-  const attrs: Attrs = { str: START_ATTR, agi: START_ATTR, int: START_ATTR, vit: START_ATTR };
-  attrs[main] = START_MAIN;
+  const a0 = T.hero.startAttr;
+  const attrs: Attrs = { str: a0, agi: a0, int: a0, vit: a0 };
+  attrs[main] = T.hero.startMain;
   const h: Hero = {
     id, attrs, preset: main,
     gear: {
@@ -59,10 +58,10 @@ export function newHero(id: string): Hero {
   return h;
 }
 
-/** Level-up: +1 main attribute and +1 Vit are fixed; 2 free points are returned for spending. */
+/** Level-up: the main attribute and Vit points are fixed; the free points are spent separately. */
 export function applyLevelFixed(h: Hero): void {
-  h.attrs[mainAttr(h)] += 1;
-  h.attrs.vit += 1;
+  h.attrs[mainAttr(h)] += T.hero.levelMain;
+  h.attrs.vit += T.hero.levelVit;
 }
 
 export function gearMods(h: Hero): Mod[] {
@@ -75,15 +74,16 @@ export function gearMods(h: Hero): Mod[] {
 export function heroBaseStats(h: Hero) {
   const s = zeroStats();
   const a = h.attrs;
-  s.maxHp = 10 * a.vit;
-  s.physPower = 2 * a.str;
-  s.armor = a.str;
-  s.crit = 0.004 * a.agi;
-  s.evasion = a.agi;
-  s.accuracy = a.agi;
-  s.magicPower = 2 * a.int;
-  s.wardMax = 3 * a.int;
-  s.regen = 0.005 * a.vit;
+  const pp = T.hero.perPoint;
+  s.maxHp = pp.vitHp * a.vit;
+  s.physPower = pp.strPhysPower * a.str;
+  s.armor = pp.strArmor * a.str;
+  s.crit = pp.agiCrit * a.agi;
+  s.evasion = pp.agiEvasion * a.agi;
+  s.accuracy = pp.agiAccuracy * a.agi;
+  s.magicPower = pp.intMagicPower * a.int;
+  s.wardMax = pp.intWard * a.int;
+  s.regen = pp.vitRegen * a.vit;
   for (const m of gearMods(h)) s[m.stat] += m.flat ?? 0;
   return s;
 }
@@ -120,10 +120,10 @@ export function buildHeroUnit(h: Hero, level: number): Unit {
     ? {
       dmg: main.dmg ?? 0,
       // Dual-wielding: a one-handed weapon in the offhand adds 50% of its damage (guns are the exception).
-      offDmg: off?.slot === 'main' && !isGunPair ? Math.round((off.dmg ?? 0) * 0.5) : 0,
+      offDmg: off?.slot === 'main' && !isGunPair ? Math.round((off.dmg ?? 0) * T.hero.dualWield) : 0,
       interval: main.interval ?? 2, ranged: !!main.ranged, magic: !!main.magic,
     }
-    : { dmg: 3, offDmg: 0, interval: 2, ranged: false, magic: d.cls === 'int' };
+    : { dmg: T.hero.unarmedDmg, offDmg: 0, interval: T.hero.unarmedInterval, ranged: false, magic: d.cls === 'int' };
   const u = makeUnit({ name: d.name, side: 0, row: h.row, kind: 'hero', heroId: h.id, base, weapon });
   u.res.str = h.attrs.str;
   u.res.agi = h.attrs.agi;
@@ -137,9 +137,9 @@ export function buildHeroUnit(h: Hero, level: number): Unit {
   const nP = passiveSlots(level);
   for (const id of h.actives.slice(0, nA)) {
     const s = id ? findSkill(h, id) : undefined;
-    if (s) { u.skills.push({ def: s, cd: (s.cd ?? 0) * 0.3 }); if (s.hooks) u.hooks.push(s.hooks); }
+    if (s) { u.skills.push({ def: s, cd: (s.cd ?? 0) * T.combat.skillStartCd }); if (s.hooks) u.hooks.push(s.hooks); }
   }
-  for (const b of d.builtIns) u.skills.push({ def: b, cd: (b.cd ?? 0) * 0.5, builtIn: true });
+  for (const b of d.builtIns) u.skills.push({ def: b, cd: (b.cd ?? 0) * T.combat.builtInStartCd, builtIn: true });
   for (const id of h.passives.slice(0, nP)) {
     const s = id ? findSkill(h, id) : undefined;
     if (s) { u.flags.add(`p:${s.id}`); if (s.hooks) u.hooks.push(s.hooks); }

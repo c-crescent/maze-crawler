@@ -3,6 +3,7 @@
 import type { Mod } from './battle';
 import { depthFactor } from './formulas';
 import type { Rng } from './rng';
+import { TUNING as T } from './tuning';
 
 export type Attr = 'str' | 'agi' | 'int' | 'vit';
 export type Slot = 'main' | 'off' | 'armor' | 'trinket';
@@ -29,26 +30,8 @@ interface BaseDef {
   dmg?: number; interval?: number; ranged?: boolean; magic?: boolean; mods: Mod[];
 }
 
-export const BASES: BaseDef[] = [
-  { base: 'sword', name: 'Sword', slot: 'main', attr: 'str', hands: 1, dmg: 10, interval: 2.0, mods: [] },
-  { base: 'mace', name: 'Mace', slot: 'main', attr: 'str', hands: 1, dmg: 12, interval: 2.2, mods: [] },
-  { base: 'greataxe', name: 'Greataxe', slot: 'main', attr: 'str', hands: 2, dmg: 18, interval: 2.6, mods: [] },
-  { base: 'dagger', name: 'Dagger', slot: 'main', attr: 'agi', hands: 1, dmg: 7, interval: 1.5, mods: [] },
-  { base: 'gun', name: 'Gun', slot: 'main', attr: 'agi', hands: 1, dmg: 8, interval: 2.0, ranged: true, mods: [] },
-  { base: 'bow', name: 'Bow', slot: 'main', attr: 'agi', hands: 2, dmg: 14, interval: 2.4, ranged: true, mods: [] },
-  { base: 'wand', name: 'Wand', slot: 'main', attr: 'int', hands: 1, dmg: 4, interval: 2.0, ranged: true, magic: true, mods: [{ stat: 'magicPower', flat: 8 }] },
-  { base: 'staff', name: 'Staff', slot: 'main', attr: 'int', hands: 2, dmg: 6, interval: 2.4, ranged: true, magic: true, mods: [{ stat: 'magicPower', flat: 15 }] },
-  { base: 'shield', name: 'Shield', slot: 'off', attr: 'str', hands: 1, mods: [{ stat: 'armor', flat: 15 }] },
-  { base: 'focus', name: 'Focus', slot: 'off', attr: 'int', hands: 1, mods: [{ stat: 'magicPower', flat: 8 }] },
-  { base: 'charm', name: 'Charm', slot: 'off', attr: 'agi', hands: 1, mods: [{ stat: 'crit', flat: 0.03 }] },
-  { base: 'plate', name: 'Plate', slot: 'armor', attr: 'str', hands: 1, mods: [{ stat: 'armor', flat: 20 }] },
-  { base: 'leather', name: 'Leather', slot: 'armor', attr: 'agi', hands: 1, mods: [{ stat: 'armor', flat: 8 }, { stat: 'evasion', flat: 10 }] },
-  { base: 'robes', name: 'Robes', slot: 'armor', attr: 'int', hands: 1, mods: [{ stat: 'armor', flat: 3 }, { stat: 'wardMax', flat: 15 }] },
-];
-
-/** Attribute requirement: flat, tier doesn't matter. Rarity adds to it from 0.2. */
-export const ITEM_REQ_BASE = 10;
-export const ITEM_REQ_RARITY = { common: 0, uncommon: 0, rare: 5, epic: 10 } as const;
+/** Item bases (items-economy.md), kept in tuning.ts. */
+export function bases(): BaseDef[] { return T.items.bases as BaseDef[]; }
 
 let itemSeq = 1;
 export function setItemSeq(n: number): void { itemSeq = Math.max(itemSeq, n); }
@@ -56,7 +39,7 @@ export function currentItemSeq(): number { return itemSeq; }
 
 /** Base stats scale with the item level's depth factor. Crit chance on charms doesn't. */
 export function makeItem(base: string, tier: number): Item {
-  const d = BASES.find((b) => b.base === base);
+  const d = bases().find((b) => b.base === base);
   if (!d) throw new Error(`unknown item base ${base}`);
   const f = depthFactor(tier);
   return {
@@ -67,13 +50,13 @@ export function makeItem(base: string, tier: number): Item {
     interval: d.interval, ranged: d.ranged, magic: d.magic,
     mods: d.mods.map((m) => (m.stat === 'crit' ? { ...m } : { ...m, flat: Math.round((m.flat ?? 0) * f) })),
     // Requirement (DX d): 10 in the item's attribute; rarity adds +5 for Rare, +10 for Epic (0.2).
-    req: ITEM_REQ_BASE,
+    req: T.items.reqBase + T.items.reqRarity.common,
     rarity: 'common',
   };
 }
 
 export function randomItem(rng: Rng, tier: number): Item {
-  return makeItem(rng.pick(BASES).base, tier);
+  return makeItem(rng.pick(bases()).base, tier);
 }
 
 export function describeItem(it: Item): string {

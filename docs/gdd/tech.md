@@ -20,6 +20,19 @@ Decided 2026-12-14 (open question 10). Nothing is built yet.
 - **Unit tests** (Vitest) for the formulas: damage, armor and evasion, targeting, stacking limits.
 - **A headless balance runner** that plays thousands of automated fights per party and tier, to check the starting values in play. Examples: the first fall at about 15 minutes, the haste cap, the combos kept in Tuning 4.
 
+### Balance tooling (ET a, built in 0.1)
+
+- **One tuning file**, `src/sim/tuning.ts`, holds every system starting value: scaling, combat, attributes, levels, recovery, rewards, economy, item bases, node chances, enemy stats and every Mire number. Skill and gimmick numbers stay next to their text in `src/content`, so the two can't drift apart.
+- **`npm run balance`** plays whole games headless and prints a report:
+  - **Targets:** the GDD's numbers checked as pass or fail (first fall at about 15 minutes and level 10, a level-1 fight of 15–20 s, Gold and Shards per region, rooms per region, the 300 s limit). The pass ranges around "about" values are the runner's tolerance.
+  - **Runs:** depth, level, minutes, and where the party fell.
+  - **Fights** by type and tier: count, win rate, typical and long durations, time-limit losses.
+  - **Party:** each member's damage share, damage, healing and ward per second, damage taken, deaths, and which skills the numbers come from.
+  - **Threats:** which enemies deal the damage and which kill party members.
+  - **Caps:** how close the haste, "deals less" and "takes less" totals come to their caps, and how often the caps bind.
+- **Options:** `--games`, `--runs`, `--seed`, `--minutes` (run cap), `--set path=value` to try any tuning value without editing code (`--list` shows every path), `--json` to save every number, `--policy naive` for the old way of playing.
+- **How the runner plays (policy "sensible"):** a fixed build per character (in `tools/balance/policy.ts`), the best tier of the same item in each gear slot, salvage for anything nobody can use, random paths at forks, always fight, points by preset, Umbra shrine as soon as it's affordable.
+
 ## First playable build (vertical slice)
 
 - A **simple camp**.

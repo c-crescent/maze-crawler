@@ -1,50 +1,62 @@
-// Headless balance runner: plays whole games with default answers at every stop
-// (random fork, always fight, presets, keep going) and prints what happened.
-// Usage: npm run balance -- [games=5] [runsPerGame=4] [seed=1]
-import { Game, newGame } from '../src/sim/game';
+// Headless balance runner. Plays whole games, then prints targets, runs, fights, the party's
+// damage sources, threats and caps. See docs/gdd/tech.md (Testing and balance).
+//
+//   npm run balance                               defaults: 8 games × 3 runs, seed 1, 60-min run cap
+//   npm run balance -- --games 20 --runs 4 --seed 7 --minutes 90
+//   npm run balance -- --set enemies.mult.boss.hp=4 --set combat.armorK=120
+//   npm run balance -- --policy naive              the 0.1 runner's old way of playing
+//   npm run balance -- --json out.json             also write every number as JSON
+//   npm run balance -- --list                      list every tunable value and its path
+import { writeFileSync } from 'node:fs';
+import { listTuning, setTuning } from '../src/sim/tuning';
+import { printReport, runBalance, type Options } from './balance/report';
 
-const [games = 5, runsPerGame = 4, seed0 = 1] = process.argv.slice(2).map(Number);
-
-interface RunReport { run: number; depth: number; level: number; minutes: number; fights: number; result: string }
-
-function play(seed: number): RunReport[] {
-  const g = new Game(newGame(seed));
-  const out: RunReport[] = [];
-  let fightsAtStart = 0;
-  let fights = 0;
-  let runStartTime = 0;
-  const origLog = g.log.bind(g);
-  g.log = (text, kind) => { if (text.startsWith('Victory')) fights++; origLog(text, kind); };
-  for (let r = 0; r < runsPerGame; r++) {
-    if (g.s.umbraShrine === 0 && g.s.shards >= 3) g.raiseUmbraShrine();
-    g.startRun();
-    runStartTime = g.s.time;
-    fightsAtStart = fights;
-    let depth = 0;
-    let result = 'timeout';
-    let guard = 0;
-    while (g.s.run && guard++ < 200000) {
-      depth = Math.max(depth, g.s.run.depth + 1);
-      const st = g.s.stop;
-      if (!st) { g.advance(10); continue; }
-      if (st.kind === 'fork') g.chooseFork(g.rng.int(0, st.options.length - 1));
-      else if (st.kind === 'boss') g.confirmBoss();
-      else if (st.kind === 'levelup') g.spendByPreset();
-      else if (st.kind === 'fullpack') g.keepGoing();
-      else if (st.kind === 'fallen') { result = 'fell'; g.acknowledgeFall(); }
-      // A long run without a fall is cut off at 2 hours of game time.
-      if (g.s.time - runStartTime > 7200) { result = 'returned (2h cap)'; g.s.stop = null; g.returnToCamp(); }
-    }
-    if (g.s.stop?.kind === 'levelup') g.spendByPreset();
-    out.push({ run: r + 1, depth, level: g.s.level, minutes: +((g.s.time - runStartTime) / 60).toFixed(1), fights: fights - fightsAtStart, result });
+function parse(argv: string[]): Options & { json?: string; list: boolean } {
+  const o: Options & { json?: string; list: boolean } = { games: 8, runs: 3, seed: 1, minutes: 60, policy: 'sensible', overrides: {}, list: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    const next = () => {
+      const v = argv[++i];
+      if (v === undefined) throw new Error(`${a} needs a value`);
+      return v;
+    };
+    if (a === '--games') o.games = Number(next());
+    else if (a === '--runs') o.runs = Number(next());
+    else if (a === '--seed') o.seed = Number(next());
+    else if (a === '--minutes') o.minutes = Number(next());
+    else if (a === '--policy') {
+      const p = next();
+      if (p !== 'sensible' && p !== 'naive') throw new Error('--policy is sensible or naive');
+      o.policy = p;
+    } else if (a === '--set') {
+      const [k, v] = next().split('=');
+      setTuning(k, Number(v));
+      o.overrides[k] = Number(v);
+    } else if (a === '--json') o.json = next();
+    else if (a === '--list') o.list = true;
+    else throw new Error(`Unknown option ${a}`);
   }
-  return out;
+  for (const k of ['games', 'runs', 'seed', 'minutes'] as const) if (!Number.isFinite(o[k]) || o[k] < (k === 'seed' ? 0 : 1)) throw new Error(`--${k} needs a positive number`);
+  return o;
 }
 
-for (let i = 0; i < games; i++) {
-  const seed = seed0 + i;
-  console.log(`\n=== game seed ${seed} ===`);
-  for (const r of play(seed)) {
-    console.log(`run ${r.run}: depth ${r.depth}, level ${r.level}, ${r.minutes} min, ${r.fights} fights won, ${r.result}`);
+try {
+  const o = parse(process.argv.slice(2));
+  if (o.list) {
+    for (const t of listTuning()) console.log(`${t.path} = ${t.value}`);
+  } else {
+    const started = Date.now();
+    const report = runBalance(o);
+    console.log(printReport(report));
+    console.log(`\n(${((Date.now() - started) / 1000).toFixed(1)} s)`);
+    if (o.json) {
+      writeFileSync(o.json, JSON.stringify(report, null, 1));
+      console.log(`JSON written to ${o.json}`);
+    }
+    const failed = report.targets.filter((t) => t.pass === false).length;
+    if (failed) console.log(`${failed} target${failed > 1 ? 's' : ''} not met.`);
   }
+} catch (e) {
+  console.error((e as Error).message);
+  process.exit(1);
 }

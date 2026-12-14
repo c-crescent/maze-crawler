@@ -1,5 +1,6 @@
 // Region generation (maze.md: Structure, Node types, Node frequencies).
 import type { Rng } from './rng';
+import { TUNING as T } from './tuning';
 
 export type NodeType =
   | 'fight' | 'elite' | 'treasure' | 'rest' | 'shrine' | 'event' | 'merchant' | 'recruit' | 'boss' | 'warden';
@@ -18,17 +19,16 @@ export const NOT_READY: Partial<Record<NodeType, string>> = {
   shrine: '0.5', event: '0.5', merchant: '0.2', recruit: '0.2',
 };
 
-/** Tuning 5 chances. */
-export const NODE_CHANCES: { item: NodeType; w: number }[] = [
-  { item: 'fight', w: 50 }, { item: 'elite', w: 15 }, { item: 'event', w: 10 }, { item: 'treasure', w: 8 },
-  { item: 'shrine', w: 6 }, { item: 'rest', w: 5 }, { item: 'merchant', w: 4 }, { item: 'recruit', w: 2 },
-];
+/** Tuning 5 chances, from tuning.ts. */
+export function nodeChances(): { item: NodeType; w: number }[] {
+  return Object.entries(T.maze.nodeChances).map(([item, w]) => ({ item: item as NodeType, w }));
+}
 
 interface Ctx { recruitUsed: boolean }
 
 function roll(rng: Rng, prev: NodeType | undefined, ctx: Ctx, exclude: NodeType[] = []): NodeType {
   for (;;) {
-    const n = rng.weighted(NODE_CHANCES);
+    const n = rng.weighted(nodeChances());
     if (exclude.includes(n)) continue;
     if (n === 'elite' && prev === 'elite') continue; // no two Elites in a row
     if (n === 'merchant') continue; // the last fork always offers one; at most one per region
@@ -50,7 +50,8 @@ function path(rng: Rng, prev: NodeType, ctx: Ctx, len: number, notFirst?: NodeTy
 }
 
 /**
- * Shape: first node is always a Fight; 2 forks of 2 paths (each 2 nodes) with a node between;
+ * Shape: first node is always a Fight; 2–3 regular forks of 2 paths (each 2 nodes), each followed by a node
+ * (EU a: a 3rd fork 1 time in 3, for about 9 rooms before the boss);
  * the last fork is Rest or Merchant; then the boss (or Warden at the end of a tier, or the
  * scripted first-run Warden at depth 1, which is where the party reaches depth 2).
  */
@@ -58,17 +59,18 @@ export function generateRegion(rng: Rng, depth: number, firstRun: boolean): Regi
   const ctx: Ctx = { recruitUsed: false };
   const steps: Step[] = [{ t: 'node', node: 'fight' }];
   let prev: NodeType = 'fight';
-  for (let f = 0; f < 2; f++) {
+  const forks = rng.chance(T.maze.thirdForkChance) ? 3 : 2;
+  for (let f = 0; f < forks; f++) {
     const a = path(rng, prev, ctx, 2);
     const b = path(rng, prev, ctx, 2, a[0]); // a fork's paths never start with the same type (matters once hints reveal them)
     steps.push({ t: 'fork', paths: [a, b] });
-    prev = 'fight';
-    const mid = roll(rng, undefined, ctx);
+    // The room after the fork follows either path, so it can't be an Elite if either path ends in one.
+    const mid = roll(rng, a[1] === 'elite' || b[1] === 'elite' ? 'elite' : undefined, ctx);
     steps.push({ t: 'node', node: mid });
     prev = mid;
   }
   steps.push({ t: 'fork', paths: [['rest'], ['merchant']] });
-  const end: NodeType = depth % 10 === 9 || (firstRun && depth === 1) ? 'warden' : 'boss';
+  const end: NodeType = depth % T.scaling.regionsPerTier === T.scaling.regionsPerTier - 1 || (firstRun && depth === 1) ? 'warden' : 'boss';
   steps.push({ t: 'node', node: end });
   return { theme: 'mire', depth, steps };
 }

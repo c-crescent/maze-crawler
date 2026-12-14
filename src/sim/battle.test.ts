@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Battle, makeUnit, zeroStats, type Unit } from './battle';
 import { Rng } from './rng';
+import { TUNING } from './tuning';
 import { buildHeroUnit, newHero } from './hero';
 import { mireEncounter } from '../content/mire';
 
@@ -97,7 +98,7 @@ describe('the four characters', () => {
   it('each wins a level-1 Mire fight with their first god skill and no errors', () => {
     for (const id of ['ravager', 'pistoleer', 'zealot', 'obsidian']) {
       const rng = Rng.seed(3);
-      const b = new Battle({ tier: 1, rng, dotMult: 1.25 });
+      const b = new Battle({ tier: 1, rng, dotMult: TUNING.mire.dotMult });
       for (const pid of ['ravager', 'pistoleer', 'zealot', id]) {
         const h = newHero(pid);
         b.add(buildHeroUnit(h, 1));
@@ -114,7 +115,7 @@ describe('the four characters', () => {
       const pass = passivePool(id);
       for (let i = 0; i < acts.length; i += 4) {
         const rng = Rng.seed(i + 1);
-        const b = new Battle({ tier: 1, rng, dotMult: 1.25 });
+        const b = new Battle({ tier: 1, rng, dotMult: TUNING.mire.dotMult });
         const h = newHero(id);
         h.actives = acts.slice(i, i + 4).map((s) => s.id);
         h.passives = pass.slice((i / 4) * 3 % pass.length, ((i / 4) * 3 % pass.length) + 3).map((s) => s.id);
@@ -129,7 +130,7 @@ describe('the four characters', () => {
     for (const kind of ['boss', 'warden'] as const) {
       const rng = Rng.seed(5);
       const lines: string[] = [];
-      const b = new Battle({ tier: 1, rng, dotMult: 1.25, log: (l) => lines.push(l.text) });
+      const b = new Battle({ tier: 1, rng, dotMult: TUNING.mire.dotMult, log: (l) => lines.push(l.text) });
       // A sturdy test party, so every mechanic gets time to show.
       for (const id of ['ravager', 'pistoleer', 'zealot', 'obsidian']) {
         const u = b.add(buildHeroUnit(newHero(id), 1));

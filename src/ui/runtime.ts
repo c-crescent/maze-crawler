@@ -1,5 +1,5 @@
 // The browser side of the clock: real time in, fixed sim steps out; autosave; the waiting marker.
-import { CATCH_UP_CAP } from '../sim/formulas';
+import { TUNING } from '../sim/tuning';
 import { Game, newGame, type Summary } from '../sim/game';
 import { deserialize, SAVE_KEY, serialize } from '../sim/save';
 
@@ -58,7 +58,7 @@ export class Runtime {
   }
 
   catchUp(seconds: number): void {
-    const capped = Math.min(seconds, CATCH_UP_CAP) * this.game.s.speed;
+    const capped = Math.min(seconds, TUNING.time.catchUpCap) * this.game.s.speed;
     const sum = this.game.catchUp(capped);
     if (sum.seconds <= 1) return;
     // A hidden tab may catch up many times (browsers wake it about once a minute): add them up

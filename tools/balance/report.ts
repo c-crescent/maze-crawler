@@ -1,0 +1,247 @@
+// Plays games headless with a policy, gathers statistics, and prints the report.
+import { Battle } from '../../src/sim/battle';
+import { Game, newGame } from '../../src/sim/game';
+import { tierOf } from '../../src/sim/formulas';
+import { buildHeroUnit, newHero } from '../../src/sim/hero';
+import { generateRegion, type NodeType } from '../../src/sim/maze';
+import { Rng } from '../../src/sim/rng';
+import { TUNING } from '../../src/sim/tuning';
+import { mireEncounter } from '../../src/content/mire';
+import { CHARACTERS } from '../../src/content/characters';
+import { Policy, type PolicyName } from './policy';
+import { Recorder, type FightRecord, type HeroTotals } from './stats';
+import { checkTargets, median, percentile, type TargetResult } from './targets';
+
+export interface RunRecord {
+  seed: number; run: number; firstRun: boolean; depth: number; level: number; minutes: number;
+  result: 'fell' | 'cap'; fallNode?: string; fallDepth?: number; fallCause?: string;
+}
+
+export interface Options { games: number; runs: number; seed: number; minutes: number; policy: PolicyName; overrides: Record<string, number> }
+
+export interface Report {
+  options: Options;
+  runs: RunRecord[];
+  fights: FightRecord[];
+  heroes: Record<string, HeroTotals>;
+  takenFrom: Record<string, number>;
+  killers: Record<string, number>;
+  caps: Recorder['caps'];
+  time: { total: number; fights: number };
+  regions: { tier1: { count: number; gold: number; shards: number } };
+  lab: {
+    level1Fight: { medianSeconds?: number; p90Seconds?: number; winRate: number; n: number };
+    generation: { fights: number; elites: number; rooms: number };
+  };
+  targets: TargetResult[];
+}
+
+export function runBalance(o: Options): Report {
+  const rec = new Recorder();
+  const runs: RunRecord[] = [];
+  const regions = { tier1: { count: 0, gold: 0, shards: 0 } };
+  let totalTime = 0;
+
+  for (let i = 0; i < o.games; i++) {
+    const seed = o.seed + i;
+    const g = new Game(newGame(seed));
+    const policy = new Policy(o.policy, seed);
+    rec.attach(g);
+    for (let r = 0; r < o.runs; r++) {
+      policy.camp(g);
+      g.startRun();
+      const run0 = g.s.run!;
+      const firstRun = run0.firstRun;
+      const t0 = g.s.time;
+      let depth = run0.depth;
+      let gold0 = g.s.gold;
+      let shards0 = g.s.shards;
+      let maxDepth = depth;
+      let result: RunRecord['result'] = 'cap';
+      let fall: FightRecord | undefined;
+      let guard = 0;
+      while (g.s.run && guard++ < 1_000_000) {
+        const st = g.s.stop;
+        if (st) {
+          if (st.kind === 'fallen') { result = 'fell'; fall = rec.fights.at(-1); }
+          policy.answer(g, st);
+        } else {
+          g.advance(5);
+        }
+        const run = g.s.run;
+        if (run && run.depth !== depth) {
+          // A region was cleared: book its Gold and Shards by tier.
+          if (tierOf(depth) === 1) { regions.tier1.count++; regions.tier1.gold += g.s.gold - gold0; regions.tier1.shards += g.s.shards - shards0; }
+          depth = run.depth;
+          maxDepth = Math.max(maxDepth, depth);
+          gold0 = g.s.gold;
+          shards0 = g.s.shards;
+        }
+        if (g.s.run && !g.battle && !g.s.stop && g.s.time - t0 > o.minutes * 60) g.returnToCamp();
+      }
+      const minutes = (g.s.time - t0) / 60;
+      totalTime += g.s.time - t0;
+      runs.push({
+        seed, run: r + 1, firstRun, depth: maxDepth + 1, level: g.s.level, minutes, result,
+        fallNode: fall?.node, fallDepth: result === 'fell' ? depth + 1 : undefined, fallCause: fall?.cause,
+      });
+    }
+  }
+
+  const fightTime = rec.fights.reduce((a, f) => a + f.seconds, 0);
+  const report: Report = {
+    options: o, runs, fights: rec.fights, heroes: rec.heroes, takenFrom: rec.takenFrom, killers: rec.killers, caps: rec.caps,
+    time: { total: totalTime, fights: fightTime }, regions,
+    lab: { level1Fight: level1FightLab(300), generation: generationLab(2000) },
+    targets: [],
+  };
+  report.targets = checkTargets(report);
+  return report;
+}
+
+/** The 3 starters at level 1 (first god skill, starting gear) against exactly 4 Mire enemies. */
+function level1FightLab(n: number): Report['lab']['level1Fight'] {
+  const E = TUNING.enemies;
+  const keep = [E.fightSizeMin, E.fightSizeMax];
+  E.fightSizeMin = 4;
+  E.fightSizeMax = 4;
+  const times: number[] = [];
+  let won = 0;
+  try {
+    for (let s = 1; s <= n; s++) {
+      const rng = Rng.seed(1000 + s);
+      const b = new Battle({ tier: 1, rng, dotMult: TUNING.mire.dotMult });
+      for (const id of ['ravager', 'pistoleer', 'zealot']) b.add(buildHeroUnit(newHero(id), 1));
+      for (const e of mireEncounter(rng, 'fight', 1)) b.add(e);
+      const r = b.runToEnd(TUNING.combat.timeLimit + 1);
+      if (r.result === 'won') { won++; times.push(r.time); }
+    }
+  } finally {
+    [E.fightSizeMin, E.fightSizeMax] = keep;
+  }
+  return { medianSeconds: median(times), p90Seconds: percentile(times, 0.9), winRate: won / n, n };
+}
+
+/** Average rooms of each type along a random path through a region (tier 1, not the first run). */
+function generationLab(n: number): Report['lab']['generation'] {
+  let fights = 0;
+  let elites = 0;
+  let rooms = 0;
+  for (let s = 1; s <= n; s++) {
+    const rng = Rng.seed(5000 + s);
+    const reg = generateRegion(rng, 0, false);
+    const walk: NodeType[] = [];
+    for (const st of reg.steps) {
+      if (st.t === 'node') walk.push(st.node);
+      else walk.push(...st.paths[rng.int(0, st.paths.length - 1)]);
+    }
+    const before = walk.slice(0, -1); // everything before the boss
+    rooms += before.length;
+    fights += before.filter((x) => x === 'fight').length;
+    elites += before.filter((x) => x === 'elite').length;
+  }
+  return { fights: fights / n, elites: elites / n, rooms: rooms / n };
+}
+
+// ---------------------------------------------------------------- printing
+
+const pad = (s: string, n: number) => (s.length >= n ? s : s + ' '.repeat(n - s.length));
+const lpad = (s: string, n: number) => (s.length >= n ? s : ' '.repeat(n - s.length) + s);
+const f1 = (n: number | undefined) => (n === undefined ? 'n/a' : n.toFixed(1));
+const pct = (a: number, b: number) => (b ? `${((a / b) * 100).toFixed(0)}%` : 'n/a');
+
+function table(head: string[], rows: string[][]): string {
+  const w = head.map((h, i) => Math.max(h.length, ...rows.map((r) => (r[i] ?? '').length)));
+  // Numeric columns align right, text columns left.
+  const numeric = head.map((_, i) => rows.every((r) => /^(-?[\d.]+(%| s| min)?|n\/a|)$/.test((r[i] ?? '').trim())));
+  const line = (r: string[]) => r.map((c, i) => (numeric[i] ? lpad(c, w[i]) : pad(c, w[i]))).join('  ').trimEnd();
+  return [line(head), w.map((x) => '-'.repeat(x)).join('  '), ...rows.map(line)].join('\n');
+}
+
+export function printReport(r: Report): string {
+  const o = r.options;
+  const out: string[] = [];
+  const over = Object.entries(o.overrides).map(([k, v]) => `${k}=${v}`).join(', ');
+  out.push(`BALANCE REPORT · ${o.games} games × ${o.runs} runs · seeds ${o.seed}–${o.seed + o.games - 1} · policy ${o.policy} · run cap ${o.minutes} min${over ? ` · overrides: ${over}` : ''}`);
+
+  out.push('\nTARGETS (from the GDD)');
+  out.push(table(['', 'Check', 'Target', 'Measured', 'Source'],
+    r.targets.map((t) => [t.pass === null ? ' ?  ' : t.pass ? 'PASS' : 'FAIL', t.name, t.target, t.measured, t.source])));
+
+  out.push('\nRUNS (median across games)');
+  const byRun: string[][] = [];
+  for (let i = 1; i <= o.runs; i++) {
+    const rs = r.runs.filter((x) => x.run === i);
+    const fell = rs.filter((x) => x.result === 'fell');
+    const causes = count(fell.map((x) => `${x.fallNode ?? '?'} at depth ${x.fallDepth}`));
+    byRun.push([`run ${i}`, f1(median(rs.map((x) => x.depth))), f1(median(rs.map((x) => x.level))), f1(median(rs.map((x) => x.minutes))), `${fell.length}/${rs.length}`, top(causes, 3)]);
+  }
+  out.push(table(['', 'Depth', 'Level', 'Minutes', 'Fell', 'Where the party fell'], byRun));
+
+  out.push('\nFIGHTS by type and tier');
+  const groups = new Map<string, FightRecord[]>();
+  for (const f of r.fights) {
+    const k = `${f.node} · tier ${f.tier}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k)!.push(f);
+  }
+  const order = ['fight', 'elite', 'boss', 'warden'];
+  const keys = [...groups.keys()].sort((a, b) => {
+    const [na, ta] = a.split(' · tier '); const [nb, tb] = b.split(' · tier ');
+    return Number(ta) - Number(tb) || order.indexOf(na) - order.indexOf(nb);
+  });
+  out.push(table(['', 'Count', 'Won', 'Median s', '90th pct s', 'Hit 300 s'], keys.map((k) => {
+    const fs = groups.get(k)!;
+    const won = fs.filter((f) => f.result === 'won');
+    return [k, String(fs.length), pct(won.length, fs.length), f1(median(won.map((f) => f.seconds))), f1(percentile(won.map((f) => f.seconds), 0.9)), String(fs.filter((f) => f.cause === 'time limit').length)];
+  })));
+
+  out.push('\nPARTY (all fights)');
+  const ids = Object.keys(r.heroes);
+  const dealtAll = ids.reduce((a, id) => a + r.heroes[id].dealt, 0);
+  out.push(table(['', 'Damage share', 'DPS', 'Healing/s', 'Ward/s', 'Taken/s', 'Deaths per 100 fights'], ids.map((id) => {
+    const h = r.heroes[id];
+    const s = Math.max(1, h.fightSeconds);
+    return [CHARACTERS[id]?.name ?? id, pct(h.dealt, dealtAll), (h.dealt / s).toFixed(1), (h.healed / s).toFixed(1), (h.warded / s).toFixed(1), (h.taken / s).toFixed(1), ((h.deaths / Math.max(1, h.fights)) * 100).toFixed(1)];
+  })));
+
+  for (const id of ids) {
+    const h = r.heroes[id];
+    const rows = Object.entries(h.bySource).filter(([, v]) => v.dmg || v.heal || v.ward || v.uses)
+      .sort((a, b) => (b[1].dmg + b[1].heal + b[1].ward) - (a[1].dmg + a[1].heal + a[1].ward)).slice(0, 8)
+      .map(([k, v]) => [k, pct(v.dmg, h.dealt), pct(v.heal, h.healed), pct(v.ward, h.warded), v.uses ? (v.uses / Math.max(1, h.fights)).toFixed(1) : '']);
+    out.push(`\n  ${CHARACTERS[id]?.name ?? id}: where it comes from`);
+    out.push(indent(table(['Source', 'Damage', 'Healing', 'Ward', 'Uses/fight'], rows)));
+  }
+
+  out.push('\nTHREATS');
+  const takenAll = Object.values(r.takenFrom).reduce((a, b) => a + b, 0);
+  out.push(indent(table(['Damage the party took, from', 'Share'], Object.entries(r.takenFrom).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => [k, pct(v, takenAll)]))));
+  out.push('');
+  const deaths = Object.values(r.killers).reduce((a, b) => a + b, 0);
+  out.push(indent(table(['Party members killed by', 'Share'], Object.entries(r.killers).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => [k, pct(v, deaths)]))));
+
+  out.push('\nCAPS (sampled once per second per unit; "binds" = the raw total is over the cap)');
+  const C = TUNING.combat;
+  out.push(table(['', 'Cap', 'Highest raw', 'Binds'], [
+    ['Party net haste', `${C.hasteCap * 100}%`, `${(r.caps.haste.max * 100).toFixed(0)}%`, pct(r.caps.haste.over, r.caps.haste.n)],
+    ['Enemy deals less', `${C.dealLessCap * 100}%`, `${(r.caps.dealLess.max * 100).toFixed(0)}%`, pct(r.caps.dealLess.over, r.caps.dealLess.n)],
+    ['Party takes less', `${C.takeLessCap * 100}%`, `${(r.caps.takeLess.max * 100).toFixed(0)}%`, pct(r.caps.takeLess.over, r.caps.takeLess.n)],
+  ]));
+
+  const lab = r.lab.level1Fight;
+  out.push(`\nLAB · level-1 fight (3 starters vs 4 Mire enemies, ${lab.n} fights): median ${f1(lab.medianSeconds)} s, 90th percentile ${f1(lab.p90Seconds)} s, ${(lab.winRate * 100).toFixed(0)}% won`);
+  const g = r.lab.generation;
+  out.push(`LAB · region generation (2000 regions, random paths): ${g.rooms.toFixed(1)} rooms before the boss, ${g.fights.toFixed(2)} Fights, ${g.elites.toFixed(2)} Elites`);
+  return out.join('\n');
+}
+
+function count(xs: string[]): Record<string, number> {
+  const c: Record<string, number> = {};
+  for (const x of xs) c[x] = (c[x] ?? 0) + 1;
+  return c;
+}
+function top(c: Record<string, number>, n: number): string {
+  return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${k} ×${v}`).join(', ');
+}
+function indent(s: string): string { return s.split('\n').map((l) => `  ${l}`).join('\n'); }
