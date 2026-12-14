@@ -25,7 +25,6 @@ export function UnitCard({ b, u, name }: { b: Battle; u: Unit; name?: ComponentC
     <div class={`card ${u.alive ? '' : 'dead'} ${u.boss ? 'boss' : ''} ${u.flags.has('elite') ? 'elite' : ''}`}>
       <div class="name">
         <span>{name ?? u.name}</span>
-        <span class="row">{b.effectiveRow(u)}</span>
         {hit && <span class={`float ${hit.heal ? 'heal' : ''} ${hit.crit ? 'crit' : ''}`}>{hit.evaded ? 'miss' : `${hit.heal ? '+' : ''}${hit.dmg}${hit.crit ? '!' : ''}`}</span>}
       </div>
       <Bar v={u.hp} max={max} cls="hp" />
@@ -52,7 +51,7 @@ export function HeroCard({ g, id, name }: { g: Game; id: string; name?: Componen
   const s = heroBaseStats(h);
   return (
     <div class={`card ${h.hp <= 0 ? 'dead' : ''}`}>
-      <div class="name"><span>{name ?? g.heroName(id)}</span><span class="row">{h.row}</span></div>
+      <div class="name"><span>{name ?? g.heroName(id)}</span></div>
       <Bar v={h.hp} max={max} cls="hp" />
       <div class="nums">{Math.ceil(h.hp)}/{max}{s.wardMax ? ` · ward ${Math.round(s.wardMax)}` : ''}</div>
     </div>

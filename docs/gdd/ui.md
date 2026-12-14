@@ -6,10 +6,10 @@ Text and icons, like *A Dark Room* or *Kittens Game*. The dark fantasy mood come
 
 ## Layout: panes, no tabs
 
-- **Header:** where the party is ("At camp", or the region and depth), resources, speed, and two buttons: **Codex** and **Save**. Each mode has its own accent color: warm at camp, cold in the maze.
+- **Header:** where the party is ("At camp", or the region and depth), level and XP, resources as icons with their amounts (Gold a coin, Scrap a cog, Shards a crystal; names on hover), speed, and three buttons: **Codex** (a book icon), **Save** and **New game** (asks to confirm). The depth record is in the Camp view. Each mode has its own accent color: warm at camp, cold in the maze.
 - **Left column, always visible**, in two scrollable panes:
-  - **Party** (top): the party's unit cards (HP, ward; in a fight also cooldowns and status). At camp, the bench is listed under the party, dimmed.
-  - **Pack** (bottom): the shared pack, with Salvage.
+  - **Party** (top): a short list: each character's name (opens the slider) and row. Clicking the row switches front and back, outside fights only. No HP or statuses here; those are in the battle view. At camp, the bench is listed under the party, dimmed.
+  - **Pack** (bottom): the shared pack. Each item has a Salvage button (a hammer icon, the Scrap it gives on hover) beside it, on the same line.
 - **Middle:** the **Camp** view or the **Maze** view (node map and combat). It switches by itself: Maze while a run is on, Camp otherwise. Camp keeps choosing who goes and their order.
 - **Right:** the event log.
 - **Character slider:** clicking a name in the Party pane (party or bench) slides that character's sheet over the middle: stats, attributes and preset, row, gimmick, skills, and gear, equipped from the pack. Another name switches it; the same name, ✕ or Esc closes it. **An open slider pauses the maze** (see [combat.md](combat.md#changes-during-a-run)); during a fight it is read-only.
@@ -19,7 +19,12 @@ Text and icons, like *A Dark Room* or *Kittens Game*. The dark fantasy mood come
 
 ## Combat view
 
-**Unit cards** for allies and enemies, with a name, icon, HP bar, cooldown bars per skill, status icons and floating numbers. The log gives the detail.
+Both sides in formation, in the Maze view. It stays on screen for the whole run: between fights it shows the party alone, with HP and ward, while it walks on.
+
+- **Desktop:** allies on the left, enemies on the right, a separator between: Back · Front ‖ Front · Back, so the front rows face each other.
+- **Phones:** enemies on top, allies at the bottom: enemy back, enemy front, the separator, ally front, ally back.
+- Each row is labeled **Front** or **Back**. When a side's whole front row has fallen, its back row moves into the Front column, since it is hit as the front.
+- **Unit cards** show everything in the fight: name, HP and ward bars, cooldown bars per skill, statuses, gimmick counters and floating numbers. Fallen allies stay in place, dimmed. The log gives the detail.
 
 ## Decision stops
 

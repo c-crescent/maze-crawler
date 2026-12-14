@@ -1,7 +1,9 @@
 import type { Game } from '../sim/game';
 import { NODE_LABEL, NOT_READY, type NodeType } from '../sim/maze';
 import { MIRE } from '../content/mire';
-import { UnitCard } from './Cards';
+import type { ComponentChildren } from 'preact';
+import type { Battle, Unit } from '../sim/battle';
+import { HeroCard, UnitCard } from './Cards';
 import type { Ui } from './App';
 
 function NodeName({ n }: { n: NodeType }) {
@@ -32,18 +34,7 @@ export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
 
       {g.s.stop && <StopPrompt g={g} ui={ui} />}
 
-      {!g.s.stop && run.phase === 'travel' && (
-        <div class="activity">The party walks on… <span class="muted">({Math.max(0, run.travelT).toFixed(0)} s)</span></div>
-      )}
-
-      {b && (
-        <div class="fight">
-          <div class="activity">Fighting · {b.time.toFixed(0)} s</div>
-          <div class="cards enemies">
-            {b.units.filter((u) => u.side === 1 && u.alive).map((u) => <UnitCard b={b} u={u} key={u.uid} />)}
-          </div>
-        </div>
-      )}
+      <Formation g={g} b={b} />
 
       {!b && !g.s.stop && (
         <button class="quiet" onClick={() => g.returnToCamp()}>Return to camp (the maze shifts)</button>
@@ -125,6 +116,58 @@ export function LevelUp({ g }: { g: Game }) {
       <div class="choices">
         <button class="primary" onClick={() => g.finishLevelUp()}>{entries.length ? 'Spend the rest by preset and go on' : 'Go on'}</button>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Both sides in formation: Back · Front ‖ Front · Back on wide screens; on phones
+ * (CSS reorders) enemy back, enemy front, the separator, ally front, ally back.
+ * Between fights the party stands alone.
+ */
+function Formation({ g, b }: { g: Game; b: Battle | null }) {
+  const run = g.s.run!;
+  let ally: { front: ComponentChildren[]; back: ComponentChildren[] };
+  let foe: { front: ComponentChildren[]; back: ComponentChildren[] } | null = null;
+  if (b) {
+    // A side whose front row has fallen is hit through its back row, so those units show as Front.
+    const place = (list: Unit[]) => ({
+      front: list.filter((u) => b.effectiveRow(u) === 'front').map((u) => <UnitCard b={b} u={u} key={u.uid} />),
+      back: list.filter((u) => b.effectiveRow(u) === 'back').map((u) => <UnitCard b={b} u={u} key={u.uid} />),
+    });
+    ally = place(b.units.filter((u) => u.side === 0 && (u.alive || u.kind === 'hero')));
+    foe = place(b.units.filter((u) => u.side === 1 && u.alive));
+  } else {
+    const card = (id: string) => <HeroCard g={g} id={id} key={id} />;
+    ally = {
+      front: g.s.party.filter((id) => g.s.heroes[id].row === 'front').map(card),
+      back: g.s.party.filter((id) => g.s.heroes[id].row === 'back').map(card),
+    };
+  }
+  const col = (cls: string, label: string, cards: ComponentChildren[]) => (
+    <div class={`fcol ${cls}`}>
+      <div class="flabel">{label}</div>
+      <div class="cards">{cards.length ? cards : <div class="muted small empty">—</div>}</div>
+    </div>
+  );
+  return (
+    <div class={`formation ${b ? 'fighting' : ''}`}>
+      {col('ally back', 'Back', ally.back)}
+      {col('ally front', 'Front', ally.front)}
+      <div class="fsep">
+        {b ? <span>Fighting · {b.time.toFixed(0)} s</span> : <span class="muted">vs</span>}
+      </div>
+      {foe ? (
+        <>
+          {col('foe front', 'Front', foe.front)}
+          {col('foe back', 'Back', foe.back)}
+        </>
+      ) : (
+        <div class="fcol foe idle">
+          {g.s.stop || run.phase !== 'travel' ? <span class="muted">The party waits.</span>
+            : <span>The party walks on… <span class="muted">({Math.max(0, run.travelT).toFixed(0)} s)</span></span>}
+        </div>
+      )}
     </div>
   );
 }

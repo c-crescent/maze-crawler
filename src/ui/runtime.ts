@@ -33,8 +33,20 @@ export class Runtime {
         localStorage.setItem(`${SAVE_KEY}-broken`, raw);
       }
     }
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); });
-    window.addEventListener('beforeunload', () => this.save());
+    document.addEventListener('visibilitychange', this.onHide);
+    window.addEventListener('beforeunload', this.onUnload);
+  }
+
+  private onHide = () => { if (document.hidden) this.save(); };
+  private onUnload = () => this.save();
+
+  /** Saves and shuts this runtime down for good (a dev hot reload replaces it with a new one). */
+  dispose(): void {
+    this.save();
+    this.stop();
+    document.removeEventListener('visibilitychange', this.onHide);
+    window.removeEventListener('beforeunload', this.onUnload);
+    this.listeners.clear();
   }
 
   start(): void {

@@ -4,9 +4,9 @@ import { MazeView } from './MazeView';
 import { CampView } from './CampView';
 import { CharacterSheet } from './CharacterSheet';
 import { SavePanel } from './SavePanel';
-import { UnitCard, HeroCard } from './Cards';
+import { CodexIcon, GoldIcon, SalvageIcon, ScrapIcon, ShardIcon } from './Icons';
 import { xpToNext } from '../sim/formulas';
-import { packSize, scrapValue, type Game } from '../sim/game';
+import { Game, newGame, packSize, scrapValue } from '../sim/game';
 import { describeItem } from '../sim/items';
 import { MIRE } from '../content/mire';
 
@@ -28,6 +28,9 @@ function runtime(): Runtime {
   if (!rt) { rt = new Runtime(); rt.start(); }
   return rt;
 }
+// A dev hot reload runs this module again with a fresh runtime: the old one must stop, or two
+// game clocks run at once, fight over the tab title and overwrite each other's saves.
+if (import.meta.hot) import.meta.hot.dispose(() => { rt?.dispose(); rt = null; });
 
 function usePhone(): boolean {
   const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches);
@@ -106,13 +109,17 @@ export function App() {
         <div class="where">{g.s.run ? <>The {MIRE.name} · depth {g.s.run.depth + 1}</> : 'At camp'}</div>
         <div class="res">
           <span>Level {g.s.level} <small>({Math.floor(g.s.xp)}/{Math.round(xpToNext(g.s.level))} XP)</small></span>
-          <span>{g.s.gold} Gold</span>
-          <span title="For the Forge (coming in 0.2)">{g.s.scrap} Scrap</span>
-          <span>{g.s.shards} Shards</span>
-          <span>Record: depth {g.s.depthRecord + (g.s.runs ? 1 : 0)}</span>
+          <span class="resv" title="Gold" aria-label={`${g.s.gold} Gold`}><GoldIcon />{g.s.gold}</span>
+          <span class="resv" title="Scrap, for the Forge (coming in 0.2)" aria-label={`${g.s.scrap} Scrap`}><ScrapIcon />{g.s.scrap}</span>
+          <span class="resv" title="Relic Shards" aria-label={`${g.s.shards} Relic Shards`}><ShardIcon />{g.s.shards}</span>
           <Speed g={g} />
-          <button class={overlay === 'codex' ? 'on' : ''} onClick={() => toggleOverlay('codex')}>Codex</button>
+          <button class={`iconbtn ${overlay === 'codex' ? 'on' : ''}`} title="Codex" aria-label="Codex" onClick={() => toggleOverlay('codex')}><CodexIcon /></button>
           <button class={overlay === 'save' ? 'on' : ''} onClick={() => toggleOverlay('save')}>Save</button>
+          <button class="newgame" onClick={() => {
+            if (!confirm('Start a new game? This erases the current save in this browser.')) return;
+            r.replace(new Game(newGame()));
+            setSheet(null); setOverlay(null); setDrawer(null); r.paused = false;
+          }}>New game</button>
         </div>
       </header>
       {r.loadError && <div class="notice warn">{r.loadError} <button onClick={() => { r.loadError = null; r.emit(); }}>OK</button></div>}
@@ -166,7 +173,7 @@ export function App() {
 }
 
 function Speed({ g }: { g: Game }) {
-  if (g.s.falls === 0) return <span class="muted" title="2× unlocks after the first fall">1×</span>;
+  if (g.s.falls === 0) return <span class="muted speedlock" title="2× unlocks after the first fall">1×</span>;
   return (
     <span class="speed">
       <button class={g.s.speed === 1 ? 'on' : ''} onClick={() => g.setSpeed(1)}>1×</button>
@@ -175,28 +182,29 @@ function Speed({ g }: { g: Game }) {
   );
 }
 
+/** Names (open the sheet) and rows (click to switch, outside fights). HP and statuses live in the battle view. */
 function PartyPane({ g, open, ui }: { g: Game; open: string | null; ui: Ui }) {
   const b = g.battle;
-  const name = (id: string) => (
-    <button class={`namebtn ${open === id ? 'on' : ''}`} title="Open the character sheet" onClick={() => ui.sheet(id)}>{g.heroName(id)}</button>
-  );
+  const fallen = (id: string) => b ? !b.units.find((u) => u.heroId === id)?.alive : g.s.heroes[id].hp <= 0;
+  const entry = (id: string, bench = false) => {
+    const row = g.s.heroes[id].row;
+    return (
+      <div class={`pentry ${bench ? 'bench' : ''} ${fallen(id) ? 'dead' : ''}`} key={id}>
+        <button class={`namebtn ${open === id ? 'on' : ''}`} title="Open the character sheet" onClick={() => ui.sheet(id)}>{g.heroName(id)}</button>
+        <button class="rowbtn" disabled={!g.canEdit()} title={g.canEdit() ? `Switch to the ${row === 'front' ? 'back' : 'front'} row` : 'Rows can\'t change during a fight'}
+          onClick={() => g.setRow(id, row === 'front' ? 'back' : 'front')}>{row === 'front' ? 'Front' : 'Back'}</button>
+      </div>
+    );
+  };
   const bench = g.s.run ? [] : g.s.unlocked.filter((id) => !g.s.party.includes(id));
   return (
     <>
       <h3>Party</h3>
-      {b ? (
-        <div class="cards">
-          {b.units.filter((u) => u.side === 0 && (u.alive || u.kind === 'hero')).map((u) => (
-            <UnitCard b={b} u={u} key={u.uid} name={u.heroId ? name(u.heroId) : undefined} />
-          ))}
-        </div>
-      ) : (
-        <div class="cards">{g.s.party.map((id) => <HeroCard g={g} id={id} key={id} name={name(id)} />)}</div>
-      )}
+      <div class="plist">{g.s.party.map((id) => entry(id))}</div>
       {bench.length > 0 && (
         <>
           <h4 class="bench-h">Bench</h4>
-          <div class="cards bench">{bench.map((id) => <HeroCard g={g} id={id} key={id} name={name(id)} />)}</div>
+          <div class="plist">{bench.map((id) => entry(id, true))}</div>
         </>
       )}
     </>
@@ -210,9 +218,13 @@ function PackPane({ g }: { g: Game }) {
       {g.s.pack.length === 0 && <div class="muted small">Empty.</div>}
       {g.s.pack.map((p) => (
         <div class="pack-item" key={p.id}>
-          <div>{p.name}</div>
-          <div class="muted small">{describeItem(p)}</div>
-          <button class="quiet small" onClick={() => g.discard(p.id)}>Salvage (+{scrapValue(p)} Scrap)</button>
+          <div class="pack-text">
+            <div>{p.name}</div>
+            <div class="muted small">{describeItem(p)}</div>
+          </div>
+          <button class="iconbtn salvagebtn" title={`Salvage: +${scrapValue(p)} Scrap`} aria-label={`Salvage ${p.name} for ${scrapValue(p)} Scrap`} onClick={() => g.discard(p.id)}>
+            <SalvageIcon />
+          </button>
         </div>
       ))}
       <div class="muted small pack-note">Equip items from a character's sheet: click a name in the Party pane.</div>

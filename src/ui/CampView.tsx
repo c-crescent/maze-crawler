@@ -13,7 +13,7 @@ export function CampView({ g }: { g: Game }) {
 
       <section>
         <h4>Party ({g.s.party.length}/{PARTY_MAX})</h4>
-        <div class="muted small">Choose who goes. The order here is the order of the cards; rows are set in each character's sheet (click a name in the Party pane).</div>
+        <div class="muted small">Choose who goes. The order here is the order of the cards; rows are switched in the Party pane.</div>
         {g.s.unlocked.map((id) => {
           const on = g.s.party.includes(id);
           return (
@@ -31,6 +31,11 @@ export function CampView({ g }: { g: Game }) {
         <button class="primary" disabled={!!g.canStartRun() || g.s.stop?.kind === 'levelup'} onClick={() => g.startRun()}>
           Descend into the maze
         </button>
+      </section>
+
+      <section>
+        <h4>Record</h4>
+        <div>Deepest reached: <b>depth {g.s.depthRecord + (g.s.runs ? 1 : 0)}</b> <span class="muted small">· {g.s.runs} run{g.s.runs === 1 ? '' : 's'}, {g.s.falls} fall{g.s.falls === 1 ? '' : 's'}</span></div>
       </section>
 
       <section>
