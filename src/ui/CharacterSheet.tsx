@@ -1,17 +1,15 @@
 import { useState } from 'preact/hooks';
-import { packSize, scrapValue, type Game } from '../sim/game';
+import type { Game } from '../sim/game';
 import { activePool, activeSlots, canEquip, def, heroBaseStats, maxHpOf, passivePool, passiveSlots } from '../sim/hero';
-import { describeItem, type Item } from '../sim/items';
+import { describeItem } from '../sim/items';
 import { CLASSES } from '../content/classes';
 
 const ATTRS = ['str', 'agi', 'int', 'vit'] as const;
 const SLOTS = [['main', 'Main hand'], ['off', 'Offhand'], ['armor', 'Armor']] as const;
 
-export function PartyTab({ g }: { g: Game }) {
-  const ids = [...g.s.party, ...g.s.unlocked.filter((id) => !g.s.party.includes(id))];
-  const [sel, setSel] = useState(ids[0]);
+/** One character's sheet, in the slider over the middle (on phones, in the Party slide-out). */
+export function CharacterSheet({ g, id, onClose, phone }: { g: Game; id: string; onClose: () => void; phone: boolean }) {
   const [msg, setMsg] = useState<string | null>(null);
-  const id = ids.includes(sel) ? sel : ids[0];
   const h = g.s.heroes[id];
   const d = def(id);
   const ro = !g.canEdit();
@@ -21,15 +19,15 @@ export function PartyTab({ g }: { g: Game }) {
   const say = (m: string | null) => setMsg(m);
 
   return (
-    <div class="party-tab">
-      {g.s.run && <div class="notice small">{ro ? 'A fight is on: you can look, but not change anything until it ends.' : 'The maze is paused while this tab is open.'}</div>}
-      <div class="hero-pick">
-        {ids.map((x) => <button class={x === id ? 'on' : ''} onClick={() => { setSel(x); say(null); }}>{g.heroName(x)}{g.s.party.includes(x) ? '' : ' (bench)'}</button>)}
+    <div class="sheet">
+      <div class="slider-head">
+        <button class="quiet" onClick={onClose}>{phone ? '← Party' : '✕ Close'}</button>
       </div>
+      {g.s.run && <div class="notice small">{ro ? 'A fight is on: the maze is paused, and you can look but not change anything until it ends.' : 'The maze is paused while this sheet is open.'}</div>}
       {msg && <div class="notice warn small">{msg}</div>}
 
       <section>
-        <h4>{d.name} <span class="muted">· {CLASSES[d.cls].name}, {cap(d.god)}</span></h4>
+        <h4>{d.name} <span class="muted">· {CLASSES[d.cls].name}, {cap(d.god)}{g.s.party.includes(id) ? '' : ' · bench'}</span></h4>
         <div class="kv">
           <span>HP {Math.ceil(h.hp)}/{maxHpOf(h)}</span>
           <span>Phys. power {Math.round(s.physPower)}</span>
@@ -98,16 +96,6 @@ export function PartyTab({ g }: { g: Game }) {
         })}
       </section>
 
-      <section>
-        <h4>Pack ({g.s.pack.length}/{packSize()})</h4>
-        {g.s.pack.length === 0 && <div class="muted">Empty.</div>}
-        {g.s.pack.map((p: Item) => (
-          <div class="pack-row">
-            <span>{p.name} <span class="muted">· {describeItem(p)}</span></span>
-            <button class="quiet" onClick={() => g.discard(p.id)}>Salvage (+{scrapValue(p)} Scrap)</button>
-          </div>
-        ))}
-      </section>
     </div>
   );
 }

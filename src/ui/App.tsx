@@ -1,13 +1,27 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Runtime } from './runtime';
-import { MazeTab } from './MazeTab';
-import { PartyTab } from './PartyTab';
-import { CampTab } from './CampTab';
+import { MazeView } from './MazeView';
+import { CampView } from './CampView';
+import { CharacterSheet } from './CharacterSheet';
+import { SavePanel } from './SavePanel';
 import { UnitCard, HeroCard } from './Cards';
 import { xpToNext } from '../sim/formulas';
-import type { Game } from '../sim/game';
+import { packSize, scrapValue, type Game } from '../sim/game';
+import { describeItem } from '../sim/items';
+import { MIRE } from '../content/mire';
 
-export type Tab = 'maze' | 'party' | 'camp' | 'codex';
+/** What the UI can open, besides the Camp or Maze view in the middle. */
+export type Ui = {
+  /** Open a character's slider (null closes it). */
+  sheet: (id: string | null) => void;
+  /** Show the pack: on phones its slide-out opens; on wider screens the pane flashes. */
+  pack: () => void;
+};
+
+type Overlay = 'codex' | 'save' | null;
+type Drawer = 'party' | 'pack' | 'log' | null;
+
+const PHONE = '(max-width: 900px)';
 
 let rt: Runtime | null = null;
 function runtime(): Runtime {
@@ -15,20 +29,81 @@ function runtime(): Runtime {
   return rt;
 }
 
+function usePhone(): boolean {
+  const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches);
+  useEffect(() => {
+    const m = window.matchMedia(PHONE);
+    const f = () => setPhone(m.matches);
+    m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, []);
+  return phone;
+}
+
 export function App() {
   const r = useMemo(runtime, []);
   const [, setTick] = useState(0);
-  const [tab, setTab] = useState<Tab>(r.game.s.run ? 'maze' : 'camp');
+  const [sheet, setSheet] = useState<string | null>(null);
+  const [overlay, setOverlay] = useState<Overlay>(null);
+  const [drawer, setDrawer] = useState<Drawer>(null);
+  const [flash, setFlash] = useState(0);
+  const phone = usePhone();
   useEffect(() => r.subscribe(() => setTick((n) => n + 1)), [r]);
   const g = r.game;
-  r.paused = tab === 'party' && !!g.s.run;
+  const mode = g.s.run ? 'maze' : 'camp';
 
-  const go = (t: Tab) => { setTab(t); r.paused = t === 'party' && !!g.s.run; r.emit(); };
+  // A character sheet that is open pauses the maze (fights too: the sheet is read-only then).
+  const open = sheet && g.s.unlocked.includes(sheet) ? sheet : null;
+  r.paused = !!open && !!g.s.run;
+
+  const ui: Ui = {
+    sheet: (id) => {
+      const next = id === open ? null : id;
+      setSheet(next);
+      if (next) { setOverlay(null); if (phone) setDrawer('party'); }
+      r.paused = !!next && !!g.s.run;
+      r.emit();
+    },
+    pack: () => {
+      if (phone) { setSheet(null); setDrawer('pack'); } else setFlash(Date.now());
+      r.paused = false;
+      r.emit();
+    },
+  };
+  const closeSheet = () => { setSheet(null); r.paused = false; r.emit(); };
+  const toggleDrawer = (d: Drawer) => {
+    const next = drawer === d ? null : d;
+    setDrawer(next);
+    if (next !== 'party' && open) closeSheet(); // one slide-out at a time on phones
+  };
+  const toggleOverlay = (o: Overlay) => {
+    setOverlay(overlay === o ? null : o);
+    if (open) closeSheet();
+    setDrawer(null);
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (open) closeSheet();
+      else if (overlay) setOverlay(null);
+      else if (drawer) setDrawer(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  // A sheet left open for a character who is gone (new game, import) closes itself.
+  if (sheet && !open) setSheet(null);
+
+  const sheetEl = open && <CharacterSheet key={open} g={g} id={open} onClose={closeSheet} phone={phone} />;
+  const partyEl = phone && open ? sheetEl : <PartyPane g={g} open={open} ui={ui} />;
 
   return (
-    <div class="app">
+    <div class={`app mode-${mode}`}>
       <header class="top">
         <div class="brand">Maze Crawler <span class="ver">0.1 test build</span></div>
+        <div class="where">{g.s.run ? <>The {MIRE.name} · depth {g.s.run.depth + 1}</> : 'At camp'}</div>
         <div class="res">
           <span>Level {g.s.level} <small>({Math.floor(g.s.xp)}/{Math.round(xpToNext(g.s.level))} XP)</small></span>
           <span>{g.s.gold} Gold</span>
@@ -36,41 +111,58 @@ export function App() {
           <span>{g.s.shards} Shards</span>
           <span>Record: depth {g.s.depthRecord + (g.s.runs ? 1 : 0)}</span>
           <Speed g={g} />
+          <button class={overlay === 'codex' ? 'on' : ''} onClick={() => toggleOverlay('codex')}>Codex</button>
+          <button class={overlay === 'save' ? 'on' : ''} onClick={() => toggleOverlay('save')}>Save</button>
         </div>
       </header>
       {r.loadError && <div class="notice warn">{r.loadError} <button onClick={() => { r.loadError = null; r.emit(); }}>OK</button></div>}
       {r.away && <AwayPanel r={r} />}
+
+      {phone && (
+        <>
+          <div class={`edge left ${drawer === 'party' || drawer === 'pack' ? 'pushed' : ''}`}>
+            <button class={drawer === 'party' ? 'on' : ''} onClick={() => toggleDrawer('party')}>Party</button>
+            <button class={drawer === 'pack' ? 'on' : ''} onClick={() => toggleDrawer('pack')}>Pack</button>
+          </div>
+          <div class={`edge right ${drawer === 'log' ? 'pushed' : ''}`}>
+            <button class={drawer === 'log' ? 'on' : ''} onClick={() => toggleDrawer('log')}>Log</button>
+          </div>
+          {drawer && <div class="scrim" onClick={() => { setDrawer(null); if (open) closeSheet(); }} />}
+        </>
+      )}
+
       <div class="main">
-        <aside class="party-panel">
-          <h3>Party</h3>
-          <PartyPanel g={g} />
+        <aside class={`left-col ${phone ? 'drawer from-left' : ''} ${phone && (drawer === 'party' || drawer === 'pack') ? 'shown' : ''}`}>
+          {(!phone || drawer === 'party') && <div class="pane party-pane">{partyEl}</div>}
+          {(!phone || drawer === 'pack') && (
+            <div class={`pane pack-pane ${Date.now() - flash < 1200 ? 'flash' : ''}`}><PackPane g={g} /></div>
+          )}
         </aside>
         <section class="center">
-          <nav class="tabs">
-            {(['maze', 'party', 'camp', 'codex'] as Tab[]).map((t) => (
-              <button class={tab === t ? 'on' : ''} onClick={() => go(t)}>
-                {label(t)}{t === 'maze' && g.s.stop ? ' (!)' : ''}
-              </button>
-            ))}
-          </nav>
-          <div class="tab-body">
-            {tab === 'maze' && <MazeTab g={g} go={go} />}
-            {tab === 'party' && <PartyTab g={g} />}
-            {tab === 'camp' && <CampTab r={r} go={go} />}
-            {tab === 'codex' && <div class="stub">Codex: <b>Not ready yet</b> (coming in 0.6).</div>}
-          </div>
+          <div class="center-body">{mode === 'maze' ? <MazeView g={g} ui={ui} /> : <CampView g={g} />}</div>
+          {!phone && open && <div class="slider">{sheetEl}</div>}
+          {overlay && (
+            <div class="slider overlay">
+              <div class="slider-head">
+                <h3>{overlay === 'codex' ? 'Codex' : 'Save'}</h3>
+                <button class="quiet" onClick={() => setOverlay(null)}>✕ Close</button>
+              </div>
+              {overlay === 'codex' && <div class="stub">Codex: <b>Not ready yet</b> (coming in 0.6).</div>}
+              {overlay === 'save' && <SavePanel r={r} onDone={() => { setSheet(null); }} />}
+            </div>
+          )}
         </section>
-        <aside class="log-panel">
-          <h3>Log</h3>
-          <Log g={g} />
+        <aside class={`pane log-pane ${phone ? 'drawer from-right' : ''} ${phone && drawer === 'log' ? 'shown' : ''}`}>
+          {(!phone || drawer === 'log') && (
+            <>
+              <h3>Log</h3>
+              <Log g={g} />
+            </>
+          )}
         </aside>
       </div>
     </div>
   );
-}
-
-function label(t: Tab): string {
-  return { maze: 'Maze', party: 'Party', camp: 'Camp', codex: 'Codex' }[t];
 }
 
 function Speed({ g }: { g: Game }) {
@@ -83,13 +175,49 @@ function Speed({ g }: { g: Game }) {
   );
 }
 
-function PartyPanel({ g }: { g: Game }) {
+function PartyPane({ g, open, ui }: { g: Game; open: string | null; ui: Ui }) {
   const b = g.battle;
-  if (b) {
-    const allies = b.units.filter((u) => u.side === 0 && (u.alive || u.kind === 'hero'));
-    return <div class="cards">{allies.map((u) => <UnitCard b={b} u={u} key={u.uid} />)}</div>;
-  }
-  return <div class="cards">{g.s.party.map((id) => <HeroCard g={g} id={id} key={id} />)}</div>;
+  const name = (id: string) => (
+    <button class={`namebtn ${open === id ? 'on' : ''}`} title="Open the character sheet" onClick={() => ui.sheet(id)}>{g.heroName(id)}</button>
+  );
+  const bench = g.s.run ? [] : g.s.unlocked.filter((id) => !g.s.party.includes(id));
+  return (
+    <>
+      <h3>Party</h3>
+      {b ? (
+        <div class="cards">
+          {b.units.filter((u) => u.side === 0 && (u.alive || u.kind === 'hero')).map((u) => (
+            <UnitCard b={b} u={u} key={u.uid} name={u.heroId ? name(u.heroId) : undefined} />
+          ))}
+        </div>
+      ) : (
+        <div class="cards">{g.s.party.map((id) => <HeroCard g={g} id={id} key={id} name={name(id)} />)}</div>
+      )}
+      {bench.length > 0 && (
+        <>
+          <h4 class="bench-h">Bench</h4>
+          <div class="cards bench">{bench.map((id) => <HeroCard g={g} id={id} key={id} name={name(id)} />)}</div>
+        </>
+      )}
+    </>
+  );
+}
+
+function PackPane({ g }: { g: Game }) {
+  return (
+    <>
+      <h3>Pack <span class="muted small">({g.s.pack.length}/{packSize()})</span></h3>
+      {g.s.pack.length === 0 && <div class="muted small">Empty.</div>}
+      {g.s.pack.map((p) => (
+        <div class="pack-item" key={p.id}>
+          <div>{p.name}</div>
+          <div class="muted small">{describeItem(p)}</div>
+          <button class="quiet small" onClick={() => g.discard(p.id)}>Salvage (+{scrapValue(p)} Scrap)</button>
+        </div>
+      ))}
+      <div class="muted small pack-note">Equip items from a character's sheet: click a name in the Party pane.</div>
+    </>
+  );
 }
 
 function Log({ g }: { g: Game }) {

@@ -2,23 +2,14 @@ import type { Game } from '../sim/game';
 import { NODE_LABEL, NOT_READY, type NodeType } from '../sim/maze';
 import { MIRE } from '../content/mire';
 import { UnitCard } from './Cards';
-import type { Tab } from './App';
+import type { Ui } from './App';
 
 function NodeName({ n }: { n: NodeType }) {
   return <span class={`node n-${n}`}>{NODE_LABEL[n]}{NOT_READY[n] ? <em class="unready"> (Not ready yet)</em> : null}</span>;
 }
 
-export function MazeTab({ g, go }: { g: Game; go: (t: Tab) => void }) {
-  const run = g.s.run;
-  if (!run) {
-    return (
-      <div>
-        <p>The party rests at camp.</p>
-        {g.s.stop?.kind === 'levelup' && <LevelUp g={g} />}
-        <button class="primary" onClick={() => go('camp')}>Go to Camp</button>
-      </div>
-    );
-  }
+export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
+  const run = g.s.run!;
   const b = g.battle;
   const ahead = b ? g.visibleAhead().slice(1) : g.visibleAhead(); // while fighting, the first entry is the current room
   return (
@@ -39,7 +30,7 @@ export function MazeTab({ g, go }: { g: Game; go: (t: Tab) => void }) {
         ))}
       </div>
 
-      {g.s.stop && <StopPrompt g={g} go={go} />}
+      {g.s.stop && <StopPrompt g={g} ui={ui} />}
 
       {!g.s.stop && run.phase === 'travel' && (
         <div class="activity">The party walks on… <span class="muted">({Math.max(0, run.travelT).toFixed(0)} s)</span></div>
@@ -61,7 +52,7 @@ export function MazeTab({ g, go }: { g: Game; go: (t: Tab) => void }) {
   );
 }
 
-function StopPrompt({ g, go }: { g: Game; go: (t: Tab) => void }) {
+function StopPrompt({ g, ui }: { g: Game; ui: Ui }) {
   const st = g.s.stop!;
   return (
     <div class="stop">
@@ -82,7 +73,7 @@ function StopPrompt({ g, go }: { g: Game; go: (t: Tab) => void }) {
           {g.s.run?.firstRun && st.node === 'warden' && <div class="muted">It looks far too strong.</div>}
           <div class="choices">
             <button class="primary" onClick={() => g.confirmBoss()}>Fight</button>
-            <button onClick={() => go('party')}>Prepare first (Party tab)</button>
+            <button onClick={() => ui.sheet(g.s.party[0])}>Prepare first (character sheets)</button>
             <button class="quiet" onClick={() => g.returnToCamp()}>Return to camp</button>
           </div>
         </>
@@ -94,7 +85,7 @@ function StopPrompt({ g, go }: { g: Game; go: (t: Tab) => void }) {
           <div class="choices">
             <button class="primary" onClick={() => g.returnToCamp()}>Return to camp (the maze shifts)</button>
             <button onClick={() => g.keepGoing()}>Keep going (new finds are salvaged)</button>
-            <button onClick={() => go('party')}>Sort the pack (Party tab)</button>
+            <button onClick={() => ui.pack()}>Sort the pack</button>
           </div>
           <div class="muted">Salvaged items become Scrap, for the Forge (coming in 0.2).</div>
         </>
@@ -103,7 +94,7 @@ function StopPrompt({ g, go }: { g: Game; go: (t: Tab) => void }) {
         <>
           <div class="stop-title">The party has fallen.</div>
           <div class="muted">Levels, gear and the pack are kept. The maze shifts.</div>
-          <div class="choices"><button class="primary" onClick={() => { g.acknowledgeFall(); go('camp'); }}>Back to camp</button></div>
+          <div class="choices"><button class="primary" onClick={() => g.acknowledgeFall()}>Back to camp</button></div>
         </>
       )}
     </div>

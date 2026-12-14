@@ -11,7 +11,7 @@ type Listener = () => void;
 
 export class Runtime {
   game: Game;
-  paused = false; // the Party tab pauses the maze
+  paused = false; // an open character sheet pauses the maze
   away: Summary | null = null;
   loadError: string | null = null;
   private last = performance.now();

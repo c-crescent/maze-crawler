@@ -65,9 +65,9 @@ Starting values (ES a, from the 0.1 build), to adjust in play. Fights are automa
 | Formation | ✓ | ✓ | — |
 | Attribute points | ✓ (respec, for a cost) | At level-up stops only | — |
 
-- **Opening the Party tab during a run pauses the maze** until you close it. The other tabs (Camp, Codex) don't pause it.
-- Changes take effect as soon as you close the Party tab.
-- **During a fight**, opening the Party tab pauses the fight too, but the tab is **read-only**. You can look, but you can't change anything until the fight is over.
+- **Opening a character's slider during a run pauses the maze** until you close it. The Codex and Save panels don't pause it.
+- Changes take effect as soon as you close the slider.
+- **During a fight**, opening a slider pauses the fight too, but the slider is **read-only**. You can look, but you can't change anything until the fight is over.
 
 ## HP and attrition
 

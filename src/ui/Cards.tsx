@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import type { Battle, Unit } from '../sim/battle';
 import type { Game } from '../sim/game';
 import { maxHpOf, heroBaseStats } from '../sim/hero';
@@ -7,7 +8,7 @@ function Bar({ v, max, cls }: { v: number; max: number; cls: string }) {
   return <div class={`bar ${cls}`}><div style={{ width: `${p}%` }} /></div>;
 }
 
-export function UnitCard({ b, u }: { b: Battle; u: Unit }) {
+export function UnitCard({ b, u, name }: { b: Battle; u: Unit; name?: ComponentChildren }) {
   const max = b.maxHp(u);
   const ward = b.stat(u, 'wardMax');
   const statuses: string[] = [];
@@ -23,7 +24,7 @@ export function UnitCard({ b, u }: { b: Battle; u: Unit }) {
   return (
     <div class={`card ${u.alive ? '' : 'dead'} ${u.boss ? 'boss' : ''} ${u.flags.has('elite') ? 'elite' : ''}`}>
       <div class="name">
-        <span>{u.name}</span>
+        <span>{name ?? u.name}</span>
         <span class="row">{b.effectiveRow(u)}</span>
         {hit && <span class={`float ${hit.heal ? 'heal' : ''} ${hit.crit ? 'crit' : ''}`}>{hit.evaded ? 'miss' : `${hit.heal ? '+' : ''}${hit.dmg}${hit.crit ? '!' : ''}`}</span>}
       </div>
@@ -45,13 +46,13 @@ export function UnitCard({ b, u }: { b: Battle; u: Unit }) {
   );
 }
 
-export function HeroCard({ g, id }: { g: Game; id: string }) {
+export function HeroCard({ g, id, name }: { g: Game; id: string; name?: ComponentChildren }) {
   const h = g.s.heroes[id];
   const max = maxHpOf(h);
   const s = heroBaseStats(h);
   return (
     <div class={`card ${h.hp <= 0 ? 'dead' : ''}`}>
-      <div class="name"><span>{g.heroName(id)}</span><span class="row">{h.row}</span></div>
+      <div class="name"><span>{name ?? g.heroName(id)}</span><span class="row">{h.row}</span></div>
       <Bar v={h.hp} max={max} cls="hp" />
       <div class="nums">{Math.ceil(h.hp)}/{max}{s.wardMax ? ` · ward ${Math.round(s.wardMax)}` : ''}</div>
     </div>

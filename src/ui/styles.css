@@ -22,8 +22,8 @@ button, select, textarea, input {
 button { padding: 0.3rem 0.7rem; cursor: pointer; }
 button:hover:not(:disabled) { border-color: var(--accent); }
 button:disabled { opacity: 0.45; cursor: default; }
-button.on { border-color: var(--accent); color: #f1e2c8; background: #3a2c22; }
-button.primary { background: #4a3522; border-color: var(--accent); }
+button.on { border-color: var(--accent); color: #f1e2c8; }
+button.primary { border-color: var(--accent); }
 button.quiet { background: transparent; color: var(--muted); }
 select { padding: 0.2rem; max-width: 100%; }
 textarea { width: 100%; margin-top: 0.4rem; font-family: monospace; font-size: 0.75rem; }
@@ -32,21 +32,54 @@ h3 { font-size: 1rem; text-transform: uppercase; }
 .muted { color: var(--muted); }
 .small { font-size: 0.85rem; }
 
-.app { display: flex; flex-direction: column; min-height: 100vh; }
+/* Desktop: the page fits the window; each column scrolls on its own. */
+.app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--line); background: var(--panel); }
 .brand { font-size: 1.15rem; color: #e8d6b8; }
 .ver { font-size: 0.75rem; color: var(--warn); margin-left: 0.4rem; }
 .res { display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: center; font-size: 0.9rem; }
 .speed button { padding: 0.1rem 0.4rem; }
 
-.main { display: grid; grid-template-columns: 250px 1fr 300px; gap: 0.6rem; padding: 0.6rem; flex: 1; align-items: start; }
-.party-panel, .log-panel, .center { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 0.6rem; }
-.tabs { display: flex; gap: 0.3rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
-.tab-body section { border-top: 1px solid var(--line); padding: 0.6rem 0; }
-.tab-body section:first-of-type { border-top: none; }
+.main { display: grid; grid-template-columns: 260px 1fr 300px; gap: 0.6rem; padding: 0.6rem; flex: 1; min-height: 0; }
+.pane, .center { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 0.6rem; }
+.center section, .sheet section { border-top: 1px solid var(--line); padding: 0.6rem 0; }
+.center section:first-of-type, .sheet section:first-of-type { border-top: none; }
+
+/* Left column: Party on top, Pack below; each scrolls on its own. */
+/* Party is tall enough for 3.5 cards (fight-sized); the Pack takes what is left. */
+.left-col { display: flex; flex-direction: column; gap: 0.6rem; min-height: 0; --card-h: 6.6rem; }
+.party-pane { flex: 0 1 auto; height: calc(2.4rem + 3.5 * (var(--card-h) + 0.5rem)); min-height: 8rem; overflow-y: auto; }
+.pack-pane { flex: 1 1 0; min-height: 4rem; overflow-y: auto; transition: border-color 0.3s; }
+.pack-pane.flash { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.log-pane { display: flex; flex-direction: column; min-height: 0; }
+.namebtn { background: none; border: none; padding: 0; color: var(--text); text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+.namebtn:hover:not(:disabled), .namebtn.on { color: var(--accent); text-decoration-color: var(--accent); }
+.namebtn.on { background: none; }
+.bench-h { margin-top: 0.8rem; font-size: 0.85rem; }
+.cards.bench .card { opacity: 0.55; }
+.cards.bench .card:hover { opacity: 0.85; }
+.pack-item { padding: 0.3rem 0; border-bottom: 1px dotted #2a2222; font-size: 0.9rem; }
+.pack-item button { padding: 0.1rem 0; }
+.pack-note { margin-top: 0.5rem; }
+
+/* The middle: Camp or Maze, with the slider (character sheet, Codex, Save) drawn over it. */
+.center { position: relative; min-height: 0; padding: 0; overflow: hidden; }
+.center-body { height: 100%; overflow-y: auto; padding: 0.6rem; }
+.slider { position: absolute; inset: 0; z-index: 5; background: var(--panel); border-left: 3px solid var(--accent); border-radius: 6px; padding: 0.6rem 0.8rem; overflow-y: auto; animation: slide-in 0.18s ease-out; box-shadow: 6px 0 18px #0008; }
+.slider-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+.sheet .slider-head { justify-content: flex-end; }
+@keyframes slide-in { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Modes: warm at camp, cold in the maze. */
+.mode-camp { --accent: #b08a5a; --tint: #241b14; }
+.mode-maze { --accent: #6f93b0; --tint: #141c24; }
+.top { border-bottom: 2px solid var(--accent); background: var(--tint); }
+.where { color: var(--accent); font-size: 1.05rem; letter-spacing: 0.03em; align-self: center; }
+button.on { background: var(--tint); }
+button.primary { background: var(--tint); }
 
 .notice { margin: 0.5rem 0.6rem 0; padding: 0.5rem 0.7rem; border: 1px solid var(--accent); border-radius: 6px; background: #261d17; }
-.tab-body .notice { margin: 0 0 0.6rem; }
+.center .notice, .slider .notice { margin: 0 0 0.6rem; }
 .notice.warn { border-color: var(--warn); }
 .stub { padding: 1rem 0; }
 
@@ -84,14 +117,13 @@ h3 { font-size: 1rem; text-transform: uppercase; }
 .lv-row { margin: 0.4rem 0; }
 .attr-btns { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.2rem; }
 
-.log { max-height: 75vh; overflow-y: auto; font-size: 0.82rem; line-height: 1.35; }
+.log { flex: 1; min-height: 0; overflow-y: auto; font-size: 0.82rem; line-height: 1.35; }
 .ll { padding: 0.08rem 0; border-bottom: 1px dotted #2a2222; }
 .ll.skill { color: #c9b68f; }
 .ll.kill { color: var(--good); }
 .ll.warn { color: var(--warn); }
 .ll.info { color: #a9b8c9; }
 
-.hero-pick { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.5rem; }
 .kv, .attrs { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-size: 0.88rem; margin-bottom: 0.4rem; }
 .desc { margin: 0; padding-left: 1.1rem; font-size: 0.88rem; }
 .skill { margin: 0.3rem 0; }
@@ -100,9 +132,31 @@ h3 { font-size: 1rem; text-transform: uppercase; }
 .gear-actions { display: flex; gap: 0.3rem; flex-wrap: wrap; }
 
 @media (max-width: 900px) {
-  .main { grid-template-columns: 1fr; }
-  .party-panel .cards { display: grid; grid-template-columns: 1fr 1fr; }
-  .log { max-height: 35vh; }
-  .center { order: -1; }
-  .party-panel { order: 0; }
+  .app { height: auto; min-height: 100vh; overflow: visible; }
+  .main { grid-template-columns: 1fr; padding: 0.5rem 2.4rem; }
+  .center { min-height: 70vh; }
+  .center-body { height: auto; overflow: visible; }
+  .left-col { gap: 0; }
+  .drawer .party-pane { height: auto; }
+  .log { max-height: none; }
+  /* Party and Pack slide in from the left, the Log from the right; one at a time. */
+  .drawer { display: none; position: fixed; top: 0; bottom: 0; z-index: 20; width: min(88vw, 380px); max-height: none; border-radius: 0; animation: none; }
+  .drawer.shown { display: flex; flex-direction: column; }
+  .drawer.from-left { left: 0; animation: drawer-left 0.18s ease-out; padding: 0.6rem; background: var(--bg); border-right: 2px solid var(--accent); }
+  .drawer.from-right { right: 0; animation: drawer-right 0.18s ease-out; overflow-y: auto; border-left: 2px solid var(--accent); }
+  .drawer .pane { flex: 1; min-height: 0; }
+  .scrim { position: fixed; inset: 0; z-index: 15; background: #0009; }
+  .edge { position: fixed; z-index: 25; display: flex; flex-direction: column; gap: 0.4rem; }
+  .edge.left { left: 0; top: 28%; }
+  .edge.right { right: 0; top: 58%; }
+  .edge button { writing-mode: vertical-rl; padding: 0.7rem 0.3rem; background: var(--tint); border-color: var(--accent); }
+  .edge.left button { border-radius: 0 6px 6px 0; border-left: none; }
+  .edge.right button { border-radius: 6px 0 0 6px; border-right: none; }
+  .edge.left button { transform: rotate(180deg); border-radius: 6px 0 0 6px; border-left: 1px solid var(--accent); border-right: none; }
+  /* With a slide-out open, its buttons ride on its edge; the other side's stay in the gap. */
+  .edge.left.pushed { left: min(88vw, 380px); }
+  .edge.right.pushed { right: min(88vw, 380px); }
+  .slider { border-left: none; }
 }
+@keyframes drawer-left { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes drawer-right { from { transform: translateX(100%); } to { transform: none; } }
