@@ -1,7 +1,6 @@
 // Gear (items-economy.md: Weapons and base stats). 0.1 has Common items only:
 // rarity, affixes, uniques and the Forge come in 0.2.
 import type { Mod } from './battle';
-import { depthFactor } from './formulas';
 import type { Rng } from './rng';
 import { TUNING as T } from './tuning';
 
@@ -41,7 +40,8 @@ export function currentItemSeq(): number { return itemSeq; }
 export function makeItem(base: string, tier: number): Item {
   const d = bases().find((b) => b.base === base);
   if (!d) throw new Error(`unknown item base ${base}`);
-  const f = depthFactor(tier);
+  // FA b: gear grows +50% of base per tier, half the enemies' step.
+  const f = 1 + T.scaling.tierStep * T.items.tierGrowth * (tier - 1);
   return {
     id: itemSeq++,
     name: tier > 1 ? `${d.name} (tier ${tier})` : d.name,

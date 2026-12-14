@@ -12,10 +12,10 @@ export function checkTargets(r: Report): TargetResult[] {
   const firstFalls = r.runs.filter((x) => x.firstRun && x.result === 'fell');
 
   const ffMin = median(firstFalls.map((x) => x.minutes));
-  out.push({ name: 'First fall: time', source: 'maze.md Onboarding', target: 'about 15 min (pass 12–18)', measured: `${fmt(ffMin)} min (median of ${firstFalls.length})`, pass: within(ffMin, 12, 18) });
+  out.push({ name: 'First fall: time', source: 'maze.md Onboarding', target: 'about 5 min (pass 4–6)', measured: `${fmt(ffMin)} min (median of ${firstFalls.length})`, pass: within(ffMin, 4, 6) });
 
   const ffLvl = median(firstFalls.map((x) => x.level));
-  out.push({ name: 'First fall: level', source: 'characters.md Levels', target: 'about 10 (pass 9–11)', measured: `${fmt(ffLvl, 0)} (median)`, pass: within(ffLvl, 9, 11) });
+  out.push({ name: 'First fall: level', source: 'characters.md Levels', target: 'about 9 (pass 8–10)', measured: `${fmt(ffLvl, 0)} (median)`, pass: within(ffLvl, 8, 10) });
 
   const atWarden = firstFalls.length ? firstFalls.filter((x) => x.fallNode === 'warden').length / firstFalls.length : undefined;
   out.push({ name: 'First fall: at the scripted Warden', source: 'maze.md Onboarding', target: '80% or more of first falls', measured: atWarden === undefined ? 'n/a' : `${fmt(atWarden * 100, 0)}%`, pass: atWarden === undefined ? null : atWarden >= 0.8 });

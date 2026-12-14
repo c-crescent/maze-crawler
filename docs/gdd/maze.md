@@ -131,14 +131,14 @@ Each stop type can be turned off in settings. **All are on for a new player.** A
 
 - A **tier** is **10 regions** (about 100 nodes).
 - **Stepped walls:** enemy stats are **flat within a tier**, then jump at each boundary.
-- **Additive steps:** each tier adds **+50% of base stats**, so tier *n* = base × (1 + 0.5 × (n − 1)). Tier 20 is about 10.5 times the base.
+- **Additive steps:** each tier adds **+100% of base stats**, so tier *n* = base × *n*. Tier 20 is 20 times the base (FA b; was +50%). Gear grows only **+50% per tier** (see [items-economy.md](items-economy.md#weapons-and-base-stats)), so the party's power has to come from levels, skills and gear rarity too.
 - **Wardens:** the last region of each tier ends in a **Warden** instead of a normal boss. A Warden is a tougher boss, and beating it breaks through to the next tier.
 - The **depth factors** for armor and evasion step with the tiers, so gear keeps its value within a tier (formula in [combat.md](combat.md#armor-and-evasion)).
 - **Waygate shortcuts** start you at the beginning of a tier (see [camp.md](camp.md#shortcuts-waygate)).
 
 ## Onboarding
 
-A new player should reach their **first fall and shift after about 15 minutes**, so the core loop is taught early.
+A new player should reach their **first fall and shift after about 5 minutes**, at about **level 9**, so the core loop is taught early (EW c: the target now matches what the scripted run gives).
 
 - **The first run is scripted.** At **depth 2**, the run ends at a **Warden the party can't beat**. It shows the tier wall early, and the party falls there. The first-run Warden gets an **extra ×3 HP**, and its time-limit mechanic (such as the Drowned Titan's Rising Water) **starts at once**. It's a real fight, just nearly impossible.
 - **The scripted run repeats until the first fall.** If you return to camp before falling, the next run is scripted again, so the Warden and the first-fall reward can't be skipped.

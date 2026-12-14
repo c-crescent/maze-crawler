@@ -50,7 +50,7 @@ Approved 2026-12-14. Each version is playable and builds on the one before. Ever
 ## 0.7: Balance
 
 - The balance runner across all 12 characters and 6 regions.
-- Playtests (including the 15-minute first fall), plus public feedback.
+- Playtests (including the 5-minute first fall), plus public feedback.
 - Revise the tuning values.
 
 ## 0.8: Narrative design

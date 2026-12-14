@@ -4,10 +4,10 @@ import {
 } from './formulas';
 
 describe('depth and tiers', () => {
-  it('steps +50% of base per tier', () => {
+  it('steps +100% of base per tier (FA b)', () => {
     expect(depthFactor(1)).toBe(1);
-    expect(depthFactor(5)).toBe(3);
-    expect(depthFactor(20)).toBe(10.5);
+    expect(depthFactor(5)).toBe(5);
+    expect(depthFactor(20)).toBe(20);
   });
   it('maps depth to tier in blocks of 10 regions', () => {
     expect(tierOf(0)).toBe(1);
@@ -17,9 +17,9 @@ describe('depth and tiers', () => {
 });
 
 describe('armor and evasion (GDD examples)', () => {
-  it('40 armor gives -29% in tier 1, 150 armor gives -33% in tier 5', () => {
+  it('40 armor gives -29% in tier 1, 150 armor gives -23% in tier 5', () => {
     expect(mitigation(40, 1)).toBeCloseTo(0.2857, 3);
-    expect(mitigation(150, 5)).toBeCloseTo(0.3333, 3);
+    expect(mitigation(150, 5)).toBeCloseTo(0.2308, 3);
   });
   it('15 evasion vs 100 accuracy is 13%, 60 is 38%, 78 is 44%', () => {
     expect(evadeChance(15, 100)).toBeCloseTo(0.13, 2);
@@ -58,5 +58,12 @@ describe('levels', () => {
   it('uses 50 x level^1.2', () => {
     expect(xpToNext(1)).toBe(50);
     expect(xpToNext(10)).toBe(Math.round(50 * Math.pow(10, 1.2)));
+  });
+});
+
+describe('XP curve (FA b)', () => {
+  it('is gentle up to level 10, then costs (level / 10)^3 more', () => {
+    expect(xpToNext(10)).toBe(Math.round(50 * Math.pow(10, 1.2)));
+    expect(xpToNext(20)).toBe(Math.round(50 * Math.pow(20, 1.2) * 8));
   });
 });

@@ -101,8 +101,8 @@ Example at level 1: 15 Str gives 30 physical power. With a 10-damage weapon, Cle
 
 Starting values (Tuning 2), to adjust in play.
 
-- **Depth factor = 1 + 0.5 × (tier − 1)**, the same steps as enemy stats.
-- **Armor and magic resistance:** reduction = value / (value + **100** × depth factor). Example: 40 armor gives −29% in tier 1, and 150 armor gives −33% in tier 5.
+- **Depth factor = 1 + 1 × (tier − 1)**, which is the tier number: the same steps as enemy stats (FA b; was 1 + 0.5 × (tier − 1)).
+- **Armor and magic resistance:** reduction = value / (value + **100** × depth factor). Example: 40 armor gives −29% in tier 1, and 150 armor gives −23% in tier 5.
 - **Evasion:** evade chance = evasion rating / (evasion rating + the attacker's accuracy). **No hard cap**; the ratio keeps it below 100%.
   - **Enemy accuracy = 100 × depth factor.**
   - **Party accuracy = 100 × depth factor + Agi (+1 per point) + gear** (an accuracy affix).

@@ -11,7 +11,7 @@
 
 ### Weapons and base stats
 
-Starting values (open question 13). Base stats scale with the item level's depth factor.
+Starting values (open question 13). Base stats grow **+50% of base per item tier**: × (1 + 0.5 × (tier − 1)). That is half the enemies' step (FA b), so newer gear helps but can't keep up with depth alone.
 
 **Weapons** (tier 1). Two-handed weapons fill the offhand too.
 

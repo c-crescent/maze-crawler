@@ -9,11 +9,11 @@ describe('tuning', () => {
     expect(mitigation(100, 1)).toBeCloseTo(0.5);
     setTuning('combat.armorK', 300);
     expect(mitigation(100, 1)).toBeCloseTo(0.25);
-    setTuning('scaling.tierStep', 1);
-    expect(depthFactor(3)).toBe(3);
+    setTuning('scaling.tierStep', 2);
+    expect(depthFactor(3)).toBe(5);
     resetTuning();
     expect(getTuning('combat.armorK')).toBe(100);
-    expect(depthFactor(3)).toBe(2);
+    expect(depthFactor(3)).toBe(3);
   });
   it('rejects paths that are not numbers', () => {
     expect(() => setTuning('combat.nope', 1)).toThrow();

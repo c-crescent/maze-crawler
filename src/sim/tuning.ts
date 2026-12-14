@@ -16,9 +16,12 @@ export const TUNING = {
 
   scaling: {
     /** Depth factor = 1 + this × (tier − 1). */
-    tierStep: 0.5,
+    /** FA b: enemies (and the depth factor) gain +100% of base per tier, so tier n = base × n. */
+    tierStep: 1,
     /** Regions per tier. */
     regionsPerTier: 10,
+    /** EX a: enemy HP and damage grow by this share of base per region inside a tier (region 1 = +0). */
+    regionGrowth: 0,
   },
 
   combat: {
@@ -46,6 +49,8 @@ export const TUNING = {
     /** Equipped skills start each fight at this share of their cooldown; built-ins at the second. */
     skillStartCd: 0.3,
     builtInStartCd: 0.5,
+    /** EZ a (testing): multiplies party skill hits; 1 = off. */
+    partySkillMult: 1,
   },
 
   hero: {
@@ -64,6 +69,9 @@ export const TUNING = {
     /** XP to next level = base × level^exp. */
     xpBase: 50,
     xpExp: 1.2,
+    /** FA b: past xpLateFrom, each level costs an extra (level / xpLateFrom)^xpLateExp. */
+    xpLateFrom: 10,
+    xpLateExp: 3,
     /** Levels where active and passive slots open. */
     activeSlotLevels: [1, 5, 15, 30],
     passiveSlotLevels: [10, 20, 40],
@@ -108,6 +116,8 @@ export const TUNING = {
 
   items: {
     /** Attribute requirement: flat, tier doesn't matter (DX d). Rarity adds from 0.2. */
+    /** FA b: gear's per-tier growth as a share of the enemies' tier step (0.5 × 1 = +50% per tier). */
+    tierGrowth: 0.5,
     reqBase: 10,
     reqRarity: { common: 0, uncommon: 0, rare: 5, epic: 10 },
     /** Weapon, offhand and armor bases at tier 1 (items-economy.md). */

@@ -293,8 +293,8 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
   - **+1** in the class's main attribute (fixed),
   - **+1 Vit** (fixed),
   - **2 free points.**
-- **XP curve:** gentle (draft: XP to next level = 50 × level^1.2). XP comes **per won fight**, not per enemy: **Fight 150, Elite 300, Boss 600, Warden 1,500**, each × the depth factor, so going deeper is the fast way to level.
-- **Pacing target:** a new player reaches about **level 10** by their first fall (about 15 minutes). Every level-up stops the game, even early: the first session is meant to be hands-on.
+- **XP curve:** gentle up to level 10, then steeper (FA b): XP to next level = 50 × level^1.2, and past level 10 also × (level ÷ 10)³. Level 20 costs 8 times the gentle curve, level 30 costs 27 times. XP comes **per won fight**, not per enemy: **Fight 150, Elite 300, Boss 600, Warden 1,500**, each × the depth factor, so going deeper is the fast way to level.
+- **Pacing target:** a new player reaches about **level 9** by their first fall (about 5 minutes, EW c). Every level-up stops the game, even early: the first session is meant to be hands-on.
 - **Spending points:** every character follows a **spend preset** by default. The active 4 can be spent manually at the level-up stop (see [maze.md](maze.md#decision-stops)), and bench characters use their presets automatically.
 - **Respec** is done at camp. The **first respec is free**. After that, each costs **10 × roster level** in Gold, except that one respec is free each time a new skill slot opens (active: levels 5, 15, 30; passive: levels 10, 20, 40).
 - **Active skill slots** open at levels **1, 5, 15 and 30** (4 at most). **Passive slots** open at levels **10, 20 and 40** (3 at most). See [combat.md](combat.md#slots).

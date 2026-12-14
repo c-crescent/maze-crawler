@@ -64,5 +64,8 @@ export function effectiveCooldown(base: number, haste: number, slow: number): nu
 
 /** XP to the next level: 50 × level^1.2 (characters.md: Levels). */
 export function xpToNext(level: number): number {
-  return Math.round(T.hero.xpBase * Math.pow(level, T.hero.xpExp));
+  const H = T.hero;
+  // FA b: past xpLateFrom, each level costs an extra (level / xpLateFrom)^xpLateExp.
+  const late = level > H.xpLateFrom ? Math.pow(level / H.xpLateFrom, H.xpLateExp) : 1;
+  return Math.round(H.xpBase * Math.pow(level, H.xpExp) * late);
 }

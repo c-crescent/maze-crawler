@@ -354,6 +354,8 @@ export class Battle {
       }
     }
     let dmg = (o.base ?? this.baseFor(src, type)) * o.pct;
+    // EZ a (testing): scales party skill hits (not basic attacks, DoTs or procs). 1 = off.
+    if (src.side === 0 && this.acting?.uid === src.uid && this.acting.label !== 'basic') dmg *= T.combat.partySkillMult;
     const ranged = o.ranged ?? (src.weapon.ranged || type === 'magic');
     if (type === 'phys' && !ranged && src.row === 'back' && this.effectiveRow(src) === 'back') dmg *= T.combat.backRowMeleeMult;
     dmg *= 1 + this.stat(src, 'dmgPct');

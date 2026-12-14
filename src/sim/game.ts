@@ -351,7 +351,7 @@ export class Game {
       if (h.hp <= 0) continue;
       b.add(buildHeroUnit(h, this.s.level));
     }
-    for (const e of mireEncounter(this.rng, node, tier, run.firstRun && node === 'warden')) b.add(e);
+    for (const e of mireEncounter(this.rng, node, tier, run.firstRun && node === 'warden', run.depth % T.scaling.regionsPerTier)) b.add(e);
     const foes = b.units.filter((u) => u.side === 1).map((u) => u.name);
     this.log(`${NODE_LABEL[node]}: ${foes.join(', ')}.`, node === 'fight' ? 'info' : 'warn');
     this.observer?.fightStart?.(b, this.fightInfo());

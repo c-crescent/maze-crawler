@@ -11,20 +11,24 @@ interface RoleStats { hp: number; atk: number; interval: number; armor: number; 
 // Role stats, multipliers and every Mire number live in tuning.ts (T.enemies, T.mire).
 const M = () => T.mire;
 
-export interface EnemyOpts { tier: number; hpMult?: number; dmgMult?: number }
+export interface EnemyOpts { tier: number; hpMult?: number; dmgMult?: number; /** Region within the tier, 0–9 (EX a). */ step?: number }
+
+/** HP and damage grow a little with each region inside a tier (EX a); armor, evasion and resist step only with tiers. */
+const power = (o: EnemyOpts) => depthFactor(o.tier) * (1 + T.scaling.regionGrowth * (o.step ?? 0));
 
 function enemy(name: string, role: Role, row: 'front' | 'back', o: EnemyOpts, over: Partial<RoleStats> = {}): Unit {
   const s: RoleStats = { ...(T.enemies.roles[role] as RoleStats), ...over };
   const f = depthFactor(o.tier);
+  const p = power(o);
   const base = zeroStats();
-  base.maxHp = Math.round(s.hp * f * (o.hpMult ?? 1));
+  base.maxHp = Math.round(s.hp * p * (o.hpMult ?? 1));
   base.armor = s.armor * f;
   base.evasion = s.evasion * f;
   base.mr = s.mr * f;
   base.crit = T.enemies.crit;
   const u = makeUnit({
     name, side: 1, row, kind: 'enemy', role, base,
-    weapon: { dmg: s.atk * f * (o.dmgMult ?? 1), offDmg: 0, interval: s.interval, ranged: !!s.ranged, magic: !!s.magic },
+    weapon: { dmg: s.atk * p * (o.dmgMult ?? 1), offDmg: 0, interval: s.interval, ranged: !!s.ranged, magic: !!s.magic },
   });
   u.hp = base.maxHp;
   return u;
@@ -123,7 +127,7 @@ export function mireMother(o: EnemyOpts): Unit {
       desc: 'Calls in 2 Leech Swarms, unless 6 enemies are already up.',
       use: (b, me) => {
         if (b.side(1).length < M().motherEnemyCap) {
-          for (let i = 0; i < 2; i++) b.add(leechSwarm({ tier: o.tier }));
+          for (let i = 0; i < 2; i++) b.add(leechSwarm({ tier: o.tier, step: o.step }));
           b.log('The Mire Mother calls in Leech Swarms.', 'warn');
         }
         void me;
@@ -144,7 +148,7 @@ export function mireMother(o: EnemyOpts): Unit {
           me.res.floodN = (me.res.floodN ?? 0) + 1;
           for (const t of b.side(0)) {
             t.dots = t.dots.filter((d) => d.id !== 'flood');
-            b.addDot(me, t, { id: 'flood', total: M().floodPerStack * depthFactor(o.tier) * me.res.floodN * 999, seconds: 999, type: 'magic', label: `Flood ×${me.res.floodN}` });
+            b.addDot(me, t, { id: 'flood', total: M().floodPerStack * power(o) * me.res.floodN * 999, seconds: 999, type: 'magic', label: `Flood ×${me.res.floodN}` });
           }
         }
       }
@@ -159,7 +163,7 @@ export function drownedTitan(o: EnemyOpts & { firstRun?: boolean }): Unit {
   u.boss = true;
   u.flags.add('warden');
   u.res.riseT = o.firstRun ? 0 : M().risingWaterEvery;
-  const toxinPerStack = M().toxinPerStack * depthFactor(o.tier);
+  const toxinPerStack = M().toxinPerStack * power(o);
   const setToxin = (b: Battle, me: Unit, t: Unit, n: number) => {
     t.res.toxin = Math.min(M().toxinMax, n);
     t.dots = t.dots.filter((d) => d.id !== 'toxin');
@@ -189,7 +193,7 @@ export function drownedTitan(o: EnemyOpts & { firstRun?: boolean }): Unit {
         const key = `bloat${thr}`;
         if (!me.res[key] && b.hpFrac(me) < thr) {
           me.res[key] = 1;
-          for (let i = 0; i < 2; i++) b.add(bloater({ tier: o.tier }));
+          for (let i = 0; i < 2; i++) b.add(bloater({ tier: o.tier, step: o.step }));
           b.log('The Titan spits out Bloaters.', 'warn');
         }
       }
@@ -208,8 +212,8 @@ export function drownedTitan(o: EnemyOpts & { firstRun?: boolean }): Unit {
 // ---------------- encounters ----------------
 export type EncounterKind = 'fight' | 'elite' | 'boss' | 'warden';
 
-export function mireEncounter(rng: Rng, kind: EncounterKind, tier: number, firstRun = false): Unit[] {
-  const o = { tier };
+export function mireEncounter(rng: Rng, kind: EncounterKind, tier: number, firstRun = false, step = 0): Unit[] {
+  const o = { tier, step };
   const pickNormal = () => rng.weighted(FAMILY().map((f) => ({ item: f.make, w: f.w })))(o);
   let list: Unit[] = [];
   if (kind === 'fight') {

@@ -18,13 +18,13 @@ Decided 2026-12-14 (open question 10). Nothing is built yet.
 ## Testing and balance
 
 - **Unit tests** (Vitest) for the formulas: damage, armor and evasion, targeting, stacking limits.
-- **A headless balance runner** that plays thousands of automated fights per party and tier, to check the starting values in play. Examples: the first fall at about 15 minutes, the haste cap, the combos kept in Tuning 4.
+- **A headless balance runner** that plays thousands of automated fights per party and tier, to check the starting values in play. Examples: the first fall at about 5 minutes, the haste cap, the combos kept in Tuning 4.
 
 ### Balance tooling (ET a, built in 0.1)
 
 - **One tuning file**, `src/sim/tuning.ts`, holds every system starting value: scaling, combat, attributes, levels, recovery, rewards, economy, item bases, node chances, enemy stats and every Mire number. Skill and gimmick numbers stay next to their text in `src/content`, so the two can't drift apart.
 - **`npm run balance`** plays whole games headless and prints a report:
-  - **Targets:** the GDD's numbers checked as pass or fail (first fall at about 15 minutes and level 10, a level-1 fight of 15–20 s, Gold and Shards per region, rooms per region, the 300 s limit). The pass ranges around "about" values are the runner's tolerance.
+  - **Targets:** the GDD's numbers checked as pass or fail (first fall at about 5 minutes and level 9, a level-1 fight of 15–20 s, Gold and Shards per region, rooms per region, the 300 s limit). The pass ranges around "about" values are the runner's tolerance.
   - **Runs:** depth, level, minutes, and where the party fell.
   - **Fights** by type and tier: count, win rate, typical and long durations, time-limit losses.
   - **Party:** each member's damage share, damage, healing and ward per second, damage taken, deaths, and which skills the numbers come from.
