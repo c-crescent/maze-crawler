@@ -1,0 +1,220 @@
+// 0.4: the Wildwood, the Sanctum, the Abyss, and the Stalker, Augur, Ironclad, Penitent and Marrow.
+import { afterEach, describe, expect, it } from 'vitest';
+import { Battle, makeUnit, zeroStats, type Unit } from './battle';
+import { Rng } from './rng';
+import { Game, newGame } from './game';
+import { applyLevelFixed, buildHeroUnit, newHero, type Hero } from './hero';
+import { TUNING as T, resetTuning } from './tuning';
+import { THEMES, THEME_IDS } from '../content/regions';
+import { UNIQUES } from '../content/uniques';
+import { CHARACTERS, CHARACTER_ORDER } from '../content/characters';
+import { flicker } from '../content/abyss';
+import { ironSaint } from '../content/sanctum';
+import { inBlur, summonsOf, summonCap, omen } from '../content/roster2';
+
+afterEach(() => resetTuning());
+
+function dummy(side: 0 | 1, o: Partial<ReturnType<typeof zeroStats>> = {}, row: 'front' | 'back' = 'front'): Unit {
+  const base = { ...zeroStats(), maxHp: 1000, ...o };
+  const u = makeUnit({ name: `u${side}`, side, row, kind: side === 0 ? 'hero' : 'enemy', base, weapon: { dmg: 10, offDmg: 0, interval: 2, ranged: false, magic: false } });
+  u.hp = base.maxHp;
+  return u;
+}
+function hero(id: string, level = 10, mod?: (h: Hero) => void): Unit {
+  const h = newHero(id);
+  for (let l = 1; l < level; l++) { applyLevelFixed(h); h.attrs[h.preset] += T.hero.levelFree; }
+  h.hp = 1e9;
+  mod?.(h);
+  return buildHeroUnit(h, level);
+}
+/** An enemy that soaks everything and hits for nothing. */
+function bag(b: Battle, o: Partial<ReturnType<typeof zeroStats>> = {}, row: 'front' | 'back' = 'front'): Unit {
+  const e = b.add(dummy(1, { maxHp: 1e9, ...o }, row));
+  e.hp = 1e9;
+  e.weapon.dmg = 0;
+  return e;
+}
+
+describe('the 0.4 roster and regions', () => {
+  it('has all 12 characters and all 6 themes, with 3 uniques for each new theme', () => {
+    expect(CHARACTER_ORDER).toHaveLength(12);
+    for (const id of CHARACTER_ORDER) expect(CHARACTERS[id]).toBeDefined();
+    expect(THEME_IDS).toHaveLength(6);
+    for (const t of ['wildwood', 'sanctum', 'abyss']) expect(Object.values(UNIQUES).filter((u) => u.theme === t)).toHaveLength(3);
+  });
+  it('every shrine can be raised to the top: all 12 characters can be recruited', () => {
+    const g = new Game(newGame(7));
+    g.s.shards = 1000;
+    for (const god of ['umbra', 'primal', 'machina', 'devotion'] as const) while (!g.shrineError(god)) expect(g.raiseShrine(god)).toBeNull();
+    for (const id of CHARACTER_ORDER) expect(g.s.unlocked).toContain(id);
+  });
+});
+
+describe('region rules', () => {
+  it('Wildwood haste +15% and Abyss crit +15%, for both sides', () => {
+    const plain = new Battle({ tier: 1, rng: Rng.seed(1) });
+    const wood = new Battle({ tier: 1, rng: Rng.seed(1), ...THEMES.wildwood.battle() });
+    const abyss = new Battle({ tier: 1, rng: Rng.seed(1), ...THEMES.abyss.battle() });
+    const a = plain.add(dummy(1)), w = wood.add(dummy(1)), x = abyss.add(dummy(1));
+    expect(wood.stat(w, 'haste') - plain.stat(a, 'haste')).toBeCloseTo(T.wildwood.hasteAdd);
+    expect(abyss.stat(x, 'crit') - plain.stat(a, 'crit')).toBeCloseTo(T.abyss.critAdd);
+  });
+  it('Sanctum Judgment stuns the top damage dealer on each side every 10 s', () => {
+    const b = new Battle({ tier: 1, rng: Rng.seed(1), ...THEMES.sanctum.battle() });
+    const big = b.add(dummy(0)), small = b.add(dummy(0));
+    const e = bag(b);
+    b.start();
+    for (let i = 0; i < 99; i++) { big.recentDmg += 10; small.recentDmg += 1; e.recentDmg += 1; b.step(0.1); }
+    expect(big.stun).toBe(0);
+    big.recentDmg += 10;
+    b.step(0.1);
+    b.step(0.1);
+    expect(big.stun).toBeGreaterThan(0);
+    expect(small.stun).toBe(0);
+    expect(e.stun).toBeGreaterThan(0);
+  });
+});
+
+describe('region mechanics', () => {
+  it('a Flicker hides after each attack but can be hit between them', () => {
+    const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+    const h = b.add(dummy(0, { maxHp: 1e9 }));
+    h.hp = 1e9;
+    const f = b.add(flicker({ tier: 1 }));
+    b.start();
+    let hidden = 0, open = 0;
+    for (let i = 0; i < 200; i++) { b.step(0.1); if (b.targetable(f, h)) open++; else hidden++; }
+    expect(hidden).toBeGreaterThan(0);
+    expect(open).toBeGreaterThan(0);
+  });
+  it('an Iron Saint cannot be stunned, and disarm stops basic attacks', () => {
+    const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+    const s = b.add(ironSaint({ tier: 1 }));
+    expect(b.stunUnit(s, 2)).toBe(false);
+    const h = b.add(dummy(0, { accuracy: 1e9 }));
+    const e = bag(b);
+    b.start();
+    b.disarmUnit(h, 5);
+    for (let i = 0; i < 40; i++) b.step(0.1);
+    expect(h.dmgDealt).toBe(0);
+    expect(e.hp).toBe(1e9);
+  });
+});
+
+describe('Stalker', () => {
+  it('in Blur enemies cannot target them; the next attack leaves Blur with +50% crit', () => {
+    const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+    const s = b.add(hero('stalker', 10, (h) => { h.actives = [null, null, null, null]; }));
+    const e = bag(b, { accuracy: 1e9 });
+    b.start();
+    s.res.blurT = 3;
+    expect(inBlur(s)).toBe(true);
+    expect(b.targetable(s, e)).toBe(false);
+    const r = b.hit(s, e, { pct: 1, canEvade: false });
+    expect(r.dmg).toBeGreaterThan(0);
+    expect(inBlur(s)).toBe(false);
+    expect(s.res.blurAt).toBe(b.time);
+    expect(b.targetable(s, e)).toBe(true);
+  });
+  it('Coup de Grâce executes a normal enemy below 20% HP', () => {
+    const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+    const s = b.add(hero('stalker', 10, (h) => { h.actives = ['coup-de-grace', null, null, null]; }));
+    const e = b.add(dummy(1, { maxHp: 1e6 }));
+    e.weapon.dmg = 0;
+    e.hp = 1e6 * 0.15;
+    b.add(dummy(1, { maxHp: 1e9 })).hp = 1e9;
+    b.start();
+    s.skills[0].cd = 0;
+    b.step(0.1);
+    expect(e.alive).toBe(false);
+    expect(inBlur(s)).toBe(true);
+  });
+});
+
+describe('Augur', () => {
+  it('spins the wheel every 8 s; Read the Omens turns a negative result aside', () => {
+    const b = new Battle({ tier: 1, rng: Rng.seed(4) });
+    const a = b.add(hero('augur', 10, (h) => { h.actives = ['read-the-omens', null, null, null]; }));
+    bag(b);
+    b.start();
+    a.res.next = 7; // The Crow Calls
+    a.skills[0].cd = 0;
+    b.step(0.1);
+    expect(a.res.seen).toBe(1);
+    expect(omen(a.res.next)).toBeDefined();
+    expect(a.res.last).toBe(0);
+    for (let i = 0; i < 80; i++) b.step(0.1);
+    expect(a.res.last).toBeGreaterThan(0);
+  });
+});
+
+describe('Ironclad', () => {
+  it('heals at half, has no regen, and full Pressure overclocks (or vents when low)', () => {
+    const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+    const c = b.add(hero('ironclad', 10, (h) => { h.actives = [null, null, null, null]; }));
+    const e = b.add(dummy(1, { accuracy: 1e9, maxHp: 1e9 }));
+    e.hp = 1e9;
+    b.start();
+    expect(c.flags.has('noRegen')).toBe(true);
+    c.hp = 100;
+    expect(b.heal(undefined, c, 100)).toBeCloseTo(50);
+    c.hp = b.maxHp(c);
+    for (let i = 0; i < 9; i++) b.hit(e, c, { pct: 0.01, canEvade: false });
+    expect(c.res.pressure).toBe(9);
+    b.hit(e, c, { pct: 0.01, canEvade: false });
+    expect(c.res.pressure).toBe(0);
+    expect(c.res.ocT).toBeGreaterThan(0);
+    c.hp = b.maxHp(c) * 0.2;
+    const before = c.hp;
+    c.res.pressure = 9;
+    b.hit(e, c, { pct: 0.01, canEvade: false });
+    expect(c.hp - before).toBeGreaterThan(b.maxHp(c) * 0.25); // 10 × 3%, minus the tiny hit
+  });
+});
+
+describe('Penitent', () => {
+  it('ward becomes healing, skills cost 10% of current HP, and skill damage grows with missing HP', () => {
+    const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+    const p = b.add(hero('penitent', 10, (h) => { h.actives = ['lash-of-penance', null, null, null]; }));
+    const e = bag(b);
+    b.start();
+    expect(p.ward).toBe(0);
+    p.hp = b.maxHp(p) * 0.5;
+    const h0 = p.hp;
+    b.addWard(p, 50);
+    expect(p.ward).toBe(0);
+    expect(p.hp).toBeGreaterThan(h0);
+    // Skill damage: at full HP vs at 20% HP (no damage variance for the comparison).
+    T.combat.variance = 0;
+    p.hp = b.maxHp(p);
+    const full = b.hit(p, e, { pct: 1, canEvade: false, isSkill: true, critBonus: -9 }).dmg;
+    p.hp = b.maxHp(p) * 0.2;
+    const low = b.hit(p, e, { pct: 1, canEvade: false, isSkill: true, critBonus: -9 }).dmg;
+    expect(low / full).toBeCloseTo(1.8, 1);
+    p.hp = b.maxHp(p) * 0.8;
+    p.skills[0].cd = 0;
+    b.step(0.1);
+    expect(p.hp / b.maxHp(p)).toBeCloseTo(0.72, 2);
+  });
+});
+
+describe('Marrow', () => {
+  it('raises at most 3 summons, +1 per 40 Int (the oldest crumbles); they cannot be healed; kills feed Harvest', () => {
+    const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+    const m = b.add(hero('marrow', 10, (h) => { h.actives = ['raise-zombie', null, null, null]; }));
+    bag(b);
+    b.start();
+    const cap = summonCap(m);
+    expect(cap).toBeGreaterThanOrEqual(3);
+    for (let i = 0; i < cap + 1; i++) { m.skills[0].cd = 0; b.step(0.1); }
+    const ss = summonsOf(b, m);
+    expect(ss).toHaveLength(cap);
+    expect(b.units.filter((u) => u.res.crumbled)).toHaveLength(1);
+    expect(ss[0].canBeHealed).toBe(false);
+    expect(b.partyOf(m)).not.toContain(ss[0]);
+    const weak = b.add(dummy(1, { maxHp: 1 }));
+    b.hit(ss[0], weak, { pct: 1, canEvade: false });
+    expect(weak.alive).toBe(false);
+    expect(m.res.harvest).toBe(1);
+  });
+});

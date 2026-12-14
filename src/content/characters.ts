@@ -5,6 +5,7 @@ import { makeUnit, zeroStats } from '../sim/battle';
 import type { ClassId } from './classes';
 import { active, agiOf, anyEnemy, hasEnemies, hasPassive, intOf, passive, strOf } from './util';
 import { ROSTER1 } from './roster1';
+import { ROSTER2 } from './roster2';
 
 export type GodId = 'primal' | 'machina' | 'devotion' | 'umbra';
 
@@ -18,6 +19,10 @@ export interface CharacterDef {
   /** characters.md → Pronouns. Not read by the game yet; for text written about the character. */
   pronoun?: 'he' | 'she' | 'they' | 'it';
   defaultRow: 'front' | 'back';
+  /** Flags every combat unit of this character carries (e.g. noWard, noRegen). */
+  flags?: string[];
+  /** Adjusts the combat unit's base stats before the fight starts (the Penitent's ward → max HP). */
+  onBuild?: (u: Unit) => void;
   gimmick: { name: string; desc: string[]; hooks: Hooks };
   builtIns: SkillDef[];
   actives: SkillDef[];
@@ -285,7 +290,7 @@ function ignite(b: Battle, z: Unit): boolean {
   if (hurt) {
     if (hurt.res.valor) { b.heal(z, hurt, mp(b, z) * 1.0 * ignitePow(z)); clearAllyBrand(b, hurt, 'valor'); }
     if (hurt.res.purity) { b.heal(z, hurt, mp(b, z) * 0.8 * ignitePow(z)); clearAllyBrand(b, hurt, 'purity'); }
-    if (hasPassive(z, 'sheltering-oath') && !hurt.flags.has('noWard')) b.addWard(hurt, mp(b, z) * 0.5);
+    if (hasPassive(z, 'sheltering-oath')) b.addWard(hurt, mp(b, z) * 0.5);
     b.log(`${z.name} ignites a brand on ${hurt.name}.`, 'skill');
     return true;
   }
@@ -534,8 +539,9 @@ const obsidian: CharacterDef = {
 export const CHARACTERS: Record<string, CharacterDef> = {
   ravager, pistoleer, zealot, obsidian,
   ...Object.fromEntries(ROSTER1.map((d) => [d.id, d])),
+  ...Object.fromEntries(ROSTER2.map((d) => [d.id, d])),
 };
-export const CHARACTER_ORDER = ['ravager', 'pistoleer', 'zealot', 'obsidian', 'wildwalker', 'rustmancer', 'justiciar'];
+export const CHARACTER_ORDER = ['ravager', 'pistoleer', 'zealot', 'obsidian', 'wildwalker', 'rustmancer', 'justiciar', 'stalker', 'augur', 'ironclad', 'penitent', 'marrow'];
 
 /** The four gods: theme and name (characters.md → God names). */
 export const GODS: Record<string, { theme: string; name?: string }> = {

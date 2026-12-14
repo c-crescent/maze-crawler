@@ -79,6 +79,16 @@ const EMBLEMS: Record<string, string> = {
   rustmancer: 'M21 6h6l1 5 4 2 4-3 4 4-3 4 2 4 5 1v6l-5 1-2 4 3 4-4 4-4-3-4 2-1 5h-6l-1-5-4-2-4 3-4-4 3-4-2-4-5-1v-6l5-1 2-4-3-4 4-4 4 3 4-2zM26 15l-6 10h7l-5 9',
   // Justiciar: a shield with scales
   justiciar: 'M24 5l15 5c0 15-5 25-15 32C14 35 9 25 9 10zM24 13v20M16 18h16M16 18l-3 7h6zM32 18l-3 7h6zM20 33h8',
+  // Stalker: a hood over a dagger
+  stalker: 'M10 30c0-14 6-23 14-23s14 9 14 23M16 30c0-9 3-15 8-15s8 6 8 15M24 22v20M20 34h8M24 42l-2-3h4z',
+  // Augur: a wheel with an eye
+  augur: 'M24 6a18 18 0 1 0 .01 0zM24 6v8M24 34v8M6 24h8M34 24h8M11 11l6 6M31 31l6 6M37 11l-6 6M17 31l-6 6M17 24c2-4 5-5 7-5s5 1 7 5c-2 4-5 5-7 5s-5-1-7-5zM24 24h.01',
+  // Ironclad: a riveted helm with a visor slit
+  ironclad: 'M10 38V22c0-9 6-15 14-15s14 6 14 15v16zM14 24h20M24 7v12M15 31h.01M33 31h.01M19 38v-5h10v5',
+  // Penitent: a scourge (handle and three tails)
+  penitent: 'M24 6v14M20 6h8M24 20c-6 4-9 10-10 20M24 20c0 6 0 12 0 20M24 20c6 4 9 10 10 20M14 40h.01M24 40h.01M34 40h.01',
+  // Marrow: a skull over crossed bones
+  marrow: 'M24 6c-7 0-12 5-12 11 0 4 2 6 4 7v4h16v-4c2-1 4-3 4-7 0-6-5-11-12-11zM19 16h.01M29 16h.01M22 28v-3M26 28v-3M10 34l28 8M10 42l28-8',
 };
 const EMBLEM_DEFAULT = 'M24 6 40 24 24 42 8 24z';
 
@@ -208,6 +218,18 @@ const STATUS_SVG: Record<string, string> = {
   corrode: '<path d="M4 4h16v6c0 2-1.5 2-2 4s.5 3-1 4-2-1-3 0-.5 3-2 3-1-2-2-3-2.5 1-3.5-.5S7 13 5.5 12.5 4 11 4 10z"/>',
   mark: '<path d="M12 2a7 7 0 0 0-7 7c0 2.7 1.5 4.6 3 5.5V18h8v-3.5c1.5-.9 3-2.8 3-5.5a7 7 0 0 0-7-7zM9.5 8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm5 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/><path d="M8 20h8v2H8z"/>',
   salvage: '<path fill-rule="evenodd" d="M10.2 2h3.6l.6 2.9a7.5 7.5 0 0 1 2 1.1l2.8-1 1.8 3.1-2.2 2a7.5 7.5 0 0 1 0 2.2l2.2 2-1.8 3.1-2.8-1a7.5 7.5 0 0 1-2 1.1l-.6 3h-3.6l-.6-3a7.5 7.5 0 0 1-2-1.1l-2.8 1-1.8-3.1 2.2-2a7.5 7.5 0 0 1 0-2.2l-2.2-2L4.8 5l2.8 1a7.5 7.5 0 0 1 2-1.1zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/>',
+  // 0.4: Blur, Pressure, the wheel, Harvest, missing HP, disarm, control immunity, the Verdict, Darkness
+  blur: '<path d="M12 3C7 3 3 12 3 12s4 9 9 9 9-9 9-9-4-9-9-9z" opacity="0.45"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 4l16 16"/>',
+  pressure: '<circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 13l4-4M9 3h6"/>',
+  wheel: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="1.8" d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6 6 18"/><circle cx="12" cy="12" r="2.4"/>',
+  'wheel-next': '<path fill-rule="evenodd" d="M12 5C6.5 5 2.5 12 2.5 12s4 7 9.5 7 9.5-7 9.5-7S17.5 5 12 5zm0 3.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z"/>',
+  harvest: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 21L15 7M15 7c-2-3 1-5 4-4 2 1 3 4 0 6-2 1-3 0-4-2z"/><path d="M15 7c2 2 3 6 1 9-1-3-2-5-4-6z"/>',
+  missing: '<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 21s-8-5-8-11h16c0 6-8 11-8 11z"/>',
+  disarm: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 19 17 7M14 4l6 6M3 3l18 18"/>',
+  immune: '<path d="M12 2.5l7.5 3V11c0 5-3.2 8.6-7.5 10.5C7.7 19.6 4.5 16 4.5 11V5.5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  verdict: '<path d="M4 9l6-6 3 3-6 6zM10 11l3 3-1.5 1.5-3-3zM14.5 10.5 21 17l-2 2-6.5-6.5zM3 21h10v-2H3z"/>',
+  dark: '<path d="M14 3a9 9 0 1 0 7 13A7.5 7.5 0 0 1 14 3z"/>',
+  link: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14l4-4M8 11l-2 2a3.5 3.5 0 0 0 5 5l2-2M16 13l2-2a3.5 3.5 0 0 0-5-5l-2 2"/>',
   // Wildwalker forms
   'form-human': '<circle cx="12" cy="6.5" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0z"/>',
   'form-bear': '<circle cx="6.5" cy="6" r="3"/><circle cx="17.5" cy="6" r="3"/><path d="M12 5c-4.5 0-8 3.5-8 8.5S7.5 21 12 21s8-3 8-7.5S16.5 5 12 5zm-3 6.5a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zm6 0a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zM12 15.5l1.6 1.5h-3.2z" fill-rule="evenodd"/>',

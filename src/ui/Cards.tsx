@@ -5,6 +5,7 @@ import { activeSlots, def, findSkill, heroBaseStats, maxHpOf } from '../sim/hero
 import { BossIcon, StatusIcon, WardenIcon } from './Icons';
 import { itemLines, RARITY_NAME, type Item } from '../sim/items';
 import { FORM_NAME, formOf } from '../content/roster1';
+import { missing, omen } from '../content/roster2';
 
 function Bar({ v, max, cls, ghost }: { v: number; max: number; cls: string; ghost?: boolean }) {
   const p = max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0;
@@ -61,7 +62,7 @@ function SummonCard({ b, u }: { b: Battle; u: Unit }) {
   const max = b.maxHp(u);
   const fx = unitFx(u, max);
   const hit = u.lastHit && b.time - u.lastHit.t < 0.8 ? u.lastHit : undefined;
-  const statuses = statusChips(u);
+  const statuses = statusChips(u, b);
   return (
     <div class={`card unit summon ${u.side === 0 ? 'ally' : 'enemy'} ${u.alive ? '' : 'dead'}`}>
       {fx.hitN > 0 && <div key={`h${fx.hitN}`} class={`fx-hit ${fx.heavy ? 'heavy' : ''}`} aria-hidden="true" />}
@@ -86,7 +87,7 @@ export function UnitCard({ b, u, name }: { b: Battle; u: Unit; name?: ComponentC
   if (u.kind === 'summon') return <SummonCard b={b} u={u} />;
   const max = b.maxHp(u);
   const ward = b.stat(u, 'wardMax');
-  const statuses = statusChips(u);
+  const statuses = statusChips(u, b);
   const hit = u.lastHit && b.time - u.lastHit.t < 0.8 ? u.lastHit : undefined;
   const skills = u.skills.filter((s) => s.def.cd);
   const fx = unitFx(u, max);
@@ -158,8 +159,31 @@ function Fallen() {
 type Chip = { icon: string; kind: 'bad' | 'ctl' | 'good' | 'res'; title: string; n?: string | number };
 
 /** Statuses as small symbols: red harm, violet control, green help, gold resources (GO b). */
-function statusChips(u: Unit): Chip[] {
+function statusChips(u: Unit, b: Battle): Chip[] {
   const out: Chip[] = [];
+  if (u.disarm > 0) out.push({ icon: 'disarm', kind: 'ctl', title: `Disarmed: no basic attacks (${u.disarm.toFixed(1)} s)`, n: u.disarm.toFixed(1) });
+  if ((u.res.ccImmuneT ?? 0) > 0) out.push({ icon: 'immune', kind: 'good', title: `Immune to control (${u.res.ccImmuneT.toFixed(1)} s)`, n: u.res.ccImmuneT.toFixed(1) });
+  if (u.flags.has('controlImmune')) out.push({ icon: 'immune', kind: 'good', title: 'Immune to control' });
+  if ((u.res.blurT ?? 0) > 0) out.push({ icon: 'blur', kind: 'good', title: `Blur: enemies can't target them; the next attack comes out of Blur (${u.res.blurT.toFixed(1)} s)`, n: u.res.blurT.toFixed(1) });
+  if (u.side === 0 && u.alive && b.blind[0].t > 0) out.push({ icon: 'dark', kind: 'bad', title: `Darkness: ${Math.round(b.blind[0].chance * 100)}% of single-target physical attacks miss (${b.blind[0].t.toFixed(1)} s)` });
+  if ((u.res.verdictT ?? 0) > 0) {
+    const what = u.res.verdict === 1 ? 'Silence: every hero is silenced' : 'Stillness: every hero is disarmed';
+    out.push({ icon: 'verdict', kind: 'bad', title: `Verdict of ${what} in ${u.res.verdictT.toFixed(1)} s`, n: u.res.verdictT.toFixed(1) });
+  }
+  if (u.heroId === 'ironclad') {
+    out.push({ icon: 'pressure', kind: 'res', title: `Pressure ${u.res.pressure ?? 0}${(u.res.ocT ?? 0) > 0 ? ` · Overclocked (${u.res.ocT.toFixed(1)} s)` : ''}`, n: u.res.pressure ?? 0 });
+  }
+  if (u.heroId === 'augur') {
+    if (u.res.last) out.push({ icon: 'wheel', kind: 'res', title: `The wheel: ${omen(u.res.last).name} (${omen(u.res.last).kind}) · next spin in ${Math.max(0, u.res.wheelT ?? 0).toFixed(1)} s` });
+    if (u.res.seen && u.res.next) out.push({ icon: 'wheel-next', kind: 'res', title: `Next: ${omen(u.res.next).name} (${omen(u.res.next).kind})` });
+    if (u.res.hungry) out.push({ icon: 'hunger', kind: 'res', title: `Hungry Stars ×${u.res.hungry}: +${u.res.hungry * 3}% magic power`, n: u.res.hungry });
+  }
+  if (u.heroId === 'penitent' && u.alive) {
+    const miss = Math.round(missing(b, u) * 100);
+    if (miss > 0) out.push({ icon: 'missing', kind: 'res', title: `${miss}% HP missing: his skills deal +${miss}% damage`, n: `${miss}%` });
+    if ((u.res.linkT ?? 0) > 0) out.push({ icon: 'link', kind: 'good', title: `Shared Suffering (${u.res.linkT.toFixed(1)} s)`, n: u.res.linkT.toFixed(1) });
+  }
+  if (u.heroId === 'marrow' && u.res.harvest) out.push({ icon: 'harvest', kind: 'res', title: `Harvest ${u.res.harvest}: summons +${u.res.harvest * 5}% damage and max HP`, n: u.res.harvest });
   const stacks = (label: string) => { const m = /×\s*(\d+)/.exec(label); return m ? Number(m[1]) : undefined; };
   if (u.stun > 0) out.push({ icon: 'stun', kind: 'ctl', title: `Stunned: ${u.stun.toFixed(1)} s`, n: u.stun.toFixed(1) });
   if (u.untargetable > 0) out.push({ icon: 'fade', kind: 'good', title: `Faded: can't be targeted (${u.untargetable.toFixed(1)} s)`, n: u.untargetable.toFixed(1) });
@@ -175,7 +199,9 @@ function statusChips(u: Unit): Chip[] {
     else if (/rivet/i.test(bf.label)) out.push({ icon: 'rivet', kind: 'bad', title: bf.label + secs, n: stacks(bf.label) });
     else if (/corro/i.test(bf.label)) out.push({ icon: 'corrode', kind: 'bad', title: bf.label + secs, n: stacks(bf.label) });
     else if (/wither/i.test(bf.label)) out.push({ icon: 'rot', kind: 'bad', title: bf.label, n: stacks(bf.label) });
-    else if (/grave/i.test(bf.label)) out.push({ icon: 'mark', kind: 'bad', title: bf.label + secs });
+    else if (/grave|hunted|sentenced|contrition|ill omen/i.test(bf.label)) out.push({ icon: 'mark', kind: 'bad', title: bf.label + secs });
+    else if (/fateweave|shared suffering/i.test(bf.label)) out.push({ icon: 'link', kind: 'bad', title: bf.label + secs });
+    else if (/blessing/i.test(bf.label)) continue; // shown as the control-immunity chip
     else out.push({ icon: bf.debuff ? 'down' : 'up', kind: bf.debuff ? 'bad' : 'good', title: bf.label + secs, n: stacks(bf.label) });
   }
   for (const d of u.dots) {

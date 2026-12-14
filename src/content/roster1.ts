@@ -377,9 +377,11 @@ const rustmancer: CharacterDef = {
 const takenLog = new WeakMap<Unit, { t: number; d: number }[]>();
 
 function giveGuard(b: Battle, j: Unit): void {
-  const t = b.lowestHp(b.partyOf(j).filter((a) => !a.flags.has('noWard')));
+  const t = b.lowestHp(b.partyOf(j));
   if (!t) return;
   const amount = pp(b, j) * (hasPassive(j, 'stalwart') ? 1.3 : 1);
+  // The Penitent can't hold ward: the shield becomes healing (Mortification), and there's no Guard to track.
+  if (t.flags.has('noWard')) { b.addWard(t, amount); return; }
   // A new shield replaces the ally's old one.
   if ((t.res.guard ?? 0) > 0) t.ward = Math.max(0, t.ward - t.res.guard);
   b.addWard(t, amount);
@@ -454,7 +456,7 @@ const justiciar: CharacterDef = {
       const spent = Math.round(j.hp * 0.2);
       if (spent <= 0) return false;
       j.hp -= spent; // spent, not taken: no Mercy
-      for (const a of b.partyOf(j)) if (!a.flags.has('noWard')) b.addWard(a, spent * 1.5);
+      for (const a of b.partyOf(j)) b.addWard(a, spent * 1.5);
     }, { canUse: (b, j) => hasEnemies(b, j) && b.hpFrac(j) > 0.5, strand: 'Sacrifice' }),
     active('hallowed-line', 'Hallowed Line', 15, 'For 5 s, every ally in the front row takes −20% damage.', (b, j) => {
       for (const a of b.partyOf(j).filter((x) => b.effectiveRow(x) === 'front')) b.addBuff(a, { id: 'hallowed-line', mods: [{ stat: 'dmgReduce', flat: 0.2 }], t: 5, power: 0.2, label: 'Hallowed Line' }, j);

@@ -136,16 +136,20 @@ describe('uniques', () => {
 });
 
 describe('shrines and recruit hints', () => {
-  it('raises Umbra for 3, and holds shrines whose followers arrive later', () => {
+  it('raises Umbra for 3, then 10 a level for the Stalker and the Marrow, then it is complete', () => {
     const g = camp();
     g.s.shards = 30;
     expect(g.raiseShrine('umbra')).toBeNull();
     expect(g.s.shards).toBe(27);
     expect(g.s.unlocked).toContain('obsidian');
-    expect(g.shrineError('umbra')).toBe('Stalker arrives in 0.4');
+    expect(g.raiseShrine('umbra')).toBeNull();
+    expect(g.raiseShrine('umbra')).toBeNull();
+    expect(g.s.shards).toBe(7);
+    for (const id of ['stalker', 'marrow']) expect(g.s.unlocked).toContain(id);
+    expect(g.shrineError('umbra')).not.toBeNull();
   });
 
-  it('0.3: level 1 of Primal, Machina and Devotion calls the Wildwalker, Rustmancer and Justiciar', () => {
+  it('levels 1 and 2 of Primal, Machina and Devotion call their followers', () => {
     const g = camp();
     g.s.shards = 30;
     expect(g.raiseShrine('primal')).toBeNull();
@@ -153,9 +157,13 @@ describe('shrines and recruit hints', () => {
     expect(g.raiseShrine('devotion')).toBeNull();
     expect(g.s.shards).toBe(0);
     for (const id of ['wildwalker', 'rustmancer', 'justiciar']) expect(g.s.unlocked).toContain(id);
-    expect(g.shrineError('primal')).toBe('Augur arrives in 0.4');
-    expect(g.shrineError('machina')).toBe('Ironclad arrives in 0.4');
-    expect(g.shrineError('devotion')).toBe('Penitent arrives in 0.4');
+    // 0.4: level 2 is live for all three.
+    g.s.shards = 30;
+    expect(g.raiseShrine('primal')).toBeNull();
+    expect(g.raiseShrine('machina')).toBeNull();
+    expect(g.raiseShrine('devotion')).toBeNull();
+    for (const id of ['augur', 'ironclad', 'penitent']) expect(g.s.unlocked).toContain(id);
+    expect(g.s.unlocked.length).toBe(9); // every character but the Umbra shrine's 3
   });
 
   it('hints cut 20% each, at most 60%, and the rest carry over', () => {

@@ -212,6 +212,8 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a **melee assassin** in the front row. They slip out of reach, then strike from Blur, often at enemy casters and archers, with a likely crit. Past 100% crit chance, the bonus turns into overcrits.
 
+**Filled in for 0.4 (Claude's, approved R2 a):** Blur is rolled **once per attack**, after it lands (a multi-hit skill rolls once). Every hit of an attack made from Blur counts as out of Blur. Area attacks that **pick their targets** skip a Stalker in Blur; ones that **sweep a whole row** still hit. Enemy marks and debuffs that pick a party member (the Hunt-Marker, Void Seer, Silencer, Sentence) also can't pick them. Blur shows as a chip with its time left. Given name **Nyx**, pronoun **they**; default row **front**; starting gear two daggers and leather.
+
 **God skills** draw on all 3 Umbra strands. See [skills.md](skills.md#god-skills).
 
 ### 9. Primal × Int: Augur (Fate)
@@ -235,6 +237,8 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a back-row gambler. On average the wheel helps the party, and their skills can push the odds further.
 
+**Filled in for 0.4 (Claude's, approved R2 a):** the first spin comes **8 s** into a fight. The next result is rolled in advance (that's what Read the Omens shows). The Blood Price **can't kill**: it stops at 1 HP. The last result shows as a wheel chip on the Augur's card, and a foreseen next result as an eye chip. Given name **Bhagya**, pronoun **they**; default row **back**; staff and robes.
+
 **God skills** draw on all 4 Primal strands. See [skills.md](skills.md#god-skills).
 
 ### 10. Machina × Str: Ironclad (Machines instead of flesh)
@@ -250,6 +254,8 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a front-line brute who welcomes hits. Every blow builds Pressure, which automatically becomes either repair or a burst of power, depending on how hurt it is.
 
+**Filled in for 0.4 (Claude's, approved R2 a):** Pressure counts **hits that land** (not evaded or blocked) from enemies. Vent's repair **also ignores the Crypt's −30%** (it's not healing). Pressure shows as a chip, with the Overclock time when it's on. Given name **6-0L3M-9**, pronoun **it**; default row **front**; greataxe and plate.
+
 **God skills** draw on all 3 Machina strands. See [skills.md](skills.md#god-skills).
 
 ### 11. Devotion × Agi: Penitent (Sacrifice)
@@ -264,6 +270,8 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **Agi tie-in:** for every **20 Agi**, he gains **+2% evasion rating for every 10% of HP missing**.
 
 **Role:** a fast, risky damage dealer who bleeds to power his skills. He's strongest and hardest to hit near death, and he pulls himself back up with his own skills.
+
+**Filled in for 0.4 (Claude's, approved R2 a):** the Blood offering is paid **when the skill is used** and isn't damage (no Mercy, no Shared Suffering, no Judgment). The evasion bonus counts **whole** 10% steps and whole 20-Agi steps. Missing HP shows as a chip ("20%"). Given name **Ashur**, pronoun **he**; default row **front**; dagger and leather.
 
 **God skills** draw on all 3 Devotion strands. See [skills.md](skills.md#god-skills).
 
@@ -281,6 +289,8 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **Int tie-in:** summon HP and damage scale from **magic power**. Every **40 Int** also adds **+1** to the summon maximum.
 
 **Role:** a back-row necromancer whose squad snowballs. Once the summons start landing kills, the whole group grows stronger, but they can't be patched up, so losses have to be replaced.
+
+**Filled in for 0.4 (Claude's, approved R2 a):** like the Rustmancer's constructs, a summon's HP is a share of the Marrow's max HP **plus 2 × her magic power**, and their hits are magic. Zombie **80%** HP, slam 40%, and enemies target it twice as often; Wraith **40%**, bolt 70% and a 10% slow; Skeleton Archer **30%**, 60% on the lowest-HP enemy in either row; Abomination **200%**, 60% on the enemy front row, and it takes **2 spots**. At the cap, the **oldest** summon crumbles to make room (no Corpse Explosion). Harvest shows as a chip on the Marrow. Given name **Izanami**, pronoun **she**; default row **back**; staff and robes.
 
 **God skills** draw on all 3 Umbra strands. See [skills.md](skills.md#god-skills).
 

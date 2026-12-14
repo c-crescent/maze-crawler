@@ -2,8 +2,9 @@ import { useState } from 'preact/hooks';
 import { Game, newGame } from '../sim/game';
 import { exportSave, importSave } from '../sim/save';
 import type { Runtime } from './runtime';
+import { Feedback } from './CampView';
 
-/** Export, import and new game; opened from the header in either mode. */
+/** Export, import and new game, plus the tester note and feedback (R4 c); opened from the header in either mode. */
 export function SavePanel({ r, onDone }: { r: Runtime; onDone: () => void }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [text, setText] = useState('');
@@ -22,6 +23,7 @@ export function SavePanel({ r, onDone }: { r: Runtime; onDone: () => void }) {
       </div>
       <textarea rows={5} value={text} onInput={(e) => setText((e.target as HTMLTextAreaElement).value)} placeholder="Paste a save here to import it." />
       {msg && <div class="notice small">{msg}</div>}
+      <Feedback g={g} />
     </section>
   );
 }

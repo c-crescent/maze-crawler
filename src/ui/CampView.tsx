@@ -7,6 +7,7 @@ import { affixText, RARITY_NAME, type Item } from '../sim/items';
 import { CampIcon, GodIcon, GoldIcon, ItemIcon, ScrapIcon, ShardIcon } from './Icons';
 import { ItemLines, ItemName } from './Cards';
 import { LevelUp } from './MazeView';
+import { FEEDBACK_URL, VERSION } from '../version';
 
 const E = TUNING.economy;
 
@@ -101,6 +102,42 @@ export function CampView({ g }: { g: Game }) {
         {msg && <div class="notice small">{msg}</div>}
       </div>
 
+    </div>
+  );
+}
+
+/** A short report a tester can paste into feedback: version, party, depth and falls (Q5 d). */
+export function feedbackReport(g: Game): string {
+  const party = g.roster().slice(0, PARTY_MAX).map((id) => `${g.heroName(id)} (${g.s.heroes[id].row})`).join(', ');
+  const run = g.s.run ? ` · in a run at depth ${g.s.run.depth}, ${g.s.run.region.theme}` : '';
+  return [
+    `Maze Crawler ${VERSION}`,
+    `Level ${g.s.level} · deepest depth ${g.s.depthRecord} · runs ${g.s.runs} · falls ${g.s.falls}${run}`,
+    `Party: ${party}`,
+    `Characters: ${g.s.unlocked.length}/12`,
+  ].join('\n');
+}
+
+/** The tester note, a link to GitHub Issues, and a button that copies the report (Q5 d, Q6 a). */
+export function Feedback({ g }: { g: Game }) {
+  const [copied, setCopied] = useState<string | null>(null);
+  const report = feedbackReport(g);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(report); setCopied('Copied. Paste it into your feedback.'); }
+    catch { setCopied("Couldn't copy here. Select the report below and copy it yourself."); }
+  };
+  const url = `${FEEDBACK_URL}?body=${encodeURIComponent(`${report}\n\nWhat happened:\n`)}`;
+  return (
+    <div class="feedback">
+      <h3>This is a test build</h3>
+      <p class="small">All 12 characters and all 6 regions are in. The numbers are placeholders until the balance pass in 0.7. One known gap: <b>Agility doesn't raise damage yet</b>, so Agility characters hit softer than they will.</p>
+      <p class="small">Tell us what felt too strong, too weak or confusing. Copy the report first, so we know your party and how far you got.</p>
+      <div class="feedback-actions">
+        <button onClick={copy}>Copy report</button>
+        <a class="button" href={url} target="_blank" rel="noopener noreferrer">Send feedback</a>
+      </div>
+      {copied && <div class="muted small">{copied}</div>}
+      <pre class="feedback-report">{report}</pre>
     </div>
   );
 }

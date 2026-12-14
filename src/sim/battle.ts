@@ -121,6 +121,8 @@ export interface Unit {
   dots: Dot[];
   stun: number;
   silence: number;
+  /** Basic attacks stopped (the Arbiter's Stillness verdict). Skills still work. */
+  disarm: number;
   stunImmune: number;
   untargetable: number;
   boss: boolean;
@@ -159,6 +161,10 @@ export interface BattleOptions {
   dotMult?: number; // region rule (Mire: +25% damage over time)
   armorMult?: number; // region rule (Foundry: +20% armor)
   healMult?: number; // region rule (Crypt: −30% healing)
+  hasteAdd?: number; // region rule (Wildwood: +15% haste)
+  critAdd?: number; // region rule (Abyss: +15% crit chance)
+  judgmentEvery?: number; // region rule (Sanctum: Judgment every 10 s)
+  judgmentStun?: number; // and the stun it gives
   log?: (l: LogLine) => void;
 }
 
@@ -168,7 +174,7 @@ export function nextUid(): number { return uidSeq++; }
 export function makeUnit(p: Partial<Unit> & Pick<Unit, 'name' | 'side' | 'row' | 'kind' | 'base' | 'weapon'>): Unit {
   const u: Unit = {
     uid: nextUid(), hp: 0, ward: 0, alive: true, atkTimer: 0, skills: [], hooks: [], buffs: [], dots: [],
-    stun: 0, silence: 0, stunImmune: 0, untargetable: 0, boss: false, targetWeight: 1, res: {}, flags: new Set(),
+    stun: 0, silence: 0, disarm: 0, stunImmune: 0, untargetable: 0, boss: false, targetWeight: 1, res: {}, flags: new Set(),
     dmgDealt: 0, recentDmg: 0, canBeHealed: true,
     ...p,
   } as Unit;
@@ -183,6 +189,14 @@ export class Battle {
   dotMult: number;
   armorMult: number;
   healMult: number;
+  hasteAdd: number;
+  critAdd: number;
+  /** Sanctum's Judgment: seconds between judgments (0 = off), time to the next one, and the stun it gives. */
+  judgmentEvery: number;
+  judgmentT: number;
+  judgmentStun = 1;
+  /** The Lightless One's Darkness: attackers on this side miss single-target physical attacks this often. */
+  blind: Record<Side, { t: number; chance: number }> = { 0: { t: 0, chance: 0 }, 1: { t: 0, chance: 0 } };
   over: false | 'won' | 'lost' = false;
   taunts: Taunt[] = [];
   private tauntSeq = 0;
@@ -203,6 +217,11 @@ export class Battle {
     this.dotMult = o.dotMult ?? 1;
     this.armorMult = o.armorMult ?? 1;
     this.healMult = o.healMult ?? 1;
+    this.hasteAdd = o.hasteAdd ?? 0;
+    this.critAdd = o.critAdd ?? 0;
+    this.judgmentEvery = o.judgmentEvery ?? 0;
+    this.judgmentT = this.judgmentEvery;
+    this.judgmentStun = o.judgmentStun ?? 1;
     this.logFn = o.log;
   }
 
@@ -216,6 +235,9 @@ export class Battle {
   // ---------- stats ----------
   stat(u: Unit, k: StatKey): number {
     let flat = u.base[k];
+    // Region rules that add to a stat for both sides (Wildwood haste, Abyss crit).
+    if (k === 'haste') flat += this.hasteAdd;
+    else if (k === 'crit') flat += this.critAdd;
     let pct = 0;
     for (const b of u.buffs) for (const m of b.mods) if (m.stat === k) { flat += m.flat ?? 0; pct += m.pct ?? 0; }
     // A hook's mods may read stats themselves (e.g. "below 50% HP" reads max HP). Nested reads
@@ -252,8 +274,10 @@ export class Battle {
   frontRow(s: Side): Unit[] { return this.side(s).filter((x) => this.effectiveRow(x) === 'front'); }
   backRow(s: Side): Unit[] { return this.side(s).filter((x) => x.row === 'back'); }
   targetable(x: Unit, by?: Unit): boolean {
-    // Tracer Rounds: the Pistoleer's attacks reach untargetable enemies (faded Wailing Spirits).
-    return x.alive && (x.untargetable <= 0 || !!by?.flags.has('p:tracer-rounds'));
+    // Tracer Rounds: the Pistoleer's attacks reach untargetable enemies (faded Wailing Spirits, Flickers).
+    // Blur (the Stalker) also hides a unit from targeting; area attacks that sweep a row still hit it.
+    if (!x.alive || (x.res.blurT ?? 0) > 0) return false;
+    return x.untargetable <= 0 || !!by?.flags.has('p:tracer-rounds');
   }
   /** Armor after the region rule (both sides). */
   armorOf(u: Unit): number { return this.stat(u, 'armor') * this.armorMult; }
@@ -289,8 +313,12 @@ export class Battle {
   }
 
   // ---------- buffs and statuses ----------
+  /** Immune to control: stun, silence, slow and Stillness (Iron Saint, a Martyr's blessing). */
+  controlImmune(u: Unit): boolean { return u.flags.has('controlImmune') || (u.res.ccImmuneT ?? 0) > 0; }
+
   addBuff(u: Unit, b: Buff, src?: Unit): void {
     if (!u.alive) return;
+    if (b.status === 'slow' && this.controlImmune(u)) return;
     let t = b.t;
     if (src && Number.isFinite(t)) t *= 1 + this.stat(src, 'buffDuration');
     if (b.status === 'slow' && u.flags.has('controlHalf')) t /= 2;
@@ -314,7 +342,7 @@ export class Battle {
 
   stunUnit(u: Unit, seconds: number, src?: Unit): boolean {
     if (!u.alive) return false;
-    if (u.flags.has('controlImmune')) return false;
+    if (this.controlImmune(u)) return false;
     if (u.boss && u.stunImmune > 0) return false;
     let t = seconds;
     if (src) t *= 1 + this.stat(src, 'buffDuration');
@@ -324,17 +352,24 @@ export class Battle {
     return true;
   }
   silenceUnit(u: Unit, seconds: number, src?: Unit): boolean {
-    if (!u.alive || u.flags.has('controlImmune')) return false;
+    if (!u.alive || this.controlImmune(u)) return false;
     let t = seconds;
     if (src) t *= 1 + this.stat(src, 'buffDuration');
     if (u.flags.has('controlHalf')) t /= 2;
     u.silence = Math.max(u.silence, t);
     return true;
   }
+  /** Stops basic attacks for a while (Stillness). Control: cleansable, halved and blocked like a stun. */
+  disarmUnit(u: Unit, seconds: number): boolean {
+    if (!u.alive || this.controlImmune(u)) return false;
+    u.disarm = Math.max(u.disarm, u.flags.has('controlHalf') ? seconds / 2 : seconds);
+    return true;
+  }
   cleanse(u: Unit): void {
     u.dots = [];
     u.stun = 0;
     u.silence = 0;
+    u.disarm = 0;
     u.buffs = u.buffs.filter((b) => !b.status);
   }
 
@@ -377,6 +412,13 @@ export class Battle {
     }
     const type = o.type ?? 'phys';
     if (!o.noHooks) for (const h of src.hooks) h.beforeHit?.(this, src, tgt, o);
+    // Darkness: single-target physical attacks miss on their own roll (area attacks and spells aren't affected).
+    const dark = this.blind[src.side];
+    if (src.side !== tgt.side && dark.t > 0 && type === 'phys' && !o.aoe && this.rng.chance(dark.chance)) {
+      res.evaded = true;
+      tgt.lastHit = { dmg: 0, crit: 0, t: this.time, evaded: true };
+      return res;
+    }
     const canEvade = o.canEvade ?? (type === 'phys' && !o.aoe);
     if (canEvade) {
       const ch = evadeChance(this.stat(tgt, 'evasion'), this.accuracy(src));
@@ -470,9 +512,22 @@ export class Battle {
   addWard(tgt: Unit, amount: number): void {
     if (!tgt.alive || amount <= 0) return;
     const by = this.acting ? this.units.find((x) => x.uid === this.acting!.uid) : undefined;
+    // Mortification (the Penitent): ward given to him becomes healing, 1 to 1.
+    if (tgt.flags.has('noWard')) { this.heal(by, tgt, amount); return; }
     this.observer?.ward?.(by, tgt, amount, this.acting?.label ?? 'proc');
     tgt.ward += amount;
     tgt.flags.delete('wardBroke');
+  }
+
+  /** Self-repair (Vent): restores HP without counting as healing, so healing modifiers don't apply. */
+  repair(tgt: Unit, amount: number): number {
+    if (!tgt.alive) return 0;
+    const a = Math.min(amount, this.maxHp(tgt) - tgt.hp);
+    if (a <= 0) return 0;
+    this.observer?.heal?.(tgt, tgt, a, 'proc');
+    tgt.hp += a;
+    tgt.lastHit = { dmg: Math.round(a), crit: 0, t: this.time, heal: true };
+    return a;
   }
 
   /** Straight damage (no armor, evasion or crits; ward still absorbs) that resolves a death properly. */
@@ -505,6 +560,7 @@ export class Battle {
     u.buffs = [];
     u.stun = 0;
     u.silence = 0;
+    u.disarm = 0;
     u.hp = Math.max(1, Math.round(this.maxHp(u) * frac));
     u.atkTimer = u.weapon.interval;
   }
@@ -530,6 +586,11 @@ export class Battle {
     if (this.over) return;
     this.time += dt;
     for (const g of this.globalHooks) g.onTick?.(this, dt);
+    for (const s of [0, 1] as Side[]) this.blind[s].t = Math.max(0, this.blind[s].t - dt);
+    if (this.judgmentEvery > 0) {
+      this.judgmentT -= dt;
+      if (this.judgmentT <= 0) { this.judgmentT = this.judgmentEvery; this.judge(); }
+    }
     for (const t of this.taunts) t.t -= dt;
     this.taunts = this.taunts.filter((t) => t.t > 0);
 
@@ -564,7 +625,8 @@ export class Battle {
       }
       if (!u.alive) continue;
       u.atkTimer -= dt * rate;
-      if (u.atkTimer <= 0 && !u.flags.has('noBasic')) {
+      if (u.atkTimer <= 0 && !u.flags.has('noBasic') && u.disarm > 0) u.atkTimer = 0; // Stillness: the swing waits
+      else if (u.atkTimer <= 0 && !u.flags.has('noBasic')) {
         u.atkTimer += u.weapon.interval;
         this.acting = { uid: u.uid, label: 'basic' };
         this.basicAttack(u);
@@ -579,6 +641,18 @@ export class Battle {
     }
   }
 
+  /**
+   * Judgment (Sanctum): the unit on each side that dealt the most damage since the last judgment is
+   * stunned. Then every unit's count starts again.
+   */
+  judge(): void {
+    for (const s of [0, 1] as Side[]) {
+      const top = this.side(s).reduce<Unit | undefined>((a, x) => (x.recentDmg > 0 && (!a || x.recentDmg > a.recentDmg) ? x : a), undefined);
+      if (top && this.stunUnit(top, this.judgmentStun)) this.log(`Judgment falls on ${top.name}.`, s === 0 ? 'warn' : 'info');
+    }
+    for (const u of this.units) u.recentDmg = 0;
+  }
+
   basicAttack(u: Unit): void {
     for (const h of u.hooks) if (h.basicAttack?.(this, u)) return;
     const tgt = this.pickTarget(u);
@@ -591,13 +665,15 @@ export class Battle {
   private tickStatuses(u: Unit, dt: number): void {
     u.stun = Math.max(0, u.stun - dt);
     u.silence = Math.max(0, u.silence - dt);
+    u.disarm = Math.max(0, u.disarm - dt);
+    if ((u.res.ccImmuneT ?? 0) > 0) u.res.ccImmuneT -= dt;
     u.stunImmune = Math.max(0, u.stunImmune - dt);
     u.untargetable = Math.max(0, u.untargetable - dt);
     for (const b of u.buffs) b.t -= dt;
     u.buffs = u.buffs.filter((b) => b.t > 0);
     // Regen trickle: a tenth of the regen % per second (heroes only).
     const regen = this.stat(u, 'regen');
-    if (regen > 0 && u.hp < this.maxHp(u)) {
+    if (regen > 0 && u.hp < this.maxHp(u) && !u.flags.has('noRegen')) {
       u.hp = Math.min(this.maxHp(u), u.hp + (this.maxHp(u) * regen * T.recovery.inFightRegenShare * dt * this.healMult));
     }
     // Max HP can drop mid-fight (Withering, Blight): HP never sits above it.

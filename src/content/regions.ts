@@ -6,8 +6,11 @@ import type { EncounterKind } from './enemies';
 import { mireEncounter } from './mire';
 import { foundryEncounter } from './foundry';
 import { cryptEncounter } from './crypt';
+import { wildwoodEncounter } from './wildwood';
+import { sanctumEncounter } from './sanctum';
+import { abyssEncounter } from './abyss';
 
-export type ThemeId = 'mire' | 'foundry' | 'crypt';
+export type ThemeId = 'mire' | 'foundry' | 'crypt' | 'wildwood' | 'sanctum' | 'abyss';
 
 export interface ThemeDef {
   id: ThemeId;
@@ -50,9 +53,33 @@ export const THEMES: Record<ThemeId, ThemeDef> = {
     line: 'The dead here do not stay down.',
     encounter: cryptEncounter,
   },
+  wildwood: {
+    id: 'wildwood', name: 'Wildwood',
+    rule: () => `Haste +${Math.round(T.wildwood.hasteAdd * 100)}%, for both sides.`,
+    battle: () => ({ hasteAdd: T.wildwood.hasteAdd }),
+    boss: 'The Hunt-Lord', warden: 'The Thorn Matriarch',
+    line: 'The trees are older than the maze, and the beasts are hungrier.',
+    encounter: wildwoodEncounter,
+  },
+  sanctum: {
+    id: 'sanctum', name: 'Sanctum',
+    rule: () => `Judgment: every ${T.sanctum.judgmentEvery} s, the unit on each side that dealt the most damage is stunned for ${T.sanctum.judgmentStun} s.`,
+    battle: () => ({ judgmentEvery: T.sanctum.judgmentEvery, judgmentStun: T.sanctum.judgmentStun }),
+    boss: 'The Arbiter', warden: 'The High Inquisitor',
+    line: 'Every blow is weighed here. The heaviest are punished.',
+    encounter: sanctumEncounter,
+  },
+  abyss: {
+    id: 'abyss', name: 'Abyss',
+    rule: () => `Crit chance +${Math.round(T.abyss.critAdd * 100)}%, for both sides.`,
+    battle: () => ({ critAdd: T.abyss.critAdd }),
+    boss: 'The Lightless One', warden: 'The Void Maw',
+    line: 'No light reaches this far down. Only the sharpest strikes land.',
+    encounter: abyssEncounter,
+  },
 };
 
-export const THEME_IDS: ThemeId[] = ['mire', 'foundry', 'crypt'];
+export const THEME_IDS: ThemeId[] = ['mire', 'foundry', 'crypt', 'wildwood', 'sanctum', 'abyss'];
 
 export function themeOf(id: string | undefined): ThemeDef {
   return THEMES[(id ?? 'mire') as ThemeId] ?? THEMES.mire;

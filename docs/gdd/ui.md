@@ -14,7 +14,7 @@ Text and icons, like *A Dark Room* or *Kittens Game*. The dark fantasy mood come
 - **Right:** the event log.
 - **Character slider:** clicking a name in the Party pane (party or bench) slides that character's sheet out over part of the middle (see [Character sheet](#character-sheet)). Another name switches it; the same name, ✕ or Esc closes it. **An open slider pauses the maze** (see [combat.md](combat.md#changes-during-a-run)); during a fight it is read-only.
 - **Codex:** opens as a panel over the middle with Close. The maze keeps running.
-- **Save:** Export, Import and New game, in both modes. Later also the settings.
+- **Save:** Export, Import and New game, in both modes. Below them, a short **test-build note** and **feedback**: a **Copy report** button (version, party, depth, falls) and a **Send feedback** link to GitHub Issues (Q5 d, R4 c). Later also the settings.
 - **On phones:** the middle fills the screen. **Party** and **Pack** become buttons on the left edge that slide their pane in from the left; **Log** is a button on the right edge that slides in from the right. Tapping a name in the Party pane shows that character's sheet in the same slide-out, with a ← Party button back; only one slide-out is open at a time.
 
 ## Camp view

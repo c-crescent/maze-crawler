@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.4.0 — Roster II and Regions II (2026-12-14, test build)
+
+The last five followers answer the Shrines, and the maze opens its last three regions. All 12 characters and all 6 regions are in. Saves from 0.3 carry over.
+
+### New followers
+
+Raise a god's Shrine to level 2 (Umbra: levels 2 and 3) to call them.
+
+- **Stalker** (Umbra): an assassin who slips into **Blur**, where enemies can't target them. The next attack out of Blur is likely to crit and can reach the enemy back row.
+- **Augur** (Primal): spins the **Wheel of Fate** every 8 seconds. Most results help the party, a few hurt, and their skills can read the next result and turn bad ones aside.
+- **Ironclad** (Machina): a machine that welcomes hits. Every hit builds **Pressure**; at full Pressure it either repairs itself (when low) or overclocks. Healing only half works on it.
+- **Penitent** (Devotion): pays HP for every skill, and his skills hit harder the more HP he's missing. He can't hold ward: ward from allies heals him instead.
+- **Marrow** (Umbra): raises **Zombies, Wraiths and Skeleton Archers**. Every kill her summons make strengthens the whole group.
+
+### New regions
+
+The maze now draws from six themes, each once before any repeats.
+
+- **The Wildwood:** **haste +15%** for both sides. Wolf packs, charging boars and a panther that reaches your back row. The boss is the **Hunt-Lord**; the Warden is the **Thorn Matriarch**.
+- **The Sanctum:** **Judgment**: every 10 seconds, whoever dealt the most damage on each side is stunned. Silencers, chained bolts and Martyrs. The boss is the **Arbiter**, who announces his Verdicts; the Warden is the **High Inquisitor**.
+- **The Abyss:** **crit chance +15%** for both sides. Evasive shades, Flickers that hide between attacks, and Darkness that makes your attacks miss. The boss is the **Lightless One**; the Warden is the **Void Maw**.
+- Each region has its own color, banner line and three placeholder **uniques**.
+
+### Other
+
+- **Feedback:** the **Save** panel has a short note about this test build, a **Copy report** button (version, party, depth, falls) and a **Send feedback** link that opens a GitHub issue.
+- Status symbols for Blur, Pressure, the wheel, missing HP, Harvest, disarm, control immunity, the Verdict countdown and Darkness.
+- Known gap: **Agility doesn't raise damage yet**, so Agility characters hit softer than they will. It's fixed in the balance pass (0.7).
+
 ## 0.3.0 — Roster I and Regions I (2026-12-14, test build)
 
 Three new followers answer the Shrines, and the maze opens two new regions. Saves from 0.2 carry over.

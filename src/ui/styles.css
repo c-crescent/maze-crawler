@@ -757,6 +757,18 @@ button.reroll:hover:not(:disabled) { border-color: #9db8d4; }
 /* ---- 0.3: region themes (maze.md Region themes). The Mire keeps the maze's blue. ---- */
 .mode-maze.theme-foundry { --accent: #c98a4a; --tint: #261a10; }
 .mode-maze.theme-crypt { --accent: #9a8fc4; --tint: #1a1724; }
+/* 0.4 */
+.mode-maze.theme-wildwood { --accent: #7fae6a; --tint: #121d12; }
+.mode-maze.theme-sanctum { --accent: #d8c28a; --tint: #221e14; }
+.mode-maze.theme-abyss { --accent: #6fa0c8; --tint: #0d1420; }
+
+/* ---- 0.4 (Q5 d, R4 c): the tester note and feedback, in the Save panel ---- */
+.feedback { margin: 1rem 0 0; padding: 0.7rem 0.9rem; border: 1px dashed var(--line); border-radius: 6px; background: #1a1415; }
+.feedback h3 { margin: 0 0 0.35rem; font-size: 0.95rem; font-weight: normal; color: var(--accent); }
+.feedback p { margin: 0 0 0.45rem; }
+.feedback-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.3rem 0; }
+.feedback-actions a.button { display: inline-flex; align-items: center; padding: 0.35rem 0.8rem; border: 1px solid var(--accent); border-radius: 4px; color: var(--text); text-decoration: none; font-family: var(--sans); font-size: 0.9rem; }
+.feedback-report { margin: 0.4rem 0 0; padding: 0.4rem 0.5rem; white-space: pre-wrap; font-size: 0.75rem; color: var(--muted); background: #141011; border-radius: 4px; user-select: all; }
 .region .line { color: #cdbb9f; font-style: italic; font-size: 0.88rem; margin-bottom: 0.25rem; }
 
 /* ---- Q6 a: constructs and other summons are smaller cards, with a lifetime ring ---- */

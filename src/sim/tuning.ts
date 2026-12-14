@@ -345,6 +345,126 @@ export const TUNING = {
     sovereignDarkEvery: 30,
     sovereignDarkStep: 0.1,
   },
+
+  /** 0.4 placeholders (Q3 a): Claude's starting numbers, listed in regions.md, to be set in play. */
+  wildwood: {
+    /** Region rule: haste added for both sides. */
+    hasteAdd: 0.15,
+    familyWeights: { direWolf: 3, ironhideBoar: 2, thornspeaker: 2, huntMarker: 2, shadowPanther: 1, mossShambler: 1 },
+    /** Dire Wolf's Pack: damage per other Dire Wolf standing. */
+    pack: 0.1,
+    /** Ironhide Boar's charge: a skill; × its attack, and the stun. */
+    boarChargeCd: 8,
+    boarCharge: 1.2,
+    boarStun: 1,
+    /** Thornspeaker's Brambles: party members hit, × its attack as magic damage over 4 s, and each beast heals × its attack. */
+    brambleTargets: 2,
+    bramble: 1.0,
+    brambleSeconds: 4,
+    brambleHeal: 0.5,
+    /** Hunt-Marker: a skill; damage taken by the marked member. */
+    markCd: 8,
+    markTaken: 0.2,
+    markSeconds: 5,
+    shadowPanther: { evasion: 40 },
+    mossShambler: { hp: 350, armor: 10 },
+    /** Moss Shambler: share of max HP regenerated per second (counts as healing). */
+    shamblerRegen: 0.03,
+    /** Alpha (elite modifier): damage for every other enemy while it stands. */
+    alpha: 0.1,
+    /** The Hunt-Lord. The Hunt: a skill; every enemy focuses one party member. */
+    huntCd: 12,
+    huntSeconds: 4,
+    frenzyAt: 0.5,
+    frenzyHaste: 0.3,
+    /** The Thorn Matriarch (Warden, Q1 a draft). Rending Pounce: × its attack on a back-row member, plus a bleed. */
+    matriarchPounceCd: 10,
+    matriarchPounce: 1.8,
+    matriarchBleed: 1.0,
+    matriarchWolves: 2,
+    /** Overgrowth: every n seconds, she regenerates this much more of her max HP per second. */
+    overgrowthEvery: 30,
+    overgrowthStep: 0.005,
+  },
+
+  sanctum: {
+    /** Region rule: Judgment every n seconds, stunning each side's top damage dealer. */
+    judgmentEvery: 10,
+    judgmentStun: 1,
+    familyWeights: { templeGuard: 3, ironSaint: 2, silencer: 2, chainbow: 2, bellRinger: 1, martyr: 1 },
+    /** Temple Guard's Wrath: damage after being controlled, and for how long. */
+    wrath: 0.3,
+    wrathSeconds: 4,
+    /** Iron Saint's Rebuke: a skill; the party's front row must target it. */
+    rebukeCd: 10,
+    rebukeSeconds: 3,
+    /** Silencer: a skill; silences the member with the shortest skill cooldowns. */
+    silencerCd: 9,
+    silencerSeconds: 2,
+    /** Chainbow: slow per bolt, seconds, stacks. */
+    chainSlow: 0.2,
+    chainSeconds: 3,
+    chainStacks: 2,
+    /** Bell-Ringer: a skill; seconds added to every party skill on cooldown. */
+    bellCd: 12,
+    bellAdd: 2,
+    /** Martyr: on death, every enemy heals this share of max HP and is immune to control for n seconds. */
+    martyrHeal: 0.15,
+    martyrImmune: 3,
+    /** The Arbiter. Verdict: a skill announced n seconds ahead; the party's skills or basic attacks stop. */
+    verdictCd: 12,
+    verdictWarn: 3,
+    verdictSeconds: 3,
+    arbiterFastAt: 0.5,
+    arbiterFastEvery: 5,
+    /** The High Inquisitor (Warden, Q1 a draft). Sentence: stuns the top damage dealer, who then takes more damage. */
+    inquisitorSentenceCd: 12,
+    inquisitorSentenceStun: 2,
+    inquisitorSentenceTaken: 0.25,
+    inquisitorSentenceSeconds: 5,
+    inquisitorMartyrs: 2,
+    /** Inquisition: every n seconds, Judgment stuns this much longer. */
+    inquisitionEvery: 30,
+    inquisitionStep: 0.5,
+  },
+
+  abyss: {
+    /** Region rule: crit chance added for both sides. */
+    critAdd: 0.15,
+    familyWeights: { gloomfang: 3, veilHulk: 2, voidSeer: 2, shadeArcher: 2, flicker: 1, mirrorShade: 1 },
+    /** Gloomfang: its crits inflict Dread. */
+    dread: 0.1,
+    dreadSeconds: 4,
+    /** Veil Hulk: share of a crit's extra damage it ignores. */
+    hulkCritCut: 0.5,
+    /** Void Seer's Gaze: a skill; the highest-evasion member loses this share of evasion rating. */
+    gazeCd: 8,
+    gazeCut: 0.3,
+    gazeSeconds: 5,
+    shadeArcher: { evasion: 40 },
+    /** Slower than its hide, so it can be hit between attacks (2 s hidden, 1.5 s open). */
+    flicker: { hp: 150, atk: 9, interval: 3.5, armor: 5, evasion: 20 },
+    /** Flicker: untargetable after each attack. */
+    flickerHide: 2,
+    /** Mirror Shade: the copy's share of max HP. */
+    mirrorCopy: 0.3,
+    /** Umbral (elite modifier): evasion rating. */
+    umbral: 0.25,
+    /** The Lightless One. Darkness: a skill; the party's single-target physical attacks miss, and it crits more. */
+    darkCd: 15,
+    darkSeconds: 5,
+    darkMiss: 0.3,
+    darkCrit: 0.3,
+    lightlessFlickersAt: 0.5,
+    /** The Void Maw (Warden, Q1 a draft). Umbral Lash: × its attack as magic damage on the 2 lowest-HP members. */
+    mawLashCd: 10,
+    mawLash: 1.5,
+    mawLashTargets: 2,
+    mawShades: 2,
+    /** Eclipse: every n seconds, enemies get this much more crit chance. */
+    eclipseEvery: 30,
+    eclipseCrit: 0.1,
+  },
 };
 
 export type Tuning = typeof TUNING;

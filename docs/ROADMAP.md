@@ -52,7 +52,7 @@ Approved 2026-12-14. Each version is playable and builds on the one before. Ever
 - The balance runner across all 12 characters and 6 regions.
 - Playtests (including the 5-minute first fall), plus public feedback.
 - Revise the tuning values.
-- Agi characters' damage (R5 a, from 0.3): physical power comes only from Str, so the Wildwalker (~7% of party damage) and the Pistoleer (~10–12%) trail the Str characters. Look at all Agi characters together.
+- Agi characters' damage (R5 a, from 0.3): physical power comes only from Str, so the Agi characters trail the Str ones: the Wildwalker (~7% of party damage), the Penitent (~8%), the Pistoleer (~10–12%) and the Stalker (~13%). Look at all Agi characters together.
 
 ## 0.8: Narrative design
 

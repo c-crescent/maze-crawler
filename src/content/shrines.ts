@@ -1,6 +1,6 @@
 // Shrines and their followers in unlock order (camp.md → Unlock order).
 // A follower whose character isn't in the game yet shows when it arrives (Q1 a: those shrine
-// levels can't be raised until then; Shards and hints wait).
+// levels can't be raised until then; Shards and hints wait). Since 0.4 every follower exists.
 import type { GodId } from './characters';
 
 export interface Follower { id: string; name: string; attr: 'Str' | 'Agi' | 'Int'; arrives?: string }
@@ -10,22 +10,22 @@ export const SHRINES: ShrineDef[] = [
   { god: 'primal', start: true, followers: [
     { id: 'ravager', name: 'Ravager', attr: 'Str' },
     { id: 'wildwalker', name: 'Wildwalker', attr: 'Agi' },
-    { id: 'augur', name: 'Augur', attr: 'Int', arrives: '0.4' },
+    { id: 'augur', name: 'Augur', attr: 'Int' },
   ] },
   { god: 'machina', start: true, followers: [
     { id: 'pistoleer', name: 'Pistoleer', attr: 'Agi' },
     { id: 'rustmancer', name: 'Rustmancer', attr: 'Int' },
-    { id: 'ironclad', name: 'Ironclad', attr: 'Str', arrives: '0.4' },
+    { id: 'ironclad', name: 'Ironclad', attr: 'Str' },
   ] },
   { god: 'devotion', start: true, followers: [
     { id: 'zealot', name: 'Zealot', attr: 'Int' },
     { id: 'justiciar', name: 'Justiciar', attr: 'Str' },
-    { id: 'penitent', name: 'Penitent', attr: 'Agi', arrives: '0.4' },
+    { id: 'penitent', name: 'Penitent', attr: 'Agi' },
   ] },
   { god: 'umbra', start: false, followers: [
     { id: 'obsidian', name: 'Obsidian', attr: 'Str' },
-    { id: 'stalker', name: 'Stalker', attr: 'Agi', arrives: '0.4' },
-    { id: 'marrow', name: 'Marrow', attr: 'Int', arrives: '0.4' },
+    { id: 'stalker', name: 'Stalker', attr: 'Agi' },
+    { id: 'marrow', name: 'Marrow', attr: 'Int' },
   ] },
 ];
 

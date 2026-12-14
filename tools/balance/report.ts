@@ -19,7 +19,7 @@ export interface RunRecord {
   result: 'fell' | 'cap'; fallNode?: string; fallDepth?: number; fallCause?: string;
 }
 
-export interface Options { games: number; runs: number; seed: number; minutes: number; policy: PolicyName; overrides: Record<string, number>; party?: string[] }
+export interface Options { games: number; runs: number; seed: number; minutes: number; policy: PolicyName; overrides: Record<string, number>; party?: string[]; /** Fights per roster-lab cell (12 characters × 6 themes × 3 kinds); default 40. */ labFights?: number }
 
 export interface Report {
   options: Options;
@@ -96,7 +96,7 @@ export function runBalance(o: Options): Report {
   const report: Report = {
     options: o, runs, fights: rec.fights, heroes: rec.heroes, takenFrom: rec.takenFrom, killers: rec.killers, caps: rec.caps,
     time: { total: totalTime, fights: fightTime }, regions,
-    lab: { level1Fight: level1FightLab(300), generation: generationLab(2000), roster: rosterLab(40) },
+    lab: { level1Fight: level1FightLab(300), generation: generationLab(2000), roster: rosterLab(o.labFights ?? 40) },
     targets: [],
   };
   report.targets = checkTargets(report);

@@ -146,6 +146,8 @@ export function buildHeroUnit(h: Hero, level: number): Unit {
   u.hp = Math.min(h.hp, base.maxHp);
   u.startHpFrac = Math.max(0, Math.min(1, h.hp / maxHpOf(h)));
   u.ward = base.wardMax;
+  for (const f of d.flags ?? []) u.flags.add(f);
+  if (d.onBuild) { d.onBuild(u); u.hp = Math.min(h.hp, u.base.maxHp); }
   u.hooks.push(d.gimmick.hooks);
   for (const it of Object.values(h.gear)) { const hk = it && itemHooks(it); if (hk) u.hooks.push(hk); }
   const nA = activeSlots(level);

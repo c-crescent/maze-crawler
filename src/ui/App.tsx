@@ -9,6 +9,7 @@ import { xpToNext } from '../sim/formulas';
 import { Game, newGame, packSize, scrapValue } from '../sim/game';
 import { ItemLines, ItemName } from './Cards';
 import { canEquip, type Hero } from '../sim/hero';
+import { VERSION } from '../version';
 import { sellPrice, type GearSlot, type Item } from '../sim/items';
 
 /** What the UI can open, besides the Camp or Maze view in the middle. */
@@ -107,7 +108,7 @@ export function App() {
     <div class={`app mode-${mode} ${mode === 'maze' && g.s.run ? `theme-${g.s.run.region.theme}` : ''}`}>
       <header class="top">
         <div class="top-left">
-          <div class="brand">Maze Crawler <span class="ver">0.3.0 test build</span></div>
+          <div class="brand">Maze Crawler <span class="ver">{VERSION} test build</span></div>
           <div class="res"><Speed r={r} /></div>
         </div>
         <div class="res">

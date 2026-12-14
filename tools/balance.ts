@@ -35,6 +35,7 @@ function parse(argv: string[]): Options & { json?: string; list: boolean } {
       setTuning(k, Number(v));
       o.overrides[k] = Number(v);
     } else if (a === '--party') o.party = next().split(',').map((x) => x.trim()).filter(Boolean);
+    else if (a === '--lab') o.labFights = Number(next());
     else if (a === '--json') o.json = next();
     else if (a === '--list') o.list = true;
     else throw new Error(`Unknown option ${a}`);

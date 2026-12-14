@@ -151,6 +151,22 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 
 **Leans:** skill-heavy builds get more turns. Fragile back-row characters have to deal with the Panther. Taunts (Challenge, Magnet Field) answer the Hunt.
 
+**Warden: The Thorn Matriarch** (working name; Claude's draft (Q1 a, 0.4), **approved (R1 a)**; front row, with 2 Dire Wolves; Warden multipliers ×15 HP, ×2.5 damage)
+- **Rending Pounce** (a skill, 10 s): leaps at a party member in the **back row** (the front row if the back is empty): **180%** of its attack that **can't be evaded**, and a **bleed** of **100%** over 4 s.
+- **The Pack Answers** (at **66% and 33% HP**): **2 Dire Wolves** join the fight (and their Pack bonus with them).
+- **Overgrowth** (a soft time limit): every **30 s**, she regenerates **+0.5% of max HP per second** more, stacking until the fight ends. It counts as healing, so Grievous Wounds and the Crypt-style cuts work on it.
+- **Leans:** a sturdy back row or ward for it against the Pounce, area damage for the wolves, and healing cuts (Grievous Wounds) against the Overgrowth.
+- **Skills vs triggers:** Rending Pounce is a **skill**. The Pack Answers and Overgrowth are **triggers**.
+
+**Numbers (0.4 placeholders, Q3 a; retune in 0.7):**
+- **Dire Wolf, Ironhide Boar, Thornspeaker, Hunt-Marker:** the Mire's Bruiser, Tank, Caster and Archer stats. The Boar's charge is 1.2 × its attack; the Brambles are 100% of the Thornspeaker's attack over 4 s, and the beasts heal for 50% of the damage.
+- **Shadow Panther:** the generic Special's stats (250 HP, 7 damage every 2 s, 15 armor) with 40 evasion.
+- **Moss Shambler:** the generic Special's stats with 350 HP and 10 armor. Regenerates 3% of max HP per second (it counts as healing).
+- **The Hunt-Lord:** the Hunt is a taunt onto the party member with the **lowest HP %** (a gap the GDD left open: "one party member").
+- **Normal fights:** Dire Wolves come in pairs half the time, so Pack shows up.
+- **Family weights:** Dire Wolf 3, Ironhide Boar 2, Thornspeaker 2, Hunt-Marker 2, Shadow Panther 1, Moss Shambler 1.
+- **Every Wildwood enemy is a beast** (for the Thornspeaker's heal and the Hunt-Marker's mark).
+
 ## 5. Sanctum
 
 **Region rule: Judgment.** Every **10 s**, the unit **on each side** that dealt the **most damage** in those 10 s is **stunned for 1 s**.
@@ -176,6 +192,21 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 
 **Leans:** spread-out damage does well; one huge hitter gets stunned more often. Control-heavy builds are a little weaker. Back-row reach helps against the Bell-Ringer and Silencer.
 
+**Warden: The High Inquisitor** (working name; Claude's draft (Q1 a, 0.4), **approved (R1 a)**; front row, with 2 Temple Guards; Warden multipliers ×15 HP, ×2.5 damage)
+- **Sentence** (a skill, 12 s): the party member who has **dealt the most damage** this fight is **stunned for 2 s**, then **takes +25% damage** for 5 s.
+- **The Choir** (at **66% and 33% HP**): **2 Martyrs** step forward. Killing them heals the Inquisitor's side and makes it immune to control, so it pays to leave them for last or burst through.
+- **The Inquisition** (a soft time limit): every **30 s**, **Judgment stuns 0.5 s longer**, stacking until the fight ends.
+- **Leans:** spread-out damage (both Sentence and Judgment punish one big hitter), single-target focus to keep the Martyrs from dying at the wrong time, and cleanses for the stun.
+- **Skills vs triggers:** Sentence is a **skill**. The Choir and the Inquisition are **triggers**.
+
+**Numbers (0.4 placeholders, Q3 a; retune in 0.7):**
+- **Temple Guard, Iron Saint, Silencer, Chainbow:** the Mire's Bruiser, Tank, Caster and Archer stats. Wrath (+30%) lasts 4 s after the control ends. The Iron Saint's Rebuke is a taunt on each front-row party member for 3 s.
+- **Bell-Ringer, Martyr:** the generic Special's stats (250 HP, 7 damage every 2 s, 15 armor, 10 evasion). The toll adds 2 s to party skills that are on cooldown. The Martyr's immunity covers stun, silence, slow and disarm.
+- **Stillness** stops basic attacks with a new status, **disarm**. Control immunity and "control lasts half as long" apply to it.
+- **The Verdict hits every party unit**, constructs and summons included. Which Verdict is random, half and half.
+- **Judgment** counts all damage (skills, basic attacks, damage over time) dealt in the last 10 s. Summons count on their own, not for their owner.
+- **Family weights:** Temple Guard 3, Iron Saint 2, Silencer 2, Chainbow 2, Bell-Ringer 1, Martyr 1.
+
 ## 6. Abyss
 
 **Region rule:** **crit chance +15%**, for both sides.
@@ -198,3 +229,18 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 - Below **50% HP**, it calls in **2 Flickers**.
 
 **Leans:** the Agi class gets +15% crit, but so do the enemies. Evasion builds run into the Void Seer. Area attacks and spells do well against the evasive family and the Darkness.
+
+**Warden: The Void Maw** (working name; Claude's draft (Q1 a, 0.4), **approved (R1 a)**; front row, with 2 Gloomfangs; Warden multipliers ×15 HP, ×2.5 damage)
+- **Umbral Lash** (a skill, 10 s): lashes the **2 party members with the lowest HP %** for **150%** magic damage. Its crits inflict **Dread**.
+- **Shatter** (at **66% and 33% HP**): **2 Mirror Shades** step out of it (and split again when crit).
+- **Eclipse** (a soft time limit): every **30 s**, **every enemy** gets **+10% crit chance**, stacking until the fight ends.
+- **Leans:** healing and ward on whoever is lowest (the Lash chases low HP), crit damage reduction, and area damage for the Shades. Crit builds split the Shades faster: a trade-off.
+- **Skills vs triggers:** Umbral Lash is a **skill**. Shatter and Eclipse are **triggers**.
+
+**Numbers (0.4 placeholders, Q3 a; retune in 0.7):**
+- **Gloomfang, Veil Hulk, Void Seer:** the Mire's Bruiser, Tank and Caster stats. The Veil Hulk takes half the extra damage of a crit (×1.25 instead of ×1.5).
+- **Shade Archer:** the Archer's stats with 40 evasion.
+- **Flicker:** 150 HP, 9 damage every **3.5 s**, 5 armor, 20 evasion. It hides for 2 s after each attack, so it can be hit for 1.5 s between attacks. (At first it attacked every 1.5 s and so was never in reach: fights hit the time limit. Claude slowed it.)
+- **Mirror Shade:** the generic Special's stats; the copy has 30% of its max HP and doesn't split again.
+- **Darkness** is a party-wide miss chance: it applies to the party's **physical, single-target** hits only. Summons and constructs are part of the party for it.
+- **Family weights:** Gloomfang 3, Veil Hulk 2, Void Seer 2, Shade Archer 2, Flicker 1, Mirror Shade 1.

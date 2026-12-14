@@ -23,6 +23,11 @@ export const BUILDS: Record<string, { actives: string[]; passives: string[] }> =
   wildwalker: { actives: ['bear-form', 'primal-strike', 'thorn-bloom', 'wild-surge'], passives: ['regrowth', 'thick-fur', 'instinctive-shift'] },
   rustmancer: { actives: ['iron-sentinel', 'bolt-turret', 'overload', 'surge-field'], passives: ['reinforced-plating', 'dominion', 'spare-parts'] },
   justiciar: { actives: ['shield-bash', 'verdict', 'intervene', 'hallowed-line'], passives: ['stalwart', 'vigilance', 'retribution'] },
+  stalker: { actives: ['backstab', 'venom-blade', 'coup-de-grace', 'vanish'], passives: ['cloak-and-dagger', 'assassins-mark', 'keen-edge'] },
+  augur: { actives: ['wrath-of-the-wild', 'wild-growth', 'read-the-omens', 'rejuvenate'], passives: ['echoing-omen', 'quickened-wheel', 'arcane-focus'] },
+  ironclad: { actives: ['piston-slam', 'steam-burst', 'magnet-field', 'overdrive-core'], passives: ['heat-sink', 'redline', 'iron-skin'] },
+  penitent: { actives: ['lash-of-penance', 'bloodletting', 'absolution', 'mark-of-contrition'], passives: ['sanguine-grace', 'last-rites', 'fervor'] },
+  marrow: { actives: ['raise-zombie', 'raise-skeleton-archer', 'summon-wraith', 'ossuary-shield'], passives: ['grave-ward', 'corpse-explosion', 'shadow-veil'] },
 };
 
 const SLOTS = ['main', 'off', 'armor'] as const;

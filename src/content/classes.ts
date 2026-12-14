@@ -138,7 +138,7 @@ const intActives: SkillDef[] = [
     b.heal(u, t, b.stat(u, 'magicPower') * 1.5);
   }, { canUse: (b, u) => b.partyOf(u).some((a) => b.hpFrac(a) < 0.8) }),
   active('barrier', 'Barrier', 16, 'Every ally gets a ward shield worth 60%.', (b, u) => {
-    for (const a of b.partyOf(u)) if (!a.flags.has('noWard')) b.addWard(a, b.stat(u, 'magicPower') * 0.6);
+    for (const a of b.partyOf(u)) b.addWard(a, b.stat(u, 'magicPower') * 0.6);
   }, { canUse: hasEnemies }),
   active('hush', 'Hush', 14, 'Silences one enemy for 3 s: no skills, but it still makes basic attacks.', (b, u) => {
     const foes = b.enemies(u).filter((x) => b.targetable(x));
