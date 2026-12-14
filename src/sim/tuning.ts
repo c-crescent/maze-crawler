@@ -264,6 +264,87 @@ export const TUNING = {
     risingWaterEvery: 30,
     risingWaterStep: 0.1,
   },
+
+  /** 0.3 placeholders (Q4 a): Claude's starting numbers, listed in regions.md, to be set in play. */
+  foundry: {
+    /** Region rule: armor × this, for both sides. */
+    armorMult: 1.2,
+    familyWeights: { hammerDrone: 3, bulwarkEngine: 2, arcCoil: 2, rivetGunner: 2, repairBot: 1, scrapGolem: 1 },
+    /** Hammer Drone: every nth hit is a slam that can't be evaded, × this damage. */
+    hammerEvery: 4,
+    hammerSlam: 1.5,
+    /** Bulwark Engine: its back row's armor bonus while it stands. */
+    bulwarkArmor: 0.2,
+    /** Arc Coil: party members hit, and each jump's share of the one before. */
+    arcTargets: 3,
+    arcFalloff: 0.8,
+    /** Rivet Gunner: armor lost per hit, stacks, seconds. */
+    rivet: { hp: 180, atk: 4, interval: 1.2, armor: 10, evasion: 20 },
+    rivetShred: 0.05,
+    rivetStacks: 3,
+    rivetSeconds: 5,
+    /** Repair Bot: heals the most damaged machine for this share of its max HP. */
+    repairBot: { hp: 160, atk: 4, interval: 2.5, armor: 15, evasion: 5 },
+    repairEvery: 4,
+    repairShare: 0.1,
+    scrapGolem: { hp: 300, atk: 7, armor: 30, evasion: 0 },
+    golemReassemble: 0.3,
+    /** Overclocked (elite modifier). */
+    overclockedHaste: 0.2,
+    /** The Great Furnace. Heat wave: × its attack as magic damage on the whole party. */
+    furnaceWaveCd: 10,
+    furnaceWave: 1.2,
+    furnaceVentSeconds: 3,
+    furnaceVentTaken: 0.5,
+    furnaceBotsAt: 0.5,
+    /** The Iron Colossus (Warden, Q1 b draft). Plating: extra armor, minus this per crit taken. */
+    colossusPlating: 0.6,
+    colossusPlatingPerCrit: 0.05,
+    colossusSlamCd: 10,
+    colossusSlam: 1.5,
+    colossusOverheatEvery: 30,
+    colossusOverheatHaste: 0.15,
+  },
+
+  crypt: {
+    /** Region rule: healing × this, for both sides. */
+    healMult: 0.7,
+    familyWeights: { ghoul: 3, boneKnight: 2, lichAcolyte: 2, graveArcher: 2, wailingSpirit: 1, gravedigger: 1 },
+    /** Ghoul's Gnaw: healing received, seconds. */
+    gnaw: -0.2,
+    gnawSeconds: 4,
+    /** Bone Knight's bone shield: blocks one hit every this many seconds. */
+    boneShieldEvery: 5,
+    /** Lich Acolyte: heals for this share of its Drain damage. */
+    drain: 0.5,
+    wailingSpirit: { hp: 150, atk: 6, interval: 3, armor: 5, evasion: 15, mr: 20, magic: true, ranged: true },
+    fadeEvery: 6,
+    fadeSeconds: 2,
+    wailSlow: 0.15,
+    wailSeconds: 3,
+    gravedigger: { hp: 200, atk: 5, interval: 2.5, armor: 10, evasion: 5 },
+    raiseEvery: 8,
+    /** A raised zombie: this share of the fallen enemy's max HP. */
+    zombieHp: 0.5,
+    /** Withering (elite modifier): max HP lost per hit, and the most stacks. */
+    withering: 0.02,
+    witheringMax: 10,
+    /** The Hollow King. Mark of the Grave: share of max HP lost per second. */
+    kingMarkCd: 15,
+    kingMarkPerSec: 0.05,
+    kingMarkSeconds: 5,
+    kingRaiseAt: 0.5,
+    /** The Pale Sovereign (Warden, Q1 b draft). Death Grip: × its attack as magic damage, a share healed back. */
+    sovereignGripCd: 12,
+    sovereignGrip: 1.0,
+    sovereignGripSilence: 3,
+    sovereignGripDrain: 0.5,
+    /** Grave Tide: Ghouls called at each threshold. */
+    sovereignTideGhouls: 2,
+    /** Encroaching Dark: every n seconds, the party's healing received drops by this much more. */
+    sovereignDarkEvery: 30,
+    sovereignDarkStep: 0.1,
+  },
 };
 
 export type Tuning = typeof TUNING;

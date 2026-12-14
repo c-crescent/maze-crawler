@@ -211,8 +211,8 @@ Festering with Deep Curse reaches −40% enemy damage at 8 stacks (kept; enemy d
 
 | # | Skill | Cooldown | Basic attack in this form | Form bonuses |
 |---|---|---|---|---|
-| 1 | **Bear Form** | 12 s | **Maul:** **130%** physical, melee | **+30% armor** and **+20% max HP**. **Moves the Wildwalker to the front row** |
-| 2 | **Wolf Form** | 10 s | **Bite:** **80%** physical, with a **30% shorter cooldown**. It **reaches the enemy back row** | **+15% evasion rating**, and **Pounce**. Stays in the current row |
+| 1 | **Bear Form** | 12 s | **Maul:** **150%** physical (130% before R2 b), melee | **+30% armor** and **+20% max HP**. **Moves the Wildwalker to the front row** |
+| 2 | **Wolf Form** | 10 s | **Bite:** **100%** physical (80% before R2 b), with a **30% shorter cooldown**. It **reaches the enemy back row** | **+15% evasion rating**, and **Pounce**. Stays in the current row |
 | 3 | **Stag Form** | 12 s | **Antler Bolt:** **100% magic** (from Int), which **can't be evaded** | Every **3rd** Antler Bolt also **heals** the lowest-HP ally for **40%** of magic power. **Moves the Wildwalker to the back row** |
 
 Human form (Return) also stays in the current row. The Wildwalker doesn't go back to its formation row on its own.
@@ -253,7 +253,7 @@ The first-set passives (1–3) don't change with forms. **Filled out to 6 + 6.**
 |---|---|---|---|---|
 | 1 | **Bolt Turret** | Constructs (turret) | 12 s | Builds a turret that fires once per second at a random enemy in either row, for **80%** magic damage |
 | 2 | **Iron Sentinel** | Constructs (automaton) | 18 s | Builds an automaton with HP worth **150% of the Rustmancer's max HP**. It hits for **60%** magic damage, and **enemies target it more often** than the party's front row |
-| 3 | **Overload** | Constructs | 14 s | **Detonates one construct** (the turret closest to running out first, then the automaton with the lowest HP). It deals **200%** magic damage to **every enemy in the front row**, and **Salvage** triggers. Can't be used with no construct out |
+| 3 | **Overload** | Constructs | 14 s | **Detonates one construct** (the turret closest to running out first, then the automaton with the lowest HP). It deals **150%** magic damage (200% before R3 b) to **every enemy in the front row**, and **Salvage** triggers. Can't be used with no construct out |
 | 4 | **Flame Turret** | Constructs (turret) | 14 s | Builds a turret that sprays **every enemy in the front row** for **40%** magic damage every 2 s, and sets them **burning** (damage over time) |
 | 5 | **Mender Drone** | Constructs (turret) | 18 s | Builds a turret that **heals** the lowest-HP ally **or construct** for **40%** of magic power every 3 s |
 | 6 | **Surge Field** | Machines instead of flesh | 16 s | For **5 s**, every construct gets **+40% haste and damage** |

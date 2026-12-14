@@ -6,7 +6,9 @@ import { buildHeroUnit, newHero } from '../../src/sim/hero';
 import { generateRegion, type NodeType } from '../../src/sim/maze';
 import { Rng } from '../../src/sim/rng';
 import { TUNING } from '../../src/sim/tuning';
-import { mireEncounter } from '../../src/content/mire';
+import { THEMES, THEME_IDS } from '../../src/content/regions';
+import { BUILDS } from './policy';
+import { applyLevelFixed } from '../../src/sim/hero';
 import { CHARACTERS } from '../../src/content/characters';
 import { Policy, type PolicyName } from './policy';
 import { Recorder, type FightRecord, type HeroTotals } from './stats';
@@ -17,7 +19,7 @@ export interface RunRecord {
   result: 'fell' | 'cap'; fallNode?: string; fallDepth?: number; fallCause?: string;
 }
 
-export interface Options { games: number; runs: number; seed: number; minutes: number; policy: PolicyName; overrides: Record<string, number> }
+export interface Options { games: number; runs: number; seed: number; minutes: number; policy: PolicyName; overrides: Record<string, number>; party?: string[] }
 
 export interface Report {
   options: Options;
@@ -32,6 +34,7 @@ export interface Report {
   lab: {
     level1Fight: { medianSeconds?: number; p90Seconds?: number; winRate: number; n: number };
     generation: { fights: number; elites: number; rooms: number };
+    roster: RosterLabRow[];
   };
   targets: TargetResult[];
 }
@@ -46,6 +49,7 @@ export function runBalance(o: Options): Report {
     const seed = o.seed + i;
     const g = new Game(newGame(seed));
     const policy = new Policy(o.policy, seed);
+    policy.party = o.party;
     rec.attach(g);
     for (let r = 0; r < o.runs; r++) {
       policy.camp(g);
@@ -92,7 +96,7 @@ export function runBalance(o: Options): Report {
   const report: Report = {
     options: o, runs, fights: rec.fights, heroes: rec.heroes, takenFrom: rec.takenFrom, killers: rec.killers, caps: rec.caps,
     time: { total: totalTime, fights: fightTime }, regions,
-    lab: { level1Fight: level1FightLab(300), generation: generationLab(2000) },
+    lab: { level1Fight: level1FightLab(300), generation: generationLab(2000), roster: rosterLab(40) },
     targets: [],
   };
   report.targets = checkTargets(report);
@@ -110,9 +114,9 @@ function level1FightLab(n: number): Report['lab']['level1Fight'] {
   try {
     for (let s = 1; s <= n; s++) {
       const rng = Rng.seed(1000 + s);
-      const b = new Battle({ tier: 1, rng, dotMult: TUNING.mire.dotMult });
+      const b = new Battle({ tier: 1, rng, ...THEMES.mire.battle() });
       for (const id of ['ravager', 'pistoleer', 'zealot']) b.add(buildHeroUnit(newHero(id), 1));
-      for (const e of mireEncounter(rng, 'fight', 1)) b.add(e);
+      for (const e of THEMES.mire.encounter(rng, 'fight', 1, false, 0)) b.add(e);
       const r = b.runToEnd(TUNING.combat.timeLimit + 1);
       if (r.result === 'won') { won++; times.push(r.time); }
     }
@@ -120,6 +124,49 @@ function level1FightLab(n: number): Report['lab']['level1Fight'] {
     [E.fightSizeMin, E.fightSizeMax] = keep;
   }
   return { medianSeconds: median(times), p90Seconds: percentile(times, 0.9), winRate: won / n, n };
+}
+
+export interface RosterLabRow { id: string; theme: string; node: 'fight' | 'elite' | 'boss'; winRate: number; medianSeconds?: number; share: number }
+
+/** The lab party: each character joins the same three partners (another if it is one of them). */
+const LAB_PARTNERS = ['ravager', 'pistoleer', 'zealot', 'obsidian'];
+const LAB_LEVEL = 15;
+
+/**
+ * Each character in a mixed party at level 15 (its build, starting gear), against each theme's
+ * normal fights, elites and boss at tier 1. Shows each character's damage share and the fight
+ * times per theme, so new characters and regions can be compared without playing whole games.
+ */
+function rosterLab(n: number): RosterLabRow[] {
+  const rows: RosterLabRow[] = [];
+  for (const id of Object.keys(CHARACTERS)) {
+    const party = [id, ...LAB_PARTNERS.filter((x) => x !== id)].slice(0, 4);
+    for (const theme of THEME_IDS) {
+      for (const node of ['fight', 'elite', 'boss'] as const) {
+        const times: number[] = [];
+        let won = 0, mine = 0, all = 0;
+        for (let s = 1; s <= n; s++) {
+          const rng = Rng.seed(9000 + s);
+          const b = new Battle({ tier: 1, rng, ...THEMES[theme].battle() });
+          const units = party.map((pid) => {
+            const h = newHero(pid);
+            for (let l = 1; l < LAB_LEVEL; l++) { applyLevelFixed(h); h.attrs[h.preset] += TUNING.hero.levelFree; }
+            h.actives = [...BUILDS[pid].actives];
+            h.passives = [...BUILDS[pid].passives];
+            h.hp = 1e9;
+            return b.add(buildHeroUnit(h, LAB_LEVEL));
+          });
+          for (const e of THEMES[theme].encounter(rng, node, 1, false, 0)) b.add(e);
+          const r = b.runToEnd(TUNING.combat.timeLimit + 1);
+          if (r.result === 'won') { won++; times.push(r.time); }
+          const me = units[0].uid;
+          for (const u of b.units) if (u.side === 0) { all += u.dmgDealt; if (u.uid === me || u.owner === me) mine += u.dmgDealt; }
+        }
+        rows.push({ id, theme, node, winRate: won / n, medianSeconds: median(times), share: all ? mine / all : 0 });
+      }
+    }
+  }
+  return rows;
 }
 
 /** Average rooms of each type along a random path through a region (tier 1, not the first run). */
@@ -196,6 +243,14 @@ export function printReport(r: Report): string {
     return [k, String(fs.length), pct(won.length, fs.length), f1(median(won.map((f) => f.seconds))), f1(percentile(won.map((f) => f.seconds), 0.9)), String(fs.filter((f) => f.cause === 'time limit').length)];
   })));
 
+  out.push('\nFIGHTS by theme (all tiers)');
+  const themes = [...new Set(r.fights.map((f) => f.theme))];
+  out.push(table(['', 'Count', 'Won', 'Median s', '90th pct s'], themes.flatMap((th) => order.slice(0, 3).map((n) => {
+    const fs = r.fights.filter((f) => f.theme === th && f.node === n);
+    const won = fs.filter((f) => f.result === 'won');
+    return [`${th} · ${n}`, String(fs.length), pct(won.length, fs.length), f1(median(won.map((f) => f.seconds))), f1(percentile(won.map((f) => f.seconds), 0.9))];
+  })).filter((row) => row[1] !== '0')));
+
   out.push('\nPARTY (all fights)');
   const ids = Object.keys(r.heroes);
   const dealtAll = ids.reduce((a, id) => a + r.heroes[id].dealt, 0);
@@ -231,6 +286,16 @@ export function printReport(r: Report): string {
 
   const lab = r.lab.level1Fight;
   out.push(`\nLAB · level-1 fight (3 starters vs 4 Mire enemies, ${lab.n} fights): median ${f1(lab.medianSeconds)} s, 90th percentile ${f1(lab.p90Seconds)} s, ${(lab.winRate * 100).toFixed(0)}% won`);
+  out.push(`\nLAB · roster (each character + ${LAB_PARTNERS.join('/')} at level ${LAB_LEVEL}, builds and starting gear, tier 1; won % · median s · its damage share)`);
+  const labThemes = [...new Set(r.lab.roster.map((x) => x.theme))];
+  const nodes = ['fight', 'elite', 'boss'] as const;
+  out.push(table(['', ...labThemes.flatMap((th) => nodes.map((n) => `${th} ${n}`))], Object.keys(CHARACTERS).map((id) => [
+    CHARACTERS[id].name,
+    ...labThemes.flatMap((th) => nodes.map((n) => {
+      const x = r.lab.roster.find((y) => y.id === id && y.theme === th && y.node === n);
+      return x ? `${(x.winRate * 100).toFixed(0)}·${f1(x.medianSeconds)}·${(x.share * 100).toFixed(0)}` : '';
+    })),
+  ])));
   const g = r.lab.generation;
   out.push(`LAB · region generation (2000 regions, random paths): ${g.rooms.toFixed(1)} rooms before the boss, ${g.fights.toFixed(2)} Fights, ${g.elites.toFixed(2)} Elites`);
   return out.join('\n');

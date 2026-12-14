@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.3.0 — Roster I and Regions I (2026-12-14, test build)
+
+Three new followers answer the Shrines, and the maze opens two new regions. Saves from 0.2 carry over.
+
+### New followers
+
+Raise a god's Shrine to level 1 to call them.
+
+- **Wildwalker** (Primal): a shapeshifter. **Bear** holds the front, **Wolf** dives for the enemy back row (its first hit after shifting is a sure crit), and **Stag** casts from the back. The form shows as a symbol on its battle card.
+- **Rustmancer** (Machina): builds **turrets** in the back row and **automatons** in the front, up to two at a time. Constructs show as small cards beside the party; a ring shows how long a turret has left. When one falls apart, his next build comes faster.
+- **Justiciar** (Devotion): a front-line protector. Every few seconds she **Guards** the ally in the worst shape with a shield, and part of the damage she takes heals them.
+
+### New regions
+
+The maze now draws its regions from three themes, each once before any repeats. Your first run still starts in the Mire.
+
+- **The Foundry:** **armor +20%** for both sides. Machines that hit hard, shred armor and repair each other. The boss is the **Great Furnace**; the Warden is the **Iron Colossus**.
+- **The Crypt:** **healing −30%** for both sides. The dead get back up: Gravediggers raise the fallen, and Wailing Spirits fade out of reach. The boss is the **Hollow King**; the Warden is the **Pale Sovereign**.
+- Each region has its own color, banner line and three placeholder **uniques**.
+
+### Other
+
+- **Tracer Rounds** (Pistoleer) and **The Final Rot** (Obsidian) now have targets: Tracer Rounds hits faded Wailing Spirits, and The Final Rot keeps rotting enemies from rising again.
+- Status symbols for Guard, cover, rivets, corrosion, Withering and the Mark of the Grave.
+
 ## 0.2.0 — Camp and economy (2026-12-14, test build)
 
 The camp comes alive: Gold, Relic Shards and Scrap now have things to buy, and gear gets rarity, affixes and its first uniques. Saves from 0.1 carry over.

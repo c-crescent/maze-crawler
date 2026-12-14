@@ -30,6 +30,12 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     s.v = 2;
     return s;
   },
+  // 2 → 3 (0.3): runs carry a theme deck (Q2 a). A run in progress keeps its Mire region and draws from a new deck.
+  2: (s) => {
+    if (s.run) s.run.themeDeck = s.run.themeDeck ?? [];
+    s.v = 3;
+    return s;
+  },
 };
 
 export function serialize(s: GameState): string {

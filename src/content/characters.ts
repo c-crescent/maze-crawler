@@ -4,6 +4,7 @@ import type { Battle, Hooks, Mod, SkillDef, Unit, Side } from '../sim/battle';
 import { makeUnit, zeroStats } from '../sim/battle';
 import type { ClassId } from './classes';
 import { active, agiOf, anyEnemy, hasEnemies, hasPassive, intOf, passive, strOf } from './util';
+import { ROSTER1 } from './roster1';
 
 export type GodId = 'primal' | 'machina' | 'devotion' | 'umbra';
 
@@ -215,7 +216,7 @@ const pistoleer: CharacterDef = {
     passive('hair-trigger', 'Hair Trigger', 'Jams last 2 s instead of 3.', {}, { strand: 'Guns' }),
     passive('overpressure', 'Overpressure', 'At 7 Heat or more, shots deal +20% damage.', {}, { strand: 'Guns' }),
     passive('steel-nerves', 'Steel Nerves', 'A jam keeps half of Steady Aim instead of resetting it.', {}, { strand: 'Machines instead of flesh' }),
-    passive('tracer-rounds', 'Tracer Rounds', "Shots can hit untargetable enemies (not the Lightless One's Darkness). No untargetable enemies in the Mire yet.", {}, { strand: 'Guns', map: true }),
+    passive('tracer-rounds', 'Tracer Rounds', "Shots can hit untargetable enemies, such as a faded Wailing Spirit (not the Lightless One's Darkness).", {}, { strand: 'Guns', map: true }),
     passive('lockdown', 'Lockdown', 'During a jam, +40% armor.', {}, { strand: 'Machines instead of flesh' }),
     passive('quickdraw', 'Quickdraw', 'The first volley of each fight is a guaranteed crit on both shots.', {}, { strand: 'Guns' }),
   ],
@@ -523,15 +524,18 @@ const obsidian: CharacterDef = {
     passive('festering', 'Festering', 'Maximum Rot +3 (5 → 8).', {}, { strand: 'Rot' }),
     passive('black-blood', 'Black Blood', 'Heals for 15% of the Rot damage she deals.', {}, { strand: 'Rot' }),
     passive('deep-curse', 'Deep Curse', 'The curse becomes −5% enemy damage per stack (instead of −3%).', {}, { strand: 'Rot' }),
-    passive('final-rot', 'Final Rot', "Enemies that die with Rot on them can't be raised or reassemble. (No raisers in the Mire yet.)", {}, { strand: 'Rot', map: true }),
+    passive('final-rot', 'Final Rot', "Enemies that die with Rot on them can't be raised or reassemble (Gravediggers, the Hollow King, Scrap Golems).", {}, { strand: 'Rot', map: true }),
     passive('blight', 'Blight', "Rot also lowers the enemy's max HP by 1% per stack while it lasts.", {}, { strand: 'Rot', map: true }),
     passive('carrion-aegis', 'Carrion Aegis', 'Each Rot spread (every 5th hit) also gives her a ward worth 20% of physical power.', {}, { strand: 'Rot' }),
   ],
   startGear: { main: 'mace', off: 'shield', armor: 'plate' },
 };
 
-export const CHARACTERS: Record<string, CharacterDef> = { ravager, pistoleer, zealot, obsidian };
-export const CHARACTER_ORDER = ['ravager', 'pistoleer', 'zealot', 'obsidian'];
+export const CHARACTERS: Record<string, CharacterDef> = {
+  ravager, pistoleer, zealot, obsidian,
+  ...Object.fromEntries(ROSTER1.map((d) => [d.id, d])),
+};
+export const CHARACTER_ORDER = ['ravager', 'pistoleer', 'zealot', 'obsidian', 'wildwalker', 'rustmancer', 'justiciar'];
 
 /** The four gods: theme and name (characters.md → God names). */
 export const GODS: Record<string, { theme: string; name?: string }> = {

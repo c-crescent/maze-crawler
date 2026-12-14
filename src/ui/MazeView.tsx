@@ -1,7 +1,7 @@
 import { TUNING as T } from '../sim/tuning';
 import type { Game } from '../sim/game';
 import { NODE_LABEL, NOT_READY, type NodeType } from '../sim/maze';
-import { MIRE } from '../content/mire';
+import { themeOf } from '../content/regions';
 import type { ComponentChildren } from 'preact';
 import type { Battle, Unit } from '../sim/battle';
 import { HeroCard, ItemLines, ItemName, UnitCard } from './Cards';
@@ -23,13 +23,15 @@ export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
   const run = g.s.run!;
   const b = g.battle;
   const ahead = b ? g.visibleAhead().slice(1) : g.visibleAhead(); // while fighting, the first entry is the current room
+  const theme = themeOf(run.region.theme);
   return (
     <div class="maze">
       <header class="region">
         <div class="kick">Depth {run.depth + 1}</div>
-        <h2>The {MIRE.name}</h2>
+        <h2>The {theme.name}</h2>
+        <div class="line">{theme.line}</div>
         <div class="rule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 9-6 9-6-9z" fill="currentColor" /></svg></div>
-        <div class="sub" title="Region rule">{MIRE.rule}</div>
+        <div class="sub" title="Region rule">{theme.rule()}</div>
       </header>
       <div class="ahead">
         <span class="tl">Ahead</span>
@@ -61,6 +63,7 @@ export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
 
 function StopPrompt({ g, ui }: { g: Game; ui: Ui }) {
   const st = g.s.stop!;
+  const theme = themeOf(g.s.run?.region.theme);
   const card = (kick: string, title: ComponentChildren, flavor: ComponentChildren, buttons: ComponentChildren, tone = '') => (
     <div class={`stop ${tone}`}>
       <div class="kick">{kick}</div>
@@ -79,7 +82,7 @@ function StopPrompt({ g, ui }: { g: Game; ui: Ui }) {
   }
   if (st.kind === 'boss') {
     const warden = st.node === 'warden';
-    return card(warden ? 'Warden' : 'Boss', warden ? MIRE.warden : MIRE.boss,
+    return card(warden ? 'Warden' : 'Boss', warden ? theme.warden : theme.boss,
       <>{warden ? 'A Warden blocks the way down.' : "The region's boss waits."}{g.s.run?.firstRun && warden ? ' It looks far too strong.' : ''}</>,
       <>
         <button class="primary" onClick={() => g.confirmBoss()}>Fight</button>

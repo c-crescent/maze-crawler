@@ -6,12 +6,13 @@ import { Rng, type RngState } from './rng';
 import { generateRegion, NODE_LABEL, NOT_READY, type NodeType, type Region } from './maze';
 import { activePool, activeSlots, applyLevelFixed, buildHeroUnit, canEquip, def, mainAttr, maxHpOf, newHero, passivePool, passiveSlots, syncHeroFromUnit, type Hero } from './hero';
 import { buyPrice, currentItemSeq, rarityRank, RARITY_NAME, retier, rollAffix, rollItem, rollUnique, scrapValue, sellPrice, setItemSeq, type GearSlot, type Item } from './items';
-import { mireEncounter, MIRE, type EncounterKind } from '../content/mire';
+import type { EncounterKind } from '../content/enemies';
+import { drawTheme, themeOf, type ThemeId } from '../content/regions';
 import { CHARACTERS, GODS, type GodId } from '../content/characters';
 import { GOD_IDS, nextFollower, shrineMax } from '../content/shrines';
 import { TUNING as T } from './tuning';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const PARTY_MAX = 4;
 export { scrapValue };
 
@@ -45,6 +46,8 @@ export interface RunState {
   nodesCleared: number;
   /** A merchant's goods while the party is at one. */
   merchant?: Item[];
+  /** Q2 a: the themes still to come before the deck is reshuffled. */
+  themeDeck: ThemeId[];
 }
 
 export interface GameState {
@@ -98,7 +101,7 @@ export function newGame(seed = Date.now()): GameState {
   };
 }
 
-export interface FightInfo { node: EncounterKind; depth: number; tier: number; level: number; firstRun: boolean }
+export interface FightInfo { node: EncounterKind; depth: number; tier: number; level: number; firstRun: boolean; theme: ThemeId }
 /** Optional listener for the headless balance runner. */
 export interface GameObserver {
   fightStart?(b: Battle, info: FightInfo): void;
@@ -196,7 +199,7 @@ export class Game {
     const depth = (tier - 1) * T.scaling.regionsPerTier;
     this.s.run = this.newRegionRun(depth, firstRun);
     if (tier > 1) this.log(`The Waygate opens onto tier ${tier}${cost ? ` (−${cost} Relic Shards)` : ''}.`, 'info');
-    this.log(`The party descends into the maze. Depth ${depth + 1}: the ${MIRE.name}.`, 'info');
+    this.log(`The party descends into the maze. Depth ${depth + 1}: the ${themeOf(this.s.run.region.theme).name}.`, 'info');
     this.rev++;
   }
 
@@ -224,9 +227,12 @@ export class Game {
   }
 
   private newRegionRun(depth: number, firstRun: boolean, prev?: RunState): RunState {
+    // Q3 a: the scripted first run stays in the Mire (onboarding is tuned for it). Later runs draw from the deck.
+    const themeDeck = prev ? [...prev.themeDeck] : [];
+    const theme: ThemeId = firstRun ? 'mire' : drawTheme(this.rng, themeDeck, prev?.region.theme);
     return {
-      depth, firstRun,
-      region: generateRegion(this.rng, depth, firstRun),
+      depth, firstRun, themeDeck,
+      region: generateRegion(this.rng, depth, firstRun, theme),
       stepIdx: 0, path: null, pathIdx: 0,
       phase: 'travel', travelT: this.travelTime(), node: null,
       autoSalvage: prev?.autoSalvage ?? false, nodesCleared: prev?.nodesCleared ?? 0,
@@ -324,7 +330,7 @@ export class Game {
       this.s.depthRecord = Math.max(this.s.depthRecord, depth);
       this.s.run = this.newRegionRun(depth, run.firstRun, run);
       if (depth % T.scaling.regionsPerTier === 0) this.log(`The party breaks through to tier ${tierOf(depth)}. Enemies grow stronger.`, 'warn');
-      this.log(`Depth ${depth + 1}: the ${MIRE.name} again (only the Mire exists until 0.3).`, 'info');
+      this.log(`Depth ${depth + 1}: the ${themeOf(this.s.run.region.theme).name}.`, 'info');
     } else {
       run.phase = 'travel';
       run.travelT = this.travelTime();
@@ -403,20 +409,21 @@ export class Game {
   // ---------------- fights ----------------
   private fightInfo(): FightInfo {
     const run = this.s.run!;
-    return { node: run.node as EncounterKind, depth: run.depth, tier: tierOf(run.depth), level: this.s.level, firstRun: run.firstRun };
+    return { node: run.node as EncounterKind, depth: run.depth, tier: tierOf(run.depth), level: this.s.level, firstRun: run.firstRun, theme: run.region.theme };
   }
 
   private startFight(): void {
     const run = this.s.run!;
     const node = run.node as EncounterKind;
     const tier = tierOf(run.depth);
-    const b = new Battle({ tier, rng: this.rng, dotMult: T.mire.dotMult, log: (l) => this.log(l.text, l.kind) });
+    const theme = themeOf(run.region.theme);
+    const b = new Battle({ tier, rng: this.rng, ...theme.battle(), log: (l) => this.log(l.text, l.kind) });
     for (const id of this.s.party) {
       const h = this.s.heroes[id];
       if (h.hp <= 0) continue;
       b.add(buildHeroUnit(h, this.s.level));
     }
-    for (const e of mireEncounter(this.rng, node, tier, run.firstRun && node === 'warden', run.depth % T.scaling.regionsPerTier)) b.add(e);
+    for (const e of theme.encounter(this.rng, node, tier, run.firstRun && node === 'warden', run.depth % T.scaling.regionsPerTier)) b.add(e);
     const foes = b.units.filter((u) => u.side === 1).map((u) => u.name);
     this.log(`${NODE_LABEL[node]}: ${foes.join(', ')}.`, node === 'fight' ? 'info' : 'warn');
     this.observer?.fightStart?.(b, this.fightInfo());

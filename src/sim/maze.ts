@@ -3,6 +3,7 @@ import type { Rng } from './rng';
 import { TUNING as T } from './tuning';
 import type { GodId } from '../content/characters';
 import { GOD_IDS } from '../content/shrines';
+import type { ThemeId } from '../content/regions';
 
 export type NodeType =
   | 'fight' | 'elite' | 'treasure' | 'rest' | 'shrine' | 'event' | 'merchant' | 'recruit' | 'boss' | 'warden';
@@ -10,7 +11,7 @@ export type NodeType =
 export type Step = { t: 'node'; node: NodeType } | { t: 'fork'; paths: NodeType[][] };
 
 /** recruitGod: the god of the region's recruit-hint node, if it has one (shown on the node). */
-export interface Region { theme: 'mire'; depth: number; steps: Step[]; recruitGod?: GodId }
+export interface Region { theme: ThemeId; depth: number; steps: Step[]; recruitGod?: GodId }
 
 export const NODE_LABEL: Record<NodeType, string> = {
   fight: 'Fight', elite: 'Elite', treasure: 'Treasure', rest: 'Rest', shrine: 'Shrine', event: 'Event',
@@ -58,7 +59,7 @@ function path(rng: Rng, prev: NodeType, ctx: Ctx, len: number, notFirst?: NodeTy
  * the last fork is Rest or Merchant; then the boss (or Warden at the end of a tier, or the
  * scripted first-run Warden at depth 1, which is where the party reaches depth 2).
  */
-export function generateRegion(rng: Rng, depth: number, firstRun: boolean): Region {
+export function generateRegion(rng: Rng, depth: number, firstRun: boolean, theme: ThemeId = 'mire'): Region {
   const ctx: Ctx = { recruitUsed: false };
   const steps: Step[] = [{ t: 'node', node: 'fight' }];
   let prev: NodeType = 'fight';
@@ -75,7 +76,7 @@ export function generateRegion(rng: Rng, depth: number, firstRun: boolean): Regi
   steps.push({ t: 'fork', paths: [['rest'], ['merchant']] });
   const end: NodeType = depth % T.scaling.regionsPerTier === T.scaling.regionsPerTier - 1 || (firstRun && depth === 1) ? 'warden' : 'boss';
   steps.push({ t: 'node', node: end });
-  const region: Region = { theme: 'mire', depth, steps };
+  const region: Region = { theme, depth, steps };
   if (ctx.recruitUsed) region.recruitGod = rng.pick(GOD_IDS);
   return region;
 }

@@ -104,10 +104,10 @@ export function App() {
   const partyEl = phone && open ? sheetEl : <PartyPane g={g} open={open} ui={ui} />;
 
   return (
-    <div class={`app mode-${mode}`}>
+    <div class={`app mode-${mode} ${mode === 'maze' && g.s.run ? `theme-${g.s.run.region.theme}` : ''}`}>
       <header class="top">
         <div class="top-left">
-          <div class="brand">Maze Crawler <span class="ver">0.2.0 test build</span></div>
+          <div class="brand">Maze Crawler <span class="ver">0.3.0 test build</span></div>
           <div class="res"><Speed r={r} /></div>
         </div>
         <div class="res">

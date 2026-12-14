@@ -73,7 +73,7 @@ Starting values (open question 13). Base stats grow **+50% of base per item tier
 - Each **region theme has its own pool** of uniques.
 - A unique can drop **anywhere** in a region of its theme, at a very small chance (draft: 0.5% per item dropped).
 - A theme's **boss** has **5 times** that chance (draft: 2.5%).
-- **0.2:** the pool has 3 placeholder Mire uniques (Bogwalker's Plate, Leechfang, Drowned Bell) so the system can be tested (Q2 a); full pools come in 0.5. A guaranteed unique takes the place of one of the Warden's 3 drops. Uniques are kept even in a full pack.
+- **0.2:** the pool has 3 placeholder Mire uniques (Bogwalker's Plate, Leechfang, Drowned Bell) so the system can be tested (Q2 a); full pools come in 0.5. **0.3** adds 3 placeholders each for the Foundry (Riveted Bulwark: front row +10% armor; Overclock Coil: +20% haste for the first 10 s; Slaghammer: every 4th basic attack unevadable, +50% damage) and the Crypt (Gravewarden's Shroud: 15% of max ward back per enemy kill; Bonecaller's Ring: 5% of max HP per enemy kill; Lichbane: +50% damage against raised enemies, and its kills can't be raised). These are Claude's designs. A guaranteed unique takes the place of one of the Warden's 3 drops. Uniques are kept even in a full pack.
 - Every Warden has a **theme and a tier**. The **first time you beat each theme-and-tier combination**, the Warden drops a **guaranteed unique** from its theme's pool. New tiers keep providing new combinations, so these never run out.
 
 ## Auto-salvage

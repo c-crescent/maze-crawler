@@ -9,17 +9,17 @@ export interface ShrineDef { god: GodId; start: boolean; followers: Follower[] }
 export const SHRINES: ShrineDef[] = [
   { god: 'primal', start: true, followers: [
     { id: 'ravager', name: 'Ravager', attr: 'Str' },
-    { id: 'wildwalker', name: 'Wildwalker', attr: 'Agi', arrives: '0.3' },
+    { id: 'wildwalker', name: 'Wildwalker', attr: 'Agi' },
     { id: 'augur', name: 'Augur', attr: 'Int', arrives: '0.4' },
   ] },
   { god: 'machina', start: true, followers: [
     { id: 'pistoleer', name: 'Pistoleer', attr: 'Agi' },
-    { id: 'rustmancer', name: 'Rustmancer', attr: 'Int', arrives: '0.3' },
+    { id: 'rustmancer', name: 'Rustmancer', attr: 'Int' },
     { id: 'ironclad', name: 'Ironclad', attr: 'Str', arrives: '0.4' },
   ] },
   { god: 'devotion', start: true, followers: [
     { id: 'zealot', name: 'Zealot', attr: 'Int' },
-    { id: 'justiciar', name: 'Justiciar', attr: 'Str', arrives: '0.3' },
+    { id: 'justiciar', name: 'Justiciar', attr: 'Str' },
     { id: 'penitent', name: 'Penitent', attr: 'Agi', arrives: '0.4' },
   ] },
   { god: 'umbra', start: false, followers: [

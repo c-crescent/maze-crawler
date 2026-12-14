@@ -169,6 +169,8 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a shapeshifter whose role is set by the forms equipped: the Bear holds the front, the Wolf dives for enemy casters, and the Stag casts from the back.
 
+**Filled in for 0.3 (Claude's, approved R4 a):** the Wildwalker's default row is the **front**. Bear moves it to the front row and Stag to the back; Wolf and Return keep its row. **Return** has an **8 s** cooldown, and the AI only uses it when Regrowth is equipped and it's below **50% HP**. The Wolf's bite **prefers the back row**. Its preset is Agi, which leaves the Stag weak until points go into Int (the gap noted in the 0.3 plan).
+
 **God skills** draw on all 4 Primal strands. The form skills come from the Beasts strand.
 
 ### 6. Machina × Int: Rustmancer (Constructs)
@@ -181,6 +183,8 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **Salvage:** whenever a construct **falls apart**, the Rustmancer's next construct skill gets **−30% cooldown**. That includes being destroyed and a turret's 15 seconds running out.
 - **Int tie-in:** construct HP and damage scale from the Rustmancer's **magic power**. Every new construct also starts with a ward equal to **50% of the Rustmancer's ward**.
 
+**Filled in for 0.3 (Claude's, approved R4 a):** a turret has **50%** of the Rustmancer's max HP and an automaton **150%**, plus **2 ×** his magic power. Construct armor and resistance are **10** (turrets) or **40** (automatons), × the depth factor. Constructs show as **smaller cards** in the party formation, with a ring for a turret's time left (Q6 a). Salvage applies to the **4 build skills** (Bolt Turret, Iron Sentinel, Flame Turret, Mender Drone). The Flame Turret's burn is **40% of magic power over 4 s**.
+
 **Role:** a back-row engineer who fills the field. Automatons hold the front, turrets add damage from behind, and both soak up attacks that would otherwise hit the party.
 
 **God skills** draw on all 3 Machina strands. See [skills.md](skills.md#god-skills).
@@ -191,6 +195,8 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **Guard:** every **6 seconds**, the Justiciar gives the **ally with the lowest HP %** a **ward shield** worth **100% of the Justiciar's physical power**. A new shield replaces the ally's old one, and it lasts until it breaks or the fight ends.
 - **Mercy:** **25%** of the damage the Justiciar takes is turned into **healing for the ally with the lowest HP %**.
 - **Str tie-in:** the shields scale from physical power, which comes from Str. No extra rule is needed.
+
+**Filled in for 0.3 (Claude's, approved R4 a):** the first Guard comes **1 s** into a fight. Mercy counts damage the Justiciar's **ward** absorbs. HP she spends on **Oath of Blood** doesn't trigger Mercy. A Guard shield shows as a chip on the ally's card.
 
 **Role:** a front-line protector. She takes the hits herself and turns that damage into healing and shields for whoever is worst off.
 

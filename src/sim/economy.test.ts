@@ -1,7 +1,7 @@
 // 0.2: rarity and affixes, uniques, shrines and hints, buildings, the Forge, respecs, merchants,
 // Waygate shortcuts, Wardens and the v1 → v2 save upgrade.
 import { describe, expect, it } from 'vitest';
-import { Game, newGame, packSize } from './game';
+import { Game, newGame, packSize, SAVE_VERSION } from './game';
 import { affixValue, itemAttrs, itemLines, itemMods, makeItem, makeUnique, rollItem, sellPrice, buyPrice, type Item } from './items';
 import { buildHeroUnit, canEquip, heroBaseStats, maxHpOf } from './hero';
 import { Battle } from './battle';
@@ -128,7 +128,7 @@ describe('uniques', () => {
     for (const u of g.battle!.units) if (u.side === 1) { u.hp = 0; u.alive = false; }
     g.battle!.checkEnd();
     (g as any).endFight('won');
-    expect(g.s.wardensBeaten).toEqual(['mire:1']);
+    expect(g.s.wardensBeaten).toEqual([`${run.region.theme}:1`]);
     expect(g.s.pack.some((i) => i.rarity === 'unique')).toBe(true);
     expect(g.s.run!.depth).toBe(10);
     expect(g.s.depthRecord).toBe(10);
@@ -139,11 +139,23 @@ describe('shrines and recruit hints', () => {
   it('raises Umbra for 3, and holds shrines whose followers arrive later', () => {
     const g = camp();
     g.s.shards = 30;
-    expect(g.shrineError('primal')).toBe('Wildwalker arrives in 0.3');
     expect(g.raiseShrine('umbra')).toBeNull();
     expect(g.s.shards).toBe(27);
     expect(g.s.unlocked).toContain('obsidian');
     expect(g.shrineError('umbra')).toBe('Stalker arrives in 0.4');
+  });
+
+  it('0.3: level 1 of Primal, Machina and Devotion calls the Wildwalker, Rustmancer and Justiciar', () => {
+    const g = camp();
+    g.s.shards = 30;
+    expect(g.raiseShrine('primal')).toBeNull();
+    expect(g.raiseShrine('machina')).toBeNull();
+    expect(g.raiseShrine('devotion')).toBeNull();
+    expect(g.s.shards).toBe(0);
+    for (const id of ['wildwalker', 'rustmancer', 'justiciar']) expect(g.s.unlocked).toContain(id);
+    expect(g.shrineError('primal')).toBe('Augur arrives in 0.4');
+    expect(g.shrineError('machina')).toBe('Ironclad arrives in 0.4');
+    expect(g.shrineError('devotion')).toBe('Penitent arrives in 0.4');
   });
 
   it('hints cut 20% each, at most 60%, and the rest carry over', () => {
@@ -292,7 +304,7 @@ describe('merchants', () => {
   });
 });
 
-describe('save v1 → v2', () => {
+describe('save upgrades', () => {
   it('upgrades a 0.1 save', () => {
     const s: any = JSON.parse(JSON.stringify(newGame(1)));
     s.v = 1;
@@ -301,7 +313,7 @@ describe('save v1 → v2', () => {
     for (const k of ['shrines', 'hints', 'buildings', 'salvageBelow', 'wardensBeaten', 'startTier']) delete s[k];
     for (const h of Object.values<any>(s.heroes)) { delete h.freeRespecs; for (const it of Object.values<any>(h.gear)) if (it) delete it.affixes; }
     const up = deserialize(JSON.stringify(s));
-    expect(up.v).toBe(2);
+    expect(up.v).toBe(SAVE_VERSION);
     expect(up.shrines.umbra).toBe(1);
     expect((up as any).umbraShrine).toBeUndefined();
     expect(up.buildings).toEqual({ forge: 0, quartermaster: 0, waygate: 0 });

@@ -20,12 +20,18 @@ export const BUILDS: Record<string, { actives: string[]; passives: string[] }> =
   pistoleer: { actives: ['cooldown-cycle', 'hail-of-lead', 'long-shot', 'ricochet'], passives: ['overpressure', 'quickdraw', 'keen-edge'] },
   zealot: { actives: ['brand-of-wrath', 'mend', 'brand-of-valor', 'barrier'], passives: ['searing-faith', 'arcane-focus', 'everburning'] },
   obsidian: { actives: ['plague-strike', 'reap', 'wither', 'challenge'], passives: ['festering', 'deep-curse', 'black-blood'] },
+  wildwalker: { actives: ['bear-form', 'primal-strike', 'thorn-bloom', 'wild-surge'], passives: ['regrowth', 'thick-fur', 'instinctive-shift'] },
+  rustmancer: { actives: ['iron-sentinel', 'bolt-turret', 'overload', 'surge-field'], passives: ['reinforced-plating', 'dominion', 'spare-parts'] },
+  justiciar: { actives: ['shield-bash', 'verdict', 'intervene', 'hallowed-line'], passives: ['stalwart', 'vigilance', 'retribution'] },
 };
 
 const SLOTS = ['main', 'off', 'armor'] as const;
 
 export class Policy {
   private rng: Rng;
+  /** --party: from the second run on, these characters always go, in this order (unlocked for the test if needed). */
+  party?: string[];
+
   constructor(public name: PolicyName, seed: number) {
     // The runner's own choices use their own random stream, so changing the policy doesn't
     // reshuffle the game's (sensible only; naive keeps the old behavior exactly).
@@ -40,6 +46,12 @@ export class Policy {
   camp(g: Game): void {
     if (g.s.stop?.kind === 'levelup') g.spendByPreset();
     for (const god of GOD_IDS) while (!g.shrineError(god)) g.raiseShrine(god);
+    // Only after the first fall: the scripted first run is played by the starters, as in the game.
+    if (this.party && g.s.falls > 0) {
+      for (const id of this.party) if (!g.s.unlocked.includes(id)) { (g as any).join(id); }
+      g.s.unlocked = [...this.party, ...g.s.unlocked.filter((id) => !this.party!.includes(id))];
+      g.s.party = this.party.slice(0, PARTY_MAX);
+    }
     if (this.name === 'naive') return;
     for (const id of g.s.unlocked) if (g.s.party.length < PARTY_MAX && !g.s.party.includes(id)) g.togglePartyMember(id);
     for (;;) {

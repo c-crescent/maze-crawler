@@ -77,6 +77,10 @@ export interface Hooks {
   onDotTick?: (b: Battle, u: Unit, tgt: Unit, dmg: number, dot: Dot) => void;
   /** Modify an outgoing hit before it resolves. */
   beforeHit?: (b: Battle, u: Unit, tgt: Unit, o: HitOpts) => void;
+  /** Any damage this unit takes (hits, damage over time, procs), before death is resolved. absorbed = the part ward took. */
+  onDamageTaken?: (b: Battle, u: Unit, dmg: number, src: Unit | undefined, absorbed: number) => void;
+  /** Any damage any unit takes (seen by every unit's hooks). */
+  onAnyDamage?: (b: Battle, u: Unit, tgt: Unit, dmg: number, src: Unit | undefined, absorbed: number) => void;
 }
 
 export interface SkillDef {
@@ -153,6 +157,8 @@ export interface BattleOptions {
   tier: number;
   rng: Rng;
   dotMult?: number; // region rule (Mire: +25% damage over time)
+  armorMult?: number; // region rule (Foundry: +20% armor)
+  healMult?: number; // region rule (Crypt: −30% healing)
   log?: (l: LogLine) => void;
 }
 
@@ -175,6 +181,8 @@ export class Battle {
   tier: number;
   rng: Rng;
   dotMult: number;
+  armorMult: number;
+  healMult: number;
   over: false | 'won' | 'lost' = false;
   taunts: Taunt[] = [];
   private tauntSeq = 0;
@@ -193,6 +201,8 @@ export class Battle {
     this.tier = o.tier;
     this.rng = o.rng;
     this.dotMult = o.dotMult ?? 1;
+    this.armorMult = o.armorMult ?? 1;
+    this.healMult = o.healMult ?? 1;
     this.logFn = o.log;
   }
 
@@ -241,7 +251,12 @@ export class Battle {
   }
   frontRow(s: Side): Unit[] { return this.side(s).filter((x) => this.effectiveRow(x) === 'front'); }
   backRow(s: Side): Unit[] { return this.side(s).filter((x) => x.row === 'back'); }
-  targetable(x: Unit): boolean { return x.alive && x.untargetable <= 0; }
+  targetable(x: Unit, by?: Unit): boolean {
+    // Tracer Rounds: the Pistoleer's attacks reach untargetable enemies (faded Wailing Spirits).
+    return x.alive && (x.untargetable <= 0 || !!by?.flags.has('p:tracer-rounds'));
+  }
+  /** Armor after the region rule (both sides). */
+  armorOf(u: Unit): number { return this.stat(u, 'armor') * this.armorMult; }
   lowestHp(list: Unit[]): Unit | undefined {
     return list.reduce<Unit | undefined>((a, x) => (!a || this.hpFrac(x) < this.hpFrac(a) ? x : a), undefined);
   }
@@ -251,16 +266,22 @@ export class Battle {
 
   /** Weighted target pick (combat.md: Targeting). Taunts override, newest wins. */
   pickTarget(attacker: Unit, pool?: Unit[]): Unit | undefined {
-    const foes = (pool ?? this.enemies(attacker)).filter((x) => this.targetable(x));
+    const foes = (pool ?? this.enemies(attacker)).filter((x) => this.targetable(x, attacker));
     if (!foes.length) return undefined;
+    const taunted = this.tauntTarget(attacker, foes);
+    if (taunted) return taunted;
+    return this.rng.weighted(
+      foes.map((f) => ({ item: f, w: (this.effectiveRow(f) === 'front' ? T.combat.frontWeight : T.combat.backWeight) * f.targetWeight })),
+    );
+  }
+
+  /** The unit a taunt forces this attacker to hit, if any (newest taunt wins). */
+  tauntTarget(attacker: Unit, foes = this.enemies(attacker).filter((x) => this.targetable(x, attacker))): Unit | undefined {
     const taunt = this.taunts
       .filter((t) => t.side !== attacker.side && t.t > 0 && (t.attacker === undefined || t.attacker === attacker.uid))
       .sort((a, b) => b.seq - a.seq)
       .find((t) => foes.some((f) => f.uid === t.target));
-    if (taunt) return foes.find((f) => f.uid === taunt.target);
-    return this.rng.weighted(
-      foes.map((f) => ({ item: f, w: (this.effectiveRow(f) === 'front' ? T.combat.frontWeight : T.combat.backWeight) * f.targetWeight })),
-    );
+    return taunt ? foes.find((f) => f.uid === taunt.target) : undefined;
   }
 
   addTaunt(target: Unit, seconds: number, attacker?: Unit): void {
@@ -341,6 +362,19 @@ export class Battle {
   hit(src: Unit, tgt: Unit, o: HitOpts): HitResult {
     const res: HitResult = { dmg: 0, crit: 0, evaded: false, killed: false };
     if (!tgt.alive || !src.alive) return res;
+    // Cover (Intervene): hits aimed at a covered ally land on the protector instead.
+    if (src.side !== tgt.side && (tgt.res.coverT ?? 0) > 0) {
+      const by = this.units.find((x) => x.uid === tgt.res.coverBy);
+      if (by && by.alive) tgt = by;
+    }
+    // Blocks (Bone Knight's bone shield, Aegis): the first hit every few seconds does nothing.
+    if (tgt.res.blockEvery && (tgt.res.blockCd ?? 0) <= 0 && src.side !== tgt.side) {
+      tgt.res.blockCd = tgt.res.blockEvery;
+      res.blocked = true;
+      res.evaded = true; // counts as a miss for "if it lands" effects
+      tgt.lastHit = { dmg: 0, crit: 0, t: this.time, evaded: true };
+      return res;
+    }
     const type = o.type ?? 'phys';
     if (!o.noHooks) for (const h of src.hooks) h.beforeHit?.(this, src, tgt, o);
     const canEvade = o.canEvade ?? (type === 'phys' && !o.aoe);
@@ -369,7 +403,7 @@ export class Battle {
       dmg *= c.mult;
       res.crit = c.level;
     }
-    if (type === 'phys') dmg *= 1 - mitigation(this.stat(tgt, 'armor'), this.tier);
+    if (type === 'phys') dmg *= 1 - mitigation(this.armorOf(tgt), this.tier);
     else dmg *= 1 - mitigation(this.stat(tgt, 'mr') * (1 - this.stat(src, 'mrPierce')), this.tier);
     dmg *= 1 - T.combat.variance + 2 * T.combat.variance * this.rng.next();
     dmg = Math.max(1, Math.round(dmg));
@@ -388,15 +422,19 @@ export class Battle {
     if (!tgt.alive) return false;
     this.observer?.damage?.(src, tgt, dmg, label ?? this.labelFor(src, 'proc'));
     let rest = dmg;
+    let absorbed = 0;
     if (tgt.ward > 0) {
       const a = Math.min(tgt.ward, rest);
       tgt.ward -= a;
       rest -= a;
+      absorbed = a;
       if (tgt.ward <= 0 && a > 0) tgt.flags.add('wardBroke');
     }
     tgt.hp -= rest;
     if (src) { src.dmgDealt += dmg; src.recentDmg += dmg; }
     tgt.lastHit = { dmg, crit, t: this.time };
+    for (const h of tgt.hooks) h.onDamageTaken?.(this, tgt, dmg, src, absorbed);
+    for (const u of this.units) if (u.alive) for (const h of u.hooks) h.onAnyDamage?.(this, u, tgt, dmg, src, absorbed);
     if (tgt.hp <= 0) {
       tgt.hp = 0;
       tgt.alive = false;
@@ -407,6 +445,8 @@ export class Battle {
 
   private onKilled(victim: Unit, killer: Unit | undefined, label = 'proc'): void {
     victim.alive = false;
+    // Final Rot: enemies that die with Rot on them can't be raised or reassemble.
+    if ((victim.res.rot ?? 0) > 0 && this.units.some((x) => x.alive && x.side !== victim.side && x.flags.has('p:final-rot'))) victim.flags.add('noRaise');
     this.observer?.death?.(victim, killer, label);
     victim.dots = [];
     victim.buffs = [];
@@ -418,7 +458,7 @@ export class Battle {
 
   heal(src: Unit | undefined, tgt: Unit, amount: number): number {
     if (!tgt.alive || !tgt.canBeHealed) return 0;
-    let a = amount * (1 + (src ? this.stat(src, 'healDone') : 0)) * (1 + this.stat(tgt, 'healRecv'));
+    let a = amount * (1 + (src ? this.stat(src, 'healDone') : 0)) * Math.max(0, 1 + this.stat(tgt, 'healRecv')) * this.healMult;
     a = Math.min(a, this.maxHp(tgt) - tgt.hp);
     if (a <= 0) return 0;
     this.observer?.heal?.(src, tgt, a, this.labelFor(src, 'proc'));
@@ -433,6 +473,45 @@ export class Battle {
     this.observer?.ward?.(by, tgt, amount, this.acting?.label ?? 'proc');
     tgt.ward += amount;
     tgt.flags.delete('wardBroke');
+  }
+
+  /** Straight damage (no armor, evasion or crits; ward still absorbs) that resolves a death properly. */
+  loseHp(tgt: Unit, dmg: number, src: Unit | undefined, label: string): boolean {
+    const killed = this.applyDamage(tgt, Math.max(1, Math.round(dmg)), src, 0, label);
+    if (killed) this.onKilled(tgt, src, label);
+    return killed;
+  }
+
+  /**
+   * A unit leaves the fight without being killed (a construct's time running out, Overload).
+   * Death hooks still fire, so Salvage sees it; nothing gets credit for a kill.
+   */
+  dissolve(u: Unit, text?: string): void {
+    if (!u.alive) return;
+    u.alive = false;
+    u.hp = 0;
+    u.dots = [];
+    u.buffs = [];
+    u.flags.add('dissolved');
+    if (text) this.log(text);
+    for (const h of u.hooks) h.onDeath?.(this, u);
+    for (const x of this.units) if (x.alive || x === u) for (const h of x.hooks) h.onAnyDeath?.(this, x, u);
+  }
+
+  /** Bring a fallen unit back at a share of its max HP (Scrap Golem, Self-Assembly). */
+  revive(u: Unit, frac: number): void {
+    u.alive = true;
+    u.dots = [];
+    u.buffs = [];
+    u.stun = 0;
+    u.silence = 0;
+    u.hp = Math.max(1, Math.round(this.maxHp(u) * frac));
+    u.atkTimer = u.weapon.interval;
+  }
+
+  /** A fallen enemy that can still be raised (not a boss, not already raised, not Final Rot). */
+  raisable(u: Unit): boolean {
+    return !u.alive && u.side === 1 && !u.boss && !u.flags.has('noRaise') && !u.flags.has('raised') && !u.flags.has('dissolved');
   }
 
   // ---------- lifecycle ----------
@@ -462,7 +541,7 @@ export class Battle {
       if (!u.alive) continue;
       if (u.lifetime !== undefined) {
         u.lifetime -= dt;
-        if (u.lifetime <= 0) { u.alive = false; this.log(`${u.name} fades.`); continue; }
+        if (u.lifetime <= 0) { this.dissolve(u, `${u.name} fades.`); continue; }
       }
       const rate = this.cdRate(u);
       for (const s of u.skills) s.cd = Math.max(0, s.cd - dt * rate);
@@ -519,8 +598,12 @@ export class Battle {
     // Regen trickle: a tenth of the regen % per second (heroes only).
     const regen = this.stat(u, 'regen');
     if (regen > 0 && u.hp < this.maxHp(u)) {
-      u.hp = Math.min(this.maxHp(u), u.hp + (this.maxHp(u) * regen * T.recovery.inFightRegenShare * dt));
+      u.hp = Math.min(this.maxHp(u), u.hp + (this.maxHp(u) * regen * T.recovery.inFightRegenShare * dt * this.healMult));
     }
+    // Max HP can drop mid-fight (Withering, Blight): HP never sits above it.
+    if (u.hp > this.maxHp(u)) u.hp = this.maxHp(u);
+    if (u.res.blockEvery) u.res.blockCd = Math.max(0, (u.res.blockCd ?? 0) - dt);
+    if ((u.res.coverT ?? 0) > 0) u.res.coverT -= dt;
     for (const d of u.dots) {
       d.t -= dt;
       d.tick -= dt;
@@ -530,7 +613,7 @@ export class Battle {
         let dmg = d.perSec * this.dotMult * (1 + this.stat(u, 'dotTaken'));
         dmg *= 1 + this.stat(u, 'takenPct');
         dmg *= 1 - Math.min(T.combat.takeLessCap, Math.max(0, this.stat(u, 'dmgReduce')));
-        dmg *= 1 - mitigation(d.type === 'phys' ? this.stat(u, 'armor') : this.stat(u, 'mr'), this.tier);
+        dmg *= 1 - mitigation(d.type === 'phys' ? this.armorOf(u) : this.stat(u, 'mr'), this.tier);
         dmg = Math.max(1, Math.round(dmg));
         const killed = this.applyDamage(u, dmg, src, 0, `dot:${d.id}`);
         if (src) for (const h of src.hooks) h.onDotTick?.(this, src, u, dmg, d);

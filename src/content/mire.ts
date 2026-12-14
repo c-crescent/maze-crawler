@@ -1,40 +1,12 @@
 // The Mire (regions.md: 1. Mire) and enemy base stats (combat.md: Base stats, tier 1).
 import type { Battle, Unit } from '../sim/battle';
-import { makeUnit, zeroStats } from '../sim/battle';
-import { depthFactor } from '../sim/formulas';
 import type { Rng } from '../sim/rng';
 import { TUNING as T } from '../sim/tuning';
+import { atk, enemy, makeElite, normalFight, power, type EncounterKind, type EnemyOpts, type FamilyEntry } from './enemies';
 
-export type Role = 'bruiser' | 'tank' | 'caster' | 'archer' | 'special';
-
-interface RoleStats { hp: number; atk: number; interval: number; armor: number; evasion: number; mr: number; magic?: boolean; ranged?: boolean }
-// Role stats, multipliers and every Mire number live in tuning.ts (T.enemies, T.mire).
+// Mire numbers live in tuning.ts (T.mire).
 const M = () => T.mire;
-
-export interface EnemyOpts { tier: number; hpMult?: number; dmgMult?: number; /** Region within the tier, 0–9 (EX a). */ step?: number }
-
-/** HP and damage grow a little with each region inside a tier (EX a); armor, evasion and resist step only with tiers. */
-const power = (o: EnemyOpts) => depthFactor(o.tier) * (1 + T.scaling.regionGrowth * (o.step ?? 0));
-
-function enemy(name: string, role: Role, row: 'front' | 'back', o: EnemyOpts, over: Partial<RoleStats> = {}): Unit {
-  const s: RoleStats = { ...(T.enemies.roles[role] as RoleStats), ...over };
-  const f = depthFactor(o.tier);
-  const p = power(o);
-  const base = zeroStats();
-  base.maxHp = Math.round(s.hp * p * (o.hpMult ?? 1));
-  base.armor = s.armor * f;
-  base.evasion = s.evasion * f;
-  base.mr = s.mr * f;
-  base.crit = T.enemies.crit;
-  const u = makeUnit({
-    name, side: 1, row, kind: 'enemy', role, base,
-    weapon: { dmg: s.atk * p * (o.dmgMult ?? 1), offDmg: 0, interval: s.interval, ranged: !!s.ranged, magic: !!s.magic },
-  });
-  u.hp = base.maxHp;
-  return u;
-}
-
-const atk = (u: Unit) => u.weapon.dmg;
+export type { EncounterKind } from './enemies';
 
 // ---------------- the family ----------------
 export function bogBrute(o: EnemyOpts): Unit {
@@ -87,7 +59,7 @@ export function bloater(o: EnemyOpts): Unit {
   return u;
 }
 
-const FAMILY = () => {
+const FAMILY = (): FamilyEntry[] => {
   const w = M().familyWeights;
   return [
     { make: bogBrute, w: w.bogBrute }, { make: mudback, w: w.mudback }, { make: fenWitch, w: w.fenWitch },
@@ -96,24 +68,10 @@ const FAMILY = () => {
 };
 
 // ---------------- elites ----------------
-type EliteMod = 'hasted' | 'armored' | 'vampiric';
-const ELITE_MODS: EliteMod[] = ['hasted', 'armored', 'vampiric'];
-
-function makeElite(rng: Rng, o: EnemyOpts): Unit {
-  const make = rng.weighted(FAMILY().map((f) => ({ item: f.make, w: f.w })));
-  const u = make({ ...o, hpMult: T.enemies.mult.elite.hp, dmgMult: T.enemies.mult.elite.dmg });
-  u.flags.add('elite');
-  // Toxic: the Mire's elite modifier. Every hit adds a poison.
+// Toxic: the Mire's elite modifier. Every hit adds a poison.
+const toxic = (u: Unit) => {
   u.hooks.push({ onHit: (b, me, t, r) => { if (!r.evaded && t.alive) b.addDot(me, t, { id: 'toxic', total: atk(me) * M().poison, seconds: M().dotSeconds, type: 'magic', label: 'Toxic' }); } });
-  const mod = rng.pick(ELITE_MODS);
-  const em = T.enemies.eliteMods;
-  if (mod === 'hasted') u.base.haste = em.hasted;
-  if (mod === 'armored') u.base.armor *= em.armored;
-  if (mod === 'vampiric') u.hooks.push({ onHit: (b, me, _t, r) => { if (r.dmg) b.heal(me, me, r.dmg * em.vampiric); } });
-  u.name = `${cap(mod)} Toxic ${u.name}`;
-  return u;
-}
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+};
 
 // ---------------- boss and Warden ----------------
 export function mireMother(o: EnemyOpts): Unit {
@@ -210,34 +168,11 @@ export function drownedTitan(o: EnemyOpts & { firstRun?: boolean }): Unit {
 }
 
 // ---------------- encounters ----------------
-export type EncounterKind = 'fight' | 'elite' | 'boss' | 'warden';
-
 export function mireEncounter(rng: Rng, kind: EncounterKind, tier: number, firstRun = false, step = 0): Unit[] {
-  const o = { tier, step };
+  const o: EnemyOpts = { tier, step };
   const pickNormal = () => rng.weighted(FAMILY().map((f) => ({ item: f.make, w: f.w })))(o);
-  let list: Unit[] = [];
-  if (kind === 'fight') {
-    const n = rng.int(T.enemies.fightSizeMin, T.enemies.fightSizeMax);
-    for (let i = 0; i < n; i++) {
-      const u = pickNormal();
-      list.push(u);
-      if (u.name === 'Leech Swarm' && i + 1 < n) { list.push(leechSwarm(o)); i++; } // swarms come in pairs
-    }
-    if (!list.some((u) => u.row === 'front')) list[0] = bogBrute(o);
-  } else if (kind === 'elite') {
-    list = [makeElite(rng, o), pickNormal(), pickNormal()];
-  } else if (kind === 'boss') {
-    list = [mireMother(o), pickNormal(), pickNormal()];
-  } else {
-    list = [drownedTitan({ ...o, firstRun }), bogBrute(o), bogBrute(o)];
-  }
-  return list;
+  if (kind === 'fight') return normalFight(rng, o, FAMILY(), bogBrute, (u) => (u.name === 'Leech Swarm' ? leechSwarm : undefined)); // swarms come in pairs
+  if (kind === 'elite') return [makeElite(rng, o, FAMILY(), 'Toxic', toxic), pickNormal(), pickNormal()];
+  if (kind === 'boss') return [mireMother(o), pickNormal(), pickNormal()];
+  return [drownedTitan({ ...o, firstRun }), bogBrute(o), bogBrute(o)];
 }
-
-export const MIRE = {
-  id: 'mire',
-  name: 'Mire',
-  get rule() { return `Damage over time +${Math.round((T.mire.dotMult - 1) * 100)}%, for both sides.`; },
-  boss: 'Mire Mother',
-  warden: 'The Drowned Titan',
-};

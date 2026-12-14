@@ -375,6 +375,8 @@ button.primary { background: var(--tint); }
 .card.unit.boss .bar.hp { height: 10px; border: 1px solid rgba(0, 0, 0, 0.6); }
 .card.unit.boss .bar.hp > .fill { background: linear-gradient(#c8473a, #8e231b); }
 @media (prefers-reduced-motion: reduce) { .formation .card.unit.enemy.boss, .formation .card.unit.enemy.warden::after { animation: none; } }
+/* 0.3 boss names ("The Hollow King") take two lines: room for the skill row under them. */
+.formation .card.unit.enemy.boss:not(.warden) { height: 11.4rem; }
 @media (max-width: 900px) { .formation .card.unit.enemy.boss { height: 10rem; grid-column: span 2; } .formation .card.unit.enemy.boss.warden { height: 11.2rem; } }
 .boss-tag > span:not(.boss-pct) { white-space: nowrap; flex: none; }
 .warden .boss-tag { letter-spacing: 0.12em; font-size: 0.7rem; }
@@ -751,3 +753,26 @@ button.reroll:hover:not(:disabled) { border-color: #9db8d4; }
 /* Any facility that's ready (a shrine to raise, a building to build) is flagged in the accent gold. */
 .ctab.alert::after { background: #d8b45a; box-shadow: 0 0 6px #d8b45a; }
 .ctab.alert .ctab-note { color: #d8b45a; }
+
+/* ---- 0.3: region themes (maze.md Region themes). The Mire keeps the maze's blue. ---- */
+.mode-maze.theme-foundry { --accent: #c98a4a; --tint: #261a10; }
+.mode-maze.theme-crypt { --accent: #9a8fc4; --tint: #1a1724; }
+.region .line { color: #cdbb9f; font-style: italic; font-size: 0.88rem; margin-bottom: 0.25rem; }
+
+/* ---- Q6 a: constructs and other summons are smaller cards, with a lifetime ring ---- */
+.formation .card.unit.summon { height: auto; min-height: 0; padding: 0.25rem 0.4rem; border-style: dashed; background: #171213; font-size: 0.85rem; }
+.formation .card.unit.summon .name { font-size: 0.8rem; align-items: center; }
+.formation .card.unit.summon .name > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #cdbb9f; }
+.formation .card.unit.summon .bar { height: 4px; margin: 0.12rem 0; }
+.formation .card.unit.summon .status { height: auto; margin-top: 0.1rem; }
+.life-ring { width: 1.05rem; height: 1.05rem; flex: none; margin-left: auto; }
+.life-ring circle { fill: none; stroke-width: 3; }
+.life-ring .track { stroke: #2c2222; }
+.life-ring .left { stroke: var(--accent); transition: stroke-dasharray 0.1s linear; }
+
+/* Wildwalker: its current form, next to the name */
+.form-badge { display: inline-flex; align-items: center; flex: none; margin-left: auto; padding: 0.05rem 0.25rem; border: 1px solid var(--line); border-radius: 999px; font-family: var(--sans); font-size: 0.66rem; letter-spacing: 0.05em; text-transform: uppercase; color: #cdbb9f; background: #221a1a; }
+.form-badge .icon { font-size: 0.95rem; }
+.form-badge.f-bear { color: #d09a6a; border-color: #6a4a2e; }
+.form-badge.f-wolf { color: #a9b8c9; border-color: #4a5868; }
+.form-badge.f-stag { color: #9fc48a; border-color: #4a6a3a; }

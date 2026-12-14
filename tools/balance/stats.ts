@@ -6,6 +6,7 @@ import { TUNING } from '../../src/sim/tuning';
 
 export interface FightRecord {
   node: FightInfo['node'];
+  theme: FightInfo['theme'];
   tier: number;
   level: number;
   firstRun: boolean;
@@ -138,7 +139,7 @@ export class Recorder {
       else cause = this.lastKill ?? 'unknown';
     }
     this.fights.push({
-      node: info.node, tier: info.tier, level: info.level, firstRun: info.firstRun,
+      node: info.node, theme: info.theme, tier: info.tier, level: info.level, firstRun: info.firstRun,
       seconds: b.time, result, enemies: b.units.filter((u) => u.side === 1).length, cause,
     });
   }

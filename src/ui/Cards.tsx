@@ -4,6 +4,7 @@ import type { Game } from '../sim/game';
 import { activeSlots, def, findSkill, heroBaseStats, maxHpOf } from '../sim/hero';
 import { BossIcon, StatusIcon, WardenIcon } from './Icons';
 import { itemLines, RARITY_NAME, type Item } from '../sim/items';
+import { FORM_NAME, formOf } from '../content/roster1';
 
 function Bar({ v, max, cls, ghost }: { v: number; max: number; cls: string; ghost?: boolean }) {
   const p = max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0;
@@ -42,7 +43,47 @@ function unitFx(u: Unit, max: number) {
   return f;
 }
 
+/** A ring that empties as a construct's lifetime runs out (Q6 a). */
+function LifeRing({ left, max }: { left: number; max: number }) {
+  const p = max > 0 ? Math.max(0, Math.min(1, left / max)) : 0;
+  const c = 2 * Math.PI * 9;
+  return (
+    <svg class="life-ring" viewBox="0 0 24 24" aria-label={`${left.toFixed(0)} s left`} role="img">
+      <title>{`Fades in ${left.toFixed(1)} s`}</title>
+      <circle cx="12" cy="12" r="9" class="track" />
+      <circle cx="12" cy="12" r="9" class="left" stroke-dasharray={`${c * p} ${c}`} transform="rotate(-90 12 12)" />
+    </svg>
+  );
+}
+
+/** Q6 a: a construct or other summon is a smaller card in the party formation. */
+function SummonCard({ b, u }: { b: Battle; u: Unit }) {
+  const max = b.maxHp(u);
+  const fx = unitFx(u, max);
+  const hit = u.lastHit && b.time - u.lastHit.t < 0.8 ? u.lastHit : undefined;
+  const statuses = statusChips(u);
+  return (
+    <div class={`card unit summon ${u.side === 0 ? 'ally' : 'enemy'} ${u.alive ? '' : 'dead'}`}>
+      {fx.hitN > 0 && <div key={`h${fx.hitN}`} class={`fx-hit ${fx.heavy ? 'heavy' : ''}`} aria-hidden="true" />}
+      {fx.dealN > 0 && <div key={`d${fx.dealN}`} class="fx-deal" aria-hidden="true" />}
+      <div class="name">
+        <span title={u.name}>{u.name}</span>
+        {u.lifetime !== undefined && u.res.maxLife > 0 && <LifeRing left={u.lifetime} max={u.res.maxLife} />}
+        {hit && <span key={`f${hit.t}`} class={`float ${hit.heal ? 'heal' : ''} ${hit.crit ? 'crit' : ''} ${hit.evaded ? 'miss' : ''}`}>{hit.evaded ? 'miss' : `${hit.heal ? '+' : ''}${hit.dmg}${hit.crit ? '!' : ''}`}</span>}
+      </div>
+      <Bar v={u.hp} max={max} cls="hp" ghost />
+      {u.ward > 0 && <Bar v={u.ward} max={Math.max(b.stat(u, 'wardMax'), u.ward)} cls="ward" />}
+      {statuses.length > 0 && (
+        <div class="status chips">
+          {statuses.map((c) => <span class={`chip k-${c.kind}`} title={c.title}><StatusIcon k={c.icon} />{c.n !== undefined && <b>{c.n}</b>}</span>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function UnitCard({ b, u, name }: { b: Battle; u: Unit; name?: ComponentChildren }) {
+  if (u.kind === 'summon') return <SummonCard b={b} u={u} />;
   const max = b.maxHp(u);
   const ward = b.stat(u, 'wardMax');
   const statuses = statusChips(u);
@@ -62,10 +103,11 @@ export function UnitCard({ b, u, name }: { b: Battle; u: Unit; name?: ComponentC
       )}
       <div class="name">
         <span title={u.name}>{u.kind === 'enemy' && u.role && <span class="role" title={ROLE_TITLE[u.role] ?? u.role}><StatusIcon k={`role-${u.role}`} /></span>}{name ?? u.name}</span>
+        {u.heroId === 'wildwalker' && <FormBadge u={u} />}
         {hit && <span key={`f${hit.t}`} class={`float ${hit.heal ? 'heal' : ''} ${hit.crit ? 'crit' : ''} ${hit.evaded ? 'miss' : ''}`}>{hit.evaded ? 'miss' : `${hit.heal ? '+' : ''}${hit.dmg}${hit.crit ? '!' : ''}`}</span>}
       </div>
       <Bar v={u.hp} max={max} cls="hp" ghost />
-      <div class="nums">{Math.ceil(u.hp)}/{Math.round(max)}{u.ward > 0 && ward > 0 ? ` · ward ${Math.round(u.ward)}` : ''}</div>
+      <div class="nums">{Math.min(Math.ceil(u.hp), Math.round(max))}/{Math.round(max)}{u.ward > 0 && ward > 0 ? ` · ward ${Math.round(u.ward)}` : ''}</div>
       {/* The ward bar keeps its space when empty, so the card doesn't change height. */}
       <Bar v={u.ward} max={Math.max(ward, u.ward)} cls={`ward ${u.ward > 0 ? '' : 'none'}`} ghost />
       {(
@@ -95,6 +137,12 @@ export function UnitCard({ b, u, name }: { b: Battle; u: Unit; name?: ComponentC
   );
 }
 
+/** The Wildwalker's current form as a colored symbol; the name is in the tooltip. */
+function FormBadge({ u }: { u: Unit }) {
+  const f = formOf(u);
+  return <span class={`form-badge f-${f}`} title={`${FORM_NAME[f]} form`}><StatusIcon k={`form-${f}`} /></span>;
+}
+
 /** Cracks and a grave marker over a fallen unit's card. */
 function Fallen() {
   return (
@@ -114,6 +162,9 @@ function statusChips(u: Unit): Chip[] {
   const out: Chip[] = [];
   const stacks = (label: string) => { const m = /×\s*(\d+)/.exec(label); return m ? Number(m[1]) : undefined; };
   if (u.stun > 0) out.push({ icon: 'stun', kind: 'ctl', title: `Stunned: ${u.stun.toFixed(1)} s`, n: u.stun.toFixed(1) });
+  if (u.untargetable > 0) out.push({ icon: 'fade', kind: 'good', title: `Faded: can't be targeted (${u.untargetable.toFixed(1)} s)`, n: u.untargetable.toFixed(1) });
+  if ((u.res.guard ?? 0) > 0) out.push({ icon: 'guard', kind: 'good', title: `Guard: ${Math.round(u.res.guard)} of the ward is the Justiciar's`, n: Math.round(u.res.guard) });
+  if ((u.res.coverT ?? 0) > 0) out.push({ icon: 'cover', kind: 'good', title: `Covered: hits go to the protector (${u.res.coverT.toFixed(1)} s)`, n: u.res.coverT.toFixed(1) });
   if (u.silence > 0) out.push({ icon: 'silence', kind: 'ctl', title: `Silenced: ${u.silence.toFixed(1)} s`, n: u.silence.toFixed(1) });
   for (const bf of u.buffs) {
     if (!bf.label) continue;
@@ -121,6 +172,10 @@ function statusChips(u: Unit): Chip[] {
     if (bf.status === 'slow') out.push({ icon: 'slow', kind: 'ctl', title: bf.label + secs });
     else if (bf.status === 'dread') out.push({ icon: 'dread', kind: 'ctl', title: bf.label + secs });
     else if (/water|flood/i.test(bf.label)) out.push({ icon: 'water', kind: 'bad', title: bf.label + secs, n: stacks(bf.label) });
+    else if (/rivet/i.test(bf.label)) out.push({ icon: 'rivet', kind: 'bad', title: bf.label + secs, n: stacks(bf.label) });
+    else if (/corro/i.test(bf.label)) out.push({ icon: 'corrode', kind: 'bad', title: bf.label + secs, n: stacks(bf.label) });
+    else if (/wither/i.test(bf.label)) out.push({ icon: 'rot', kind: 'bad', title: bf.label, n: stacks(bf.label) });
+    else if (/grave/i.test(bf.label)) out.push({ icon: 'mark', kind: 'bad', title: bf.label + secs });
     else out.push({ icon: bf.debuff ? 'down' : 'up', kind: bf.debuff ? 'bad' : 'good', title: bf.label + secs, n: stacks(bf.label) });
   }
   for (const d of u.dots) {
@@ -132,6 +187,7 @@ function statusChips(u: Unit): Chip[] {
   for (const [k, kind] of [['wrath', 'bad'], ['chains', 'ctl'], ['valor', 'good'], ['purity', 'good']] as const) {
     if (u.res[k]) out.push({ icon: 'brand', kind, title: `${cap(k)} brand ×${u.res[k]}`, n: u.res[k] > 1 ? u.res[k] : undefined });
   }
+  if (u.heroId === 'rustmancer' && u.res.salvage > 0) out.push({ icon: 'salvage', kind: 'res', title: `Salvage ${u.res.salvage}: his next construct skill has −30% cooldown`, n: u.res.salvage });
   if (u.res.hunger) out.push({ icon: 'hunger', kind: 'res', title: `Hunger ${u.res.hunger}`, n: u.res.hunger });
   if (u.res.heat !== undefined && u.heroId === 'pistoleer') {
     if (u.res.jam > 0) out.push({ icon: 'jam', kind: 'ctl', title: `Jammed: ${u.res.jam.toFixed(1)} s`, n: u.res.jam.toFixed(1) });

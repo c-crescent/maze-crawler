@@ -69,6 +69,25 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 
 **Leans:** magic gets around the extra armor (Int class, Stag). Armor shred cuts both ways. Pure physical parties fight a bit slower.
 
+**Warden: The Iron Colossus** (working name; Claude's draft (Q1 b), **approved (R1 a)**; front row, with 2 Hammer Drones; Warden multipliers ×15 HP, ×2.5 damage)
+- **Plating:** **+60% armor**, losing **5%** of it for each **crit** it takes (down to none). Crit builds peel it open.
+- **Piston Slam** (a skill, 10 s): **150%** of its attack to **the party's whole front row**, and it **can't be evaded**.
+- **Assembly Line** (at **66% and 33% HP**): builds **2 Scrap Golems** (which reassemble once, as usual).
+- **Overheat** (a soft time limit): every **30 s**, it gets **+15% haste**, stacking until the fight ends. On the scripted first run it starts at once.
+- **Leans:** magic and crits (the Plating), area damage for the Golems, and steady healing or ward for the front row against Piston Slam.
+- **Skills vs triggers:** Piston Slam is a **skill** (stun, silence and slow work on it). Assembly Line and Overheat are **triggers**.
+
+**Numbers (0.3 placeholders, Q4 a; retune in 0.7):**
+- **Hammer Drone:** the Mire's Bruiser stats; the slam is ×1.5 damage.
+- **Bulwark Engine:** the Mire's Tank stats; +20% armor to its back row while it stands.
+- **Arc Coil:** the Caster's stats; each jump deals 80% of the one before.
+- **Rivet Gunner:** 180 HP, 4 damage every 1.2 s, 10 armor, 20 evasion.
+- **Repair Bot:** 160 HP, 4 damage every 2.5 s, 15 armor, 5 evasion. It keeps a basic attack too.
+- **Scrap Golem:** 300 HP, 7 damage, 30 armor, 0 evasion. It reassembles at 30% HP.
+- **The Great Furnace:** heat wave = 1.2 × its attack as magic damage. A Furnace killed outright during a vent takes the +50% as normal.
+- **Family weights:** Hammer Drone 3, Bulwark Engine 2, Arc Coil 2, Rivet Gunner 2, Repair Bot 1, Scrap Golem 1.
+- **Every Foundry enemy is a machine** (the Repair Bot only repairs machines).
+
 ## 3. Crypt
 
 **Region rule:** **healing −30%**, for both sides.
@@ -91,6 +110,23 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 - Below **50% HP**, he **raises every fallen enemy** at once.
 
 **Leans:** ward does well (shields aren't healing). Heal-heavy parties, the Ironclad and the Penitent's ward conversion feel the rule more. The Marrow's summons can't be healed anyway. Back-row reach (Stalker, Wolf) helps against the Gravedigger.
+
+**Warden: The Pale Sovereign** (working name; Claude's draft (Q1 b), **approved (R1 a)**; front row, with 2 Ghouls; Warden multipliers ×15 HP, ×2.5 damage)
+- **Death Grip** (a skill, 12 s): seizes the party member with the **lowest HP**: **silenced 3 s**, **1.0 ×** its attack as magic damage, and it **heals for 50%** of it (the region rule applies).
+- **Grave Tide** (at **66% and 33% HP**): **2 Ghouls** claw their way up.
+- **Encroaching Dark** (a soft time limit): every **30 s**, the party's **healing received −10%** more, stacking until the fight ends.
+- **Leans:** ward and damage reduction over healing; cleanses don't help (Encroaching Dark isn't a debuff). Area damage for the Ghouls.
+- **Skills vs triggers:** Death Grip is a **skill**. Grave Tide and Encroaching Dark are **triggers**.
+
+**Numbers (0.3 placeholders, Q4 a; retune in 0.7):**
+- **Ghoul, Bone Knight, Lich Acolyte, Grave Archer:** the Mire's Bruiser, Tank, Caster and Archer stats. A block counts as a miss.
+- **Wailing Spirit:** 150 HP, 6 magic damage every 3 s (ranged), 5 armor, 20 resistance, 15 evasion. The wail is its basic attack.
+- **Gravedigger:** 200 HP, 5 damage every 2.5 s, 10 armor, 5 evasion. With no corpse to raise, it waits.
+- **Risen zombies** (new generic unit): "Risen" + the fallen enemy's name, front row, **50%** of its max HP, its attack, melee. A zombie can't be raised again; bosses are never raised.
+- **Mark of the Grave:** straight HP loss (no armor or resistance), but ward takes it first.
+- **The Final Rot** passive stops raising: an enemy that dies with Rot on it stays down.
+- **Family weights:** Ghoul 3, Bone Knight 2, Lich Acolyte 2, Grave Archer 2, Wailing Spirit 1, Gravedigger 1.
+- **Region rule:** the −30% applies to all healing, regeneration included.
 
 ## 4. Wildwood
 

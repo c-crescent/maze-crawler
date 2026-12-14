@@ -1,0 +1,72 @@
+// Region themes (maze.md: Region themes; regions.md). One entry per theme in the game.
+import type { BattleOptions, Unit } from '../sim/battle';
+import type { Rng } from '../sim/rng';
+import { TUNING as T } from '../sim/tuning';
+import type { EncounterKind } from './enemies';
+import { mireEncounter } from './mire';
+import { foundryEncounter } from './foundry';
+import { cryptEncounter } from './crypt';
+
+export type ThemeId = 'mire' | 'foundry' | 'crypt';
+
+export interface ThemeDef {
+  id: ThemeId;
+  name: string;
+  /** The region rule, as shown on the banner. */
+  rule: () => string;
+  /** The rule as battle options (both sides). */
+  battle: () => Partial<BattleOptions>;
+  boss: string;
+  warden: string;
+  /** A short italic line for the banner (placeholder text until 0.9). */
+  line: string;
+  encounter: (rng: Rng, kind: EncounterKind, tier: number, firstRun: boolean, step: number) => Unit[];
+}
+
+const pctOf = (m: number) => Math.round(Math.abs(m - 1) * 100);
+
+export const THEMES: Record<ThemeId, ThemeDef> = {
+  mire: {
+    id: 'mire', name: 'Mire',
+    rule: () => `Damage over time +${pctOf(T.mire.dotMult)}%, for both sides.`,
+    battle: () => ({ dotMult: T.mire.dotMult }),
+    boss: 'Mire Mother', warden: 'The Drowned Titan',
+    line: 'Black water, and things that feed in it.',
+    encounter: mireEncounter,
+  },
+  foundry: {
+    id: 'foundry', name: 'Foundry',
+    rule: () => `Armor +${pctOf(T.foundry.armorMult)}%, for both sides.`,
+    battle: () => ({ armorMult: T.foundry.armorMult }),
+    boss: 'The Great Furnace', warden: 'The Iron Colossus',
+    line: 'The hammers never stop. Neither do the machines.',
+    encounter: foundryEncounter,
+  },
+  crypt: {
+    id: 'crypt', name: 'Crypt',
+    rule: () => `Healing −${pctOf(T.crypt.healMult)}%, for both sides.`,
+    battle: () => ({ healMult: T.crypt.healMult }),
+    boss: 'The Hollow King', warden: 'The Pale Sovereign',
+    line: 'The dead here do not stay down.',
+    encounter: cryptEncounter,
+  },
+};
+
+export const THEME_IDS: ThemeId[] = ['mire', 'foundry', 'crypt'];
+
+export function themeOf(id: string | undefined): ThemeDef {
+  return THEMES[(id ?? 'mire') as ThemeId] ?? THEMES.mire;
+}
+
+/**
+ * Q2 a: themes come as a shuffled deck: each appears once before any repeats.
+ * A new deck never starts with the theme that ended the last one.
+ */
+export function drawTheme(rng: Rng, deck: ThemeId[], last?: ThemeId): ThemeId {
+  if (!deck.length) {
+    const fresh = rng.shuffle([...THEME_IDS]);
+    if (fresh.length > 1 && fresh[0] === last) fresh.push(fresh.shift()!);
+    deck.push(...fresh);
+  }
+  return deck.shift()!;
+}

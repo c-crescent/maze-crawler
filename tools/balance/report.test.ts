@@ -16,6 +16,12 @@ describe('balance runner', () => {
     expect(text).toContain('TARGETS');
     expect(text).toContain('Ravager: where it comes from');
   });
+  it('runs the roster lab over every character and theme, and plays a chosen party', () => {
+    const r = runBalance({ games: 1, runs: 2, seed: 3, minutes: 10, policy: 'sensible', overrides: {}, party: ['justiciar', 'wildwalker', 'rustmancer', 'zealot'] });
+    expect(r.lab.roster).toHaveLength(7 * 3 * 3);
+    for (const id of ['justiciar', 'wildwalker', 'rustmancer']) expect(r.heroes[id].dealt).toBeGreaterThan(0);
+    expect(printReport(r)).toContain('LAB · roster');
+  });
   it('fills skill slots and upgrades gear with the sensible policy', () => {
     const r = runBalance({ games: 1, runs: 2, seed: 3, minutes: 10, policy: 'sensible', overrides: {} });
     const used = Object.keys(r.heroes.ravager.bySource);

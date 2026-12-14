@@ -73,6 +73,12 @@ const EMBLEMS: Record<string, string> = {
   zealot: 'M24 42c-8 0-13-6-13-13 0-8 7-11 8-19 5 4 6 9 5 13 2-1 4-4 4-7 6 5 8 9 8 13 0 7-5 13-12 13zM24 42c-3 0-5-3-5-6 0-4 4-5 5-9 3 3 5 5 5 9 0 3-2 6-5 6z',
   // a crescent
   obsidian: 'M30 7a17 17 0 1 0 11 27A14 14 0 1 1 30 7zM34 14l1.5 3 3 1.5-3 1.5L34 23l-1.5-3-3-1.5 3-1.5z',
+  // Wildwalker: an antlered head
+  wildwalker: 'M24 40c-4 0-7-4-7-9 0-4 3-7 7-7s7 3 7 7c0 5-3 9-7 9zM17 24c-4-3-6-8-5-14M12 16l-5-2M14 20l-6 1M31 24c4-3 6-8 5-14M36 16l5-2M34 20l6 1M21 31h.01M27 31h.01',
+  // Rustmancer: a cog with a lightning bolt
+  rustmancer: 'M21 6h6l1 5 4 2 4-3 4 4-3 4 2 4 5 1v6l-5 1-2 4 3 4-4 4-4-3-4 2-1 5h-6l-1-5-4-2-4 3-4-4 3-4-2-4-5-1v-6l5-1 2-4-3-4 4-4 4 3 4-2zM26 15l-6 10h7l-5 9',
+  // Justiciar: a shield with scales
+  justiciar: 'M24 5l15 5c0 15-5 25-15 32C14 35 9 25 9 10zM24 13v20M16 18h16M16 18l-3 7h6zM32 18l-3 7h6zM20 33h8',
 };
 const EMBLEM_DEFAULT = 'M24 6 40 24 24 42 8 24z';
 
@@ -194,6 +200,19 @@ const STATUS_SVG: Record<string, string> = {
   aim: '<circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.8"/>',
   brand: '<path d="M12 2l2.5 5.5L20 8l-4 4.3 1 6.2-5-3-5 3 1-6.2L4 8l5.5-.5z"/>',
   ward: '<path d="M12 2.5l7.5 3V11c0 5-3.2 8.6-7.5 10.5C7.7 19.6 4.5 16 4.5 11V5.5z"/>',
+  // 0.3: guard and cover (Justiciar), fade (Wailing Spirit), rivets, corrosion, the grave mark, salvage
+  guard: '<path d="M12 2.5l7.5 3V11c0 5-3.2 8.6-7.5 10.5C7.7 19.6 4.5 16 4.5 11V5.5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M8 11h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  cover: '<path d="M3 20c1-6 4-9 9-9s8 3 9 9z"/><circle cx="12" cy="6" r="3.2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M2 13c3-5 7-7 10-7s7 2 10 7"/>',
+  fade: '<path d="M12 3C8 3 5 6 5 10v10l2.3-1.8L9.6 20l2.4-1.8 2.4 1.8 2.3-1.8L19 20V10c0-4-3-7-7-7zM9.5 9a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm5 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z" opacity="0.75"/>',
+  rivet: '<circle cx="12" cy="8" r="5"/><path d="M10 12h4l-.6 9h-2.8z"/>',
+  corrode: '<path d="M4 4h16v6c0 2-1.5 2-2 4s.5 3-1 4-2-1-3 0-.5 3-2 3-1-2-2-3-2.5 1-3.5-.5S7 13 5.5 12.5 4 11 4 10z"/>',
+  mark: '<path d="M12 2a7 7 0 0 0-7 7c0 2.7 1.5 4.6 3 5.5V18h8v-3.5c1.5-.9 3-2.8 3-5.5a7 7 0 0 0-7-7zM9.5 8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm5 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/><path d="M8 20h8v2H8z"/>',
+  salvage: '<path fill-rule="evenodd" d="M10.2 2h3.6l.6 2.9a7.5 7.5 0 0 1 2 1.1l2.8-1 1.8 3.1-2.2 2a7.5 7.5 0 0 1 0 2.2l2.2 2-1.8 3.1-2.8-1a7.5 7.5 0 0 1-2 1.1l-.6 3h-3.6l-.6-3a7.5 7.5 0 0 1-2-1.1l-2.8 1-1.8-3.1 2.2-2a7.5 7.5 0 0 1 0-2.2l-2.2-2L4.8 5l2.8 1a7.5 7.5 0 0 1 2-1.1zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/>',
+  // Wildwalker forms
+  'form-human': '<circle cx="12" cy="6.5" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0z"/>',
+  'form-bear': '<circle cx="6.5" cy="6" r="3"/><circle cx="17.5" cy="6" r="3"/><path d="M12 5c-4.5 0-8 3.5-8 8.5S7.5 21 12 21s8-3 8-7.5S16.5 5 12 5zm-3 6.5a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zm6 0a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zM12 15.5l1.6 1.5h-3.2z" fill-rule="evenodd"/>',
+  'form-wolf': '<path fill-rule="evenodd" d="M4 2l4.5 5h7L20 2l.5 9-3 7L12 22l-5.5-4-3-7zm5 10a1.3 1.3 0 1 0 0 2.6A1.3 1.3 0 0 0 9 12zm6 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm-3 5l-1.5 1.5h3z"/>',
+  'form-stag': '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M9 9C6 7 5 4 5.5 2M6.5 5.5 3 4.5M9 9 8 5M15 9c3-2 4-5 3.5-7M17.5 5.5 21 4.5M15 9l1-4"/><path d="M8 9h8l-1.5 8L12 21l-2.5-4z"/>',
   // enemy roles
   'role-bruiser': '<g transform="rotate(-40 12 12)"><rect x="5" y="3" width="14" height="7" rx="1.2"/><rect x="10.6" y="10" width="2.8" height="11.5" rx="1"/></g>',
   'role-tank': '<path d="M12 3l7 2.5c0 6.5-2.6 11-7 13.5C7.6 16.5 5 12 5 5.5z"/>',

@@ -5,6 +5,7 @@
 - A **branching node map**: rooms joined by paths, revealed as the party walks.
 - The maze is a chain of **regions** of about **10 nodes**, each ending in a **boss**.
 - **6 region themes** at launch (see [Region themes](#region-themes)). Themes appear in **random order**, and difficulty depends on depth, not on theme.
+  - **Theme deck (0.3, Q2 a):** themes come as a shuffled deck. Each theme appears once before any repeats, and a new deck never starts with the theme that ended the last one. The deck carries on through a run. The scripted first run stays in the Mire (Q3 a).
 - **Depth** counts regions cleared in the current run, plus the start depth.
 - The **depth record** is a persistent number you chase.
 

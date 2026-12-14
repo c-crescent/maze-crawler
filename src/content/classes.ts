@@ -157,7 +157,9 @@ const intPassives: SkillDef[] = [
   passive('deep-ward', 'Deep Ward', '+25% ward.', { mods: () => [{ stat: 'wardMax', pct: 0.25 }] }),
   passive('dominion', 'Dominion', 'Rustmancer and Marrow: constructs and summons +15% HP and damage. Zealot and Augur: every enemy −15% armor.', {
     // Checked every step, so enemies that join mid-fight (Leech Swarms, Bloaters) get it too.
+    // The Rustmancer (and later the Marrow) reads it when building constructs instead.
     onTick: (b, u) => {
+      if (u.heroId === 'rustmancer' || u.heroId === 'marrow') return;
       for (const t of b.enemies(u)) if (!b.hasBuff(t, 'dominion')) b.addBuff(t, { id: 'dominion', mods: [{ stat: 'armor', pct: -0.15 }], t: Infinity, power: 0.15, debuff: true, label: 'Dominion' });
     },
   }),
