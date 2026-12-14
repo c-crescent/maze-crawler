@@ -468,6 +468,7 @@ button.primary { background: var(--tint); }
 .stop.danger button:hover:not(:disabled) { border-color: #e07a5f; background: #3a1a16; }
 .stop .levelup .lv-row { margin: 0.5rem 0; }
 .stop .levelup .attr-btns { justify-content: center; }
+.levelup .choices button.primary { padding: 0.7rem 1.6rem; margin-top: 0.4rem; }
 
 /* ---- item rows: one per stat, then traits, then the requirement ---- */
 .item-lines { margin-top: 0.15rem; font-size: 0.8rem; line-height: 1.3; }
