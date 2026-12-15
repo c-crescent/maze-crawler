@@ -282,14 +282,14 @@ function castEnemyBrand(b: Battle, z: Unit, type: EnemyBrand): boolean {
 function setAllyBrand(b: Battle, z: Unit, a: Unit, type: AllyBrand): void {
   a.res[type] = 1;
   a.res[`${type}T`] = brandDur(b, z);
-  if (type === 'valor') b.addBuff(a, { id: 'brand-valor', mods: [{ stat: 'dmgPct', flat: 0.15 * brandPow(z) }], t: brandDur(b, z), power: 0.15, label: 'Brand of Valor' });
+  if (type === 'valor') b.addBuff(a, { id: 'brand-valor', mods: [{ stat: 'dmgPct', flat: 0.1 * brandPow(z) }], t: brandDur(b, z), power: 0.1, label: 'Brand of Valor' });
   if (type === 'purity') b.addBuff(a, { id: 'purity', mods: [], t: brandDur(b, z), power: 1, label: 'Brand of Purity' });
 }
 function clearAllyBrand(b: Battle, a: Unit, type: AllyBrand): void {
   a.res[type] = 0;
   b.removeBuff(a, type === 'valor' ? 'brand-valor' : 'purity');
 }
-const ignitePow = (z: Unit) => (hasPassive(z, 'searing-faith') ? 1.3 : 1) * brandPow(z);
+const ignitePow = (z: Unit) => (hasPassive(z, 'searing-faith') ? 1.2 : 1) * brandPow(z);
 
 /** The Zealot's own heals: the share of magic power an ignited Valor gives back; Purity gives 80% of that. */
 const ZHEAL = T.hero.characters.zealot.heal;
@@ -369,7 +369,7 @@ const zealot: CharacterDef = {
   actives: [
     active('brand-of-wrath', 'Brand of Wrath', 4, 'Damage brand (enemy): holy fire, 20% magic damage per second per stack. Ignited: 100% magic damage per stack.', (b, z) => castEnemyBrand(b, z, 'wrath'), { strand: 'Brands' }),
     active('brand-of-chains', 'Brand of Chains', 5, 'Control brand (enemy): slowed by 10% per stack. Ignited: stuns for 0.5 s per stack.', (b, z) => castEnemyBrand(b, z, 'chains'), { strand: 'Brands' }),
-    active('brand-of-valor', 'Brand of Valor', 6, `Support brand (ally): +15% damage. Ignited: heals the ally for ${asPct(ZHEAL)} of magic power.`, (b, z) => {
+    active('brand-of-valor', 'Brand of Valor', 6, `Support brand (ally): +10% damage. Ignited: heals the ally for ${asPct(ZHEAL)} of magic power.`, (b, z) => {
       const party = b.partyOf(z).filter((a) => !(a.res.valor ?? 0));
       const t = party.sort((a, c) => c.dmgDealt - a.dmgDealt)[0];
       if (!t) return false;
@@ -396,7 +396,7 @@ const zealot: CharacterDef = {
     }, { canUse: (b, z) => b.enemies(z).some((x) => (x.res.wrath ?? 0) + (x.res.chains ?? 0) > 0) && b.hpFrac(z) > 0.4, strand: 'Sacrifice' }),
   ],
   passives: [
-    passive('searing-faith', 'Searing Faith', 'Ignitions are +30% stronger.', {}, { strand: 'Brands' }),
+    passive('searing-faith', 'Searing Faith', 'Ignitions are +20% stronger.', {}, { strand: 'Brands' }),
     passive('wide-brand', 'Wide Brand', 'Enemy brand skills also put 1 stack on a second enemy.', {}, { strand: 'Brands' }),
     passive('sheltering-oath', 'Sheltering Oath', 'Igniting a support brand also gives that ally a ward worth 50% of magic power.', {}, { strand: 'Protection' }),
     passive('everburning', 'Everburning', 'Brands last 14 s instead of 10.', {}, { strand: 'Brands' }),

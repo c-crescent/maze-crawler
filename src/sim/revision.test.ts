@@ -283,6 +283,25 @@ describe('Reap (0.7)', () => {
 });
 
 describe('contribution numbers (U2, 0.7)', () => {
+  it('Brand of Valor gives +10% damage, and Searing Faith makes ignitions 20% stronger', () => {
+    const b = battle();
+    const z = hero(b, 'zealot', ['brand-of-valor']), ally = b.add(unit(0));
+    b.add(unit(1));
+    ally.dmgDealt = 1; // Valor goes to whoever has dealt the most
+    const before = b.stat(ally, 'dmgPct');
+    slot(z, 'brand-of-valor').def.use!(b, z);
+    expect(b.stat(ally, 'dmgPct') - before).toBeCloseTo(0.1);
+    const burst = (passives: string[]) => {
+      const f = battle();
+      const u = hero(f, 'zealot', [], passives), foe = f.add(unit(1));
+      f.hit = (_s, _t, o) => { burstBase = o.base!; return { dmg: 0, evaded: false, crit: 0, killed: false } as never; };
+      let burstBase = 0;
+      foe.res.wrath = 2;
+      u.skills.find((s) => s.def.id === 'ignite')!.def.use!(f, u);
+      return burstBase;
+    };
+    expect(burst(['searing-faith']) / burst([])).toBeCloseTo(1.2);
+  });
   it('Deep Curse: −4% enemy damage per stack of Rot instead of −3%', () => {
     const curse = (passives: string[]) => {
       const b = battle();

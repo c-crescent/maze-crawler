@@ -154,14 +154,14 @@ Hail of Lead at high Heat forces a jam; pairing it with Cooldown Cycle is the in
 |---|---|---|---|---|---|
 | 1 | **Brand of Wrath** | Damage (enemy) | 4 s | **Holy fire:** **20% magic damage per second per stack** | Deals **100% magic damage per stack** spent |
 | 2 | **Brand of Chains** | Control (enemy) | 5 s | The target is **slowed by 10% per stack** | **Stuns** for **0.5 s per stack** spent (1.5 s at 3) |
-| 3 | **Brand of Valor** | Support (ally) | 6 s | The ally deals **+15% damage** | **Heals** the ally for **30%** of magic power (100% before 0.7, U2) |
+| 3 | **Brand of Valor** | Support (ally) | 6 s | The ally deals **+10% damage** (+15% before 0.7) | **Heals** the ally for **30%** of magic power (100% before 0.7, U2) |
 | 4 | **Brand of Purity** (enemy map: the cleanse) | Support (ally) | 12 s | **On cast:** removes all **damage over time and control** from the ally. **Ongoing:** immune to **new damage over time** (not control) | **Heals** the ally for **24%** of magic power (80% before 0.7, U2) |
 
 **Passives**
 
 | # | Skill | Strand | Effect |
 |---|---|---|---|
-| 1 | **Searing Faith** | Brands | Ignitions are **+30% stronger** |
+| 1 | **Searing Faith** | Brands | Ignitions are **+20% stronger** (+30% before 0.7) |
 | 2 | **Wide Brand** | Brands | Enemy brand skills (damage and control) also put **1 stack on a second enemy** |
 | 3 | **Sheltering Oath** | Protection | Igniting a support brand also gives that ally a **ward shield** worth **50%** of magic power |
 | 4 | **Everburning** | Brands | Brands last **14 s** instead of 10 |
