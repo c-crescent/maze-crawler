@@ -266,6 +266,31 @@ describe('camp and saves', () => {
   });
 });
 
+describe('contribution numbers (U2, 0.7)', () => {
+  it("the Zealot's own heals are weaker; the same Mend from another caster isn't", () => {
+    const heal = (id: string) => {
+      const b = battle();
+      const u = hero(b, id, ['mend']), ally = b.add(unit(0));
+      ally.hp = 1000;
+      slot(u, 'mend').def.use!(b, u);
+      return (ally.hp - 1000) / b.stat(u, 'magicPower');
+    };
+    expect(heal('augur')).toBeCloseTo(1);
+    expect(heal('zealot')).toBeCloseTo(0.3);
+  });
+  it("the Marrow's summons have 60% of the shared summon HP, and the text says so", () => {
+    const b = battle();
+    const m = hero(b, 'marrow', ['raise-zombie']);
+    b.add(unit(1));
+    const s = slot(m, 'raise-zombie');
+    s.def.use!(b, m);
+    const full = (b.maxHp(m) * 0.8 + 2 * b.stat(m, 'magicPower')) * T.summons.hp;
+    expect(Math.abs(summonsOf(b, m)[0].base.maxHp - full * 0.6)).toBeLessThanOrEqual(0.5);
+    expect(s.def.desc).toContain('8.4% of her max HP');
+    expect(s.def.desc).toContain('17% magic damage');
+  });
+});
+
 describe("the designer's answers V3–V6", () => {
   it('V3: Clarity restores ward up to the maximum, and leaves a bigger shield alone', () => {
     const b = battle();

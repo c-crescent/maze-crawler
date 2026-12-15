@@ -74,8 +74,8 @@ Damage is **% of magic power plus wand or staff damage**; healing and ward are *
 |---|---|---|---|
 | 1 | **Hex Bolt** | 5 s | Hits one enemy for **200%** magic damage |
 | 2 | **Arc** | 8 s | Lightning jumps between **up to 3 enemies** in either row, for **100% / 80% / 60%** |
-| 3 | **Mend** | 8 s | Heals the **ally with the lowest HP %** for **150%** |
-| 4 | **Barrier** | 16 s | Every ally gets a **ward shield** worth **60%** |
+| 3 | **Mend** | 8 s | Heals the **ally with the lowest HP %** for **100%** (150% before 0.7, U2; the Zealot's heals for **30%**) |
+| 4 | **Barrier** | 16 s | Every ally gets a **ward shield** worth **40%** (60% before 0.7, U2) |
 | 5 | **Hush** | 14 s | **Silences** one enemy for **3 s**: it can't use skills, but still makes basic attacks |
 | 6 | **Enfeeble** | 15 s | **Every enemy** deals **−15% damage** for **5 s** |
 
@@ -154,8 +154,8 @@ Hail of Lead at high Heat forces a jam; pairing it with Cooldown Cycle is the in
 |---|---|---|---|---|---|
 | 1 | **Brand of Wrath** | Damage (enemy) | 4 s | **Holy fire:** **20% magic damage per second per stack** | Deals **100% magic damage per stack** spent |
 | 2 | **Brand of Chains** | Control (enemy) | 5 s | The target is **slowed by 10% per stack** | **Stuns** for **0.5 s per stack** spent (1.5 s at 3) |
-| 3 | **Brand of Valor** | Support (ally) | 6 s | The ally deals **+15% damage** | **Heals** the ally for **100%** of magic power |
-| 4 | **Brand of Purity** (enemy map: the cleanse) | Support (ally) | 12 s | **On cast:** removes all **damage over time and control** from the ally. **Ongoing:** immune to **new damage over time** (not control) | **Heals** the ally for **80%** of magic power |
+| 3 | **Brand of Valor** | Support (ally) | 6 s | The ally deals **+15% damage** | **Heals** the ally for **30%** of magic power (100% before 0.7, U2) |
+| 4 | **Brand of Purity** (enemy map: the cleanse) | Support (ally) | 12 s | **On cast:** removes all **damage over time and control** from the ally. **Ongoing:** immune to **new damage over time** (not control) | **Heals** the ally for **24%** of magic power (80% before 0.7, U2) |
 
 **Passives**
 
@@ -289,7 +289,7 @@ Constructs can be healed (unlike the Marrow's undead). **Filled out to 6 + 6.**
 | # | Skill | Strand | Effect |
 |---|---|---|---|
 | 1 | **Stalwart** | Protection | Guard shields are **+30% stronger** |
-| 2 | **Shared Burden** | Sacrifice | Mercy turns **35%** of damage taken into healing (instead of 25%), but the Justiciar takes **+10% damage** |
+| 2 | **Shared Burden** | Sacrifice | Mercy turns **25%** of damage taken into healing (instead of 15%), but the Justiciar takes **+10% damage** |
 | 3 | **Vigilance** | Protection | Guard comes every **4 s** instead of 6 |
 | 4 | **Aegis** (enemy map) | Protection | Blocks **one hit every 6 s** completely |
 | 5 | **Blessed Vigor** (enemy map) | Protection | **+20% healing received** |
@@ -409,15 +409,15 @@ There's no hard safety net (no "survive at 1 HP"); Resurrection is a chance, not
 
 | # | Skill | Cooldown | HP | Attack |
 |---|---|---|---|---|
-| 1 | **Raise Zombie** | 5 s, **1 Soul** | **14%** of the Marrow's max HP | A slam for **20%** magic damage. **Enemies target zombies more often** than the party's front row |
-| 2 | **Summon Wraith** | 6 s, **1 Soul** | **7%** | A spirit bolt for **35%** magic damage that **can't be evaded** and **slows** the target by **10%** for 3 s |
-| 3 | **Raise Skeleton Archer** | 6 s, **1 Soul** | **5.3%** | A shot for **30%** magic damage that **reaches the enemy back row** and aims at the **lowest-HP enemy** |
+| 1 | **Raise Zombie** | 5 s, **1 Soul** | **8.4%** of the Marrow's max HP | A slam for **17%** magic damage. **Enemies target zombies more often** than the party's front row |
+| 2 | **Summon Wraith** | 6 s, **1 Soul** | **4.2%** | A spirit bolt for **29.8%** magic damage that **can't be evaded** and **slows** the target by **10%** for 3 s |
+| 3 | **Raise Skeleton Archer** | 6 s, **1 Soul** | **3.1%** | A shot for **25.5%** magic damage that **reaches the enemy back row** and aims at the **lowest-HP enemy** |
 
 **More actives**
 
 | # | Skill | Strand | Cooldown | Effect |
 |---|---|---|---|---|
-| 4 | **Raise Abomination** | Summons | 15 s, **2 Souls** | A huge summon in the **front row** that **takes up 2 summon spots**. It has **35% of her max HP**, and its slam hits **every enemy in the front row** for **30%** magic damage. It's an area attack, so it **can't be evaded** (V5 a) |
+| 4 | **Raise Abomination** | Summons | 15 s, **2 Souls** | A huge summon in the **front row** that **takes up 2 summon spots**. It has **21% of her max HP**, and its slam hits **every enemy in the front row** for **25.5%** magic damage. It's an area attack, so it **can't be evaded** (V5 a) |
 | 5 | **Dark Pact** | Summons | 16 s | **Sacrifices the weakest summon**: **every ally** heals for **30% of its remaining HP**. Counts as **destroyed** (Corpse Explosion triggers) |
 | 6 | **Ossuary Shield** | Summons | 15 s | For **6 s**, **all her summons** take **−25% damage** and each gets a **ward** worth **60% of her magic power** |
 

@@ -240,10 +240,11 @@ describe('Justiciar', () => {
     ally.hp = 300;
     for (let i = 0; i < 12; i++) b.step(0.1);
     expect(ally.res.guard).toBeGreaterThan(0);
+    expect(ally.res.guard).toBeCloseTo(b.stat(j, 'physPower') * 0.65); // U2 (0.7)
     expect(ally.ward).toBeGreaterThan(0);
     const before = ally.hp;
     b.loseHp(j, 40, undefined, 'test');
-    expect(ally.hp).toBeGreaterThan(before);
+    expect(ally.hp - before).toBeCloseTo(6); // Mercy: 15%
   });
   it('Intervene sends hits aimed at the covered ally to her', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1) });

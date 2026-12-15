@@ -372,7 +372,7 @@ const takenLog = new WeakMap<Unit, { t: number; d: number }[]>();
 function giveGuard(b: Battle, j: Unit): void {
   const t = b.lowestHp(b.partyOf(j));
   if (!t) return;
-  const amount = pp(b, j) * (hasPassive(j, 'stalwart') ? 1.3 : 1);
+  const amount = pp(b, j) * 0.65 * (hasPassive(j, 'stalwart') ? 1.3 : 1);
   // The Penitent can't hold ward: the shield becomes healing (Mortification), and there's no Guard to track.
   if (t.flags.has('noWard')) { b.addWard(t, amount); return; }
   // A new shield replaces the ally's old one.
@@ -387,8 +387,8 @@ const justiciar: CharacterDef = {
   gimmick: {
     name: 'Oath of Guard',
     desc: [
-      'Guard: every 6 s, the ally with the lowest HP % gets a ward shield worth 100% of her physical power. A new shield replaces the old one.',
-      'Mercy: 25% of the damage she takes becomes healing for the ally with the lowest HP %.',
+      'Guard: every 6 s, the ally with the lowest HP % gets a ward shield worth 65% of her physical power. A new shield replaces the old one.',
+      'Mercy: 15% of the damage she takes becomes healing for the ally with the lowest HP %.',
       'Shields scale from physical power, which comes from Str.',
     ],
     hooks: {
@@ -402,7 +402,7 @@ const justiciar: CharacterDef = {
         if (log) { log.push({ t: b.time, d: dmg }); while (log.length && log[0].t < b.time - 5) log.shift(); }
         // On a killing blow she's already at 0 HP, so Mercy goes to someone who still stands.
         const a = b.lowestHp(b.partyOf(j).filter((x) => x.hp > 0));
-        if (a) b.heal(j, a, dmg * (hasPassive(j, 'shared-burden') ? 0.35 : 0.25));
+        if (a) b.heal(j, a, dmg * (hasPassive(j, 'shared-burden') ? 0.25 : 0.15));
       },
       onAnyDamage: (b, j, tgt, _dmg, src, absorbed) => {
         if (tgt.res.guardBy !== j.uid || !(tgt.res.guard > 0) || absorbed <= 0) return;
@@ -458,7 +458,7 @@ const justiciar: CharacterDef = {
   ],
   passives: [
     passive('stalwart', 'Stalwart', 'Guard shields are +30% stronger.', {}, { strand: 'Protection' }),
-    passive('shared-burden', 'Shared Burden', 'Mercy turns 35% of damage taken into healing (instead of 25%), but she takes +10% damage.', {}, { strand: 'Sacrifice' }),
+    passive('shared-burden', 'Shared Burden', 'Mercy turns 25% of damage taken into healing (instead of 15%), but she takes +10% damage.', {}, { strand: 'Sacrifice' }),
     passive('vigilance', 'Vigilance', 'Guard comes every 4 s instead of 6.', {}, { strand: 'Protection' }),
     passive('aegis', 'Aegis', 'Blocks one hit every 6 s completely.', {}, { strand: 'Protection', map: true }),
     passive('blessed-vigor', 'Blessed Vigor', '+20% healing received.', {}, { strand: 'Protection', map: true }),

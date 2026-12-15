@@ -6,16 +6,18 @@
 //   npm run balance -- --set enemies.mult.boss.hp=4 --set combat.armorK=120
 //   npm run balance -- --policy naive              the 0.1 runner's old way of playing
 //   npm run balance -- --party justiciar,wildwalker,rustmancer,zealot   always send these 4
-//   npm run balance -- --parties                  also play all-Str, all-Agi and all-Int parties
+//   npm run balance -- --parties                  also play two more parties, so every character is in one
+//   npm run balance -- --contribution             only measure what each character adds to a party (about 3 min)
 //   npm run balance -- --json out.json             also write every number as JSON
 //   npm run balance -- --list                      list every tunable value and its path
 import { writeFileSync } from 'node:fs';
 import { listTuning, setTuning } from '../src/sim/tuning';
 import { printReport, runBalance, type Options } from './balance/report';
+import { contributionLab, printContribution } from './balance/contribution';
 import { CHARACTERS } from '../src/content/characters';
 
-function parse(argv: string[]): Options & { json?: string; list: boolean } {
-  const o: Options & { json?: string; list: boolean } = { games: 8, runs: 3, seed: 1, minutes: 60, policy: 'sensible', overrides: {}, list: false };
+function parse(argv: string[]): Options & { json?: string; list: boolean; contribution: boolean } {
+  const o: Options & { json?: string; list: boolean; contribution: boolean } = { contribution: false, games: 8, runs: 3, seed: 1, minutes: 60, policy: 'sensible', overrides: {}, list: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const next = () => {
@@ -37,6 +39,7 @@ function parse(argv: string[]): Options & { json?: string; list: boolean } {
       o.overrides[k] = Number(v);
     } else if (a === '--party') o.party = next().split(',').map((x) => x.trim()).filter(Boolean);
     else if (a === '--parties') o.parties = true;
+    else if (a === '--contribution') o.contribution = true;
     else if (a === '--lab') o.labFights = Number(next());
     else if (a === '--json') o.json = next();
     else if (a === '--list') o.list = true;
@@ -52,6 +55,10 @@ try {
   const o = parse(process.argv.slice(2));
   if (o.list) {
     for (const t of listTuning()) console.log(`${t.path} = ${t.value}`);
+  } else if (o.contribution) {
+    const rows = contributionLab();
+    console.log(printContribution(rows));
+    if (o.json) writeFileSync(o.json, JSON.stringify(rows, null, 1));
   } else {
     const started = Date.now();
     const report = runBalance(o);

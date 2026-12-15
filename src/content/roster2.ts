@@ -5,7 +5,7 @@ import { makeUnit, zeroStats } from '../sim/battle';
 import { depthFactor } from '../sim/formulas';
 import { TUNING as T } from '../sim/tuning';
 import type { CharacterDef } from './characters';
-import { active, agiOf, agiSteps, anyEnemy, hasEnemies, hasPassive, passive, strOf, dmgText, hpText, summonDmg, summonHp, gainPool, summonSkill, tickPool } from './util';
+import { active, agiOf, agiSteps, anyEnemy, asPct, hasEnemies, hasPassive, passive, strOf, hpText, summonDmg, summonHp, gainPool, summonSkill, tickPool } from './util';
 
 const foesOf = (u: Unit): Side => (1 - u.side) as Side;
 const mp = (b: Battle, u: Unit) => b.stat(u, 'magicPower');
@@ -40,8 +40,7 @@ const stalker: CharacterDef = {
       "In Blur, enemies can't target the Stalker. Area attacks that sweep a row still hit them.",
       "Out of Blur: the next attack leaves Blur, gets +50% crit chance, and can reach the enemy back row at full damage. Blur lasts until that attack, or at most 3 s.",
       'Every 20 Agi adds +2% Blur chance.',
-      'Smoke: entering Blur gives the whole party +20% evasion rating for 3 s, for every 20 Agi.',
-      'Agi gives them only half the usual crit damage (+0.5% per point).',
+      'Smoke: entering Blur gives the whole party +40% evasion rating for 3 s, for every 20 Agi.',
     ],
     hooks: {
       onFightStart: (_b, u) => { u.res.blurT = 0; u.res.blurAt = -1; u.res.procAt = -1; },
@@ -329,7 +328,7 @@ function spendPressure(b: Battle, u: Unit): void {
   u.res.pressure = 0;
   const ventBelow = hasPassive(u, 'emergency-protocol') ? 0.6 : 0.4;
   if (b.hpFrac(u) < ventBelow) {
-    b.repair(u, b.maxHp(u) * (0.03 + strStep(u)) * n);
+    b.repair(u, b.maxHp(u) * (0.045 + strStep(u)) * n);
     b.log(`${u.name} vents and repairs itself.`, 'skill');
   } else {
     u.res.ocV = Math.min(0.5, (0.04 + strStep(u)) * n);
@@ -355,10 +354,10 @@ const ironclad: CharacterDef = {
     desc: [
       'Not flesh: healing on the Ironclad is only 50% effective, and it gets no regen trickle during fights. Iron plating: +20% armor.',
       'Each hit it takes builds 1 Pressure, up to 10. At full Pressure it\'s spent automatically:',
-      'Vent, below 40% HP: repairs 3% of max HP per Pressure (self-repair, not healing).',
+      'Vent, below 40% HP: repairs 4.5% of max HP per Pressure (self-repair, not healing).',
       'Otherwise Overclock: for 6 s, +4% haste and +4% physical power per Pressure (at most +50% each).',
       'Pressure resets every fight. Every 20 Str adds +0.5% per Pressure to both.',
-      'All its damage is 15% lower.',
+      'Its max HP is 35% higher, and all its damage is 15% higher.',
     ],
     hooks: {
       onFightStart: (_b, u) => {
@@ -574,6 +573,10 @@ const SUMMON: Record<SummonKind, { name: string; hp: number; row: 'front' | 'bac
 };
 /** Summon HP also grows with magic power (the Int tie-in, like the Rustmancer's constructs). */
 const SUMMON_MP_HP = 2;
+/** Her summons are weaker than tuning.summons says (U2, 0.7). */
+const OWN = T.hero.characters.marrow;
+const boneHp = (share: number) => summonHp(share) * OWN.summonHp;
+const boneDmg = (share: number) => summonDmg(share) * OWN.summonDmg;
 const harvestMax = (m: Unit) => (hasPassive(m, 'reapers-due') ? 15 : 10);
 
 export function summonsOf(b: Battle, m: Unit): Unit[] {
@@ -592,7 +595,7 @@ function makeSummon(b: Battle, m: Unit, kind: SummonKind, hpOverride?: number): 
   const dominion = hasPassive(m, 'dominion') ? 0.15 : 0;
   const f = depthFactor(b.tier);
   const base = zeroStats();
-  base.maxHp = Math.round(hpOverride ?? summonHp(b.maxHp(m) * k.hp + SUMMON_MP_HP * mp(b, m)) * (1 + dominion));
+  base.maxHp = Math.round(hpOverride ?? boneHp(b.maxHp(m) * k.hp + SUMMON_MP_HP * mp(b, m)) * (1 + dominion));
   base.magicPower = mp(b, m);
   base.dmgPct = dominion;
   base.armor = k.armor * f;
@@ -614,7 +617,7 @@ function makeSummon(b: Battle, m: Unit, kind: SummonKind, hpOverride?: number): 
   s.hooks.push({
     basicAttack: (bb, me) => {
       // The Wraith's bolt and the Abomination's slam (an area attack) can't be evaded.
-      const magic = (t: Unit, p: number, o: { aoe?: boolean } = {}) => bb.hit(me, t, { pct: summonDmg(p), type: 'magic', canEvade: kind !== 'wraith' && !o.aoe, tag: 'basic', ...o });
+      const magic = (t: Unit, p: number, o: { aoe?: boolean } = {}) => bb.hit(me, t, { pct: boneDmg(p), type: 'magic', canEvade: kind !== 'wraith' && !o.aoe, tag: 'basic', ...o });
       if (kind === 'zombie') { const t = bb.pickTarget(me); if (t) magic(t, 0.4); }
       if (kind === 'wraith') {
         const t = bb.pickTarget(me);
@@ -703,10 +706,10 @@ const marrow: CharacterDef = {
   },
   builtIns: [],
   actives: [
-    summonSkill('souls', 'raise-zombie', 'Raise Zombie', 5, 1, `A Zombie in the front row with ${hpText(0.8)} of her max HP. Its slam hits for ${dmgText(0.4)} magic damage, and enemies target it more often than the party's front row.`, roomFor('zombie'), (b, m) => raise(b, m, 'zombie'), { strand: 'Summons' }),
-    summonSkill('souls', 'summon-wraith', 'Summon Wraith', 6, 1, `A Wraith in the back row with ${hpText(0.4)} of her max HP. Its spirit bolt hits for ${dmgText(0.7)} magic damage, can't be evaded, and slows the target by 10% for 3 s.`, roomFor('wraith'), (b, m) => raise(b, m, 'wraith'), { strand: 'Summons' }),
-    summonSkill('souls', 'raise-skeleton-archer', 'Raise Skeleton Archer', 6, 1, `A Skeleton Archer in the back row with ${hpText(0.3)} of her max HP. Its shot hits the lowest-HP enemy in either row for ${dmgText(0.6)} magic damage.`, roomFor('archer'), (b, m) => raise(b, m, 'archer'), { strand: 'Summons' }),
-    summonSkill('souls', 'raise-abomination', 'Raise Abomination', 15, 2, `A huge summon in the front row that takes 2 summon spots; at the cap it replaces the oldest summons. It has ${hpText(2)} of her max HP, and its slam hits every enemy in the front row for ${dmgText(0.6)} magic damage that can't be evaded.`, roomFor('abomination'), (b, m) => raise(b, m, 'abomination'), { strand: 'Summons' }),
+    summonSkill('souls', 'raise-zombie', 'Raise Zombie', 5, 1, `A Zombie in the front row with ${asPct(boneHp(0.8))} of her max HP. Its slam hits for ${asPct(boneDmg(0.4))} magic damage, and enemies target it more often than the party's front row.`, roomFor('zombie'), (b, m) => raise(b, m, 'zombie'), { strand: 'Summons' }),
+    summonSkill('souls', 'summon-wraith', 'Summon Wraith', 6, 1, `A Wraith in the back row with ${asPct(boneHp(0.4))} of her max HP. Its spirit bolt hits for ${asPct(boneDmg(0.7))} magic damage, can't be evaded, and slows the target by 10% for 3 s.`, roomFor('wraith'), (b, m) => raise(b, m, 'wraith'), { strand: 'Summons' }),
+    summonSkill('souls', 'raise-skeleton-archer', 'Raise Skeleton Archer', 6, 1, `A Skeleton Archer in the back row with ${asPct(boneHp(0.3))} of her max HP. Its shot hits the lowest-HP enemy in either row for ${asPct(boneDmg(0.6))} magic damage.`, roomFor('archer'), (b, m) => raise(b, m, 'archer'), { strand: 'Summons' }),
+    summonSkill('souls', 'raise-abomination', 'Raise Abomination', 15, 2, `A huge summon in the front row that takes 2 summon spots; at the cap it replaces the oldest summons. It has ${asPct(boneHp(2))} of her max HP, and its slam hits every enemy in the front row for ${asPct(boneDmg(0.6))} magic damage that can't be evaded.`, roomFor('abomination'), (b, m) => raise(b, m, 'abomination'), { strand: 'Summons' }),
     active('dark-pact', 'Dark Pact', 16, 'Sacrifices the weakest summon: every ally heals for 30% of its remaining HP. Counts as destroyed (Corpse Explosion triggers).', (b, m) => {
       const s = summonsOf(b, m).sort((a, c) => a.hp - c.hp)[0];
       if (!s) return false;

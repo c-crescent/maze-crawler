@@ -101,7 +101,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - The passive only builds Hunger. **Certain Primal skills spend it** for bigger effects (see [skills.md](skills.md#1-ravager-primal--str)).
 - Stacks **reset at the start of every fight**.
 - **Str tie-in:** every **20 Str** adds **+0.5%** to the bonus per stack. For example, at 60 Str each stack gives +4.5%, so a full 10 stacks give +45%.
-- **Damage ×0.85** on everything he deals (R1 a, 0.7), to keep his share near the others'.
+- **Damage ×0.85** on everything he deals (R1 a, 0.7).
 
 **Role:** an attacker who starts slow in every fight and builds up by hitting. He picks when to spend the built-up Hunger on a Primal skill.
 
@@ -116,7 +116,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **Heat:** each shot adds **1 Heat**, and Heat never cools on its own. At **10 Heat** (5 attacks), the guns **jam** for **3 seconds** of game time. During a jam the basic attack stops but equipped skills keep working. A jam resets Heat to 0.
 - **Steady Aim:** each shot that **hits** (isn't evaded) adds **+4% crit chance** until the next jam. **A jam resets it.** A full Heat cycle builds up to +40%.
 - **Damage ×1.1** on everything she deals (R1 a, 0.7).
-- **Agi tie-in, Covering Fire (0.7):** enemies she hits deal **−2% damage** for **3 s**, for every **20 Agi**. It replaces +10% crit damage per 20 Agi, which ran away late (R1 a).
+- **Agi tie-in, Covering Fire (0.7):** enemies she hits deal **−3% damage** for **3 s**, for every **20 Agi** (−2% until U2). It replaces +10% crit damage per 20 Agi, which ran away late (R1 a).
 - Heat and Steady Aim **reset at the start of every fight**.
 
 **Role:** ranged damage from either row that rises and falls in short, sharp waves. It builds quickly, peaks just before a jam, and then drops back to zero.
@@ -137,6 +137,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **Ignition:** Brands never ignite on their own. The Zealot has a **built-in ignite skill** (cooldown **6 s**) that's always available and **doesn't use a skill slot**. It spends the Brands on **the enemy with the most stacks**, for a burst based on the type and the number of stacks. **If an ally with a support brand is below 50% HP**, it ignites that ally's brand instead.
 - **Bosses and Wardens** take control effects for the **full duration**. After a control brand ignites on them, they're **immune to that type for 8 seconds** (the general rule, immunity to stuns for 8 s after any stun, is in [combat.md](combat.md#stacking-limits)).
 - **Int tie-in:** every **20 Int** makes brand effects **+10% stronger** (or longer, for timed effects).
+- **His own heals are weak (U2, 0.7):** Mend and ignited support brands heal for **30%** of what they otherwise would. Healing was what put him far above everyone else.
 
 **Role:** a back-row caster who lays down Brands on both sides of the fight and then picks the moment to ignite them. The equipped Brand skills decide the mix of damage, control and support.
 
@@ -198,8 +199,8 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 ### 7. Devotion × Str: Justiciar (Protection)
 
 **Passive: Oath of Guard**
-- **Guard:** every **6 seconds**, the Justiciar gives the **ally with the lowest HP %** a **ward shield** worth **100% of the Justiciar's physical power**. A new shield replaces the ally's old one, and it lasts until it breaks or the fight ends.
-- **Mercy:** **25%** of the damage the Justiciar takes is turned into **healing for the ally with the lowest HP %**.
+- **Guard:** every **6 seconds**, the Justiciar gives the **ally with the lowest HP %** a **ward shield** worth **65% of the Justiciar's physical power** (100% before 0.7, U2). A new shield replaces the ally's old one, and it lasts until it breaks or the fight ends.
+- **Mercy:** **15%** (25% before 0.7, U2) of the damage the Justiciar takes is turned into **healing for the ally with the lowest HP %**.
 - **Str tie-in:** the shields scale from physical power, which comes from Str. No extra rule is needed.
 
 **Filled in for 0.3 (Claude's, approved R4 a):** the first Guard comes **1 s** into a fight. Mercy counts damage the Justiciar's **ward** absorbs. HP she spends on **Oath of Blood** doesn't trigger Mercy. A Guard shield shows as a chip on the ally's card.
@@ -214,8 +215,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **Each attack** the Stalker makes (basic attack and skills) has a **15% chance** to put them in **Blur**.
 - **In Blur**, enemies **can't target** the Stalker. Area attacks still hit them.
 - **Out of Blur:** the Stalker's next attack leaves Blur, gets **+50% crit chance**, and **can reach the enemy back row** at full melee damage. Blur lasts until that attack, or for at most **3 seconds**.
-- **Agi tie-in:** every **20 Agi** adds **+2% Blur chance**. **Smoke (0.7):** entering Blur gives the **whole party +20% evasion rating** for **3 s**, for every 20 Agi.
-- **Crit damage from Agi is halved** for the Stalker: +0.5% per point instead of +1% (R1 a, 0.7).
+- **Agi tie-in:** every **20 Agi** adds **+2% Blur chance**. **Smoke (0.7):** entering Blur gives the **whole party +40% evasion rating** for **3 s**, for every 20 Agi (+20% until U2).
 
 **Role:** a **melee assassin** in the front row. They slip out of reach, then strike from Blur, often at enemy casters and archers, with a likely crit. Past 100% crit chance, the bonus turns into overcrits.
 
@@ -254,11 +254,11 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **Not flesh:** healing on the Ironclad is only **50% effective**, and it gets **no regen trickle** from Vit during fights.
 - **Iron plating:** **+20% armor**.
 - **Pressure:** each hit the Ironclad **takes** builds **1 Pressure**, up to **10**. At full Pressure, it's spent **automatically**:
-  - **Vent**, if it's **below 40% HP**: spends all Pressure and repairs **3% of max HP per Pressure** (30% at 10). This is self-repair, so the 50% healing rule doesn't apply.
+  - **Vent**, if it's **below 40% HP**: spends all Pressure and repairs **4.5% of max HP per Pressure** (45% at 10; 3% before 0.7, U2). This is self-repair, so the 50% healing rule doesn't apply.
   - **Overclock**, otherwise: spends all Pressure. For **6 seconds** it gets **+4% haste and +4% physical power per Pressure** (+40% each at 10). Capped at **+50%** each (Tuning 4).
 - Pressure **resets at the start of every fight**.
-- **Str tie-in:** every **20 Str** adds **+0.5%** per Pressure to both Vent and Overclock. For example, at 60 Str: 4.5% repair, or +5.5% haste and physical power per Pressure.
-- **Damage ×0.85** on everything it deals (R1 a, 0.7).
+- **Str tie-in:** every **20 Str** adds **+0.5%** per Pressure to both Vent and Overclock. For example, at 60 Str: 6% repair, or +5.5% haste and physical power per Pressure.
+- **Max HP ×1.35** and **damage ×1.15** on everything it deals (U2, 0.7).
 
 **Role:** a front-line brute who welcomes hits. Every blow builds Pressure, which automatically becomes either repair or a burst of power, depending on how hurt it is.
 
@@ -299,7 +299,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a back-row necromancer whose squad snowballs. Once the summons start landing kills, the whole group grows stronger, but they can't be patched up, so losses have to be replaced.
 
-**0.7 (M1):** many at once, each one weak. The HP and ward numbers below are × **0.175** (× 0.25 until T1) and the attack numbers × **0.5** (`tuning.summons`); [skills.md](skills.md) has the results.
+**0.7 (M1):** many at once, each one weak. The HP and ward numbers below are × **0.175** (× 0.25 until T1) and the attack numbers × **0.5** (`tuning.summons`). Hers are lower again: HP × **0.6** and damage × **0.85** (U2; the Rustmancer's aren't); [skills.md](skills.md) has the results.
 
 **Filled in for 0.4 (Claude's, approved R2 a):** like the Rustmancer's constructs, a summon's HP is a share of the Marrow's max HP **plus 2 × her magic power**, and their hits are magic. Zombie **80%** HP, slam 40%, and enemies target it twice as often; Wraith **40%**, bolt 70% and a 10% slow; Skeleton Archer **30%**, 60% on the lowest-HP enemy in either row; Abomination **200%**, 60% on the enemy front row, and it takes **2 spots**. At the cap, the **oldest** summon crumbles to make room (no Corpse Explosion). Harvest shows as a chip on the Marrow. Given name **Izanami**, pronoun **she**; default row **back**; staff and robes.
 
@@ -343,7 +343,10 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 ## Balance
 
-- **How even parties should be (K5 a, 0.7):** in the second run, a party of one attribute reaches at least **two thirds** of a mixed party's depth, and at most **1.5×**. The balance runner checks it with `--parties`.
+- **The philosophy (designer, 0.7; replaces K5 a):** assume every party has **at least one character of each attribute**. Balance is about **how much a character contributes to a fight**. A character can be weak in one area, such as survivability, and make up for it with **utility or damage**.
+- **So these are not goals:** parties of a single attribute being even, or every character dealing the same share of damage.
+- **How contribution is measured:** how much stronger a Warden the party can beat with the character than without it, over parties that have every attribute. `npm run balance -- --contribution` prints it, split into the character's damage and everything else it brings.
+- **Pass range (U1, proposed by Claude; the U2 set was approved against it):** each character contributes **75–130%** of the average.
 
 ## Levels
 

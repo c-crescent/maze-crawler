@@ -3,7 +3,7 @@
 import type { Battle, Hooks, Mod, SkillDef, Unit, Side } from '../sim/battle';
 import { EPS, makeUnit, zeroStats } from '../sim/battle';
 import type { ClassId } from './classes';
-import { active, agiSteps, anyEnemy, hasEnemies, hasPassive, intOf, passive, strOf } from './util';
+import { active, agiSteps, anyEnemy, hasEnemies, hasPassive, intOf, passive, strOf, asPct } from './util';
 import { TUNING as T } from '../sim/tuning';
 import { ROSTER1 } from './roster1';
 import { ROSTER2 } from './roster2';
@@ -154,7 +154,7 @@ const pistoleer: CharacterDef = {
       'With a gun in each hand, the basic attack fires both guns: 2 shots of 60% each, each rolling crit on its own. Otherwise it is a normal basic attack.',
       'Each shot adds 1 Heat. At 10 Heat the guns jam for 3 s: no basic attack, but skills keep working. A jam resets Heat.',
       'Steady Aim: each shot that hits adds +4% crit chance until the next jam.',
-      'Covering Fire: enemies she hits deal −2% damage for 3 s, for every 20 Agi.',
+      'Covering Fire: enemies she hits deal −3% damage for 3 s, for every 20 Agi.',
       'All her damage is 10% higher.',
     ],
     hooks: {
@@ -291,12 +291,15 @@ function clearAllyBrand(b: Battle, a: Unit, type: AllyBrand): void {
 }
 const ignitePow = (z: Unit) => (hasPassive(z, 'searing-faith') ? 1.3 : 1) * brandPow(z);
 
+/** The Zealot's own heals: the share of magic power an ignited Valor gives back; Purity gives 80% of that. */
+const ZHEAL = T.hero.characters.zealot.heal;
+
 function ignite(b: Battle, z: Unit): boolean {
   const party = b.partyOf(z);
   const hurt = party.find((a) => b.hpFrac(a) < 0.5 && ((a.res.valor ?? 0) > 0 || (a.res.purity ?? 0) > 0));
   if (hurt) {
-    if (hurt.res.valor) { b.heal(z, hurt, mp(b, z) * 1.0 * ignitePow(z)); clearAllyBrand(b, hurt, 'valor'); }
-    if (hurt.res.purity) { b.heal(z, hurt, mp(b, z) * 0.8 * ignitePow(z)); clearAllyBrand(b, hurt, 'purity'); }
+    if (hurt.res.valor) { b.heal(z, hurt, mp(b, z) * ZHEAL * ignitePow(z)); clearAllyBrand(b, hurt, 'valor'); }
+    if (hurt.res.purity) { b.heal(z, hurt, mp(b, z) * 0.8 * ZHEAL * ignitePow(z)); clearAllyBrand(b, hurt, 'purity'); }
     if (hasPassive(z, 'sheltering-oath')) b.addWard(hurt, mp(b, z) * 0.5);
     b.log(`${z.name} ignites a brand on ${hurt.name}.`, 'skill');
     return true;
@@ -334,6 +337,7 @@ const zealot: CharacterDef = {
       'Brands have an ongoing effect and last 10 s. They never ignite on their own.',
       'Built-in Ignite (6 s): spends the brands on the enemy with the most stacks, or on an ally below 50% HP with a support brand.',
       'Every 20 Int makes brand effects +10% stronger.',
+      `His own heals are weak: Mend heals for only ${asPct(ZHEAL)} when he casts it.`,
     ],
     hooks: {
       onTick: (b, z, dt) => {
@@ -365,13 +369,13 @@ const zealot: CharacterDef = {
   actives: [
     active('brand-of-wrath', 'Brand of Wrath', 4, 'Damage brand (enemy): holy fire, 20% magic damage per second per stack. Ignited: 100% magic damage per stack.', (b, z) => castEnemyBrand(b, z, 'wrath'), { strand: 'Brands' }),
     active('brand-of-chains', 'Brand of Chains', 5, 'Control brand (enemy): slowed by 10% per stack. Ignited: stuns for 0.5 s per stack.', (b, z) => castEnemyBrand(b, z, 'chains'), { strand: 'Brands' }),
-    active('brand-of-valor', 'Brand of Valor', 6, 'Support brand (ally): +15% damage. Ignited: heals the ally for 100% of magic power.', (b, z) => {
+    active('brand-of-valor', 'Brand of Valor', 6, `Support brand (ally): +15% damage. Ignited: heals the ally for ${asPct(ZHEAL)} of magic power.`, (b, z) => {
       const party = b.partyOf(z).filter((a) => !(a.res.valor ?? 0));
       const t = party.sort((a, c) => c.dmgDealt - a.dmgDealt)[0];
       if (!t) return false;
       setAllyBrand(b, z, t, 'valor');
     }, { canUse: hasEnemies, strand: 'Brands' }),
-    active('brand-of-purity', 'Brand of Purity', 12, 'Support brand (ally). On cast: removes damage over time and control. Ongoing: immune to new damage over time. Ignited: heals for 80%.', (b, z) => {
+    active('brand-of-purity', 'Brand of Purity', 12, `Support brand (ally). On cast: removes damage over time and control. Ongoing: immune to new damage over time. Ignited: heals for ${asPct(0.8 * ZHEAL)}.`, (b, z) => {
       const party = b.partyOf(z);
       const afflicted = party.filter((a) => b.afflicted(a));
       const t = afflicted.length ? afflicted.sort((a, c) => c.dots.length - a.dots.length)[0] : b.lowestHp(party);

@@ -20,7 +20,7 @@ export function checkTargets(r: Report): TargetResult[] {
   const atWarden = firstFalls.length ? firstFalls.filter((x) => x.fallNode === 'warden').length / firstFalls.length : undefined;
   out.push({ name: 'First fall: at the scripted Warden', source: 'maze.md Onboarding', target: '80% or more of first falls', measured: atWarden === undefined ? 'n/a' : `${fmt(atWarden * 100, 0)}%`, pass: atWarden === undefined ? null : atWarden >= 0.8 });
 
-  // K1 a and K5 a (0.7). They need a second run, and a --minutes cap long enough to see it end.
+  // K1 a and U1 (0.7). They need a second run, and a --minutes cap long enough to see it end.
   const second = r.runs.filter((x) => x.run === 2);
   const capped = second.filter((x) => x.result === 'cap').length > second.length / 2;
   const m2 = capped ? undefined : median(second.map((x) => x.minutes));

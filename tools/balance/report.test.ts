@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { resetTuning } from '../../src/sim/tuning';
-import { printReport, runBalance } from './report';
+import { BALANCED_PARTIES, printReport, runBalance } from './report';
+import { contributionLab, PARTIES } from './contribution';
+import { CHARACTERS } from '../../src/content/characters';
 
 afterEach(() => resetTuning());
 
@@ -22,14 +24,23 @@ describe('balance runner', () => {
     for (const id of ['justiciar', 'wildwalker', 'rustmancer']) expect(r.heroes[id].dealt).toBeGreaterThan(0);
     expect(printReport(r)).toContain('LAB · roster');
   });
-  it('--parties plays one party per attribute and checks how even they are', () => {
+  it('--parties covers every character, with every attribute in each party', () => {
     const r = runBalance({ games: 1, runs: 2, seed: 3, minutes: 5, policy: 'sensible', overrides: {}, labFights: 1, parties: true });
-    expect(r.parties!.map((p) => p.name)).toEqual(['mixed', '4 str', '4 agi', '4 int']);
-    expect(r.targets.filter((t) => t.name.includes('against mixed'))).toHaveLength(3);
+    expect(r.parties!.map((p) => p.name)).toEqual(['mixed', 'party 2', 'party 3']);
+    expect(r.targets.filter((t) => t.name.includes('against mixed'))).toHaveLength(2);
+    for (const [, p] of BALANCED_PARTIES) expect(new Set(p.map((id) => CHARACTERS[id].cls)).size).toBe(3);
+    expect(new Set(['ravager', 'pistoleer', 'zealot', 'obsidian', ...BALANCED_PARTIES.flatMap((p) => p[1])]).size).toBe(12);
     expect(r.lab.levels).toHaveLength(12 * 3);
     const text = printReport(r);
     for (const x of ['PARTIES', 'LAB · by level', 'NORMAL FIGHTS around each Warden', 'Second run: time']) expect(text).toContain(x);
   });
+  it('measures what each character adds, in parties with every attribute', () => {
+    expect(PARTIES).toHaveLength(288);
+    for (const p of PARTIES) expect(new Set(p.map((id) => CHARACTERS[id].cls)).size).toBe(3);
+    const rows = contributionLab([[20, 3]], [PARTIES[0]]);
+    expect(rows.map((r) => r.id).sort()).toEqual([...PARTIES[0]].sort());
+    for (const r of rows) expect(r.damage + r.support).toBeCloseTo(Math.log2(1 + r.total));
+  }, 60000);
   it('fills skill slots and upgrades gear with the sensible policy', () => {
     const r = runBalance({ games: 1, runs: 2, seed: 3, minutes: 10, policy: 'sensible', overrides: {}, labFights: 2 });
     const used = Object.keys(r.heroes.ravager.bySource);

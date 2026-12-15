@@ -20,10 +20,13 @@ export interface RunRecord {
   result: 'fell' | 'cap'; fallNode?: string; fallDepth?: number; fallCause?: string;
 }
 
-export interface Options { games: number; runs: number; seed: number; minutes: number; policy: PolicyName; overrides: Record<string, number>; party?: string[]; /** Fights per roster-lab cell (12 characters × 6 themes × 3 kinds); default 40. */ labFights?: number; /** Also play all-Str, all-Agi and all-Int parties. */ parties?: boolean }
+export interface Options { games: number; runs: number; seed: number; minutes: number; policy: PolicyName; overrides: Record<string, number>; party?: string[]; /** Fights per roster-lab cell (12 characters × 6 themes × 3 kinds); default 40. */ labFights?: number; /** Also play the two other parties of BALANCED_PARTIES. */ parties?: boolean }
 
-/** The four characters of each attribute, for --parties. */
-export const CLASS_PARTIES: [string, string[]][] = (['str', 'agi', 'int'] as const).map((c) => [`4 ${c}`, Object.keys(CHARACTERS).filter((id) => CHARACTERS[id].cls === c)]);
+/** For --parties: with the starting four, every character once, and every attribute in each party. */
+export const BALANCED_PARTIES: [string, string[]][] = [
+  ['party 2', ['justiciar', 'wildwalker', 'stalker', 'marrow']],
+  ['party 3', ['ironclad', 'penitent', 'rustmancer', 'augur']],
+];
 
 export interface Report {
   options: Options;
@@ -42,13 +45,13 @@ export interface Report {
     roster: RosterLabRow[];
     levels: LevelLabRow[];
   };
-  /** --parties: the same games played by a party of each attribute. */
+  /** --parties: the same games played by the starting four and by each of BALANCED_PARTIES. */
   parties?: { name: string; runs: RunRecord[] }[];
   targets: TargetResult[];
 }
 
 export function runBalance(o: Options): Report {
-  const parties = o.parties ? [{ name: 'mixed', party: o.party }, ...CLASS_PARTIES.map(([name, party]) => ({ name, party }))]
+  const parties = o.parties ? [{ name: 'mixed', party: o.party }, ...BALANCED_PARTIES.map(([name, party]) => ({ name, party }))]
     .map(({ name, party }) => ({ name, runs: playGames({ ...o, party }).runs })) : undefined;
   const { rec, runs, regions, totalTime } = playGames(o);
 
@@ -152,7 +155,7 @@ const LAB_LEVELS: [level: number, tier: number][] = [[15, 2], [30, 6], [45, 16]]
 export interface LevelLabRow { id: string; level: number; tier: number; winRate: number; seconds?: number; share: number }
 
 /** A character at a level: its build, its preset's points and starting gear at that tier. */
-function labUnit(id: string, level: number, tier: number) {
+export function labUnit(id: string, level: number, tier: number) {
   const h = newHero(id);
   for (let l = 1; l < level; l++) { applyLevelFixed(h); h.attrs[h.preset] += TUNING.hero.levelFree; }
   if (tier > 1) for (const it of Object.values(h.gear)) if (it) retier(it, tier);
@@ -249,13 +252,15 @@ const lpad = (s: string, n: number) => (s.length >= n ? s : ' '.repeat(n - s.len
 const f1 = (n: number | undefined) => (n === undefined ? 'n/a' : n.toFixed(1));
 const pct = (a: number, b: number) => (b ? `${((a / b) * 100).toFixed(0)}%` : 'n/a');
 
-function table(head: string[], rows: string[][]): string {
+export function table(head: string[], rows: string[][]): string {
   const w = head.map((h, i) => Math.max(h.length, ...rows.map((r) => (r[i] ?? '').length)));
   // Numeric columns align right, text columns left.
   const numeric = head.map((_, i) => rows.every((r) => /^(-?[\d.]+(%| s| min)?|n\/a|)$/.test((r[i] ?? '').trim())));
   const line = (r: string[]) => r.map((c, i) => (numeric[i] ? lpad(c, w[i]) : pad(c, w[i]))).join('  ').trimEnd();
   return [line(head), w.map((x) => '-'.repeat(x)).join('  '), ...rows.map(line)].join('\n');
 }
+
+const partyName = (name: string) => { const p = BALANCED_PARTIES.find((x) => x[0] === name); return p ? `${name}: ${p[1].map((id) => CHARACTERS[id].name).join(', ')}` : name; };
 
 export function printReport(r: Report): string {
   const o = r.options;
@@ -279,7 +284,7 @@ export function printReport(r: Report): string {
 
   if (r.parties) {
     out.push('\nPARTIES (median depth · minutes · fell, per run)');
-    out.push(table(['', ...Array.from({ length: o.runs }, (_, i) => `run ${i + 1}`)], r.parties.map((p) => [p.name, ...Array.from({ length: o.runs }, (_, i) => {
+    out.push(table(['', ...Array.from({ length: o.runs }, (_, i) => `run ${i + 1}`)], r.parties.map((p) => [partyName(p.name), ...Array.from({ length: o.runs }, (_, i) => {
       const rs = p.runs.filter((x) => x.run === i + 1);
       return `${f1(median(rs.map((x) => x.depth)))} · ${f1(median(rs.map((x) => x.minutes)))} · ${rs.filter((x) => x.result === 'fell').length}/${rs.length}`;
     })])));

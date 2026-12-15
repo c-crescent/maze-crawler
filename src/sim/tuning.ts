@@ -84,23 +84,25 @@ export const TUNING = {
       vitHp: 10, vitRegen: 0.005,
     },
     /**
-     * R1 a (0.7): evens out damage shares (about 22–28% each). `dmg` multiplies all damage the
-     * character deals; `agiCritDmg` multiplies the crit damage Agi gives it.
+     * U2 (0.7): evens out what each character adds to a party (characters.md → Balance). `dmg`
+     * multiplies all damage the character deals, `hp` its max HP, `heal` its own heals (Mend and
+     * ignited brands), `summonHp` and `summonDmg` its summons, on top of tuning.summons.
      */
     characters: {
       ravager: { dmg: 0.85 },
       pistoleer: { dmg: 1.1 },
-      stalker: { agiCritDmg: 0.5 },
-      ironclad: { dmg: 0.85 },
-    } as Record<string, { dmg?: number; agiCritDmg?: number }>,
+      zealot: { heal: 0.3 },
+      ironclad: { dmg: 1.15, hp: 1.35 },
+      marrow: { summonHp: 0.6, summonDmg: 0.85 },
+    },
     /** Each Agility character's own bonus per 20 Agi (0.7), on top of their older one. */
     agiBonus: {
       /** Pistoleer, Covering Fire: enemies she hits deal this much less damage. */
-      coverDealLess: 0.02, coverTime: 3,
+      coverDealLess: 0.03, coverTime: 3,
       /** Wildwalker, per form: damage taken in Bear, share of damage healed in Wolf, magic power in Stag. */
       bearTakeLess: 0.03, wolfHeal: 0.03, stagMagic: 6,
       /** Stalker, Smoke: the party's evasion rating when they enter Blur. */
-      smokeEvasion: 0.2, smokeTime: 3,
+      smokeEvasion: 0.4, smokeTime: 3,
       /** Penitent: damage taken, for each whole 10% of HP missing. */
       penitentTakeLess: 0.0075,
     },

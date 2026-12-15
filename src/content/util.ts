@@ -43,7 +43,7 @@ export function hasPassive(u: Unit, id: string): boolean { return u.flags.has(`p
 /** Summon numbers after tuning.summons, as shares and as the text shown in skill descriptions. */
 export const summonHp = (share: number) => share * T.summons.hp;
 export const summonDmg = (share: number) => share * T.summons.dmg;
-const asPct = (x: number) => `${+(x * 100).toFixed(1)}%`;
+export const asPct = (x: number) => `${+(x * 100).toFixed(1)}%`;
 export const hpText = (share: number) => asPct(summonHp(share));
 export const dmgText = (share: number) => asPct(summonDmg(share));
 

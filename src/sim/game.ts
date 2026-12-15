@@ -4,7 +4,7 @@ import { Battle, type LogLine } from './battle';
 import { depthFactor, STEP, tierOf, xpToNext } from './formulas';
 import { Rng, type RngState } from './rng';
 import { generateRegion, NODE_LABEL, roomGod, roomKey, SCRIPTED_WARDEN_DEPTH, type NodeType, type Region } from './maze';
-import { activePool, activeSlots, applyLevelFixed, buildHeroUnit, canEquip, def, heroBaseStats, mainAttr, maxHpOf, newHero, passivePool, passiveSlots, syncHeroFromUnit, type Hero } from './hero';
+import { activePool, activeSlots, applyLevelFixed, buildHeroUnit, canEquip, def, heroBaseStats, mainAttr, maxHpOf, hpPerVit, newHero, passivePool, passiveSlots, syncHeroFromUnit, type Hero } from './hero';
 import { buyPrice, currentItemSeq, rarityRank, RARITY_NAME, retier, rollAffix, rollItem, affixValue, rollUnique, scrapValue, sellPrice, setItemSeq, type GearSlot, type Item } from './items';
 import type { EncounterKind } from '../content/enemies';
 import { drawTheme, themeOf, type ThemeId } from '../content/regions';
@@ -964,7 +964,7 @@ export class Game {
     for (const [id, n] of Object.entries(this.s.pendingPoints)) {
       const h = this.s.heroes[id];
       h.attrs[h.preset] += n;
-      if (h.preset === 'vit') h.hp += T.hero.perPoint.vitHp * n;
+      if (h.preset === 'vit') h.hp = Math.min(maxHpOf(h), Math.round(h.hp + hpPerVit(id) * n));
     }
     this.s.pendingPoints = {};
   }
@@ -973,7 +973,7 @@ export class Game {
     if ((this.s.pendingPoints[heroId] ?? 0) <= 0) return;
     this.s.pendingPoints[heroId]--;
     this.s.heroes[heroId].attrs[attr]++;
-    if (attr === 'vit') this.s.heroes[heroId].hp += T.hero.perPoint.vitHp;
+    if (attr === 'vit') { const h = this.s.heroes[heroId]; h.hp = Math.min(maxHpOf(h), Math.round(h.hp + hpPerVit(heroId))); }
     this.rev++;
   }
 

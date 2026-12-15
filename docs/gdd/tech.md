@@ -24,7 +24,7 @@ Decided 2026-12-14 (open question 10). In use since 0.1.
 
 - **One tuning file**, `src/sim/tuning.ts`, holds every system starting value: scaling, combat, attributes, levels, recovery, rewards, economy, item bases, node chances, enemy stats and every Mire number. Skill and gimmick numbers stay next to their text in `src/content`, so the two can't drift apart.
 - **`npm run balance`** plays whole games headless and prints a report:
-  - **Targets:** the GDD's numbers checked as pass or fail (first fall at about 5 minutes and level 9, a level-1 fight of 15–20 s, Gold and Shards per region, rooms per region, the 300 s limit; from 0.7 also the second run's length and, with `--parties`, how even the parties are). The pass ranges around "about" values are the runner's tolerance.
+  - **Targets:** the GDD's numbers checked as pass or fail (first fall at about 5 minutes and level 9, a level-1 fight of 15–20 s, Gold and Shards per region, rooms per region, the 300 s limit; from 0.7 also the second run's length and, with `--parties`, how two more mixed parties compare). The pass ranges around "about" values are the runner's tolerance.
   - **Runs:** depth, level, minutes, and where the party fell.
   - **Normal fights around each Warden** (0.7): how long fights take early, midway and late in each tier.
   - **Lab by level** (0.7): each character's damage share at levels 15, 30 and 45.
@@ -32,7 +32,7 @@ Decided 2026-12-14 (open question 10). In use since 0.1.
   - **Party:** each member's damage share, damage, healing and ward per second, damage taken, deaths, and which skills the numbers come from.
   - **Threats:** which enemies deal the damage and which kill party members.
   - **Caps:** how close the haste, "deals less" and "takes less" totals come to their caps, and how often the caps bind.
-- **Options:** `--games`, `--runs`, `--seed`, `--minutes` (run cap), `--set path=value` to try any tuning value without editing code (`--list` shows every path), `--json` to save every number, `--policy naive` for the old way of playing, `--parties` (0.7) to also play all-Str, all-Agi and all-Int parties.
+- **Options:** `--games`, `--runs`, `--seed`, `--minutes` (run cap), `--set path=value` to try any tuning value without editing code (`--list` shows every path), `--json` to save every number, `--policy naive` for the old way of playing, `--parties` (0.7) to also play two more parties, so all 12 characters are in one and each party has every attribute, `--contribution` (0.7) to only measure what each character adds to a party (characters.md → Balance).
 - **How the runner plays (policy "sensible"):** a fixed build per character (in `tools/balance/policy.ts`), the best tier of the same item in each gear slot, salvage for anything nobody can use, upgrades bought from merchants, useless affixes rerolled (0.7), random paths at forks, always fight, points by preset, Umbra shrine as soon as it's affordable.
 
 ## First playable build (vertical slice)

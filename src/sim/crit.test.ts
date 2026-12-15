@@ -28,16 +28,18 @@ describe('crits from Agility', () => {
     expect(after.crit - before.crit).toBeCloseTo(0.2);
     expect(after.critDmg - before.critDmg).toBeCloseTo(0.1);
   });
-  it('the Stalker gets half the crit damage from Agility (R1 a)', () => {
+  it('the Stalker gets the normal crit damage from Agility again (U2)', () => {
     const h = newHero('stalker');
     const before = heroBaseStats(h).critDmg;
     h.attrs.agi += 10;
-    expect(heroBaseStats(h).critDmg - before).toBeCloseTo(0.05);
+    expect(heroBaseStats(h).critDmg - before).toBeCloseTo(0.1);
   });
-  it("a character's damage share number multiplies with gear (R1 a)", () => {
+  it("a character's own damage and HP numbers apply (U2)", () => {
     expect(heroBaseStats(newHero('pistoleer')).dmgPct).toBeCloseTo(0.1);
     expect(heroBaseStats(newHero('ravager')).dmgPct).toBeCloseTo(-0.15);
-    expect(heroBaseStats(newHero('ironclad')).dmgPct).toBeCloseTo(-0.15);
+    expect(heroBaseStats(newHero('ironclad')).dmgPct).toBeCloseTo(0.15);
+    const iron = newHero('ironclad');
+    expect(heroBaseStats(iron).maxHp).toBeCloseTo(iron.attrs.vit * 10 * 1.35);
     expect(heroBaseStats(newHero('zealot')).dmgPct).toBeCloseTo(0);
   });
   it('a hit reaches red crits past 200% chance', () => {

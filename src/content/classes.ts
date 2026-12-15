@@ -1,5 +1,6 @@
 // Class skills (skills.md: Class skills). 6 actives + 6 passives per class.
 import type { SkillDef } from '../sim/battle';
+import { TUNING as T } from '../sim/tuning';
 import { active, anyEnemy, hasEnemies, passive, pct, strike } from './util';
 
 export type ClassId = 'str' | 'agi' | 'int';
@@ -132,13 +133,13 @@ const intActives: SkillDef[] = [
     if (!foes.length) return false;
     foes.forEach((t, i) => b.hit(u, t, { ...magic, pct: [1, 0.8, 0.6][i] }));
   }),
-  active('mend', 'Mend', 8, 'Heals the ally with the lowest HP % for 150%.', (b, u) => {
+  active('mend', 'Mend', 8, 'Heals the ally with the lowest HP % for 100%.', (b, u) => {
     const t = b.lowestHp(b.partyOf(u));
     if (!t) return false;
-    b.heal(u, t, b.stat(u, 'magicPower') * 1.5);
+    b.heal(u, t, b.stat(u, 'magicPower') * (u.heroId === 'zealot' ? T.hero.characters.zealot.heal : 1));
   }, { canUse: (b, u) => b.partyOf(u).some((a) => b.hpFrac(a) < 0.8) }),
-  active('barrier', 'Barrier', 16, 'Every ally gets a ward shield worth 60%.', (b, u) => {
-    for (const a of b.partyOf(u)) b.addWard(a, b.stat(u, 'magicPower') * 0.6);
+  active('barrier', 'Barrier', 16, 'Every ally gets a ward shield worth 40%.', (b, u) => {
+    for (const a of b.partyOf(u)) b.addWard(a, b.stat(u, 'magicPower') * 0.4);
   }, { canUse: hasEnemies }),
   active('hush', 'Hush', 14, 'Silences one enemy for 3 s: no skills, but it still makes basic attacks.', (b, u) => {
     const foes = b.enemies(u).filter((x) => b.targetable(x));

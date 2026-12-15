@@ -230,7 +230,22 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
     - b with summon HP 0.125: 4 Int 40/44.5/50, no clear difference.
   - **Also seen:** the Ironclad's parties win 16–19 points less than average, the lowest of all twelve.
   - **Built (2026-12-15, "Apply the summon nerf first"), committed:** `summons.hp` 0.25 → 0.175, for the Marrow's and the Rustmancer's summons and their starting wards. Full runs with only this, run 2 depth, seeds 1/101/201: 4 Int 50/50/50 → 50/50/45 (78/81/74 min), run 3 70/70/80 → 75/65/70; every other party is unchanged (mixed has no summoner).
-  - **Next:** the Agility half of T1 (more HP or more evasion), then the Ironclad, R2, regions, bosses, elite modifiers.
+- **0.7, new balance philosophy (2026-12-15, designer): "Assuming each team has at least 1 of each attribute, balance should be about the amount of contribution a class brings to a fight. A class can have bad survivability but can make up for that with utility or damage."**
+  - **What it replaces:** K5 (single-attribute parties), the 22–28% damage share target, and the open Agility half of T1. Changes already built for those stay until the new measure says otherwise.
+  - **Built:** `tools/balance/contribution.ts` and `--contribution`; `--parties` now plays the starting four, Justiciar + Wildwalker + Stalker + Marrow, and Ironclad + Penitent + Rustmancer + Augur.
+  - **How it's measured:** 96 of the 288 valid parties, six Wardens, levels 20/35/45; the strongest Warden the party beats with the character, against without it. Damage part: the same with its damage switched off.
+  - **Contribution against the average:** Zealot 177%, Justiciar 165%, Marrow 138%, Augur 110%, Rustmancer 103%, Obsidian 86%, Wildwalker 82%, Ravager 76%, Penitent 76%, Pistoleer 71%, Stalker 60%, Ironclad 56%.
+  - **Why:** only 13–26% of the Zealot's and 9–13% of the Justiciar's contribution is damage; the rest is healing, ward and other help. The Ironclad deals 27–32% of the damage but is down at the end of 27–36% of won fights.
+  - **Limits of the measure:** Wardens only, starting gear at the tier, the runner's fixed builds.
+  - **U2 answered: both ends.** **Approved and built** (old → new):
+    - **Shared Intellect skills:** Mend 150% → 100%, Barrier 60% → 40% (an Augur or Marrow who takes both contributes about 157% and 183%).
+    - **Zealot:** all his own healing −70% (Mend, ignited Valor and Purity). **Justiciar:** Guard 100% → 65% of physical power, Mercy 25% → 15% (35% → 25% with Shared Burden). **Marrow:** her summons −40% HP and −15% damage (the Rustmancer's constructs unchanged).
+    - **Ironclad:** +35% max HP, Vent 3% → 4.5% per Pressure, damage −15% → +15%. **Stalker:** the normal crit damage from Agi (was half), Smoke 20% → 40% evasion per 20 Agi (the designer turned down a new "target takes more damage" effect: no new mechanic). **Pistoleer:** Covering Fire 2% → 3% per 20 Agi. **Ravager:** tried −10%, put back to −15%: the level-1 fight fell just under 15 s, and it cost only about 2 points.
+    - **What drives the top:** healing for the Zealot (105% with none); Guard and Mercy for the Justiciar (138% with no skills at all).
+    - **Result (real build):** Zealot 133%, Marrow 130%, Justiciar 123%, Augur 122%, Rustmancer 105%, Pistoleer 89%, Obsidian 88%, Stalker 85%, Penitent 85%, Wildwalker 85%, Ravager 80%, Ironclad 76%. Runs move by about 3 points. Second run 56–65 min for the starting four; the other two parties reach depth 40 in 61–72 min. Level-1 fight 15.1 s. The first fall is on the edge: 3.9–4.1 min (target 4–6).
+    - **Filled in by Claude (to approve):** a point of Vit gives the Ironclad its ×1.35 HP right away; the Zealot's 70% cut covers Mend and ignited Valor and Purity, not his wards.
+    - **Checked:** 236 tests; the Zealot, Justiciar, Stalker, Marrow and Ironclad sheets in the app.
+  - **Next:** R2, regions, bosses, elite modifiers.
 - **0.2–0.4 implementation revision (2026-12-15, designer's request: "revise the implementation so far"):** code audited against the GDD, like the 0.1 revision. Tests 114/114 at that point (21 new in `src/sim/revision.test.ts`; 17 of them fail on the 0.4.0 code). Fixed defects are listed in `CHANGELOG.md` → 0.4.1. 
   - **How:** `Battle.setDot` (restacking keeps the tick beat), `EPS` for timers, `SkillSlot.cut` (cooldown cuts as haste), `Battle.action` (one number per attack, for Blur), `Battle.afflicted`, `fixItemIds` in save.ts (save version unchanged).
   - **Balance, old vs new code:** 200 first runs: first fall 4.8 → 4.7 min, level 9, at the scripted Warden 89% → 91%; the scripted Warden is beaten 11% → 2% of the time (the Toxin fix). 8 games × 3 runs: all 11 targets pass.

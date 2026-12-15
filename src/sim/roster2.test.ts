@@ -139,7 +139,7 @@ describe('Agility bonuses, per 20 Agi (0.7)', () => {
     const e = bag(b);
     b.start();
     b.hit(p, e, { pct: 1, canEvade: false });
-    expect(b.stat(e, 'dealLess')).toBeCloseTo(0.1);
+    expect(b.stat(e, 'dealLess')).toBeCloseTo(0.15);
   });
   it('Stalker: entering Blur gives the party evasion, once per entry', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1) });
@@ -150,7 +150,7 @@ describe('Agility bonuses, per 20 Agi (0.7)', () => {
     const before = b.stat(z, 'evasion');
     s.skills[0].cd = 0;
     b.step(0.1);
-    expect(b.stat(z, 'evasion') / before).toBeCloseTo(2);
+    expect(b.stat(z, 'evasion') / before).toBeCloseTo(3);
   });
   it('Penitent: takes less damage for each 10% of HP missing', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1) });
@@ -215,7 +215,7 @@ describe('Ironclad', () => {
     const before = c.hp;
     c.res.pressure = 9;
     b.hit(e, c, { pct: 0.01, canEvade: false });
-    expect(c.hp - before).toBeGreaterThan(b.maxHp(c) * 0.25); // 10 × 3%, minus the tiny hit
+    expect(c.hp - before).toBeGreaterThan(b.maxHp(c) * 0.4); // 10 × 4.5%, minus the tiny hit
   });
 });
 
