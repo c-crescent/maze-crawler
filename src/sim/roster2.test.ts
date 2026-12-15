@@ -219,6 +219,25 @@ describe('Ironclad', () => {
   });
 });
 
+describe('Taunts protect the taunter (R2, 0.7)', () => {
+  for (const [id, skill, less] of [['ironclad', 'magnet-field', 0.5], ['obsidian', 'challenge', 0.25]] as const) {
+    it(`${skill}: enemies must target the user, who takes ${less * 100}% less damage for 4 s`, () => {
+      const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+      const u = b.add(hero(id, 10, (h) => { h.actives = [skill, null, null, null]; }));
+      b.add(hero('zealot', 10, (h) => { h.actives = [null, null, null, null]; }));
+      const e = bag(b);
+      b.start();
+      const before = b.stat(u, 'dmgReduce');
+      u.skills.find((s) => s.def.id === skill)!.def.use!(b, u);
+      expect(b.pickTarget(e)).toBe(u);
+      expect(b.stat(u, 'dmgReduce') - before).toBeCloseTo(less);
+      u.skills.forEach((s) => { s.cd = 99; });
+      for (let i = 0; i < 42; i++) b.step(0.1);
+      expect(b.stat(u, 'dmgReduce')).toBeCloseTo(before);
+    });
+  }
+});
+
 describe('Penitent', () => {
   it('ward becomes healing, skills cost 10% of current HP, and skill damage grows with missing HP', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1) });

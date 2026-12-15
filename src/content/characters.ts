@@ -410,7 +410,7 @@ const zealot: CharacterDef = {
 // 4. Obsidian (Umbra × Str): Black Rot
 // =====================================================================
 const rotMax = (o: Unit) => (hasPassive(o, 'festering') ? 8 : 5);
-const curseStep = (o: Unit) => (hasPassive(o, 'deep-curse') ? 0.05 : 0.03);
+const curseStep = (o: Unit) => (hasPassive(o, 'deep-curse') ? 0.04 : 0.03);
 function syncRot(b: Battle, o: Unit, t: Unit): void {
   const n = t.res.rot ?? 0;
   b.removeBuff(t, 'rot-curse');
@@ -494,13 +494,11 @@ const obsidian: CharacterDef = {
       b.addWard(o, b.stat(o, 'physPower'));
       o.res.shell = 6;
     }, { canUse: hasEnemies, strand: 'Rot' }),
-    active('reap', 'Reap', 12, 'Consumes all Rot on one enemy and deals everything it had left to deal, at once, ×1.5.', (b, o) => {
+    active('reap', 'Reap', 12, 'Deals everything the Rot on one enemy (3 stacks or more) has left to deal, at once, ×1.5. The Rot stays.', (b, o) => {
       const t = b.enemies(o).filter((x) => (x.res.rot ?? 0) >= 3).sort((a, c) => (c.res.rot ?? 0) - (a.res.rot ?? 0))[0];
       if (!t) return false;
       const d = t.dots.find((x) => x.id === 'rot' && x.src === o.uid);
       const left = d ? d.perSec * Math.max(0, d.t) : 0;
-      t.res.rot = 0;
-      syncRot(b, o, t);
       if (left > 0) b.hit(o, t, { pct: 1, base: left * 1.5, type: 'magic', canEvade: false, noCrit: true, isSkill: true, noHooks: true });
     }, { canUse: (b, o) => b.enemies(o).some((x) => (x.res.rot ?? 0) >= 3), strand: 'Rot' }),
     active('nights-embrace', "Night's Embrace", 15, 'For 4 s, +30% evasion rating; each attack she evades puts 1 Rot on the attacker.', (b, o) => {
@@ -538,7 +536,7 @@ const obsidian: CharacterDef = {
   passives: [
     passive('festering', 'Festering', 'Maximum Rot +3 (5 → 8).', {}, { strand: 'Rot' }),
     passive('black-blood', 'Black Blood', 'Heals for 15% of the Rot damage she deals.', {}, { strand: 'Rot' }),
-    passive('deep-curse', 'Deep Curse', 'The curse becomes −5% enemy damage per stack (instead of −3%).', {}, { strand: 'Rot' }),
+    passive('deep-curse', 'Deep Curse', 'The curse becomes −4% enemy damage per stack (instead of −3%).', {}, { strand: 'Rot' }),
     passive('final-rot', 'Final Rot', "Enemies that die with Rot on them can't be raised or reassemble (Gravediggers, the Hollow King, Scrap Golems).", {}, { strand: 'Rot', map: true }),
     passive('blight', 'Blight', "Rot also lowers the enemy's max HP by 1% per stack while it lasts.", {}, { strand: 'Rot', map: true }),
     passive('carrion-aegis', 'Carrion Aegis', 'Each Rot spread (every 5th hit) also gives her a ward worth 20% of physical power.', {}, { strand: 'Rot' }),

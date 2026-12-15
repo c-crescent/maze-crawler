@@ -266,7 +266,33 @@ describe('camp and saves', () => {
   });
 });
 
+describe('Reap (0.7)', () => {
+  it('deals what the Rot has left and leaves the Rot and its curse on the enemy', () => {
+    const b = battle();
+    const o = hero(b, 'obsidian', ['reap']), t = b.add(unit(1));
+    addRot(b, o, t, 4);
+    const curse = b.stat(t, 'dealLess'), rot = t.dots.find((d) => d.id === 'rot')!;
+    const left = rot.perSec * rot.t, hp = t.hp;
+    expect(curse).toBeGreaterThan(0);
+    slot(o, 'reap').def.use!(b, o);
+    expect(hp - t.hp).toBeGreaterThan(left);
+    expect(t.res.rot).toBe(4);
+    expect(b.stat(t, 'dealLess')).toBeCloseTo(curse);
+    expect(t.dots.some((d) => d.id === 'rot')).toBe(true);
+  });
+});
+
 describe('contribution numbers (U2, 0.7)', () => {
+  it('Deep Curse: −4% enemy damage per stack of Rot instead of −3%', () => {
+    const curse = (passives: string[]) => {
+      const b = battle();
+      const o = hero(b, 'obsidian', [], passives), t = b.add(unit(1));
+      addRot(b, o, t, 5);
+      return b.stat(t, 'dealLess');
+    };
+    expect(curse([])).toBeCloseTo(0.15);
+    expect(curse(['deep-curse'])).toBeCloseTo(0.2);
+  });
   it("the Zealot's own heals are weaker; the same Mend from another caster isn't", () => {
     const heal = (id: string) => {
       const b = battle();

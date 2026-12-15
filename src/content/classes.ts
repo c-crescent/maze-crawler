@@ -12,9 +12,9 @@ const strActives: SkillDef[] = [
     if (!row.length) return false;
     for (const t of row) b.hit(u, t, { pct: 1.2, isSkill: true, aoe: true });
   }, { canUse: hasEnemies }),
-  active('challenge', 'Challenge', 12, 'Every enemy must target the user for 4 s; +30% armor meanwhile.', (b, u) => {
+  active('challenge', 'Challenge', 12, 'Every enemy must target the user for 4 s. Meanwhile the user takes −25% damage and has +30% armor.', (b, u) => {
     b.addTaunt(u, 4);
-    b.addBuff(u, { id: 'challenge', mods: [{ stat: 'armor', pct: 0.3 }], t: 4, power: 0.3, label: 'Challenge' }, u);
+    b.addBuff(u, { id: 'challenge', mods: [{ stat: 'armor', pct: 0.3 }, { stat: 'dmgReduce', flat: 0.25 }], t: 4, power: 0.25, label: 'Challenge' }, u);
   }, { canUse: hasEnemies }),
   active('crushing-blow', 'Crushing Blow', 10, 'Hits one enemy for 250% and stuns it for 1 s.', (b, u) => {
     const t = b.pickTarget(u);

@@ -19,7 +19,7 @@ Each class has **6 actives and 6 passives**, shared by its 4 followers.
 | # | Skill | Cooldown | Effect |
 |---|---|---|---|
 | 1 | **Cleave** | 6 s | Hits **every enemy in the front row** for **120%** |
-| 2 | **Challenge** | 12 s | **Every enemy must target the user** for **4 s**, and the user gets **+30% armor** during that time |
+| 2 | **Challenge** | 12 s | **Every enemy must target the user** for **4 s**. Meanwhile the user takes **−25% damage** (R2, 0.7) and gets **+30% armor** |
 | 3 | **Crushing Blow** | 10 s | Hits one enemy for **250%** and **stuns** it for **1 s** |
 | 4 | **Leap** | 8 s | Jumps to an enemy **in either row** for **150%** and **slows** it by 30% for 3 s |
 | 5 | **Shield Wall** | 15 s | The **whole party** gets **+20% armor** for **5 s** |
@@ -188,7 +188,7 @@ Hail of Lead at high Heat forces a jam; pairing it with Cooldown Cycle is the in
 | 1 | **Wither** | Rot (damage over time) | 10 s | Hits for **100%** and adds a separate **damage over time** to the target: **10% of physical power per second for each Rot stack** on it (counted when it lands), for **6 s**. Magic damage, like Rot |
 | 2 | **Plague Strike** | Rot (applies and spreads) | 10 s | Hits for **120%**, puts **2 Rot** on the target, and puts **1 Rot** on **every other enemy** |
 | 3 | **Obsidian Shell** | Rot | 16 s | The Obsidian **wards herself** for **100% of physical power**. When the ward **breaks** or **6 s** are up, the shell **explodes** and puts **2 Rot** on **every enemy**. No direct damage |
-| 4 | **Reap** | Rot | 12 s | **Consumes all Rot** on one enemy and deals **everything it had left to deal, at once, ×1.5**. The curse ends with it |
+| 4 | **Reap** | Rot | 12 s | Deals **everything the Rot on one enemy has left to deal, at once, ×1.5**. It needs **3 stacks**, and **the Rot and its curse stay** (designer, 0.7; before, Reap consumed them) |
 | 5 | **Night's Embrace** | Shadow | 15 s | For **4 s**, she gets **+30% evasion rating**, and each attack she **evades** puts **1 Rot** on the attacker |
 | 6 | **Nightmare Steed** | Rot | 20 s | Her **horse** (she rides it, as flavor) leaves her and becomes **its own unit** in the **back row** for **10 s**. It has **40% of her max HP** and **can be targeted**; if destroyed, the skill ends early. Every **2 s** it casts a curse on a random enemy, in rotation: **Rot Curse** (2 Rot) → **Dread** (−15%) → **Mire Hex** (slowed by 20% for 4 s) → repeat |
 
@@ -198,12 +198,12 @@ Hail of Lead at high Heat forces a jam; pairing it with Cooldown Cycle is the in
 |---|---|---|---|
 | 1 | **Festering** | Rot | Maximum Rot **+3** (5 → 8) |
 | 2 | **Black Blood** | Rot | The Obsidian **heals** for **15%** of the Rot damage she deals |
-| 3 | **Deep Curse** | Rot | The curse becomes **−5% enemy damage per stack** (instead of −3%) |
+| 3 | **Deep Curse** | Rot | The curse becomes **−4% enemy damage per stack** (instead of −3%) |
 | 4 | **Final Rot** (enemy map) | Rot | Enemies that **die with Rot** on them **can't be raised or reassemble** |
 | 5 | **Blight** (enemy map) | Rot | Rot also lowers the enemy's **max HP by 1% per stack** while it lasts |
 | 6 | **Carrion Aegis** | Rot | Each **Rot spread** (every 5th hit) also gives her a **ward** worth **20% of physical power** |
 
-Festering with Deep Curse reaches −40% enemy damage at 8 stacks (kept; enemy damage debuffs cap at −50%). **Filled out to 6 + 6.**
+Festering with Deep Curse reaches −32% enemy damage at 8 stacks (−40% before 0.7; enemy damage debuffs cap at −50%). **Filled out to 6 + 6.**
 
 ### 5. Wildwalker (Primal × Agi)
 
@@ -355,7 +355,7 @@ With Cloak and Dagger, Venom Blade → Backstab is a guaranteed out-of-Blur Back
 
 | # | Skill | Strand | Cooldown | Effect |
 |---|---|---|---|---|
-| 1 | **Magnet Field** | Machines instead of flesh | 14 s | For **4 s**, **every enemy must target the Ironclad** |
+| 1 | **Magnet Field** | Machines instead of flesh | 14 s | For **4 s**, **every enemy must target the Ironclad**, and it takes **−50% damage** (R2, 0.7) |
 | 2 | **Piston Slam** | Machines instead of flesh | 8 s | Hits for **150% + 20% per Pressure** held (350% at 10). It **doesn't spend** Pressure |
 | 3 | **Steam Burst** | Machines instead of flesh | 12 s | Hits **every enemy in the front row** for **100%** and **gains 3 Pressure** (one of the exceptions to "Pressure comes from hits taken") |
 | 4 | **Coolant Purge** | Machines instead of flesh | 14 s | **Removes all damage over time and control** from the Ironclad and **gains 3 Pressure**. If it's off cooldown, it **fires on its own** the moment the Ironclad is **stunned or silenced** |
@@ -373,7 +373,7 @@ With Cloak and Dagger, Venom Blade → Backstab is a guaranteed out-of-Blur Back
 | 5 | **Unshakable** (enemy map) | Machines instead of flesh | **Control** on the Ironclad lasts **half as long** |
 | 6 | **Heat Sink** | Machines instead of flesh | **Overclock** also gives **+20% armor** while it lasts |
 
-Magnet Field overlaps with the Str class's Challenge on purpose: Challenge adds armor, Magnet Field builds Pressure. Constructs is left to the Rustmancer. **Filled out to 6 + 6.**
+Magnet Field overlaps with the Str class's Challenge on purpose: Challenge adds armor and some damage reduction, Magnet Field more damage reduction, and the hits build Pressure. Constructs is left to the Rustmancer. **Filled out to 6 + 6.**
 
 ### 11. Penitent (Devotion × Agi)
 

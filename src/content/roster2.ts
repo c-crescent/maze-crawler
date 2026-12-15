@@ -394,7 +394,10 @@ const ironclad: CharacterDef = {
   },
   builtIns: [],
   actives: [
-    active('magnet-field', 'Magnet Field', 14, 'For 4 s, every enemy must target the Ironclad.', (b, u) => { b.addTaunt(u, 4); },
+    active('magnet-field', 'Magnet Field', 14, 'For 4 s, every enemy must target the Ironclad, and it takes −50% damage.', (b, u) => {
+      b.addTaunt(u, 4);
+      b.addBuff(u, { id: 'magnet-field', mods: [{ stat: 'dmgReduce', flat: 0.5 }], t: 4, power: 0.5, label: 'Magnet Field' }, u);
+    },
       { canUse: hasEnemies, strand: 'Machines instead of flesh' }),
     active('piston-slam', 'Piston Slam', 8, "Hits for 150% + 20% per Pressure held (350% at 10). It doesn't spend Pressure.", (b, u) => {
       const t = b.pickTarget(u);
