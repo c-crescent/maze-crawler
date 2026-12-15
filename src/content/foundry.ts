@@ -1,5 +1,5 @@
 // The Foundry (regions.md: 2. Foundry). Numbers are 0.3 placeholders in tuning.ts (T.foundry).
-import type { Unit } from '../sim/battle';
+import type { Battle, Unit } from '../sim/battle';
 import type { Rng } from '../sim/rng';
 import { TUNING as T } from '../sim/tuning';
 import { AURA_T, enemy, makeElite, normalFight, pickFamily, type EncounterKind, type EnemyOpts, type FamilyEntry } from './enemies';
@@ -69,16 +69,18 @@ export function rivetGunner(o: EnemyOpts): Unit {
 
 export function repairBot(o: EnemyOpts): Unit {
   const u = machine(enemy('Repair Bot', 'special', 'back', o, { ...F().repairBot, ranged: true }));
-  u.res.repairT = F().repairEvery;
-  u.hooks.push({
-    onTick: (b, me, dt) => {
-      if (me.stun > 0) return;
-      me.res.repairT -= dt * b.cdRate(me);
-      if (me.res.repairT > 0) return;
-      me.res.repairT = F().repairEvery;
-      const hurt = b.side(me.side).filter((x) => x.flags.has('machine') && x.hp < b.maxHp(x));
-      const t = b.lowestHp(hurt);
-      if (t) b.heal(me, t, b.maxHp(t) * F().repairShare);
+  const mostDamaged = (b: Battle, me: Unit) => b.lowestHp(b.side(me.side).filter((x) => x.flags.has('machine') && x.hp < b.maxHp(x)));
+  u.skills.push({
+    cd: F().repairEvery,
+    def: {
+      id: 'repair', name: 'Repair', kind: 'active', cd: F().repairEvery,
+      desc: 'Repairs the most damaged machine for 10% of max HP.',
+      canUse: (b, me) => !!mostDamaged(b, me),
+      use: (b, me) => {
+        const t = mostDamaged(b, me);
+        if (!t) return false;
+        b.heal(me, t, b.maxHp(t) * F().repairShare);
+      },
     },
   });
   return u;

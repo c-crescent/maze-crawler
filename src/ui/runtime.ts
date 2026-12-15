@@ -3,7 +3,7 @@ import { TUNING } from '../sim/tuning';
 import { Game, newGame, type Summary } from '../sim/game';
 import { deserialize, SAVE_KEY, serialize } from '../sim/save';
 
-/** Gaps longer than this (tab hidden, laptop asleep) count as time away and show a summary. */
+/** Gaps longer than this while the page is open (tab hidden, laptop asleep) count as time away and show a summary. */
 const AWAY_THRESHOLD = 5;
 const AUTOSAVE_EVERY = 10_000;
 
@@ -25,10 +25,8 @@ export class Runtime {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
       try {
-        const s = deserialize(raw);
-        this.game = new Game(s);
-        const awayFor = (Date.now() - s.savedAt) / 1000;
-        if (awayFor > AWAY_THRESHOLD) this.catchUp(awayFor);
+        // No offline progress (V1 a): the game picks up where the save left off. Only an open page catches up.
+        this.game = new Game(deserialize(raw));
       } catch (e) {
         this.loadError = `The saved game couldn't be loaded (${(e as Error).message}). A new game was started; the old save is kept under "${SAVE_KEY}-broken".`;
         localStorage.setItem(`${SAVE_KEY}-broken`, raw);

@@ -1,0 +1,384 @@
+// Regression tests for the 0.2–0.4 implementation revision: places where the code had drifted from the GDD.
+import { describe, expect, it } from 'vitest';
+import { Battle, makeUnit, zeroStats, type Stats, type Unit } from './battle';
+import { Rng } from './rng';
+import { buildHeroUnit, heroBaseStats, maxHpOf, newHero } from './hero';
+import { Game, newGame } from './game';
+import { deserialize, serialize } from './save';
+import { makeItem } from './items';
+import { addRot } from '../content/characters';
+import { summonsOf } from '../content/roster2';
+import { gravedigger, hollowKing, wailingSpirit } from '../content/crypt';
+import { repairBot } from '../content/foundry';
+import { TUNING as T } from './tuning';
+import { UNIQUES } from '../content/uniques';
+
+function unit(side: 0 | 1, base: Partial<Stats> = {}): Unit {
+  const u = makeUnit({
+    name: `u${side}`, side, row: 'front', kind: side ? 'enemy' : 'hero', base: { ...zeroStats(), maxHp: 1e6, ...base },
+    weapon: { dmg: 0, offDmg: 0, interval: 1e9, ranged: false, magic: false },
+  });
+  u.hp = u.base.maxHp;
+  u.atkTimer = 1e9;
+  return u;
+}
+const battle = (seed = 1) => new Battle({ tier: 1, rng: Rng.seed(seed) });
+/** A character who acts only when the test says so: no basic attacks, and only the skills listed. */
+function hero(b: Battle, id: string, skills: string[] = [], passives: string[] = []): Unit {
+  const h = newHero(id);
+  h.actives = [...skills, null, null, null, null].slice(0, 4);
+  h.passives = [...passives, null, null, null].slice(0, 3);
+  h.attrs.vit = 100;
+  h.hp = maxHpOf(h);
+  const u = b.add(buildHeroUnit(h, 40));
+  u.atkTimer = 1e9;
+  return u;
+}
+const run = (b: Battle, seconds: number) => { for (let i = 0; i < Math.round(seconds * 10); i++) b.step(0.1); };
+const slot = (u: Unit, id: string) => u.skills.find((s) => s.def.id === id)!;
+
+describe('damage over time', () => {
+  it.each([2, 3, 4, 5, 6, 8])('a %i s effect ticks once per second and deals its full total', (seconds) => {
+    const b = battle();
+    const a = b.add(unit(0)), t = b.add(unit(1));
+    let ticks = 0;
+    a.hooks.push({ onDotTick: () => { ticks++; } });
+    b.addDot(a, t, { id: 'd', total: 100 * seconds, seconds, type: 'magic', label: 'd' });
+    run(b, seconds + 2);
+    expect(ticks).toBe(seconds);
+    expect(1e6 - t.hp).toBe(100 * seconds);
+  });
+
+  it('Rot keeps ticking when it is reapplied faster than once per second', () => {
+    const b = battle();
+    const o = hero(b, 'obsidian'), t = b.add(unit(1));
+    let ticks = 0;
+    o.hooks.push({ onDotTick: (_b, _u, _t, _d, dot) => { if (dot.id === 'rot') ticks++; } });
+    for (let i = 0; i < 20; i++) { addRot(b, o, t, 1); run(b, 0.5); }
+    expect(ticks).toBeGreaterThanOrEqual(9);
+  });
+
+  it('one application of Rot lasts 8 ticks, then the curse ends', () => {
+    const b = battle();
+    const o = hero(b, 'obsidian'), t = b.add(unit(1));
+    let ticks = 0;
+    o.hooks.push({ onDotTick: () => { ticks++; } });
+    addRot(b, o, t, 1);
+    run(b, 10);
+    expect(ticks).toBe(8);
+    expect(t.res.rot).toBe(0);
+    expect(b.hasBuff(t, 'rot-curse')).toBe(false);
+  });
+});
+
+describe('stacking limits', () => {
+  it('slows from different sources do not add up: the strongest counts', () => {
+    const b = battle();
+    const t = b.add(unit(0));
+    b.slow(t, 0.15, 5, undefined, 'wail');
+    b.slow(t, 0.3, 5, undefined, 'drownedbell');
+    expect(b.stat(t, 'slow')).toBeCloseTo(0.3);
+  });
+
+  it('cooldown cuts share the +75% haste cap (Fervor)', () => {
+    const b = battle();
+    const p = hero(b, 'penitent', ['lash-of-penance'], ['fervor']);
+    b.add(unit(1));
+    p.base.haste = 0.75; // already at the cap
+    p.hp = b.maxHp(p) * 0.2;
+    const s = slot(p, 'lash-of-penance');
+    s.cd = 0;
+    b.step(0.1);
+    expect(s.cut).toBeGreaterThan(0.15);
+    run(b, 1.3);
+    expect(s.cd).toBeGreaterThan(0); // a quarter of 6 s is 1.5 s, never less
+  });
+});
+
+describe('characters', () => {
+  it("Mercy can't save the Justiciar from a killing blow, and heals someone who still stands", () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const b = battle(seed);
+      const j = hero(b, 'justiciar'), ally = b.add(unit(0)), e = b.add(unit(1));
+      ally.hp = 5e5;
+      j.ward = 0; j.hp = 10;
+      expect(b.loseHp(j, 12, e, 'test')).toBe(true);
+      expect(j.alive).toBe(false);
+      expect(ally.hp).toBeGreaterThan(5e5);
+    }
+  });
+
+  it('Harvest raises living summons with it, and new ones arrive at full HP', () => {
+    const b = battle();
+    const m = hero(b, 'marrow', ['raise-zombie']);
+    b.add(unit(1));
+    const raise = slot(m, m.skills[0].def.id);
+    raise.def.use!(b, m);
+    const z = summonsOf(b, m)[0];
+    z.hp = b.maxHp(z) / 2;
+    const before = z.hp;
+    for (const h of z.hooks) h.onKill?.(b, z, unit(1));
+    expect(m.res.harvest).toBe(1);
+    expect(b.hpFrac(z)).toBeCloseTo(0.5);
+    expect(z.hp).toBeGreaterThan(before);
+    raise.def.use!(b, m);
+    const fresh = summonsOf(b, m).find((x) => x !== z)!;
+    expect(b.hpFrac(fresh)).toBeCloseTo(1);
+    expect(b.maxHp(fresh)).toBeGreaterThan(fresh.base.maxHp);
+  });
+
+  it("the Stalker's basic attack doesn't share the bonus of a skill used in the same step", () => {
+    const b = battle();
+    const s = hero(b, 'stalker', ['garrote']);
+    b.add(unit(1));
+    s.base.accuracy = 1e9;
+    const bonus: number[] = [];
+    s.hooks.push({ beforeHit: (_b, _u, _t, o) => { bonus.push(o.critBonus ?? 0); } });
+    s.res.blurT = 3; s.res.blurAt = -1; s.res.procAt = -1;
+    b.rng.chance = () => false; // no new Blur between the two
+    slot(s, 'garrote').cd = 0;
+    s.atkTimer = 0;
+    b.step(0.1);
+    expect(bonus).toEqual([0.5, 0]);
+  });
+
+  it('Zealous Offering spends HP, not ward, and renews support brands', () => {
+    const b = battle();
+    const z = hero(b, 'zealot', ['zealous-offering', 'brand-of-valor', 'brand-of-wrath']);
+    b.add(unit(1));
+    z.ward = 1000;
+    slot(z, 'brand-of-valor').def.use!(b, z);
+    slot(z, 'brand-of-wrath').def.use!(b, z);
+    const buff = z.buffs.find((x) => x.id === 'brand-valor')!;
+    buff.t = 1;
+    const hp = z.hp;
+    slot(z, 'zealous-offering').def.use!(b, z);
+    expect(z.ward).toBe(1000);
+    expect(z.hp).toBeCloseTo(hp * 0.85, 0);
+    expect(buff.t).toBe(10);
+  });
+
+  it('an offhand weapon adds 50% behind a wand too', () => {
+    const b = battle();
+    const h = newHero('rustmancer');
+    h.gear.off = makeItem('dagger', 1);
+    const u = b.add(buildHeroUnit(h, 1));
+    expect(u.weapon.offDmg).toBeGreaterThan(0);
+    expect(b.baseFor(u, 'magic')).toBeCloseTo(b.stat(u, 'magicPower') + u.weapon.dmg + u.weapon.offDmg);
+  });
+
+  it('Brand of Purity answers silence and Mark of the Grave', () => {
+    const b = battle();
+    const z = hero(b, 'zealot', ['brand-of-purity']);
+    const ally = b.add(unit(0));
+    const king = b.add(hollowKing({ tier: 1 }));
+    const purity = slot(z, 'brand-of-purity').def;
+    expect(purity.canUse!(b, z)).toBe(false);
+    b.silenceUnit(ally, 3);
+    expect(purity.canUse!(b, z)).toBe(true);
+    ally.silence = 0;
+    king.skills[0].def.use!(b, king);
+    expect(ally.res.markT).toBeGreaterThan(0);
+    purity.use!(b, z);
+    expect(ally.res.markT).toBe(0);
+    expect(b.hasBuff(ally, 'grave-mark')).toBe(false);
+  });
+});
+
+describe('timed enemy abilities are skills', () => {
+  const o = { tier: 1 };
+  it('silence stops the Repair Bot, the Gravedigger and the Wailing Spirit', () => {
+    const b = battle();
+    b.add(unit(0));
+    const bot = b.add(repairBot(o)), digger = b.add(gravedigger(o)), spirit = b.add(wailingSpirit(o));
+    const hurt = b.add(unit(1));
+    hurt.flags.add('machine');
+    hurt.hp = 1000;
+    const corpse = b.add(unit(1));
+    corpse.alive = false; corpse.hp = 0;
+    const all = [bot, digger, spirit];
+    for (const u of all) { u.atkTimer = 1e9; u.silence = 20; }
+    run(b, 10);
+    expect(hurt.hp).toBe(1000);
+    expect(b.units.some((u) => u.flags.has('raised'))).toBe(false);
+    expect(spirit.untargetable).toBe(0);
+    for (const u of all) u.silence = 0;
+    b.step(0.1);
+    expect(hurt.hp).toBeGreaterThan(1000);
+    expect(b.units.some((u) => u.flags.has('raised'))).toBe(true);
+    expect(spirit.untargetable).toBeGreaterThan(0);
+  });
+});
+
+describe('camp and saves', () => {
+  it('recovery after a fight counts regen from gear', () => {
+    const g = new Game(newGame(5));
+    g.startRun();
+    const h = g.s.heroes.ravager;
+    h.gear.armor!.affixes = [{ k: 'regen', roll: 1 }];
+    const regen = heroBaseStats(h).regen;
+    const m = maxHpOf(h); // the win levels the party up, so read it first
+    expect(regen).toBeGreaterThan(T.hero.perPoint.vitRegen * h.attrs.vit);
+    while (!g.battle) { if (g.s.stop?.kind === 'fork') g.chooseFork(0); g.advance(0.1); }
+    const u = g.battle.units.find((x) => x.heroId === 'ravager')!;
+    u.hp = g.battle.maxHp(u) * 0.1;
+    for (const x of g.battle.units) if (x.side === 1) { x.alive = false; x.hp = 0; }
+    g.battle.over = 'won';
+    (g as unknown as { endFight(r: 'won'): void }).endFight('won');
+    expect(h.hp).toBeCloseTo(m * (0.1 + T.recovery.postFight + regen), -0.5);
+  });
+
+  it('a late recruit has the same free respecs as everyone else', () => {
+    const g = new Game(newGame(1));
+    g.s.shards = 99;
+    (g as unknown as { gainXp(n: number): void }).gainXp(60000);
+    expect(g.s.level).toBeGreaterThan(10);
+    g.s.stop = null;
+    expect(g.raiseShrine('primal')).toBeNull();
+    expect(g.s.heroes.wildwalker.freeRespecs).toBe(g.s.heroes.obsidian.freeRespecs);
+  });
+
+  it("a recruit's gear uses up item ids, and a save with shared ids is repaired", () => {
+    const g = new Game(newGame(1));
+    g.s.shards = 99;
+    g.raiseShrine('primal');
+    const ids = () => Object.values(g.s.heroes).flatMap((h) => Object.values(h.gear)).flatMap((i) => (i ? [i.id] : []));
+    expect(g.s.itemSeq).toBeGreaterThan(Math.max(...ids()));
+    const shared = g.s.heroes.wildwalker.gear.main!;
+    g.s.pack.push({ ...makeItem('sword', 1), id: shared.id });
+    g.s.itemSeq = 1;
+    const s = deserialize(serialize(g.s));
+    const all = [...s.pack, ...Object.values(s.heroes).flatMap((h) => Object.values(h.gear))].flatMap((i) => (i ? [i.id] : []));
+    expect(new Set(all).size).toBe(all.length);
+    expect(s.itemSeq).toBeGreaterThan(Math.max(...all));
+    expect(s.pack[0].id).toBe(shared.id);
+  });
+
+  it('Forge costs ignore rounding noise', () => {
+    const g = new Game(newGame(1));
+    g.s.buildings.forge = 2;
+    const it2 = makeItem('sword', 1);
+    for (const tier of [1, 2, 5, 10, 20]) {
+      g.s.depthRecord = (tier - 1) * 10;
+      const exact = (T.forge.temper[it2.rarity] * tier * 81) / 100;
+      expect(g.temperCost(it2).scrap).toBe(Math.ceil(exact));
+    }
+  });
+});
+
+describe("the designer's answers V3–V6", () => {
+  it('V3: Clarity restores ward up to the maximum, and leaves a bigger shield alone', () => {
+    const b = battle();
+    const z = hero(b, 'zealot', ['barrier'], ['clarity']);
+    b.add(unit(1));
+    const max = b.stat(z, 'wardMax');
+    const cast = (ward: number) => { z.ward = ward; for (const h of z.hooks) h.onSkill?.(b, z, z.skills[0].def); return z.ward; };
+    expect(cast(max * 0.5)).toBeCloseTo(max * 0.6);
+    expect(cast(max * 0.95)).toBeCloseTo(max);
+    expect(cast(max)).toBe(max);
+    expect(cast(max * 2)).toBe(max * 2);
+  });
+
+  it('V4: Lingering Magic extends Rejuvenate, Fateweave and the wheel', () => {
+    const b = battle();
+    const a = hero(b, 'augur', ['rejuvenate', 'fateweave', 'spin-again'], ['lingering-magic']);
+    const e = b.add(unit(1)); b.add(unit(1));
+    slot(a, 'rejuvenate').def.use!(b, a);
+    expect(a.res.rejuvT).toBeCloseTo(7.5);
+    expect(a.buffs.find((x) => x.id === 'rejuvenate')!.t).toBeCloseTo(7.5);
+    slot(a, 'fateweave').def.use!(b, a);
+    expect(e.res.weaveT).toBeCloseTo(7.5);
+    for (const [n, id] of [[1, 'fortune-smiles'], [5, 'hunt-quickens'], [6, 'blood-price'], [7, 'crow-calls']] as const) {
+      a.res.next = n;
+      slot(a, 'spin-again').def.use!(b, a);
+      expect(a.buffs.find((x) => x.id === id)!.t).toBeCloseTo(6.25);
+    }
+  });
+
+  it("V5: the Abomination's slam can't be evaded; a Zombie's still can", () => {
+    const b = battle();
+    const m = hero(b, 'marrow', ['raise-abomination', 'raise-zombie']);
+    const e = b.add(unit(1, { evasion: 1e12 }));
+    slot(m, 'raise-abomination').def.use!(b, m);
+    slot(m, 'raise-zombie').def.use!(b, m);
+    const [abo, zombie] = summonsOf(b, m);
+    b.basicAttack(zombie);
+    expect(e.hp).toBe(1e6);
+    b.basicAttack(abo);
+    expect(e.hp).toBeLessThan(1e6);
+  });
+
+  it('V6: beating the scripted Warden turns the run into a normal one, and the first fall still pays', () => {
+    const g = new Game(newGame(3));
+    g.startRun();
+    const priv = g as unknown as { endFight(r: 'won' | 'lost'): void };
+    for (let i = 0; i < 20000 && g.s.run!.depth < 2; i++) {
+      const stop = g.s.stop?.kind;
+      if (stop === 'fork') g.chooseFork(0);
+      else if (stop === 'boss') g.confirmBoss();
+      else if (stop === 'levelup') g.spendByPreset();
+      else if (stop === 'loot') g.takeLoot();
+      else if (stop === 'fullpack') g.keepGoing();
+      else if (stop === 'merchant') g.leaveMerchant();
+      else if (g.battle) priv.endFight('won');
+      else g.advance(0.1);
+      if (g.s.run!.depth < 2) expect(g.s.run!.firstRun).toBe(true);
+    }
+    expect(g.s.run!.depth).toBe(2);
+    expect(g.s.run!.firstRun).toBe(false);
+    expect(g.s.run!.region.theme).not.toBe('mire');
+    const shards = g.s.shards;
+    while (!g.battle) { const k = g.s.stop?.kind; if (k === 'fork') g.chooseFork(0); else if (k === 'levelup') g.spendByPreset(); else if (k === 'loot') g.takeLoot(); else if (k === 'merchant') g.leaveMerchant(); else if (k === 'boss') g.confirmBoss(); else if (k === 'fullpack') g.keepGoing(); else g.advance(0.1); }
+    const before = g.s.shards;
+    expect(before).toBeGreaterThanOrEqual(shards);
+    priv.endFight('lost');
+    expect(g.s.falls).toBe(1);
+    expect(g.s.shards).toBe(before + T.rewards.firstFallShards);
+  });
+});
+
+describe('V7: Lingering Magic on the Zealot and the Rustmancer', () => {
+  it.each([[[], 10], [['lingering-magic'], 12.5], [['lingering-magic', 'everburning'], 17.5]] as const)('brands with %j last %d s', (passives, seconds) => {
+    const b = battle();
+    const z = hero(b, 'zealot', ['brand-of-wrath', 'brand-of-chains', 'brand-of-valor'], [...passives]);
+    const e = b.add(unit(1));
+    for (const s of z.skills.filter((x) => !x.builtIn)) s.def.use!(b, z);
+    expect(e.res.wrathT).toBeCloseTo(seconds);
+    expect(e.dots.find((d) => d.id === 'brand-wrath')!.t).toBeCloseTo(seconds);
+    expect(e.buffs.find((x) => x.id === 'brand-chains')!.t).toBeCloseTo(seconds);
+    expect(z.buffs.find((x) => x.id === 'brand-valor')!.t).toBeCloseTo(seconds);
+  });
+
+  it('Corrosive Rounds lasts 6.25 s instead of 5', () => {
+    for (const [passives, seconds] of [[['corrosive-rounds'], 5], [['corrosive-rounds', 'lingering-magic'], 6.25]] as const) {
+      const b = battle();
+      const r = hero(b, 'rustmancer', ['bolt-turret'], [...passives]);
+      const e = b.add(unit(1));
+      slot(r, 'bolt-turret').def.use!(b, r);
+      b.basicAttack(b.units.find((u) => u.flags.has('turret'))!);
+      expect(e.buffs.find((x) => x.id === 'corrode')!.t).toBeCloseTo(seconds);
+    }
+  });
+});
+
+describe("V8: Lingering Magic on the Wraith's slow and the Chains stun", () => {
+  it.each([[[], 1], [['lingering-magic'], 1.25]] as const)('with %j, durations are ×%d', (passives, mult) => {
+    const b = battle();
+    const m = hero(b, 'marrow', ['summon-wraith'], [...passives]);
+    const z = hero(b, 'zealot', [], [...passives]);
+    const e = b.add(unit(1));
+    slot(m, 'summon-wraith').def.use!(b, m);
+    b.basicAttack(summonsOf(b, m)[0]);
+    expect(e.buffs.find((x) => x.id === 'wraith-chill')!.t).toBeCloseTo(3 * mult);
+    e.res.chains = 2;
+    slot(z, 'ignite').def.use!(b, z);
+    expect(e.stun).toBeCloseTo(0.5 * 2 * (1 + 0.1 * Math.floor(z.res.int / 20)) * mult);
+  });
+
+  it('timed buffs from uniques last longer too', () => {
+    const b = battle();
+    const z = hero(b, 'zealot', [], ['lingering-magic']);
+    UNIQUES['overclock-coil'].hooks!.onFightStart!(b, z);
+    expect(z.buffs.find((x) => x.id === 'overclock-coil')!.t).toBeCloseTo(12.5);
+  });
+});

@@ -48,8 +48,8 @@ const stalker: CharacterDef = {
       beforeHit: (b, u, t, o) => {
         if (t.side === u.side) return;
         // The first hit of an attack made in Blur leaves it; every hit of that attack is "out of Blur".
-        if (inBlur(u)) { u.res.blurT = 0; u.res.blurAt = b.time; }
-        if (u.res.blurAt === b.time) o.critBonus = (o.critBonus ?? 0) + 0.5;
+        if (inBlur(u)) { u.res.blurT = 0; u.res.blurAt = b.action; }
+        if (u.res.blurAt === b.action) o.critBonus = (o.critBonus ?? 0) + 0.5;
       },
       onHit: (b, u, t, r) => {
         if (t.side === u.side) return;
@@ -58,8 +58,8 @@ const stalker: CharacterDef = {
           if (r.crit && hasPassive(u, 'dread-strikes')) b.dread(t, 0.1, 4, u);
         }
         // One Blur roll per attack, not per hit.
-        if (u.res.procAt === b.time) return;
-        u.res.procAt = b.time;
+        if (u.res.procAt === b.action) return;
+        u.res.procAt = b.action;
         if (!inBlur(u) && b.rng.chance(blurChance(u))) enterBlur(u);
       },
       onSkill: (_b, u) => { if (hasPassive(u, 'cloak-and-dagger')) enterBlur(u); },
@@ -68,7 +68,7 @@ const stalker: CharacterDef = {
         const v = u.skills.find((s) => s.def.id === 'vanish');
         if (v) v.cd = 0;
       },
-      mods: (b, u) => (hasPassive(u, 'assassins-mark') && u.res.blurAt === b.time ? [{ stat: 'critDmg', flat: 0.3 }] : undefined),
+      mods: (b, u) => (hasPassive(u, 'assassins-mark') && u.res.blurAt === b.action ? [{ stat: 'critDmg', flat: 0.3 }] : undefined),
     },
   },
   builtIns: [],
@@ -161,7 +161,7 @@ function applyOmen(b: Battle, u: Unit, n: number): void {
   const m = mp(b, u);
   switch (n) {
     case 1:
-      for (const a of party) b.addBuff(a, { id: 'fortune-smiles', mods: [{ stat: 'crit', flat: 0.2 * str }], t: 5 + longer, power: 0.2 * str, label: 'Fortune Smiles' });
+      for (const a of party) b.addBuff(a, { id: 'fortune-smiles', mods: [{ stat: 'crit', flat: 0.2 * str }], t: 5 + longer, power: 0.2 * str, label: 'Fortune Smiles' }, u);
       break;
     case 2:
       for (const a of party) b.heal(u, a, m * 0.6 * str);
@@ -175,18 +175,18 @@ function applyOmen(b: Battle, u: Unit, n: number): void {
       break;
     }
     case 5:
-      for (const a of party) b.addBuff(a, { id: 'hunt-quickens', mods: [{ stat: 'haste', flat: 0.3 }], t: 5, power: 0.3, label: 'The Hunt Quickens' });
-      for (const e of b.enemies(u)) b.addBuff(e, { id: 'hunt-quickens', mods: [{ stat: 'haste', flat: tempered ? 0.15 : 0.3 }], t: 5, power: 0.3, label: 'The Hunt Quickens' });
+      for (const a of party) b.addBuff(a, { id: 'hunt-quickens', mods: [{ stat: 'haste', flat: 0.3 }], t: 5, power: 0.3, label: 'The Hunt Quickens' }, u);
+      for (const e of b.enemies(u)) b.addBuff(e, { id: 'hunt-quickens', mods: [{ stat: 'haste', flat: tempered ? 0.15 : 0.3 }], t: 5, power: 0.3, label: 'The Hunt Quickens' }, u);
       break;
     case 6:
       for (const a of party) {
-        b.addBuff(a, { id: 'blood-price', mods: [{ stat: 'dmgPct', flat: 0.3 }], t: 5, power: 0.3, label: 'The Blood Price' });
+        b.addBuff(a, { id: 'blood-price', mods: [{ stat: 'dmgPct', flat: 0.3 }], t: 5, power: 0.3, label: 'The Blood Price' }, u);
         // A price, not damage: it can't kill.
         a.hp = Math.max(1, a.hp - b.maxHp(a) * (tempered ? 0.025 : 0.05));
       }
       break;
     case 7:
-      for (const a of party) b.addBuff(a, { id: 'crow-calls', mods: [{ stat: 'crit', flat: -0.15 }], t: 5, power: 0.15, debuff: true, label: 'The Crow Calls' });
+      for (const a of party) b.addBuff(a, { id: 'crow-calls', mods: [{ stat: 'crit', flat: -0.15 }], t: 5, power: 0.15, debuff: true, label: 'The Crow Calls' }, u);
       break;
     case 8:
       u.res.skip = 1;
@@ -277,8 +277,8 @@ const augur: CharacterDef = {
       } else b.log(`${u.name} reads the omens: ${omen(before).name} comes next.`, 'skill');
     }, { canUse: (b, u) => hasEnemies(b, u) && !u.res.seen, strand: 'Fate' }),
     active('rejuvenate', 'Rejuvenate', 16, 'The whole party regenerates 2% of max HP per second for 6 s.', (b, u) => {
-      u.res.rejuvT = 6;
-      for (const a of b.partyOf(u)) b.addBuff(a, { id: 'rejuvenate', mods: [], t: 6, power: 1, label: 'Rejuvenate' });
+      u.res.rejuvT = 6 * (1 + b.stat(u, 'buffDuration'));
+      for (const a of b.partyOf(u)) b.addBuff(a, { id: 'rejuvenate', mods: [], t: 6, power: 1, label: 'Rejuvenate' }, u);
     }, { canUse: (b, u) => hasEnemies(b, u) && b.partyOf(u).some((a) => b.hpFrac(a) < 0.85), strand: 'Wild regen' }),
     active('spin-again', 'Spin Again', 18, "An extra spin right now. It doesn't change when the regular spin comes.", (b, u) => { spin(b, u); },
       { canUse: hasEnemies, strand: 'Fate' }),
@@ -288,8 +288,8 @@ const augur: CharacterDef = {
       const lo = b.lowestHp(foes.filter((x) => x !== hi));
       if (!hi || !lo) return false;
       for (const [x, y] of [[hi, lo], [lo, hi]] as const) {
-        x.res.weaveT = 6; x.res.weaveBy = u.uid; x.res.weaveWith = y.uid;
-        b.addBuff(x, { id: 'fateweave', mods: [], t: 6, power: 1, debuff: true, label: `Fateweave: linked to ${y.name}` });
+        x.res.weaveT = 6 * (1 + b.stat(u, 'buffDuration')); x.res.weaveBy = u.uid; x.res.weaveWith = y.uid;
+        b.addBuff(x, { id: 'fateweave', mods: [], t: 6, power: 1, debuff: true, label: `Fateweave: linked to ${y.name}` }, u);
       }
     }, { canUse: (b, u) => targetableFoes(b, u).length >= 2, strand: 'Fate' }),
     active('wild-growth', 'Wild Growth', 10, 'Heals the lowest-HP ally for 120% of magic power. If the last result was positive, they also get a ward worth 50%.', (b, u) => {
@@ -474,7 +474,7 @@ const penitent: CharacterDef = {
         bleedFor(b, u, 0.1);
         if (hasPassive(u, 'fervor')) {
           const slot = u.skills.find((x) => x.def.id === s.id);
-          if (slot) slot.cd *= 1 - 0.25 * missing(b, u);
+          if (slot) slot.cut = 0.25 * missing(b, u);
         }
       },
       onDamageTaken: (b, u, dmg, src) => {
@@ -605,12 +605,12 @@ function makeSummon(b: Battle, m: Unit, kind: SummonKind, hpOverride?: number): 
   if (hasPassive(m, 'grave-ward')) s.ward = b.stat(m, 'wardMax') * 0.5;
   s.hooks.push({
     basicAttack: (bb, me) => {
-      // Only the Wraith's bolt can't be evaded (skills.md, Marrow).
-      const magic = (t: Unit, p: number, o: { aoe?: boolean } = {}) => bb.hit(me, t, { pct: p, type: 'magic', canEvade: kind !== 'wraith', tag: 'basic', ...o });
+      // The Wraith's bolt and the Abomination's slam (an area attack) can't be evaded.
+      const magic = (t: Unit, p: number, o: { aoe?: boolean } = {}) => bb.hit(me, t, { pct: p, type: 'magic', canEvade: kind !== 'wraith' && !o.aoe, tag: 'basic', ...o });
       if (kind === 'zombie') { const t = bb.pickTarget(me); if (t) magic(t, 0.4); }
       if (kind === 'wraith') {
         const t = bb.pickTarget(me);
-        if (t) { const r = magic(t, 0.7); if (r.dmg && t.alive) bb.slow(t, 0.1, 3, me, 'wraith-chill'); }
+        if (t) { const r = magic(t, 0.7); if (r.dmg && t.alive) bb.slow(t, 0.1, 3, m, 'wraith-chill'); }
       }
       if (kind === 'archer') { const t = bb.lowestHp(targetableFoes(bb, me)); if (t) magic(t, 0.6); }
       if (kind === 'abomination') for (const t of bb.frontRow(foesOf(me)).filter((x) => bb.targetable(x, me))) magic(t, 0.6, { aoe: true });
@@ -619,7 +619,10 @@ function makeSummon(b: Battle, m: Unit, kind: SummonKind, hpOverride?: number): 
     // Harvest: each enemy a summon kills makes the whole group stronger.
     onKill: (bb, _me, victim) => {
       if (victim.side === m.side) return;
+      // Summons can't be healed, so each one keeps its HP % as its max HP grows.
+      const group = summonsOf(bb, m).map((x) => ({ x, frac: bb.hpFrac(x) }));
       m.res.harvest = Math.min(harvestMax(m), (m.res.harvest ?? 0) + 1);
+      for (const { x, frac } of group) x.hp = frac * bb.maxHp(x);
       if (m.res.harvest === harvestMax(m)) bb.log(`${m.name}'s harvest is full.`, 'skill');
     },
     mods: () => {
@@ -633,7 +636,7 @@ function makeSummon(b: Battle, m: Unit, kind: SummonKind, hpOverride?: number): 
       // Bone Splinter: a Zombie that takes a crit splits off a small copy, once.
       if (kind !== 'zombie' || !r.crit || me.res.splintered || me.flags.has('splinter') || !hasPassive(m, 'bone-splinter')) return;
       me.res.splintered = 1;
-      const c = makeSummon(bb, m, 'zombie', Math.max(1, Math.round(bb.maxHp(me) * 0.3)));
+      const c = makeSummon(bb, m, 'zombie', Math.max(1, Math.round(me.base.maxHp * 0.3)));
       c.name = 'Bone Splinter';
       c.flags.add('splinter');
       c.res.splintered = 1;
@@ -645,6 +648,7 @@ function makeSummon(b: Battle, m: Unit, kind: SummonKind, hpOverride?: number): 
       for (const t of bb.frontRow(foesOf(m)).filter((x) => bb.targetable(x, m))) bb.hit(m, t, { pct: 1, type: 'magic', canEvade: false, aoe: true, tag: 'corpse-explosion' });
     },
   });
+  s.hp = b.maxHp(s); // with the Harvest already gathered
   return s;
 }
 
@@ -688,7 +692,7 @@ const marrow: CharacterDef = {
     active('raise-zombie', 'Raise Zombie', 10, 'A Zombie in the front row with 80% of her max HP. Its slam hits for 40% magic damage, and enemies target it more often than the party\'s front row.', (b, m) => raise(b, m, 'zombie'), { strand: 'Summons' }),
     active('summon-wraith', 'Summon Wraith', 12, "A Wraith in the back row with 40% of her max HP. Its spirit bolt hits for 70% magic damage, can't be evaded, and slows the target by 10% for 3 s.", (b, m) => raise(b, m, 'wraith'), { strand: 'Summons' }),
     active('raise-skeleton-archer', 'Raise Skeleton Archer', 12, 'A Skeleton Archer in the back row with 30% of her max HP. Its shot hits the lowest-HP enemy in either row for 60% magic damage.', (b, m) => raise(b, m, 'archer'), { strand: 'Summons' }),
-    active('raise-abomination', 'Raise Abomination', 30, 'A huge summon in the front row that takes 2 summon spots. It has 200% of her max HP, and its slam hits every enemy in the front row for 60% magic damage.', (b, m) => raise(b, m, 'abomination'), { strand: 'Summons' }),
+    active('raise-abomination', 'Raise Abomination', 30, 'A huge summon in the front row that takes 2 summon spots. It has 200% of her max HP, and its slam hits every enemy in the front row for 60% magic damage that can\'t be evaded.', (b, m) => raise(b, m, 'abomination'), { strand: 'Summons' }),
     active('dark-pact', 'Dark Pact', 16, 'Sacrifices the weakest summon: every ally heals for 30% of its remaining HP. Counts as destroyed (Corpse Explosion triggers).', (b, m) => {
       const s = summonsOf(b, m).sort((a, c) => a.hp - c.hp)[0];
       if (!s) return false;

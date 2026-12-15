@@ -66,7 +66,7 @@ The Penitent pays Blood offering on class skills too: it applies to every skill 
 
 ### Int class (Zealot, Rustmancer, Augur, Marrow)
 
-Damage and healing are **% of magic power**. Spells **can't be evaded**.
+Damage is **% of magic power plus wand or staff damage**; healing and ward are **% of magic power** (see [combat.md](combat.md#damage-formula)). Spells **can't be evaded**.
 
 **Actives**
 
@@ -86,8 +86,8 @@ Damage and healing are **% of magic power**. Spells **can't be evaded**.
 | 1 | **Arcane Focus** | **+15% magic power** |
 | 2 | **Deep Ward** | **+25% ward** |
 | 3 | **Dominion** | **Rustmancer and Marrow:** constructs and summons get **+15% HP and damage**. **Zealot and Augur:** every enemy gets **−15% armor** |
-| 4 | **Clarity** | Each skill cast restores **10% of the user's max ward** |
-| 5 | **Lingering Magic** | The user's buffs and debuffs last **+25% longer** |
+| 4 | **Clarity** | Each skill cast restores **10% of the user's max ward**, up to the maximum (V3 a) |
+| 5 | **Lingering Magic** | The user's buffs and debuffs last **+25% longer**, the Augur's timed wheel results, Rejuvenate and Fateweave (V4 a), the Zealot's brands and the Rustmancer's Corrosive Rounds (V7 b), the Wraith's slow and the stun from igniting Brand of Chains (V8 a), and timed buffs from uniques included. Damage over time isn't extended, except a brand's own fire |
 | 6 | **Spellpierce** | The user's spells ignore **20% of magic resistance** |
 
 ## God skills
@@ -417,7 +417,7 @@ There's no hard safety net (no "survive at 1 HP"); Resurrection is a chance, not
 
 | # | Skill | Strand | Cooldown | Effect |
 |---|---|---|---|---|
-| 4 | **Raise Abomination** | Summons | 30 s | A huge summon in the **front row** that **takes up 2 summon spots**. It has **200% of her max HP**, and its slam hits **every enemy in the front row** for **60%** magic damage |
+| 4 | **Raise Abomination** | Summons | 30 s | A huge summon in the **front row** that **takes up 2 summon spots**. It has **200% of her max HP**, and its slam hits **every enemy in the front row** for **60%** magic damage. It's an area attack, so it **can't be evaded** (V5 a) |
 | 5 | **Dark Pact** | Summons | 16 s | **Sacrifices the weakest summon**: **every ally** heals for **30% of its remaining HP**. Counts as **destroyed** (Corpse Explosion triggers) |
 | 6 | **Ossuary Shield** | Summons | 15 s | For **6 s**, **all her summons** take **−25% damage** and each gets a **ward** worth **60% of her magic power** |
 

@@ -3,8 +3,8 @@
 import { Battle, type LogLine } from './battle';
 import { depthFactor, STEP, tierOf, xpToNext } from './formulas';
 import { Rng, type RngState } from './rng';
-import { generateRegion, NODE_LABEL, NOT_READY, type NodeType, type Region } from './maze';
-import { activePool, activeSlots, applyLevelFixed, buildHeroUnit, canEquip, def, mainAttr, maxHpOf, newHero, passivePool, passiveSlots, syncHeroFromUnit, type Hero } from './hero';
+import { generateRegion, NODE_LABEL, NOT_READY, SCRIPTED_WARDEN_DEPTH, type NodeType, type Region } from './maze';
+import { activePool, activeSlots, applyLevelFixed, buildHeroUnit, canEquip, def, heroBaseStats, mainAttr, maxHpOf, newHero, passivePool, passiveSlots, syncHeroFromUnit, type Hero } from './hero';
 import { buyPrice, currentItemSeq, rarityRank, RARITY_NAME, retier, rollAffix, rollItem, rollUnique, scrapValue, sellPrice, setItemSeq, type GearSlot, type Item } from './items';
 import type { EncounterKind } from '../content/enemies';
 import { drawTheme, themeOf, type ThemeId } from '../content/regions';
@@ -15,6 +15,9 @@ import { TUNING as T } from './tuning';
 export const SAVE_VERSION = 3;
 export const PARTY_MAX = 4;
 export { scrapValue };
+
+/** Round a cost up, ignoring rounding noise (100 × 0.9² is 81, not 81.00000000000001 → 82). */
+const costUp = (n: number) => Math.ceil(n - 1e-9);
 
 export type Building = 'forge' | 'quartermaster' | 'waygate';
 export const BUILDINGS: Building[] = ['forge', 'quartermaster', 'waygate'];
@@ -328,7 +331,8 @@ export class Game {
       // Region cleared: move to the next one.
       const depth = run.depth + 1;
       this.s.depthRecord = Math.max(this.s.depthRecord, depth);
-      this.s.run = this.newRegionRun(depth, run.firstRun, run);
+      // V6 a: if the party beats the scripted Warden, the script is over and the run goes on as a normal one.
+      this.s.run = this.newRegionRun(depth, run.firstRun && depth <= SCRIPTED_WARDEN_DEPTH, run);
       if (depth % T.scaling.regionsPerTier === 0) this.log(`The party breaks through to tier ${tierOf(depth)}. Enemies grow stronger.`, 'warn');
       this.log(`Depth ${depth + 1}: the ${themeOf(this.s.run.region.theme).name}.`, 'info');
     } else {
@@ -447,12 +451,12 @@ export class Game {
     const xp = Math.round(T.rewards.xp[node] * depthFactor(tier));
     const gold = this.gainGold(T.rewards.gold[node] * tier);
     this.log(`Victory in ${b.time.toFixed(0)} s: +${xp} XP, +${gold} Gold.`, 'kill');
-    // Post-fight recovery: 10% + the Vit regen %. Fallen members get back up with it (placeholder).
+    // Post-fight recovery: 10% + the regen % (Vit and gear). Fallen members get back up with it (placeholder).
     for (const id of this.s.party) {
       const h = this.s.heroes[id];
       const m = maxHpOf(h);
       const qm = this.s.buildings.quartermaster * T.economy.qmHeal;
-      h.hp = Math.min(m, h.hp + Math.round(m * (T.recovery.postFight + qm + T.hero.perPoint.vitRegen * h.attrs.vit)));
+      h.hp = Math.min(m, h.hp + Math.round(m * (T.recovery.postFight + qm + heroBaseStats(h).regen)));
     }
     const R = T.rewards;
     if (node === 'boss') { this.s.shards += R.shardsBoss; this.log(`+${R.shardsBoss} Relic Shard.`, 'info'); }
@@ -482,7 +486,7 @@ export class Game {
   private fall(run: RunState): void {
     this.s.falls++;
     this.log(`The party has fallen at depth ${run.depth + 1}. The maze shifts.`, 'warn');
-    if (run.firstRun) {
+    if (this.s.falls === 1) { // also when it comes after a beaten scripted Warden
       this.s.shards += T.rewards.firstFallShards;
       this.log(`First fall: +${T.rewards.firstFallShards} Relic Shards. The Umbra shrine at camp can now be raised. 2× speed is unlocked.`, 'info');
     }
@@ -647,7 +651,10 @@ export class Game {
     if (!this.s.heroes[id]) {
       const h = newHero(id);
       for (let l = 1; l < this.s.level; l++) { applyLevelFixed(h); h.attrs[h.preset] += T.hero.levelFree; }
+      // camp.md → Respec: one free respec to start, plus one for every slot opened so far (the first active one is given).
+      h.freeRespecs += activeSlots(this.s.level) - 1 + passiveSlots(this.s.level);
       this.s.heroes[id] = h;
+      this.s.itemSeq = currentItemSeq(); // the new starting gear used up ids
     }
     if (!this.s.unlocked.includes(id)) this.s.unlocked.push(id);
     if (this.s.party.length < PARTY_MAX && !this.s.party.includes(id)) this.s.party.push(id);
@@ -702,7 +709,7 @@ export class Game {
 
   temperCost(it: Item): { scrap: number; shards: number } {
     return {
-      scrap: Math.ceil(T.forge.temper[it.rarity] * this.currentTier() * this.forgeMult()),
+      scrap: costUp(T.forge.temper[it.rarity] * this.currentTier() * this.forgeMult()),
       shards: it.rarity === 'unique' ? T.forge.uniqueTemperShards : 0,
     };
   }
@@ -734,7 +741,7 @@ export class Game {
 
   rerollCost(it: Item): number {
     const base = (T.forge.reroll as Record<string, number>)[it.rarity] ?? 0;
-    return Math.ceil(base * this.currentTier() * this.forgeMult());
+    return costUp(base * this.currentTier() * this.forgeMult());
   }
 
   rerollError(it: Item): string | null {

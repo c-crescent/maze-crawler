@@ -5,7 +5,7 @@ import { TUNING as T } from './tuning';
 
 export const STEP = 0.1; // seconds per fixed step (README: Time model)
 
-/** Depth factor = 1 + 0.5 × (tier − 1). Enemy stats and gear base stats use the same steps. */
+/** Depth factor = 1 + tierStep × (tier − 1). Enemy stats and gear base stats use the same steps. */
 export function depthFactor(tier: number): number {
   return 1 + T.scaling.tierStep * (tier - 1);
 }

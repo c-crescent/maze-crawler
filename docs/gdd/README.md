@@ -44,6 +44,7 @@ Camp ──▶ choose 4, gear, formation, start depth ──▶ Maze run
 - **Catch-up stops at the next decision stop**, like normal play.
 - **Catch-up is capped at 10 minutes** (tunable). Longer gaps, such as a sleeping laptop or a tab left open overnight, play at most 10 minutes and drop the rest. This keeps a forgotten tab from acting as offline progress.
 - The cap counts **real time**: at 2× speed, 10 minutes of catch-up covers 20 minutes of game time.
+- **A closed page doesn't catch up (V1 a):** loading a save picks up exactly where it left off. Only missed time while the page stays open counts.
 - After a catch-up you see a "while you were away" summary (see [ui.md](ui.md#catch-up-summary)).
 
 ## Documents

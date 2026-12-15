@@ -105,8 +105,7 @@ export function mireMother(o: EnemyOpts): Unit {
           me.res.floodT = M().floodEvery;
           me.res.floodN = (me.res.floodN ?? 0) + 1;
           for (const t of b.side(0)) {
-            t.dots = t.dots.filter((d) => d.id !== 'flood');
-            b.addDot(me, t, { id: 'flood', total: M().floodPerStack * power(o) * me.res.floodN * 999, seconds: 999, type: 'magic', label: `Flood ×${me.res.floodN}` });
+            b.setDot(me, t, { id: 'flood', total: M().floodPerStack * power(o) * me.res.floodN * 999, seconds: 999, type: 'magic', label: `Flood ×${me.res.floodN}` });
           }
         }
       }
@@ -124,8 +123,7 @@ export function drownedTitan(o: EnemyOpts & { firstRun?: boolean }): Unit {
   const toxinPerStack = M().toxinPerStack * power(o);
   const setToxin = (b: Battle, me: Unit, t: Unit, n: number) => {
     t.res.toxin = Math.min(M().toxinMax, n);
-    t.dots = t.dots.filter((d) => d.id !== 'toxin');
-    if (t.res.toxin > 0) b.addDot(me, t, { id: 'toxin', total: toxinPerStack * t.res.toxin * 999, seconds: 999, type: 'magic', label: `Toxin ×${t.res.toxin}` });
+    if (t.res.toxin > 0) b.setDot(me, t, { id: 'toxin', total: toxinPerStack * t.res.toxin * 999, seconds: 999, type: 'magic', label: `Toxin ×${t.res.toxin}` });
   };
   // A skill (EM a): silence and stun pause it, slow stretches it, Toll of Silence delays it.
   u.skills.push({

@@ -58,7 +58,7 @@ const list: UniqueDef[] = [
     affixes: [['haste', 0.7], ['crit', 0.6]],
     effect: '+20% haste for the first 10 s of each fight.',
     hooks: {
-      onFightStart: (b, u) => b.addBuff(u, { id: 'overclock-coil', mods: [{ stat: 'haste', flat: 0.2 }], t: 10, power: 0.2, label: 'Overclocked' }),
+      onFightStart: (b, u) => b.addBuff(u, { id: 'overclock-coil', mods: [{ stat: 'haste', flat: 0.2 }], t: 10, power: 0.2, label: 'Overclocked' }, u),
     },
   },
   {
@@ -77,9 +77,9 @@ const list: UniqueDef[] = [
   {
     id: 'gravewardens-shroud', name: "Gravewarden's Shroud", theme: 'crypt', base: 'robes',
     affixes: [['int', 0.7], ['wardMax', 0.8]],
-    effect: 'Each time an enemy falls, restores 15% of max ward.',
+    effect: 'Each time an enemy falls, restores 15% of max ward, up to the maximum.',
     hooks: {
-      onAnyDeath: (b, u, victim) => { if (u.alive && victim.side !== u.side) b.addWard(u, b.stat(u, 'wardMax') * 0.15); },
+      onAnyDeath: (b, u, victim) => { if (u.alive && victim.side !== u.side) b.restoreWard(u, 0.15); },
     },
   },
   {
@@ -138,7 +138,7 @@ const list: UniqueDef[] = [
     hooks: {
       onTick: (b, u) => {
         const ctl = u.stun > 0 || u.silence > 0;
-        if (u.res.chainCtl && !ctl) b.addBuff(u, { id: 'penitents-chain', mods: [{ stat: 'dmgPct', flat: 0.25 }], t: 4, power: 0.25, label: "Penitent's Chain" });
+        if (u.res.chainCtl && !ctl) b.addBuff(u, { id: 'penitents-chain', mods: [{ stat: 'dmgPct', flat: 0.25 }], t: 4, power: 0.25, label: "Penitent's Chain" }, u);
         u.res.chainCtl = ctl ? 1 : 0;
       },
     },
@@ -157,7 +157,7 @@ const list: UniqueDef[] = [
     affixes: [['crit', 0.8], ['accuracy', 0.6]],
     effect: 'Crits give +10% haste for 3 s.',
     hooks: {
-      onHit: (b, u, _t, r) => { if (r.crit) b.addBuff(u, { id: 'voidglass', mods: [{ stat: 'haste', flat: 0.1 }], t: 3, power: 0.1, label: 'Voidglass' }); },
+      onHit: (b, u, _t, r) => { if (r.crit) b.addBuff(u, { id: 'voidglass', mods: [{ stat: 'haste', flat: 0.1 }], t: 3, power: 0.1, label: 'Voidglass' }, u); },
     },
   },
   {

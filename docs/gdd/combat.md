@@ -86,7 +86,7 @@ Starting values (ES a, from the 0.1 build), to adjust in play. Fights are automa
 
 Starting values (Tuning 1), to adjust in play. Each hit goes through these steps in order:
 
-1. **Base:** physical = **weapon damage + physical power**. Magic = **magic power** (a focus in the offhand adds magic power).
+1. **Base:** physical = **weapon damage + physical power**. Magic = **magic power + wand or staff damage** (V2 a; a focus in the offhand adds magic power). Healing, ward, damage over time and effects that don't come from the weapon (the Augur's wheel, Ignite, Antler Bolt, constructs, summons) use **magic power alone**.
 2. **Skill %:** base × the skill's %. A basic attack is **100%**.
 3. **Bonuses:** two pools that multiply together.
    - **The user's** "+X% damage" bonuses (Hunger, Overclock, Alpha…) **add together**.

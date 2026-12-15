@@ -53,6 +53,9 @@ function path(rng: Rng, prev: NodeType, ctx: Ctx, len: number, notFirst?: NodeTy
   return out;
 }
 
+/** The scripted first run's Warden ends the region at this depth (shown as Depth 2). */
+export const SCRIPTED_WARDEN_DEPTH = 1;
+
 /**
  * Shape: first node is always a Fight; 2–3 regular forks of 2 paths (each 2 nodes), each followed by a node
  * (EU a: a 3rd fork 1 time in 3, for about 9 rooms before the boss);
@@ -74,7 +77,7 @@ export function generateRegion(rng: Rng, depth: number, firstRun: boolean, theme
     prev = mid;
   }
   steps.push({ t: 'fork', paths: [['rest'], ['merchant']] });
-  const end: NodeType = depth % T.scaling.regionsPerTier === T.scaling.regionsPerTier - 1 || (firstRun && depth === 1) ? 'warden' : 'boss';
+  const end: NodeType = depth % T.scaling.regionsPerTier === T.scaling.regionsPerTier - 1 || (firstRun && depth === SCRIPTED_WARDEN_DEPTH) ? 'warden' : 'boss';
   steps.push({ t: 'node', node: end });
   const region: Region = { theme, depth, steps };
   if (ctx.recruitUsed) region.recruitGod = rng.pick(GOD_IDS);

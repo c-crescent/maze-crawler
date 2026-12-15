@@ -1,7 +1,7 @@
 // The 0.1 characters: gimmicks (characters.md: Gimmicks) and god skills (skills.md: God skills).
 // Ravager, Pistoleer and Zealot are the starters; the Obsidian is the Umbra shrine's first follower.
 import type { Battle, Hooks, Mod, SkillDef, Unit, Side } from '../sim/battle';
-import { makeUnit, zeroStats } from '../sim/battle';
+import { EPS, makeUnit, zeroStats } from '../sim/battle';
 import type { ClassId } from './classes';
 import { active, agiOf, anyEnemy, hasEnemies, hasPassive, intOf, passive, strOf } from './util';
 import { ROSTER1 } from './roster1';
@@ -233,27 +233,28 @@ const pistoleer: CharacterDef = {
 // =====================================================================
 type EnemyBrand = 'wrath' | 'chains';
 type AllyBrand = 'valor' | 'purity';
-const brandDur = (u: Unit) => (hasPassive(u, 'everburning') ? 14 : 10);
+/** Lingering Magic counts here (V7 b), so a brand's timer, its fire and its slow all agree. */
+const brandDur = (b: Battle, z: Unit) => (hasPassive(z, 'everburning') ? 14 : 10) * (1 + b.stat(z, 'buffDuration'));
 const brandPow = (u: Unit) => 1 + 0.1 * Math.floor(intOf(u) / 20);
 const mp = (b: Battle, u: Unit) => b.stat(u, 'magicPower');
 
 function refreshEnemyBrandEffects(b: Battle, z: Unit, t: Unit, type: EnemyBrand): void {
   const n = t.res[type] ?? 0;
   if (type === 'wrath') {
-    t.dots = t.dots.filter((d) => !(d.id === 'brand-wrath' && d.src === z.uid));
-    if (n > 0) {
-      const sec = Math.max(0.1, t.res.wrathT ?? brandDur(z));
-      b.addDot(z, t, { id: 'brand-wrath', total: 0.2 * mp(b, z) * n * brandPow(z) * sec, seconds: sec, type: 'magic', label: 'Holy fire' });
+    if (n <= 0) b.removeDot(z, t, 'brand-wrath');
+    else {
+      const sec = Math.max(0.1, t.res.wrathT ?? brandDur(b, z));
+      b.setDot(z, t, { id: 'brand-wrath', total: 0.2 * mp(b, z) * n * brandPow(z) * sec, seconds: sec, type: 'magic', label: 'Holy fire' });
     }
   } else {
     b.removeBuff(t, 'brand-chains');
-    if (n > 0) b.slow(t, 0.1 * n * brandPow(z), t.res.chainsT ?? brandDur(z), undefined, 'brand-chains');
+    if (n > 0) b.slow(t, 0.1 * n * brandPow(z), t.res.chainsT ?? brandDur(b, z), undefined, 'brand-chains');
   }
 }
 function addEnemyBrand(b: Battle, z: Unit, t: Unit, type: EnemyBrand, n = 1): void {
   if (!t.alive) return;
   t.res[type] = Math.min(3, (t.res[type] ?? 0) + n);
-  t.res[`${type}T`] = brandDur(z);
+  t.res[`${type}T`] = brandDur(b, z);
   refreshEnemyBrandEffects(b, z, t, type);
 }
 function brandTarget(b: Battle, z: Unit, type: EnemyBrand): Unit | undefined {
@@ -274,9 +275,9 @@ function castEnemyBrand(b: Battle, z: Unit, type: EnemyBrand): boolean {
 }
 function setAllyBrand(b: Battle, z: Unit, a: Unit, type: AllyBrand): void {
   a.res[type] = 1;
-  a.res[`${type}T`] = brandDur(z);
-  if (type === 'valor') b.addBuff(a, { id: 'brand-valor', mods: [{ stat: 'dmgPct', flat: 0.15 * brandPow(z) }], t: brandDur(z), power: 0.15, label: 'Brand of Valor' });
-  if (type === 'purity') b.addBuff(a, { id: 'purity', mods: [], t: brandDur(z), power: 1, label: 'Brand of Purity' });
+  a.res[`${type}T`] = brandDur(b, z);
+  if (type === 'valor') b.addBuff(a, { id: 'brand-valor', mods: [{ stat: 'dmgPct', flat: 0.15 * brandPow(z) }], t: brandDur(b, z), power: 0.15, label: 'Brand of Valor' });
+  if (type === 'purity') b.addBuff(a, { id: 'purity', mods: [], t: brandDur(b, z), power: 1, label: 'Brand of Purity' });
 }
 function clearAllyBrand(b: Battle, a: Unit, type: AllyBrand): void {
   a.res[type] = 0;
@@ -305,7 +306,7 @@ function ignite(b: Battle, z: Unit): boolean {
   t.res.chains = c ? keep : 0;
   refreshEnemyBrandEffects(b, z, t, 'wrath');
   refreshEnemyBrandEffects(b, z, t, 'chains');
-  if (c) b.stunUnit(t, 0.5 * c * ignitePow(z), undefined);
+  if (c) b.stunUnit(t, 0.5 * c * ignitePow(z), z);
   if (w) b.hit(z, t, { pct: 1, base: mp(b, z) * w * ignitePow(z), type: 'magic', canEvade: false, isSkill: true, noCrit: false });
   b.log(`${z.name} ignites ${w + c} brand stack${w + c > 1 ? 's' : ''} on ${t.name}.`, 'skill');
   return true;
@@ -335,7 +336,7 @@ const zealot: CharacterDef = {
           for (const type of ['wrath', 'chains'] as const) {
             if ((x.res[type] ?? 0) > 0) {
               x.res[`${type}T`] = (x.res[`${type}T`] ?? 0) - dt;
-              if (x.res[`${type}T`] <= 0) { x.res[type] = 0; refreshEnemyBrandEffects(b, z, x, type); }
+              if (x.res[`${type}T`] < -EPS) { x.res[type] = 0; refreshEnemyBrandEffects(b, z, x, type); }
             }
           }
           for (const type of ['valor', 'purity'] as const) {
@@ -366,21 +367,21 @@ const zealot: CharacterDef = {
     }, { canUse: hasEnemies, strand: 'Brands' }),
     active('brand-of-purity', 'Brand of Purity', 12, 'Support brand (ally). On cast: removes damage over time and control. Ongoing: immune to new damage over time. Ignited: heals for 80%.', (b, z) => {
       const party = b.partyOf(z);
-      const afflicted = party.filter((a) => a.dots.length || a.stun > 0 || a.silence > 0 || a.buffs.some((x) => x.status));
+      const afflicted = party.filter((a) => b.afflicted(a));
       const t = afflicted.length ? afflicted.sort((a, c) => c.dots.length - a.dots.length)[0] : b.lowestHp(party);
       if (!t) return false;
       b.cleanse(t);
       setAllyBrand(b, z, t, 'purity');
-    }, { canUse: (b, z) => hasEnemies(b, z) && b.partyOf(z).some((a) => a.dots.length || a.stun > 0 || b.hpFrac(a) < 0.7), strand: 'Brands', map: true }),
+    }, { canUse: (b, z) => hasEnemies(b, z) && b.partyOf(z).some((a) => b.afflicted(a) || b.hpFrac(a) < 0.7), strand: 'Brands', map: true }),
     active('toll-of-silence', 'Toll of Silence', 14, 'A bell toll adds +2 s to every enemy skill on cooldown.', (b, z) => {
       for (const e of b.enemies(z)) for (const s of e.skills) if (s.cd > 0) s.cd += 2;
     }, { canUse: (b, z) => b.enemies(z).some((e) => e.skills.some((s) => s.cd > 0)), strand: 'Devotion', map: true }),
     active('zealous-offering', 'Zealous Offering', 14, 'Spends 15% of current HP. Every enemy brand gains 1 stack, and every Brand resets its timer.', (b, z) => {
-      b.applyDamage(z, Math.max(1, Math.round(z.hp * 0.15)), undefined);
+      z.hp = Math.max(1, z.hp - Math.round(z.hp * 0.15)); // spent, not taken: ward doesn't pay for it
       for (const x of b.units) {
         if (!x.alive) continue;
         for (const type of ['wrath', 'chains'] as const) if ((x.res[type] ?? 0) > 0) addEnemyBrand(b, z, x, type);
-        for (const type of ['valor', 'purity'] as const) if ((x.res[type] ?? 0) > 0) x.res[`${type}T`] = brandDur(z);
+        for (const type of ['valor', 'purity'] as const) if ((x.res[type] ?? 0) > 0) setAllyBrand(b, z, x, type);
       }
     }, { canUse: (b, z) => b.enemies(z).some((x) => (x.res.wrath ?? 0) + (x.res.chains ?? 0) > 0) && b.hpFrac(z) > 0.4, strand: 'Sacrifice' }),
   ],
@@ -402,11 +403,10 @@ const rotMax = (o: Unit) => (hasPassive(o, 'festering') ? 8 : 5);
 const curseStep = (o: Unit) => (hasPassive(o, 'deep-curse') ? 0.05 : 0.03);
 function syncRot(b: Battle, o: Unit, t: Unit): void {
   const n = t.res.rot ?? 0;
-  t.dots = t.dots.filter((d) => !(d.id === 'rot' && d.src === o.uid));
   b.removeBuff(t, 'rot-curse');
-  if (n <= 0) return;
+  if (n <= 0) { b.removeDot(o, t, 'rot'); return; }
   const sec = Math.max(0.1, t.res.rotT ?? 8);
-  b.addDot(o, t, { id: 'rot', total: 0.06 * b.stat(o, 'physPower') * n * sec, seconds: sec, type: 'magic', label: 'Rot' });
+  b.setDot(o, t, { id: 'rot', total: 0.06 * b.stat(o, 'physPower') * n * sec, seconds: sec, type: 'magic', label: 'Rot' });
   const mods: Mod[] = [{ stat: 'dealLess', flat: curseStep(o) * n }];
   if (hasPassive(o, 'blight')) mods.push({ stat: 'maxHp', pct: -0.01 * n });
   b.addBuff(t, { id: 'rot-curse', mods, t: sec, power: n, debuff: true, label: `Rot ×${n}` });
@@ -444,7 +444,7 @@ const obsidian: CharacterDef = {
         for (const x of b.enemies(o)) {
           if ((x.res.rot ?? 0) > 0) {
             x.res.rotT = (x.res.rotT ?? 0) - dt;
-            if (x.res.rotT <= 0) { x.res.rot = 0; syncRot(b, o, x); }
+            if (x.res.rotT < -EPS) { x.res.rot = 0; syncRot(b, o, x); }
           }
         }
         // Obsidian Shell: explodes when its ward is gone or after 6 s.

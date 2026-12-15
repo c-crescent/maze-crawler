@@ -1,6 +1,6 @@
 # Tech
 
-Decided 2026-12-14 (open question 10). Nothing is built yet.
+Decided 2026-12-14 (open question 10). In use since 0.1.
 
 ## Stack
 

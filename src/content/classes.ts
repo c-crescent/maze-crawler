@@ -163,8 +163,8 @@ const intPassives: SkillDef[] = [
       for (const t of b.enemies(u)) if (!b.hasBuff(t, 'dominion')) b.addBuff(t, { id: 'dominion', mods: [{ stat: 'armor', pct: -0.15 }], t: Infinity, power: 0.15, debuff: true, label: 'Dominion' });
     },
   }),
-  passive('clarity', 'Clarity', "Each skill cast restores 10% of the user's max ward.", {
-    onSkill: (b, u) => b.addWard(u, b.stat(u, 'wardMax') * 0.1),
+  passive('clarity', 'Clarity', "Each skill cast restores 10% of the user's max ward, up to the maximum.", {
+    onSkill: (b, u) => b.restoreWard(u, 0.1),
   }),
   passive('lingering-magic', 'Lingering Magic', "The user's buffs and debuffs last +25% longer.", { mods: () => [{ stat: 'buffDuration', flat: 0.25 }] }),
   passive('spellpierce', 'Spellpierce', "The user's spells ignore 20% of magic resistance.", { mods: () => [{ stat: 'mrPierce', flat: 0.2 }] }),

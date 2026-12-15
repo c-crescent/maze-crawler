@@ -171,7 +171,7 @@ const wildwalker: CharacterDef = {
         if (!FORM_SKILLS[s.id]) return;
         const cut = 0.03 * Math.floor(agiOf(u) / 20);
         const slot = u.skills.find((x) => x.def.id === s.id);
-        if (slot && cut > 0) slot.cd *= 1 - cut;
+        if (slot && cut > 0) slot.cut = cut;
         void b;
       },
     },
@@ -272,7 +272,7 @@ function build(b: Battle, r: Unit, kind: 'turret' | 'automaton', name: string, i
       if (!owner || !hasPassive(owner, 'corrosive-rounds') || res.evaded || !t.alive) return;
       t.res.corrode = Math.min(5, (bb.hasBuff(t, 'corrode') ? t.res.corrode ?? 0 : 0) + 1);
       bb.removeBuff(t, 'corrode');
-      bb.addBuff(t, { id: 'corrode', mods: [{ stat: 'armor', pct: -0.03 * t.res.corrode }], t: 5, power: t.res.corrode, debuff: true, label: `Corroded ×${t.res.corrode}` });
+      bb.addBuff(t, { id: 'corrode', mods: [{ stat: 'armor', pct: -0.03 * t.res.corrode }], t: 5, power: t.res.corrode, debuff: true, label: `Corroded ×${t.res.corrode}` }, owner);
     },
   });
   if (kind === 'automaton') {
@@ -316,7 +316,7 @@ const rustmancer: CharacterDef = {
         if (!BUILD_SKILLS.has(s.id) || !(r.res.salvage > 0)) return;
         r.res.salvage--;
         const slot = r.skills.find((x) => x.def.id === s.id);
-        if (slot) slot.cd *= 1 - CON.salvageCut;
+        if (slot) slot.cut = CON.salvageCut;
       },
       onTick: (b, r) => {
         // Bulwark Protocol: while an automaton stands, the front row gets +10% armor.
@@ -407,7 +407,8 @@ const justiciar: CharacterDef = {
       onDamageTaken: (b, j, dmg) => {
         const log = takenLog.get(j);
         if (log) { log.push({ t: b.time, d: dmg }); while (log.length && log[0].t < b.time - 5) log.shift(); }
-        const a = b.lowestHp(b.partyOf(j));
+        // On a killing blow she's already at 0 HP, so Mercy goes to someone who still stands.
+        const a = b.lowestHp(b.partyOf(j).filter((x) => x.hp > 0));
         if (a) b.heal(j, a, dmg * (hasPassive(j, 'shared-burden') ? 0.35 : 0.25));
       },
       onAnyDamage: (b, j, tgt, _dmg, src, absorbed) => {

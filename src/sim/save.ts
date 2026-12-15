@@ -54,7 +54,26 @@ export function deserialize(json: string): GameState {
   // Fill any field a hand-edited save is missing, so loading never crashes.
   const fresh = newGame(1);
   for (const k of Object.keys(fresh) as (keyof GameState)[]) if (s[k] === undefined) s[k] = fresh[k];
+  fixItemIds(s as GameState);
   return s as GameState;
+}
+
+/**
+ * Item ids must be unique, and new ones must start past the highest in use. Up to 0.4, a follower's
+ * starting gear wasn't counted, so after a reload later finds could share its ids.
+ */
+function fixItemIds(s: GameState): void {
+  const items = [
+    ...s.pack, ...(s.run?.merchant ?? []),
+    ...Object.values(s.heroes).flatMap((h) => Object.values(h.gear)),
+  ].filter((it) => !!it);
+  let next = Math.max(s.itemSeq, ...items.map((it) => (Number.isFinite(it.id) ? it.id + 1 : 1)));
+  const seen = new Set<number>();
+  for (const it of items) {
+    if (!Number.isFinite(it.id) || seen.has(it.id)) it.id = next++;
+    seen.add(it.id);
+  }
+  s.itemSeq = next;
 }
 
 export function exportSave(s: GameState): string {

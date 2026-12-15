@@ -71,12 +71,15 @@ export function graveArcher(o: EnemyOpts): Unit {
 
 export function wailingSpirit(o: EnemyOpts): Unit {
   const u = enemy('Wailing Spirit', 'special', 'back', o, { ...C().wailingSpirit });
-  u.res.fadeT = C().fadeEvery;
-  u.hooks.push({
-    onTick: (_b, me, dt) => {
-      me.res.fadeT -= dt;
-      if (me.res.fadeT <= 0) { me.res.fadeT = C().fadeEvery; me.untargetable = C().fadeSeconds; }
+  u.skills.push({
+    cd: C().fadeEvery,
+    def: {
+      id: 'fade', name: 'Fade', kind: 'active', cd: C().fadeEvery,
+      desc: "Can't be targeted for 2 s.",
+      use: (_b, me) => { me.untargetable = C().fadeSeconds; },
     },
+  });
+  u.hooks.push({
     // Its wail: a magic hit on one target, and the whole party is slowed.
     basicAttack: (b, me) => {
       const t = b.pickTarget(me);
@@ -90,17 +93,18 @@ export function wailingSpirit(o: EnemyOpts): Unit {
 
 export function gravedigger(o: EnemyOpts): Unit {
   const u = enemy('Gravedigger', 'special', 'back', o, { ...C().gravedigger });
-  u.res.raiseT = C().raiseEvery;
-  u.hooks.push({
-    onTick: (b, me, dt) => {
-      if (me.stun > 0) return;
-      me.res.raiseT -= dt * b.cdRate(me);
-      if (me.res.raiseT > 0) return;
-      const corpse = b.units.find((x) => b.raisable(x));
-      if (!corpse) { me.res.raiseT = 0; return; } // waits, ready, for the next fallen enemy
-      me.res.raiseT = C().raiseEvery;
-      const z = raiseZombie(b, corpse);
-      if (z) b.log(`The Gravedigger raises ${z.name}.`, 'warn');
+  u.skills.push({
+    cd: C().raiseEvery,
+    def: {
+      id: 'raise-dead', name: 'Raise Dead', kind: 'active', cd: C().raiseEvery,
+      desc: 'Raises a fallen enemy as a weak zombie (50% HP). With no corpse to raise, it waits.',
+      canUse: (b) => b.units.some((x) => b.raisable(x)),
+      use: (b) => {
+        const corpse = b.units.find((x) => b.raisable(x));
+        const z = corpse && raiseZombie(b, corpse);
+        if (!z) return false;
+        b.log(`The Gravedigger raises ${z.name}.`, 'warn');
+      },
     },
   });
   return u;

@@ -175,5 +175,6 @@ A new player should reach their **first fall and shift after about 5 minutes**, 
 - **The first run is scripted.** At **depth 2**, the run ends at a **Warden the party can't beat**. It shows the tier wall early, and the party falls there. The first-run Warden gets an **extra ×3 HP**, and its time-limit mechanic (such as the Drowned Titan's Rising Water) **starts at once**. It's a real fight, just nearly impossible.
 - **The scripted run repeats until the first fall.** If you return to camp before falling, the next run is scripted again, so the Warden and the first-fall reward can't be skipped.
 - The Warden ends the **2nd region** of the run (shown as Depth 2). If the party falls earlier on run 1 (for example to the first boss), that still counts as the first fall.
+- **If the party beats that Warden (V6 a),** the script is over: the run goes on as a normal one, with themes from the deck and Wardens at their normal strength. The first-fall reward still waits for the first fall.
 - That first fall gives the one-time **Relic Shard reward** for the Umbra shrine's first level (see [camp.md](camp.md#recruitment)).
 - From the second run on, the maze follows the normal rules: tiers of 10 regions, with a Warden at the end of each.

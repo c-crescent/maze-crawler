@@ -97,7 +97,13 @@ export interface SkillDef {
   hooks?: Hooks;
 }
 
-export interface SkillSlot { def: SkillDef; cd: number; builtIn?: boolean }
+export interface SkillSlot {
+  def: SkillDef;
+  cd: number;
+  builtIn?: boolean;
+  /** A cut on this slot's current cooldown (Fervor, Salvage, beast forms). Counts as haste, so it shares the cap. */
+  cut?: number;
+}
 
 export interface Weapon { dmg: number; offDmg: number; interval: number; ranged: boolean; magic: boolean }
 
@@ -168,6 +174,9 @@ export interface BattleOptions {
   log?: (l: LogLine) => void;
 }
 
+/** Slack for timers built from 0.1 s steps, so rounding can't swallow a damage-over-time effect's last tick. */
+export const EPS = 1e-6;
+
 let uidSeq = 1;
 export function nextUid(): number { return uidSeq++; }
 
@@ -205,6 +214,8 @@ export class Battle {
   observer?: BattleObserver;
   /** The unit acting right now and what it's using, so damage and healing can be credited. */
   private acting: { uid: number; label: string } | null = null;
+  /** Goes up with every skill use and basic attack, so a gimmick can tell one attack from the next. */
+  action = 0;
   private labelFor(src: Unit | undefined, fallback: string): string {
     return src && this.acting && this.acting.uid === src.uid ? this.acting.label : fallback;
   }
@@ -239,7 +250,14 @@ export class Battle {
     if (k === 'haste') flat += this.hasteAdd;
     else if (k === 'crit') flat += this.critAdd;
     let pct = 0;
-    for (const b of u.buffs) for (const m of b.mods) if (m.stat === k) { flat += m.flat ?? 0; pct += m.pct ?? 0; }
+    // Slows from different sources don't add up: the strongest one counts (combat.md: Statuses).
+    let slow = 0;
+    for (const b of u.buffs) for (const m of b.mods) {
+      if (m.stat !== k) continue;
+      if (k === 'slow' && b.status === 'slow') { slow = Math.max(slow, m.flat ?? 0); continue; }
+      flat += m.flat ?? 0; pct += m.pct ?? 0;
+    }
+    flat += slow;
     // A hook's mods may read stats themselves (e.g. "below 50% HP" reads max HP). Nested reads
     // skip hook mods, so a condition never depends on its own bonus.
     if (!this.inMods.has(u.uid)) {
@@ -370,7 +388,13 @@ export class Battle {
     u.stun = 0;
     u.silence = 0;
     u.disarm = 0;
-    u.buffs = u.buffs.filter((b) => !b.status);
+    // Mark of the Grave: straight HP loss over time, and Purity is its answer (skills.md: Enemy map).
+    u.res.markT = 0;
+    u.buffs = u.buffs.filter((b) => !b.status && b.id !== 'grave-mark');
+  }
+  /** Anything a cleanse would remove: damage over time, control, or the Hollow King's mark. */
+  afflicted(u: Unit): boolean {
+    return u.dots.length > 0 || u.stun > 0 || u.silence > 0 || u.disarm > 0 || (u.res.markT ?? 0) > 0 || u.buffs.some((b) => !!b.status);
   }
 
   addDot(src: Unit, tgt: Unit, d: { id: string; total: number; seconds: number; type: DmgType; label: string }): void {
@@ -388,9 +412,22 @@ export class Battle {
     tgt.dots.push({ id: d.id, src: src.uid, perSec, type: d.type, t: d.seconds, tick: 1, label: d.label });
   }
 
+  /**
+   * Replace a stacking effect's damage over time (Rot, brands, Toxin) with its new strength.
+   * The once-per-second beat carries on, so frequent restacking doesn't put the next tick off.
+   */
+  setDot(src: Unit, tgt: Unit, d: { id: string; total: number; seconds: number; type: DmgType; label: string }): void {
+    const old = tgt.dots.find((x) => x.id === d.id && x.src === src.uid);
+    this.removeDot(src, tgt, d.id);
+    this.addDot(src, tgt, d);
+    const now = tgt.dots.find((x) => x.id === d.id && x.src === src.uid);
+    if (old && now) now.tick = old.tick;
+  }
+  removeDot(src: Unit, tgt: Unit, id: string): void { tgt.dots = tgt.dots.filter((x) => !(x.id === id && x.src === src.uid)); }
+
   // ---------- damage and healing ----------
   baseFor(u: Unit, type: DmgType): number {
-    if (type === 'magic') return this.stat(u, 'magicPower') + (u.weapon.magic ? u.weapon.dmg : 0);
+    if (type === 'magic') return this.stat(u, 'magicPower') + (u.weapon.magic ? u.weapon.dmg + u.weapon.offDmg : 0);
     return u.weapon.dmg + u.weapon.offDmg + this.stat(u, 'physPower');
   }
 
@@ -499,13 +536,15 @@ export class Battle {
   }
 
   heal(src: Unit | undefined, tgt: Unit, amount: number): number {
-    if (!tgt.alive || !tgt.canBeHealed) return 0;
+    // A unit on 0 HP is already dying: an effect set off by the killing blow (Mercy) can't save it.
+    if (!tgt.alive || !tgt.canBeHealed || tgt.hp <= 0) return 0;
     let a = amount * (1 + (src ? this.stat(src, 'healDone') : 0)) * Math.max(0, 1 + this.stat(tgt, 'healRecv')) * this.healMult;
     a = Math.min(a, this.maxHp(tgt) - tgt.hp);
     if (a <= 0) return 0;
     this.observer?.heal?.(src, tgt, a, this.labelFor(src, 'proc'));
     tgt.hp += a;
-    tgt.lastHit = { dmg: Math.round(a), crit: 0, t: this.time, heal: true };
+    // Per-step trickles (Rejuvenate, Moss Shambler) don't pop a number, or they'd hide every other one.
+    if (a >= this.maxHp(tgt) * 0.005) tgt.lastHit = { dmg: Math.round(a), crit: 0, t: this.time, heal: true };
     return a;
   }
 
@@ -517,6 +556,12 @@ export class Battle {
     this.observer?.ward?.(by, tgt, amount, this.acting?.label ?? 'proc');
     tgt.ward += amount;
     tgt.flags.delete('wardBroke');
+  }
+
+  /** Ward that comes back (Clarity, Gravewarden's Shroud): fills up to max ward, unlike a shield, which goes on top. */
+  restoreWard(tgt: Unit, share: number): void {
+    const max = this.stat(tgt, 'wardMax');
+    this.addWard(tgt, Math.min(max * share, max - tgt.ward));
   }
 
   /** Self-repair (Vent): restores HP without counting as healing, so healing modifiers don't apply. */
@@ -604,20 +649,24 @@ export class Battle {
         u.lifetime -= dt;
         if (u.lifetime <= 0) { this.dissolve(u, `${u.name} fades.`); continue; }
       }
-      const rate = this.cdRate(u);
-      for (const s of u.skills) s.cd = Math.max(0, s.cd - dt * rate);
+      const haste = this.stat(u, 'haste');
+      const slow = this.stat(u, 'slow');
+      const rate = cooldownRate(haste, slow);
+      for (const s of u.skills) s.cd = Math.max(0, s.cd - dt * (s.cut ? cooldownRate(haste + s.cut, slow) : rate));
       if (u.stun > 0) continue;
       // Skills: at most one per step, in slot order.
       if (u.silence <= 0) {
         for (const s of u.skills) {
           if (s.cd > 0 || !s.def.use) continue;
           if (s.def.canUse && !s.def.canUse(this, u)) continue;
+          this.action++;
           this.acting = { uid: u.uid, label: s.def.id };
           const fired = s.def.use(this, u);
           this.acting = null;
           if (fired === false) continue;
           this.observer?.skill?.(u, s.def.id);
           s.cd = s.def.cd ?? 0;
+          s.cut = 0;
           if (u.kind === 'hero' && !s.builtIn) this.log(`${u.name}: ${s.def.name}`, 'skill');
           for (const h of u.hooks) h.onSkill?.(this, u, s.def);
           break;
@@ -628,6 +677,7 @@ export class Battle {
       if (u.atkTimer <= 0 && !u.flags.has('noBasic') && u.disarm > 0) u.atkTimer = 0; // Stillness: the swing waits
       else if (u.atkTimer <= 0 && !u.flags.has('noBasic')) {
         u.atkTimer += u.weapon.interval;
+        this.action++;
         this.acting = { uid: u.uid, label: 'basic' };
         this.basicAttack(u);
         this.acting = null;
@@ -683,7 +733,7 @@ export class Battle {
     for (const d of u.dots) {
       d.t -= dt;
       d.tick -= dt;
-      if (d.tick <= 0) {
+      if (d.tick <= EPS) {
         d.tick += 1;
         const src = this.units.find((x) => x.uid === d.src);
         let dmg = d.perSec * this.dotMult * (1 + this.stat(u, 'dotTaken'));
@@ -696,7 +746,7 @@ export class Battle {
         if (killed) { this.onKilled(u, src, `dot:${d.id}`); return; }
       }
     }
-    u.dots = u.dots.filter((d) => d.t > 0);
+    u.dots = u.dots.filter((d) => d.t > EPS);
   }
 
   checkEnd(): void {

@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.4.1 — Fixes (2026-12-15, test build)
+
+Places where the game didn't do what its own text says, and a few rules made clearer. Saves from 0.4.0 carry over.
+
+- **Damage over time** no longer loses its last tick (3 s and 4 s effects were the worst hit), and stacking **Rot**, **Brand of Wrath** or the Drowned Titan's **Toxin** quickly no longer delays the next tick. This helps both sides.
+- **Cooldown cuts** (Fervor, Salvage, beast forms) count as haste and share its +75% cap.
+- **Slows** from different sources don't add up any more: the strongest one counts.
+- **Repair Bots, Gravediggers and Wailing Spirits** use real skills now, so silence, stun, slow and Toll of Silence work on them, and their cards show the cooldown.
+- **Justiciar:** Mercy can't save her from a killing blow, and heals someone who still stands.
+- **Marrow:** Harvest's bonus HP reaches summons that already stand, and new ones arrive at full HP.
+- **Zealot:** Brand of Purity also answers silence, slow, Dread, disarm and Mark of the Grave. Zealous Offering spends HP, not ward, and really renews support brands.
+- **Stalker:** a basic attack right after a skill no longer shares that skill's Blur bonus.
+- An offhand weapon adds its 50% behind a wand too.
+- Healing after a fight counts **Regen** from gear.
+- Followers who join late get the same number of free respecs as everyone else.
+- Forge costs are no longer sometimes 1 Scrap too high.
+- **Closing the page stops the game.** Loading a save picks up where it left off; only an open page (a background tab, a sleeping laptop) catches up.
+- **Clarity** and **Gravewarden's Shroud** restore ward up to its maximum, not past it.
+- **Lingering Magic** also extends the Augur's timed wheel results, Rejuvenate and Fateweave, the Zealot's brands (and the stun from igniting Chains), the Rustmancer's Corrosive Rounds, the Marrow's Wraith slow and timed buffs from uniques.
+- The **Abomination's** slam can't be evaded.
+- If you beat the first run's Warden, the run goes on as a normal one, with every region theme and normal Wardens.
+- Saves: an item found after a reload could share its number with a follower's starting gear, so the Forge could change the wrong one. Old saves are repaired on load.
+
 ## 0.4.0 — Roster II and Regions II (2026-12-14, test build)
 
 The last five followers answer the Shrines, and the maze opens its last three regions. All 12 characters and all 6 regions are in. Saves from 0.3 carry over.

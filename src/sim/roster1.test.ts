@@ -181,8 +181,10 @@ describe('Rustmancer', () => {
     expect(b.units.some((u) => u.flags.has('dissolved'))).toBe(true);
     for (let i = 0; i < 3; i++) b.step(0.1); // rebuilt at once, with Salvage's −30%
     expect(constructsOf(b, r).filter((c) => c.name === 'Bolt Turret').length).toBe(1);
-    expect(bolt.cd).toBeLessThanOrEqual(12 * 0.7);
-    expect(bolt.cd).toBeGreaterThan(12 * 0.7 - 1.5);
+    expect(bolt.cut).toBeCloseTo(0.3); // counts as haste, so it shares the cap
+    const left = bolt.cd;
+    for (let i = 0; i < 10; i++) b.step(0.1);
+    expect(left - bolt.cd).toBeCloseTo(1 / 0.7); // 12 s run down as 8.4 s
   });
   it('constructs are targetable and end with the fight', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1) });
