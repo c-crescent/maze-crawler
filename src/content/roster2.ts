@@ -40,7 +40,7 @@ const stalker: CharacterDef = {
       "In Blur, enemies can't target the Stalker. Area attacks that sweep a row still hit them.",
       "Out of Blur: the next attack leaves Blur, gets +50% crit chance, and can reach the enemy back row at full damage. Blur lasts until that attack, or at most 3 s.",
       'Every 20 Agi adds +2% Blur chance.',
-      'Smoke: entering Blur gives the whole party +40% evasion rating for 3 s, for every 20 Agi.',
+      `Smoke: entering Blur gives the whole party +${asPct(T.hero.agiBonus.smokeEvasion)} evasion rating for ${T.hero.agiBonus.smokeTime} s, for every 20 Agi.`,
     ],
     hooks: {
       onFightStart: (_b, u) => { u.res.blurT = 0; u.res.blurAt = -1; u.res.procAt = -1; },
@@ -464,7 +464,7 @@ const penitent: CharacterDef = {
       'No ward: ward from allies becomes healing, 1 to 1; his own ward from Int becomes max HP (+3 per Int).',
       'Blood offering: each skill costs 10% of his current HP. It can never kill him.',
       'His attacks and skills deal +2% damage for every 1% of HP missing, up to +80% at 40% missing. All his effects from missing HP reach their maximum there.',
-      `On top of that, all his damage is ${asPct(T.hero.characters.penitent.dmg - 1)} higher, and he takes ${asPct(T.hero.characters.penitent.takeLess)} less.`,
+      `On top of that, all his damage is ${asPct(Math.abs(T.hero.characters.penitent.dmg - 1))} ${T.hero.characters.penitent.dmg >= 1 ? 'higher' : 'lower'}, and he takes ${asPct(T.hero.characters.penitent.takeLess)} less.`,
       'The passive doesn\'t heal; his skills do (Absolution, Sanguine Grace).',
       'For every 20 Agi, +2% evasion rating and −0.75% damage taken for every 5% of HP missing, up to 40%.',
     ],

@@ -101,7 +101,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - The passive only builds Hunger. **Certain Primal skills spend it** for bigger effects (see [skills.md](skills.md#1-ravager-primal--str)).
 - Stacks **reset at the start of every fight**.
 - **Str tie-in:** every **20 Str** adds **+0.5%** to the bonus per stack. For example, at 60 Str each stack gives +4.5%, so a full 10 stacks give +45%.
-- **Damage ×0.85** on everything he deals (R1 a, 0.7).
+- **Damage ×1.15** on everything he deals (0.7 balance pass; ×0.85 after R1 a).
 
 **Role:** an attacker who starts slow in every fight and builds up by hitting. He picks when to spend the built-up Hunger on a Primal skill.
 
@@ -148,7 +148,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 **Passive: Black Rot**
 - Each of the Obsidian's hits (basic attack and skills) puts **1 Rot** on the target, up to **5 stacks**.
 - **Damage over time:** Rot is a **curse that deals magic damage**, so **magic resistance** reduces it. Each stack deals **6% of the Obsidian's physical power per second**, so it still scales from Str. Stacks last **8 seconds**, and each new hit resets the timer.
-- **Curse:** a rotting enemy deals **−3% damage per stack** (−15% at 5 stacks).
+- **Curse:** a rotting enemy deals **−1.5% damage per stack** (−7.5% at 5 stacks; −3% before the 0.7 balance pass).
 - **Spread:** every **5th hit** the Obsidian lands on the same enemy spreads **1 Rot to every other enemy**. That's the 5th, 10th, 15th hit, and so on. The hit count per enemy lasts the whole fight.
 - **Str tie-in:** for every **20 Str**, the Obsidian gains **+2% armor per rotting enemy**. For example, at 60 Str with 5 rotting enemies, that's +30% armor.
 - "Cursed knight" is flavor only.
@@ -200,7 +200,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 ### 7. Devotion × Str: Justiciar (Protection)
 
 **Passive: Oath of Guard**
-- **Guard:** every **6 seconds**, the Justiciar gives the **ally with the lowest HP %** a **ward shield** worth **65% of the Justiciar's physical power** (100% before 0.7, U2). A new shield replaces the ally's old one, and it lasts until it breaks or the fight ends.
+- **Guard:** every **6 seconds**, the Justiciar gives the **ally with the lowest HP %** a **ward shield** worth **40% of the Justiciar's physical power** (100% before 0.7, 65% after U2). A new shield replaces the ally's old one, and it lasts until it breaks or the fight ends.
 - **Mercy:** **15%** (25% before 0.7, U2) of the damage the Justiciar takes is turned into **healing for the ally with the lowest HP %**.
 - **Str tie-in:** the shields scale from physical power, which comes from Str. No extra rule is needed.
 
@@ -216,7 +216,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **Each attack** the Stalker makes (basic attack and skills) has a **15% chance** to put them in **Blur**.
 - **In Blur**, enemies **can't target** the Stalker. Area attacks still hit them.
 - **Out of Blur:** the Stalker's next attack leaves Blur, gets **+50% crit chance**, and **can reach the enemy back row** at full melee damage. Blur lasts until that attack, or for at most **3 seconds**.
-- **Agi tie-in:** every **20 Agi** adds **+2% Blur chance**. **Smoke (0.7):** entering Blur gives the **whole party +40% evasion rating** for **3 s**, for every 20 Agi (+20% until U2).
+- **Agi tie-in:** every **20 Agi** adds **+2% Blur chance**. **Smoke (0.7):** entering Blur gives the **whole party +10% evasion rating** for **3 s**, for every 20 Agi (+20% until U2, +40% until the 0.7 balance pass).
 
 **Role:** a **melee assassin** in the front row. They slip out of reach, then strike from Blur, often at enemy casters and archers, with a likely crit. Past 100% crit chance, the bonus turns into overcrits.
 
@@ -259,7 +259,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
   - **Overclock**, otherwise: spends all Pressure. For **6 seconds** it gets **+4% haste and +4% physical power per Pressure** (+40% each at 10). Capped at **+50%** each (Tuning 4).
 - Pressure **resets at the start of every fight**.
 - **Str tie-in:** every **20 Str** adds **+0.5%** per Pressure to both Vent and Overclock. For example, at 60 Str: 6% repair, or +5.5% haste and physical power per Pressure.
-- **Max HP ×1.35** and **damage ×1.15** on everything it deals (U2, 0.7).
+- **Max HP ×1.3** (0.7 balance pass; ×1.35 HP and ×1.15 damage after U2).
 
 **Role:** a front-line brute who welcomes hits. Every blow builds Pressure, which automatically becomes either repair or a burst of power, depending on how hurt it is.
 
@@ -275,7 +275,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
   - **His own ward from Int** is turned into **max HP** instead, point for point (+3 max HP per Int).
 - **Blood offering:** each **skill** the Penitent uses costs **10% of his current HP**. Because it's a share of *current* HP, the cost alone can never kill him, but it does keep pulling them down.
 - **Strength through suffering:** his **basic attack and skills** deal **+2% damage for every 1% of HP missing**, up to +80% at **40% missing**. (Before 0.7, only skills, R1 a; +1% per 1%, +80% at 80% missing, until step 5 a.) Every effect that counts his missing HP reaches its maximum at 40% missing.
-- **Balance (0.7, step 5 a):** all his damage is **50% higher** and he takes **15% less** (`tuning.hero.characters.penitent`).
+- **Balance (0.7):** all his damage is **30% lower** and he takes **5% less** (`tuning.hero.characters.penitent`; +50% and 15% after step 5 a, then trimmed in the balance pass).
 - **The passive itself doesn't heal.** His self-heals come from his skills (Absolution, Sanguine Grace). Other healing works on him normally.
 - **Agi tie-in:** for every **20 Agi**, he gains **+2% evasion rating** and takes **−0.75% damage** (0.7) **for every 5% of HP missing**, up to 40%.
 
@@ -348,7 +348,25 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **The philosophy (designer, 0.7; replaces K5 a):** assume every party has **at least one character of each attribute**. Balance is about **how much a character contributes to a fight**. A character can be weak in one area, such as survivability, and make up for it with **utility or damage**.
 - **So these are not goals:** parties of a single attribute being even, or every character dealing the same share of damage.
 - **How contribution is measured:** how much stronger a Warden the party can beat with the character than without it, over parties that have every attribute. `npm run balance -- --contribution` prints it, split into the character's damage and everything else it brings.
-- **Goal (designer, 2026-12-15):** the strongest character contributes at most **1.2 times** the weakest, at level 35, each with the best build found. Not reached yet; see [HANDOFF.md](../HANDOFF.md). It replaces the first pass range (U1), **75–130%** of the average.
+- **Goal (designer, 2026-12-15):** the strongest character contributes at most **1.2 times** the weakest, at level 35, each with the best build found. It replaces the first pass range (U1), **75–130%** of the average.
+- **Band (designer, 2026-12-15, option a):** every character adds **about +33% to +39%** at level 35. With roughly equal characters each one adds about +36%, so that's where the band is centred (the first target, +29% to +35%, can't be reached by lowering the strong ones: each cut makes the partners worth more).
+- **Reached (0.7 balance pass):** +34% to +38% on the lab's seeds and on fresh ones, **1.09–1.10 times** strongest to weakest. God skills fill **44 of 72** slots in the best builds (61%; goal 60–70%).
+- **Per-character numbers** (`tuning.hero.characters`): `dmg` × all damage dealt, `hp` × max HP, `power` × physical and magic power (so everything that scales from them: heals, wards, shields, summons), `heal` × their own Mend.
+
+| Character | dmg | hp | power | Other |
+|---|---|---|---|---|
+| Ravager | ×1.15 | | | |
+| Pistoleer | ×1.1 | | | |
+| Zealot | | | ×0.6 | Mend and ignited support brands ×0.3 |
+| Obsidian | | | | Rot curse −1.5% per stack (Deep Curse −2%) |
+| Wildwalker | ×1.3 | | | |
+| Rustmancer | | | ×0.75 | Mend ×0.3 |
+| Justiciar | | | ×0.8 | Guard 40% of physical power, Oath of Blood ward 100% of HP spent |
+| Stalker | ×0.75 | | | Smoke +10% evasion rating per 20 Agi |
+| Augur | | | ×0.65 | |
+| Ironclad | | ×1.3 | | |
+| Penitent | ×0.7 | | | takes 5% less |
+| Marrow | | | ×0.55 | Mend ×0.5; summon HP ×0.6, damage ×0.85 |
 
 ## Levels
 

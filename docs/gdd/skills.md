@@ -74,7 +74,7 @@ Damage is **% of magic power plus wand or staff damage**; healing and ward are *
 |---|---|---|---|
 | 1 | **Hex Bolt** | 5 s | Hits one enemy for **200%** magic damage |
 | 2 | **Arc** | 8 s | Lightning jumps between **up to 3 enemies** in either row, for **100% / 80% / 60%** |
-| 3 | **Mend** | 8 s | Heals the **ally with the lowest HP %** for **85%** (150% before 0.7, 100% after U2; the Zealot's and, since step 6, the Rustmancer's heal for **25.5%**) |
+| 3 | **Mend** | 8 s | Heals the **ally with the lowest HP %** for **85%** (150% before 0.7, 100% after U2; the Zealot's and, since step 6, the Rustmancer's heal for **25.5%**, the Marrow's for **42.5%**; all × their `power`) |
 | 4 | **Barrier** | 16 s | Every ally gets a **ward shield** worth **20%** (60% before 0.7, 40% after U2) |
 | 5 | **Hush** | 14 s | **Silences** one enemy for **3 s**: it can't use skills, but still makes basic attacks |
 | 6 | **Enfeeble** | 15 s | **Every enemy** deals **−15% damage** for **5 s** |
@@ -198,7 +198,7 @@ Hail of Lead at high Heat forces a jam; pairing it with Cooldown Cycle is the in
 |---|---|---|---|
 | 1 | **Festering** | Rot | Maximum Rot **+3** (5 → 8) |
 | 2 | **Black Blood** | Rot | The Obsidian **heals** for **15%** of the Rot damage she deals |
-| 3 | **Deep Curse** | Rot | The curse becomes **−4% enemy damage per stack** (instead of −3%) |
+| 3 | **Deep Curse** | Rot | The curse becomes **−2% enemy damage per stack** (instead of −1.5%; −4% and −3% before the 0.7 balance pass) |
 | 4 | **Final Rot** (enemy map) | Rot | Enemies that **die with Rot** on them **can't be raised or reassemble** |
 | 5 | **Blight** (enemy map) | Rot | Rot also lowers the enemy's **max HP by 1% per stack** while it lasts |
 | 6 | **Carrion Aegis** | Rot | Each **Rot spread** (every 5th hit) also gives her a **ward** worth **20% of physical power** |
@@ -281,7 +281,7 @@ Constructs can be healed (unlike the Marrow's undead). **Filled out to 6 + 6.**
 | 2 | **Verdict** | Protection (payback) | 10 s | Hits one enemy for **150%** plus **50% of the damage the Justiciar took in the last 5 s** |
 | 3 | **Steadfast Prayer** | Protection | 14 s | The Justiciar **heals herself** for **15% of max HP plus 100% of physical power** |
 | 4 | **Shield Bash** | Protection | 10 s | Hits for **120%**, **stuns** for **1 s**, and **refreshes Guard** right away |
-| 5 | **Oath of Blood** | Sacrifice | 16 s | The Justiciar **spends 20% of current HP**, and **every ally** gets a **ward** worth **150% of the HP spent** (the Penitent's share becomes healing) |
+| 5 | **Oath of Blood** | Sacrifice | 16 s | The Justiciar **spends 20% of current HP**, and **every ally** gets a **ward** worth **100% of the HP spent** (150% before the 0.7 balance pass; the Penitent's share becomes healing) |
 | 6 | **Hallowed Line** | Protection | 15 s | For **5 s**, **every ally in the front row** takes **−20% damage** |
 
 **Passives**
