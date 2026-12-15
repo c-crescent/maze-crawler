@@ -5,13 +5,13 @@ Last updated 2026-12-15. Read this first when picking the work back up.
 ## Where things stand
 
 - **The game is built and playable** (TypeScript, Vite, Preact): 12 characters, 6 regions, the camp, the Codex. Latest version **0.6.0**.
-- **0.7 (balance) is in progress** on `main` (the balance pass itself is on branch `claude/nice-rubin-qmwcqn`), in commits marked "0.7 in progress". `package.json` still says 0.6.0 on purpose, and the CHANGELOG's "Unreleased" section has only the speed-up so far; the version and the balance notes come in the last step. The designer does the pushing, and a push to `main` deploys to GitHub Pages.
+- **0.7 (balance) is in progress** on `main` (the balance pass is on `main` too; work branch `claude/nice-rubin-qmwcqn`), in commits marked "0.7 in progress". `package.json` still says 0.6.0 on purpose, and the CHANGELOG's "Unreleased" section has only the speed-up so far; the version and the balance notes come in the last step. The designer does the pushing, and a push to `main` deploys to GitHub Pages.
 - **Design docs:** `docs/gdd/` (one file per system) and `docs/ROADMAP.md`. Where an old entry in this file disagrees with them, they win.
 - **Checks:** `npx vitest run`, `npx tsc --noEmit`, `npm run build`, `npm run balance` (options in `docs/gdd/tech.md`). Standard full run: `--games 8 --runs 3 --minutes 240 --parties` at seeds 1, 101 and 201.
 
 ### 0.7: the 20% goal, where it stands (start here)
 
-**Done (balance pass, 2026-12-15, on branch `claude/nice-rubin-qmwcqn`, not on `main`).** The designer asked Claude to work alone: get everyone into the band, numbers before mechanics, re-search builds after each change, god-skill share 60–70%.
+**Done and approved (balance pass, 2026-12-15; designer: "I approve the entire balance pass").** The designer asked Claude to work alone: get everyone into the band, numbers before mechanics, re-search builds after each change, god-skill share 60–70%.
 
 - **The band moved (designer, option a):** with roughly equal characters each one adds about +36%, and every cut to one character makes the partners worth more, so +29–35% couldn't be reached by lowering the strong. The band is now **about +33% to +39%** (same width, 1.2× at most).
 - **Result at level 35 (Adds):** Penitent 38, Wildwalker 38, Justiciar 37, Augur 37, Pistoleer 37, Stalker 37, Obsidian 37, Ironclad 36, Marrow 36, Zealot 35, Rustmancer 35, Ravager 35 — **1.09×**. On fresh seeds (3000, 7000): 34–37, 1.10×.
@@ -20,8 +20,8 @@ Last updated 2026-12-15. Read this first when picking the work back up.
 - **Full runs (seeds 1, 101, 201):** first fall 4.1–4.3 min (pass). **Second run 89–96 min (fails 45–75)**, but it was 128–143 min before this pass, so it's a pacing problem for the next item, not a regression. Gold per tier-1 region 92–93 (fails 75–90): K7 a still isn't applied.
 - **Tests:** 249 pass; the number tests now read the tuning instead of fixed values. `tsc` passes.
 
-**Claude's choices, to approve:**
-- The blunt dials (`dmg`, `hp`, `power`) do most of the work. Halving the Marrow's power (×0.55) also shows on her character sheet. The Penitent now deals 30% *less* damage than his base.
+**Claude's choices (approved with the pass):**
+- ~~The blunt dials (`dmg`, `hp`, `power`) do most of the work. Halving the Marrow's power (×0.55) also shows on her character sheet. The Penitent now deals 30% *less* damage than his base.~~ **Approved for now (designer, 2026-12-15), to be looked at again before 1.0** (in ROADMAP.md → 1.0). `dmg`, `hp` and `power` are character-wide; `power` also weakens heals and summons that scale off power, so it stacks with the skill-specific `heal`, `summonHp` and `summonDmg`.
 - Tried and dropped: Zombies drawing attacks once instead of twice as often (made the Marrow stronger), a lower summon cap.
 - The starters still play their old builds until the first fall (`FIRST_RUN_BUILDS`).
 
@@ -29,8 +29,8 @@ Last updated 2026-12-15. Read this first when picking the work back up.
 
 ### 0.7: what's left, in order
 
-1. ~~The 20% goal~~ done (above); waiting for the designer's approval.
-2. **Regions, bosses and elite modifiers.**
+1. ~~The 20% goal~~ done and approved (above).
+2. **Regions, bosses and elite modifiers.** In progress.
 3. **Economy:** K7 a is approved but **not applied** (Gold per Fight 5 → 4, `rewards.gold.fight`); then Shards and building costs.
 4. **The designer's playtest**, plus feedback from GitHub Issues.
 5. **Finish:** GDD and tuning comments, CHANGELOG, version 0.7.0.

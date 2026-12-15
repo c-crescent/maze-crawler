@@ -66,5 +66,6 @@ The GDD's narrative pass: the maze's goal and ending, the gods, final names, bac
 ## 1.0: Release
 
 - Final bug fixing and balance.
+- Look again at the per-character balance dials from 0.7 (`dmg`, `hp`, `power` in `tuning.hero.characters`): they're character-wide, and `power` stacks with the Mend and summon dials. Consider moving them into specific skills.
 - Checks that old saves still load.
 - Public launch.
