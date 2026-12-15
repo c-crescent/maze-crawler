@@ -1,10 +1,11 @@
 // 0.4: the Wildwood, the Sanctum, the Abyss, and the Stalker, Augur, Ironclad, Penitent and Marrow.
 import { afterEach, describe, expect, it } from 'vitest';
-import { Battle, makeUnit, zeroStats, type Unit } from './battle';
+import { Battle, zeroStats, type Unit } from './battle';
 import { Rng } from './rng';
 import { Game, newGame } from './game';
-import { applyLevelFixed, buildHeroUnit, newHero, type Hero } from './hero';
+import { newHero } from './hero';
 import { TUNING as T, resetTuning } from './tuning';
+import { dummy, heroAt as hero } from './testkit';
 import { THEMES, THEME_IDS } from '../content/regions';
 import { UNIQUES } from '../content/uniques';
 import { CHARACTERS, CHARACTER_ORDER } from '../content/characters';
@@ -14,19 +15,6 @@ import { inBlur, summonsOf, omen } from '../content/roster2';
 
 afterEach(() => resetTuning());
 
-function dummy(side: 0 | 1, o: Partial<ReturnType<typeof zeroStats>> = {}, row: 'front' | 'back' = 'front'): Unit {
-  const base = { ...zeroStats(), maxHp: 1000, ...o };
-  const u = makeUnit({ name: `u${side}`, side, row, kind: side === 0 ? 'hero' : 'enemy', base, weapon: { dmg: 10, offDmg: 0, interval: 2, ranged: false, magic: false } });
-  u.hp = base.maxHp;
-  return u;
-}
-function hero(id: string, level = 10, mod?: (h: Hero) => void): Unit {
-  const h = newHero(id);
-  for (let l = 1; l < level; l++) { applyLevelFixed(h); h.attrs[h.preset] += T.hero.levelFree; }
-  h.hp = 1e9;
-  mod?.(h);
-  return buildHeroUnit(h, level);
-}
 /** An enemy that soaks everything and hits for nothing. */
 function bag(b: Battle, o: Partial<ReturnType<typeof zeroStats>> = {}, row: 'front' | 'back' = 'front'): Unit {
   const e = b.add(dummy(1, { maxHp: 1e9, ...o }, row));

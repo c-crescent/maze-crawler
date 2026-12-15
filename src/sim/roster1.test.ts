@@ -1,30 +1,15 @@
 // 0.3: the Foundry, the Crypt, theme order, and the Wildwalker, Rustmancer and Justiciar.
 import { describe, expect, it } from 'vitest';
-import { Battle, makeUnit, zeroStats, type Unit } from './battle';
+import { Battle } from './battle';
 import { Rng } from './rng';
 import { Game, newGame, SAVE_VERSION } from './game';
-import { applyLevelFixed, buildHeroUnit, newHero, type Hero } from './hero';
 import { TUNING as T } from './tuning';
 import { deserialize } from './save';
+import { dummy, heroAt as hero } from './testkit';
 import { THEMES, THEME_IDS, drawTheme, type ThemeId } from '../content/regions';
 import { boneKnight, gravedigger } from '../content/crypt';
 import { scrapGolem } from '../content/foundry';
 import { constructsOf, formOf } from '../content/roster1';
-
-function dummy(side: 0 | 1, o: Partial<ReturnType<typeof zeroStats>> = {}, row: 'front' | 'back' = 'front'): Unit {
-  const base = { ...zeroStats(), maxHp: 1000, ...o };
-  const u = makeUnit({ name: `u${side}`, side, row, kind: side === 0 ? 'hero' : 'enemy', base, weapon: { dmg: 10, offDmg: 0, interval: 2, ranged: false, magic: false } });
-  u.hp = base.maxHp;
-  return u;
-}
-
-function hero(id: string, level = 10, mod?: (h: Hero) => void): Unit {
-  const h = newHero(id);
-  for (let l = 1; l < level; l++) { applyLevelFixed(h); h.attrs[h.preset] += T.hero.levelFree; }
-  h.hp = 1e9;
-  mod?.(h);
-  return buildHeroUnit(h, level);
-}
 
 describe('theme order (Q2 a, Q3 a)', () => {
   it('a deck shows every theme once before any repeats, and never repeats across the reshuffle', () => {

@@ -149,9 +149,6 @@ export function rollItem(rng: Rng, tier: number, minRarity = 0, base?: string): 
   return makeItem(d.base, tier, rarity, affixes);
 }
 
-/** 0.1 name kept for callers: a random item with the drop rules. */
-export function randomItem(rng: Rng, tier: number): Item { return rollItem(rng, tier); }
-
 /** A unique of this theme's pool, or undefined if the pool is empty. Prefers ones not in `found` (Wardens, Q22 a). */
 export function rollUnique(rng: Rng, tier: number, theme: string, found: string[] = []): Item | undefined {
   const all = Object.values(UNIQUES).filter((u) => u.theme === theme);

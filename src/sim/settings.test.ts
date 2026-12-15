@@ -4,8 +4,9 @@ import { Game, newGame, packSize, SAVE_VERSION, STOP_KEYS, type StopKey } from '
 import { deserialize, serialize } from './save';
 import { newHero } from './hero';
 import { makeItem, makeUnique } from './items';
-import { roomKey, type NodeType, type Step } from './maze';
+import { roomKey, type Step } from './maze';
 import { Rng } from './rng';
+import { node } from './testkit';
 import { noEffects } from '../content/effects';
 import { BESTIARY } from '../content/bestiary';
 import { ROOM_TEXT, TERMS } from '../content/glossary';
@@ -14,7 +15,6 @@ import type { EncounterKind } from '../content/enemies';
 
 type Priv = { arrive(): void; addLoot(i: unknown): void; gainXp(n: number): void; endFight(r: 'won' | 'lost'): void; checkLevelStop(): void };
 const priv = (g: Game) => g as unknown as Priv;
-const node = (n: NodeType): Step => ({ t: 'node', node: n });
 
 /** A normal run standing before the first of these steps, with these stops off. */
 function game(steps: Step[], off: StopKey[], seed = 5): Game {

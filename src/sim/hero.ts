@@ -67,8 +67,6 @@ export function applyLevelFixed(h: Hero): void {
   h.attrs.vit += T.hero.levelVit;
 }
 
-export const GEAR_SLOTS: GearSlot[] = ['main', 'off', 'armor', 't1', 't2'];
-
 export function gearMods(h: Hero): Mod[] {
   const out: Mod[] = [];
   for (const it of Object.values(h.gear)) if (it) out.push(...itemMods(it));

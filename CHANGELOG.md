@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Under the hood
+
+- **Fights take less work to simulate**, with exactly the same results.
+- For development: the tests run in about 2 s instead of 7, the balance runner is faster, and duplicated test and lab code is gone.
+
 ## 0.6.0 — UI and quality of life (2026-12-15, test build)
 
 A Codex to look things up in, settings for what stops the game, and a better fit on phones. Nothing about fights, loot or the maze changes unless you turn a stop off. Saves from 0.5 carry over.

@@ -2,15 +2,13 @@
 import { Battle } from '../../src/sim/battle';
 import { Game, newGame } from '../../src/sim/game';
 import { tierOf } from '../../src/sim/formulas';
-import { buildHeroUnit, newHero } from '../../src/sim/hero';
+import { activeSlots, applyLevelFixed, buildHeroUnit, newHero, passiveSlots } from '../../src/sim/hero';
 import { generateRegion, type NodeType } from '../../src/sim/maze';
 import { Rng } from '../../src/sim/rng';
 import { TUNING } from '../../src/sim/tuning';
 import { THEMES, THEME_IDS } from '../../src/content/regions';
-import { BUILDS } from './policy';
-import { activeSlots, applyLevelFixed, passiveSlots } from '../../src/sim/hero';
 import { CHARACTERS } from '../../src/content/characters';
-import { Policy, type PolicyName } from './policy';
+import { BUILDS, Policy, type PolicyName } from './policy';
 import { Recorder, type FightRecord, type HeroTotals } from './stats';
 import { retier } from '../../src/sim/items';
 import { checkTargets, median, percentile, type TargetResult } from './targets';
@@ -51,9 +49,9 @@ export interface Report {
 }
 
 export function runBalance(o: Options): Report {
-  const parties = o.parties ? [{ name: 'mixed', party: o.party }, ...BALANCED_PARTIES.map(([name, party]) => ({ name, party }))]
-    .map(({ name, party }) => ({ name, runs: playGames({ ...o, party }).runs })) : undefined;
   const { rec, runs, regions, totalTime } = playGames(o);
+  // The main games are the mixed party's, so only the other two parties need playing.
+  const parties = o.parties ? [{ name: 'mixed', runs }, ...BALANCED_PARTIES.map(([name, party]) => ({ name, runs: playGames({ ...o, party }).runs }))] : undefined;
 
   const fightTime = rec.fights.reduce((a, f) => a + f.seconds, 0);
   const report: Report = {
@@ -66,7 +64,7 @@ export function runBalance(o: Options): Report {
   return report;
 }
 
-function playGames(o: Options) {
+export function playGames(o: Options) {
   const rec = new Recorder();
   const runs: RunRecord[] = [];
   const regions = { tier1: { count: 0, gold: 0, shards: 0 } };
@@ -149,6 +147,7 @@ export interface RosterLabRow { id: string; theme: string; node: 'fight' | 'elit
 /** The lab party: each character joins the same three partners (another if it is one of them). */
 const LAB_PARTNERS = ['ravager', 'pistoleer', 'zealot', 'obsidian'];
 const LAB_LEVEL = 15;
+const LAB_NODES = ['fight', 'elite', 'boss'] as const;
 /** Levels for the by-level lab, with the tier a mixed party fights at around then (0.6 runs). */
 const LAB_LEVELS: [level: number, tier: number][] = [[15, 2], [30, 6], [45, 16]];
 
@@ -165,23 +164,32 @@ export function labUnit(id: string, level: number, tier: number) {
   return buildHeroUnit(h, level);
 }
 
+/** A character with the lab's partners (its first member is the one measured). */
+const labParty = (id: string) => [id, ...LAB_PARTNERS.filter((x) => x !== id)].slice(0, 4);
+
+/** One lab fight: how it went, and how much damage the party and its first member (summons included) dealt. */
+function labFight(party: string[], level: number, tier: number, theme: (typeof THEME_IDS)[number], node: RosterLabRow['node'], s: number) {
+  const rng = Rng.seed(9000 + s);
+  const b = new Battle({ tier, rng, ...THEMES[theme].battle() });
+  const me = party.map((id) => b.add(labUnit(id, level, tier)))[0].uid;
+  for (const e of THEMES[theme].encounter(rng, node, tier, false, 0)) b.add(e);
+  const r = b.runToEnd(TUNING.combat.timeLimit + 1);
+  let mine = 0, all = 0;
+  for (const u of b.units) if (u.side === 0) { all += u.dmgDealt; if (u.uid === me || u.owner === me) mine += u.dmgDealt; }
+  return { won: r.result === 'won', time: r.time, mine, all };
+}
+
 /** Each character's damage share as it grows, averaged over every theme's Fights, Elites and bosses. */
 function levelLab(n: number): LevelLabRow[] {
   const fights = Math.max(1, Math.round(n / 8));
   return Object.keys(CHARACTERS).flatMap((id) => LAB_LEVELS.map(([level, tier]) => {
-    const party = [id, ...LAB_PARTNERS.filter((x) => x !== id)].slice(0, 4);
     const times: number[] = [], shares: number[] = [];
     let total = 0;
-    for (const theme of THEME_IDS) for (const node of ['fight', 'elite', 'boss'] as const) for (let s = 1; s <= fights; s++) {
-      const rng = Rng.seed(9000 + s);
-      const b = new Battle({ tier, rng, ...THEMES[theme].battle() });
-      const me = party.map((pid) => b.add(labUnit(pid, level, tier)))[0].uid;
-      for (const e of THEMES[theme].encounter(rng, node, tier, false, 0)) b.add(e);
-      const r = b.runToEnd(TUNING.combat.timeLimit + 1);
+    for (const theme of THEME_IDS) for (const node of LAB_NODES) for (let s = 1; s <= fights; s++) {
+      const r = labFight(labParty(id), level, tier, theme, node, s);
       total++;
-      if (r.result === 'won') times.push(r.time);
-      const ours = b.units.filter((u) => u.side === 0), all = ours.reduce((a, u) => a + u.dmgDealt, 0);
-      if (all) shares.push(ours.filter((u) => u.uid === me || u.owner === me).reduce((a, u) => a + u.dmgDealt, 0) / all);
+      if (r.won) times.push(r.time);
+      if (r.all) shares.push(r.mine / r.all);
     }
     return { id, level, tier, winRate: times.length / total, seconds: median(times), share: shares.reduce((a, x) => a + x, 0) / Math.max(1, shares.length) };
   }));
@@ -193,35 +201,17 @@ function levelLab(n: number): LevelLabRow[] {
  * times per theme, so new characters and regions can be compared without playing whole games.
  */
 function rosterLab(n: number): RosterLabRow[] {
-  const rows: RosterLabRow[] = [];
-  for (const id of Object.keys(CHARACTERS)) {
-    const party = [id, ...LAB_PARTNERS.filter((x) => x !== id)].slice(0, 4);
-    for (const theme of THEME_IDS) {
-      for (const node of ['fight', 'elite', 'boss'] as const) {
-        const times: number[] = [];
-        let won = 0, mine = 0, all = 0;
-        for (let s = 1; s <= n; s++) {
-          const rng = Rng.seed(9000 + s);
-          const b = new Battle({ tier: 1, rng, ...THEMES[theme].battle() });
-          const units = party.map((pid) => {
-            const h = newHero(pid);
-            for (let l = 1; l < LAB_LEVEL; l++) { applyLevelFixed(h); h.attrs[h.preset] += TUNING.hero.levelFree; }
-            h.actives = [...BUILDS[pid].actives];
-            h.passives = [...BUILDS[pid].passives];
-            h.hp = 1e9;
-            return b.add(buildHeroUnit(h, LAB_LEVEL));
-          });
-          for (const e of THEMES[theme].encounter(rng, node, 1, false, 0)) b.add(e);
-          const r = b.runToEnd(TUNING.combat.timeLimit + 1);
-          if (r.result === 'won') { won++; times.push(r.time); }
-          const me = units[0].uid;
-          for (const u of b.units) if (u.side === 0) { all += u.dmgDealt; if (u.uid === me || u.owner === me) mine += u.dmgDealt; }
-        }
-        rows.push({ id, theme, node, winRate: won / n, medianSeconds: median(times), share: all ? mine / all : 0 });
-      }
+  return Object.keys(CHARACTERS).flatMap((id) => THEME_IDS.flatMap((theme) => LAB_NODES.map((node) => {
+    const times: number[] = [];
+    let mine = 0, all = 0;
+    for (let s = 1; s <= n; s++) {
+      const r = labFight(labParty(id), LAB_LEVEL, 1, theme, node, s);
+      if (r.won) times.push(r.time);
+      mine += r.mine;
+      all += r.all;
     }
-  }
-  return rows;
+    return { id, theme, node, winRate: times.length / n, medianSeconds: median(times), share: all ? mine / all : 0 };
+  })));
 }
 
 /** Average rooms of each type along a random path through a region (tier 1, not the first run). */
@@ -374,10 +364,9 @@ export function printReport(r: Report): string {
   out.push(`\nLAB · level-1 fight (3 starters vs 4 Mire enemies, ${lab.n} fights): median ${f1(lab.medianSeconds)} s, 90th percentile ${f1(lab.p90Seconds)} s, ${(lab.winRate * 100).toFixed(0)}% won`);
   out.push(`\nLAB · roster (each character + ${LAB_PARTNERS.join('/')} at level ${LAB_LEVEL}, builds and starting gear, tier 1; won % · median s · its damage share)`);
   const labThemes = [...new Set(r.lab.roster.map((x) => x.theme))];
-  const nodes = ['fight', 'elite', 'boss'] as const;
-  out.push(table(['', ...labThemes.flatMap((th) => nodes.map((n) => `${th} ${n}`))], Object.keys(CHARACTERS).map((id) => [
+  out.push(table(['', ...labThemes.flatMap((th) => LAB_NODES.map((n) => `${th} ${n}`))], Object.keys(CHARACTERS).map((id) => [
     CHARACTERS[id].name,
-    ...labThemes.flatMap((th) => nodes.map((n) => {
+    ...labThemes.flatMap((th) => LAB_NODES.map((n) => {
       const x = r.lab.roster.find((y) => y.id === id && y.theme === th && y.node === n);
       return x ? `${(x.winRate * 100).toFixed(0)}·${f1(x.medianSeconds)}·${(x.share * 100).toFixed(0)}` : '';
     })),

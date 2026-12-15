@@ -12,6 +12,7 @@ import { gravedigger, hollowKing, wailingSpirit } from '../content/crypt';
 import { repairBot } from '../content/foundry';
 import { drownedTitan } from '../content/mire';
 import { TUNING as T } from './tuning';
+import { battle, run } from './testkit';
 import { UNIQUES } from '../content/uniques';
 
 function unit(side: 0 | 1, base: Partial<Stats> = {}): Unit {
@@ -23,7 +24,6 @@ function unit(side: 0 | 1, base: Partial<Stats> = {}): Unit {
   u.atkTimer = 1e9;
   return u;
 }
-const battle = (seed = 1) => new Battle({ tier: 1, rng: Rng.seed(seed) });
 /** A character who acts only when the test says so: no basic attacks, and only the skills listed. */
 function hero(b: Battle, id: string, skills: string[] = [], passives: string[] = []): Unit {
   const h = newHero(id);
@@ -35,7 +35,6 @@ function hero(b: Battle, id: string, skills: string[] = [], passives: string[] =
   u.atkTimer = 1e9;
   return u;
 }
-const run = (b: Battle, seconds: number) => { for (let i = 0; i < Math.round(seconds * 10); i++) b.step(0.1); };
 const slot = (u: Unit, id: string) => u.skills.find((s) => s.def.id === id)!;
 
 describe('damage over time', () => {

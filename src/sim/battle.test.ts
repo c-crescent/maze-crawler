@@ -1,18 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { Battle, makeUnit, zeroStats, type Unit } from './battle';
+import { Battle } from './battle';
 import { Rng } from './rng';
 import { TUNING } from './tuning';
 import { buildHeroUnit, newHero } from './hero';
+import { battle, dummy } from './testkit';
 import { mireEncounter } from '../content/mire';
-
-function dummy(side: 0 | 1, o: Partial<ReturnType<typeof zeroStats>> = {}, row: 'front' | 'back' = 'front'): Unit {
-  const base = { ...zeroStats(), maxHp: 1000, ...o };
-  const u = makeUnit({ name: `u${side}`, side, row, kind: side === 0 ? 'hero' : 'enemy', base, weapon: { dmg: 10, offDmg: 0, interval: 2, ranged: false, magic: false } });
-  u.hp = base.maxHp;
-  return u;
-}
-
-function battle(seed = 1): Battle { return new Battle({ tier: 1, rng: Rng.seed(seed) }); }
 
 describe('hit pipeline', () => {
   it('applies armor mitigation (40 armor → 28.57% less)', () => {

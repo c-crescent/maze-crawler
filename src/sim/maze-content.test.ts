@@ -7,6 +7,7 @@ import { deserialize, serialize } from './save';
 import { buildHeroUnit, heroBaseStats, maxHpOf, newHero } from './hero';
 import { bases, makeItem, makeUnique, rollAffix, rollItem, rollUnique } from './items';
 import { generateRegion, roomKey, type NodeType, type Step } from './maze';
+import { battle, node, run } from './testkit';
 import { applyToEnemy, applyToHero, blessingText, CURSE_IDS, effectChips, noEffects, recoveryMult, type Effects } from '../content/effects';
 import { drawEvent, EVENTS, eventDef, partsText, type Part } from '../content/events';
 import { addEliteMods, ELITE_MOD_IDS, ELITE_MODS, eliteModCount, type EliteModId } from '../content/eliteMods';
@@ -24,7 +25,6 @@ type Priv = {
 };
 const priv = (g: Game) => g as unknown as Priv;
 
-const node = (n: NodeType): Step => ({ t: 'node', node: n });
 const fork = (a: NodeType[], b: NodeType[]): Step => ({ t: 'fork', paths: [a, b] });
 const STEPS: Step[] = [node('fight'), fork(['fight', 'rest'], ['shrine', 'fight']), node('event'), fork(['elite', 'fight'], ['fight', 'fight']), node('fight'), fork(['rest'], ['merchant']), node('boss')];
 
@@ -66,8 +66,6 @@ function unit(side: 0 | 1, base: Partial<Stats> = {}, over: Partial<Unit> = {}):
   u.atkTimer = 1e9;
   return u;
 }
-const battle = (seed = 1) => new Battle({ tier: 1, rng: Rng.seed(seed) });
-const run = (b: Battle, s: number) => { for (let i = 0; i < Math.round(s * 10); i++) b.step(0.1); };
 const start = (b: Battle) => { b.start(); for (const u of b.units) u.atkTimer = 1e9; return b; };
 /** A stand-in wearer with one unique's hooks and mods. */
 function wearer(id: string, over: Partial<Unit> = {}, base: Partial<Stats> = {}): Unit {

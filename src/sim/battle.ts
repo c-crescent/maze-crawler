@@ -1,6 +1,6 @@
 // Real-time cooldown combat (combat.md). One Battle runs a single fight in fixed steps.
 import { Rng } from './rng';
-import { aim, cooldownRate, depthFactor, mitigation, rollCrit } from './formulas';
+import { aim, cooldownRate, mitigation, rollCrit } from './formulas';
 import { TUNING as T } from './tuning';
 
 export type StatKey =
@@ -285,19 +285,20 @@ export class Battle {
     flat += slow;
     // A hook's mods may read stats themselves (e.g. "below 50% HP" reads max HP). Nested reads
     // skip hook mods, so a condition never depends on its own bonus.
-    if (!this.inMods.has(u.uid)) {
-      this.inMods.add(u.uid);
+    if (!this.inMods.includes(u.uid)) {
+      this.inMods.push(u.uid);
       try {
         for (const h of u.hooks) {
           const ms = h.mods?.(this, u);
           if (ms) for (const m of ms) if (m.stat === k) { flat += m.flat ?? 0; pct += m.pct ?? 0; }
         }
-      } finally { this.inMods.delete(u.uid); }
+      } finally { this.inMods.pop(); }
     }
     const v = flat * (1 + pct);
     return k === 'crit' ? Math.max(0, v) : v; // Unlucky can't push crit chance below 0
   }
-  private inMods = new Set<number>();
+  /** Units whose hook mods are being read right now, innermost last. A few at most, so an array beats a Set on this hot path. */
+  private inMods: number[] = [];
 
   maxHp(u: Unit): number { return Math.max(1, this.stat(u, 'maxHp')); }
   hpFrac(u: Unit): number { return u.hp / this.maxHp(u); }
@@ -707,9 +708,11 @@ export class Battle {
       if (this.judgmentT <= 0) { this.judgmentT = this.judgmentEvery; this.judge(); }
     }
     for (const t of this.taunts) t.t -= dt;
-    this.taunts = this.taunts.filter((t) => t.t > 0);
+    if (this.taunts.some((t) => t.t <= 0)) this.taunts = this.taunts.filter((t) => t.t > 0);
 
-    for (const u of [...this.units]) {
+    // Units summoned during this step are added at the end and act from the next one.
+    for (let i = 0, n = this.units.length; i < n; i++) {
+      const u = this.units[i];
       if (!u.alive) continue;
       this.tickStatuses(u, dt);
       if (!u.alive) continue;
@@ -790,14 +793,15 @@ export class Battle {
     u.stunImmune = Math.max(0, u.stunImmune - dt);
     u.untargetable = Math.max(0, u.untargetable - dt);
     for (const b of u.buffs) b.t -= dt;
-    u.buffs = u.buffs.filter((b) => b.t > 0);
+    if (u.buffs.some((b) => b.t <= 0)) u.buffs = u.buffs.filter((b) => b.t > 0);
     // Regen trickle: a tenth of the regen % per second (heroes only).
     const regen = this.stat(u, 'regen');
-    if (regen > 0 && u.hp < this.maxHp(u) && !u.flags.has('noRegen')) {
-      u.hp = Math.min(this.maxHp(u), u.hp + (this.maxHp(u) * regen * (u.res.regenMult ?? 1) * T.recovery.inFightRegenShare * dt * this.healMult));
+    const max = this.maxHp(u);
+    if (regen > 0 && u.hp < max && !u.flags.has('noRegen')) {
+      u.hp = Math.min(max, u.hp + (max * regen * (u.res.regenMult ?? 1) * T.recovery.inFightRegenShare * dt * this.healMult));
     }
     // Max HP can drop mid-fight (Withering, Blight): HP never sits above it.
-    if (u.hp > this.maxHp(u)) u.hp = this.maxHp(u);
+    if (u.hp > max) u.hp = max;
     if (u.blocks) for (const bl of u.blocks) bl.cd = Math.max(0, bl.cd - dt);
     if ((u.res.coverT ?? 0) > 0) u.res.coverT -= dt;
     for (const d of u.dots) {
@@ -816,7 +820,7 @@ export class Battle {
         if (killed) { this.onKilled(u, src, `dot:${d.id}`); return; }
       }
     }
-    u.dots = u.dots.filter((d) => d.t > EPS);
+    if (u.dots.some((d) => d.t <= EPS)) u.dots = u.dots.filter((d) => d.t > EPS);
   }
 
   checkEnd(): void {
@@ -835,5 +839,3 @@ export class Battle {
     return { result: this.over, time: this.time };
   }
 }
-
-export { depthFactor };
