@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+The balance pass (0.7, in progress). Every character is retuned so each one adds about the same to a party, Agility characters hit and dodge harder, summoners field fewer and weaker summons, and the maze gets harder region by region. Saves carry over and get the new numbers at once.
+
+### Characters
+
+- **Each character adds about the same to a fight.** With one character of each attribute in the party, every character now makes it about a third stronger, within 1.1 times of each other. Each character got its own damage, HP or power adjustment; the numbers are in the GDD (characters.md → Balance), and power changes show on the character sheet.
+- **Shared skills toned down**, so god skills are picked more often: Mend heals for 85% (was 150%), Barrier shields for 20% (was 60%), Crippling Strike slows by 20% (was 40%), Quick Shot hits for 45% (was 50%), Deadly Rhythm gives +1.5% haste per crit (was 3%), Arcane Focus +12% magic power (was 15%).
+- **Taunts protect the taunter:** Magnet Field also gives −50% damage taken, Challenge −25% (on top of its armor).
+- **Reap** no longer removes the Rot it cashes in.
+- Many character skills changed with their numbers; skill texts show the new values.
+
+### Agility
+
+- Each point of Agility gives **+2% crit chance** (was +0.4%) and +1% crit damage. Crit tiers add up instead of multiplying, and past 200% crit chance come **red crits** (×2.5).
+- **Evasion:** 4 evasion rating per Agility (was 1). The party evades magic and area hits at half its evade chance; attacks that say they can't be evaded still always land.
+- Accuracy past a sure hit turns into crit damage.
+- Each Agility character has its own bonus per 20 Agility: the Pistoleer's Covering Fire weakens enemies she hits, the Wildwalker's forms each gain something, the Stalker's Smoke helps the party evade, the Penitent takes less damage as he loses HP.
+
+### Summoners
+
+- **Souls** (Marrow) and **Parts** (Rustmancer): summons now cost a resource. Both start at 3 and hold up to 6. Souls come from enemy deaths, Parts over time and from fallen constructs. Summon cooldowns are halved.
+- Summons are much weaker (HP and ward ×0.175, attacks ×0.5), and each summoner can have at most 5.
+
+### The maze
+
+- **Enemies grow within a tier:** +13% HP and damage per region, so the last region before a Warden is about twice as hard as the first. It starts over in the next tier.
+- **Wardens are about equally hard.** Each has its own HP and damage (was ×15 and ×2.5 for all), and the Drowned Titan's Toxin, the Iron Colossus's Piston Slam, Rending Pounce and Umbral Lash hit less hard. The Drowned Titan on the first run is unchanged.
+- A party's second run now takes about 90 minutes.
+
+### Economy
+
+- **Gold per Fight:** 4 × tier (was 5).
+- **The Forge costs twice as much Scrap:** tempering 6 / 12 / 24 / 48 / 48 by rarity, rerolling 10 / 20 / 40, all × tier.
+- **Tempering costs Relic Shards** for the best items: an Epic 1 Shard, a Unique 1 Shard × the current tier (was 1 Shard for Uniques only).
+
 ### Under the hood
 
 - **Fights take less work to simulate**, with exactly the same results.

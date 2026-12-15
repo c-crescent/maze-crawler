@@ -1089,7 +1089,7 @@ export class Game {
   temperCost(it: Item): { scrap: number; shards: number } {
     return {
       scrap: costUp(T.forge.temper[it.rarity] * this.currentTier() * this.forgeMult()),
-      shards: it.rarity === 'unique' ? T.forge.uniqueTemperShards : 0,
+      shards: it.rarity === 'unique' ? T.forge.uniqueTemperShardsPerTier * this.currentTier() : ((T.forge.temperShards as Record<string, number>)[it.rarity] ?? 0),
     };
   }
 
@@ -1099,7 +1099,7 @@ export class Game {
     if (it.tier >= this.currentTier()) return 'Already at the current tier';
     const c = this.temperCost(it);
     if (this.s.scrap < c.scrap) return `Needs ${c.scrap} Scrap`;
-    if (this.s.shards < c.shards) return `Needs ${c.shards} Relic Shard`;
+    if (this.s.shards < c.shards) return `Needs ${c.shards} Relic Shard${c.shards === 1 ? '' : 's'}`;
     return null;
   }
 

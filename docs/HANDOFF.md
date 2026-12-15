@@ -5,7 +5,7 @@ Last updated 2026-12-15. Read this first when picking the work back up.
 ## Where things stand
 
 - **The game is built and playable** (TypeScript, Vite, Preact): 12 characters, 6 regions, the camp, the Codex. Latest version **0.6.0**.
-- **0.7 (balance) is in progress** on `main` (the balance pass is on `main` too; work branch `claude/nice-rubin-qmwcqn`), in commits marked "0.7 in progress". `package.json` still says 0.6.0 on purpose, and the CHANGELOG's "Unreleased" section has only the speed-up so far; the version and the balance notes come in the last step. The designer does the pushing, and a push to `main` deploys to GitHub Pages.
+- **0.7 (balance) is in progress** on `main` (the balance pass is on `main` too; work branch `claude/nice-rubin-qmwcqn`), in commits marked "0.7 in progress". `package.json` still says 0.6.0 on purpose, and the CHANGELOG's "Unreleased" section lists the 0.7 changes so far (items 1–3); the version comes in the last step. **Next: item 4, the designer's playtest.** The designer does the pushing, and a push to `main` deploys to GitHub Pages.
 - **Design docs:** `docs/gdd/` (one file per system) and `docs/ROADMAP.md`. Where an old entry in this file disagrees with them, they win.
 - **Checks:** `npx vitest run`, `npx tsc --noEmit`, `npm run build`, `npm run balance` (options in `docs/gdd/tech.md`). Standard full run: `--games 8 --runs 3 --minutes 240 --parties` at seeds 1, 101 and 201.
 
@@ -30,11 +30,14 @@ Last updated 2026-12-15. Read this first when picking the work back up.
 ### 0.7: what's left, in order
 
 1. ~~The 20% goal~~ done and approved (above).
-2. **Regions, bosses and elite modifiers.** Measured (8 games × 3 runs, seeds 1, 101, 201), answered, waiting for approval.
+2. ~~Regions, bosses and elite modifiers~~ done and approved (8 games × 3 runs, seeds 1, 101, 201).
    - Normal fights and elites are even across the 6 regions (5.5–6.6 s and 6.5–7.8 s, 99–100% won); the 12 elite modifiers too (6.6–8.9 s, 99–100% won). No change.
    - **Q1 a:** the Great Furnace and the Arbiter (tanks, 17.6–19.6 s against 9.3–11.8 s for the other bosses, all 100% won) are left as they are. Their Wardens are also the longest (34–36 s against 20–25 s), but Warden win rates are even (79–94%), so they stay too.
    - **Q2 d:** the second run's target is now **about 90 minutes** (was about 60; it measures 89–96). maze.md → Scaling and the runner's check changed. **Gap Claude filled (to approve):** the pass range is 75–105, the same ±15 minutes as before.
-3. **Economy:** K7 a is approved but **not applied** (Gold per Fight 5 → 4, `rewards.gold.fight`); then Shards and building costs.
+3. ~~Economy~~ done and approved. K7 a applied (Gold per Fight 5 → 4 per tier): Gold per tier-1 region 89–90 (75–90). Measured camp state between runs (6 games × 4 runs): all 9 shrine levels are bought at the camp after run 2 (about 83 min); Scrap piles up (about 3,300 left after run 2, 8,600 after run 3); Gold later goes almost all into buildings. Answers, all approved and built:
+   - **Q1 a:** Gold stays as it is after K7 a.
+   - **Q2 a:** recruits stay as they are (the whole roster after run 2).
+   - **Q3 c:** Forge costs doubled: temper 6/12/24/48/48, reroll 10/20/40 Scrap × tier (were 3/6/12/24/24 and 5/10/20). Scrap left at camp is now about 2,800 after run 2 and 7,500 after run 3, so it still piles up. **Tempering Shards (designer):** Epic 1 flat, Unique 1 × the current tier (was 1 flat, Unique only); not cut by Forge levels. **Gaps Claude filled (to approve):** only tempering costs Shards (Epic rerolls don't); the Forge building's own Scrap cost (20 × level) is unchanged.
 4. **The designer's playtest**, plus feedback from GitHub Issues.
 5. **Finish:** GDD and tuning comments, CHANGELOG, version 0.7.0.
 

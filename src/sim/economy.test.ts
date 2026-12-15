@@ -234,24 +234,37 @@ describe('the Forge', () => {
     g.s.buildings.forge = 1;
     g.s.depthRecord = 25; // tier 3
     g.s.scrap = 100;
-    expect(g.temperCost(it).scrap).toBe(Math.ceil(3 * 3 * 0.9));
+    expect(g.temperCost(it).scrap).toBe(Math.ceil(T.forge.temper.common * 3 * 0.9));
     expect(g.temper(it.id)).toBeNull();
     expect(it.tier).toBe(3);
     expect(it.dmg).toBe(20);
     expect(g.temperError(it)).toBe('Already at the current tier');
   });
 
-  it('tempering a unique also costs a Shard', () => {
+  it('tempering a unique also costs a Shard per current tier', () => {
     const g = camp();
     g.s.buildings.forge = 1;
-    g.s.depthRecord = 10;
-    g.s.scrap = 100;
+    g.s.depthRecord = 25; // tier 3
+    g.s.scrap = 1000;
     const u = makeUnique('bogwalker', 1);
     g.s.pack.push(u);
-    expect(g.temperError(u)).toBe('Needs 1 Relic Shard');
-    g.s.shards = 1;
+    expect(g.temperCost(u).shards).toBe(3);
+    g.s.shards = 2;
+    expect(g.temperError(u)).toBe('Needs 3 Relic Shards');
+    g.s.shards = 3;
     expect(g.temper(u.id)).toBeNull();
+    expect(g.s.shards).toBe(0);
     expect(u.name).toBe("Bogwalker's Plate");
+  });
+
+  it('tempering an epic costs 1 Shard, lower rarities none', () => {
+    const g = camp();
+    g.s.buildings.forge = 1;
+    g.s.depthRecord = 25;
+    const epic = makeItem('sword', 1, 'epic');
+    const rare = makeItem('sword', 1, 'rare');
+    expect(g.temperCost(epic).shards).toBe(1);
+    expect(g.temperCost(rare).shards).toBe(0);
   });
 
   it('rerolls one affix by Forge level and rarity, never on uniques', () => {

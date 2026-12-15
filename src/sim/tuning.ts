@@ -190,9 +190,12 @@ export const TUNING = {
 
   /** items-economy.md → Forge. Scrap × current tier; each Forge level takes this share off what's left. */
   forge: {
-    temper: { common: 3, uncommon: 6, rare: 12, epic: 24, unique: 24 },
-    reroll: { uncommon: 5, rare: 10, epic: 20 },
-    uniqueTemperShards: 1,
+    /** Doubled in 0.7 (Q3 c; was 3/6/12/24/24 and 5/10/20): Scrap piled up unused. */
+    temper: { common: 6, uncommon: 12, rare: 24, epic: 48, unique: 48 },
+    reroll: { uncommon: 10, rare: 20, epic: 40 },
+    /** Relic Shards to temper (0.7): Epic a flat 1, Unique 1 × the current tier (was 1 flat for Uniques only). */
+    temperShards: { epic: 1 },
+    uniqueTemperShardsPerTier: 1,
     levelCut: 0.1,
   },
 

@@ -97,12 +97,12 @@ The Forge works on items you already have. It **doesn't craft new items**: gear 
 
 | Action | Effect | Common | Uncommon | Rare | Epic | Unique |
 |---|---|---|---|---|---|---|
-| **Reroll** | Reroll one affix | — (no affixes) | 5 | 10 | 20 | Not allowed |
-| **Temper** | Raise the item's level to the current tier | 3 | 6 | 12 | 24 | 24 + 1 Shard |
+| **Reroll** | Reroll one affix | — (no affixes) | 10 | 20 | 40 | Not allowed |
+| **Temper** | Raise the item's level to the current tier | 6 | 12 | 24 | 48 + 1 Shard | 48 + 1 Shard × tier |
 
-- Costs are in Scrap **× the current tier**. The **current tier** is the deepest tier reached (from the depth record); the Forge works only at camp.
+- Costs are in Scrap **× the current tier** (doubled in 0.7, Q3 c; were 5/10/20 to reroll and 3/6/12/24/24 to temper). The **current tier** is the deepest tier reached (from the depth record); the Forge works only at camp.
 - **Reroll** (0.2): the player picks the affix; it becomes a new random affix the item doesn't already have.
-- **Uniques** can only be tempered, so a favorite unique stays useful deeper. Their fixed effects can't be changed. Tempering a unique costs **24 Scrap × tier plus 1 Relic Shard**.
+- **Uniques** can only be tempered, so a favorite unique stays useful deeper. Their fixed effects can't be changed. Tempering a unique costs **48 Scrap × tier plus 1 Relic Shard × tier** (0.7; was 1 Shard flat). Tempering an **Epic** costs **1 Relic Shard** on top of its Scrap (0.7; was none). The Shards don't get cheaper with Forge levels.
 - **Forge levels** do two things:
   - **Unlock rerolls by rarity:** level 1 rerolls Uncommon items, level 2 Rare, level 3 Epic. Tempering is available from level 1.
   - **Lower costs:** each level takes **10% off what's left** of Forge costs, so they never reach zero. Cost multiplier = 0.9^level, so level 5 is about −41% and level 10 about −65%.
