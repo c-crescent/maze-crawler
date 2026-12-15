@@ -369,12 +369,14 @@ const rustmancer: CharacterDef = {
 // =====================================================================
 // 7. Justiciar (Devotion × Str): Oath of Guard
 // =====================================================================
+/** Guard's shield as a share of physical power, and Oath of Blood's ward per HP spent (0.7 balance: were 65% and 150%). */
+const GUARD = 0.4, OATH = 1;
 const takenLog = new WeakMap<Unit, { t: number; d: number }[]>();
 
 function giveGuard(b: Battle, j: Unit): void {
   const t = b.lowestHp(b.partyOf(j));
   if (!t) return;
-  const amount = pp(b, j) * 0.4 * (hasPassive(j, 'stalwart') ? 1.3 : 1);
+  const amount = pp(b, j) * GUARD * (hasPassive(j, 'stalwart') ? 1.3 : 1);
   // The Penitent can't hold ward: the shield becomes healing (Mortification), and there's no Guard to track.
   if (t.flags.has('noWard')) { b.addWard(t, amount); return; }
   // A new shield replaces the ally's old one.
@@ -389,7 +391,7 @@ const justiciar: CharacterDef = {
   gimmick: {
     name: 'Oath of Guard',
     desc: [
-      'Guard: every 6 s, the ally with the lowest HP % gets a ward shield worth 65% of her physical power. A new shield replaces the old one.',
+      `Guard: every 6 s, the ally with the lowest HP % gets a ward shield worth ${asPct(GUARD)} of her physical power. A new shield replaces the old one.`,
       'Mercy: 15% of the damage she takes becomes healing for the ally with the lowest HP %.',
       'Shields scale from physical power, which comes from Str.',
     ],
@@ -448,11 +450,11 @@ const justiciar: CharacterDef = {
       giveGuard(b, j);
       j.res.guardT = hasPassive(j, 'vigilance') ? 4 : 6;
     }, { strand: 'Protection' }),
-    active('oath-of-blood', 'Oath of Blood', 16, 'Spends 20% of current HP; every ally gets a ward worth 150% of the HP spent.', (b, j) => {
+    active('oath-of-blood', 'Oath of Blood', 16, `Spends 20% of current HP; every ally gets a ward worth ${asPct(OATH)} of the HP spent.`, (b, j) => {
       const spent = Math.round(j.hp * 0.2);
       if (spent <= 0) return false;
       j.hp -= spent; // spent, not taken: no Mercy
-      for (const a of b.partyOf(j)) b.addWard(a, spent * 1.0);
+      for (const a of b.partyOf(j)) b.addWard(a, spent * OATH);
     }, { canUse: (b, j) => hasEnemies(b, j) && b.hpFrac(j) > 0.5, strand: 'Sacrifice' }),
     active('hallowed-line', 'Hallowed Line', 15, 'For 5 s, every ally in the front row takes −20% damage.', (b, j) => {
       for (const a of b.partyOf(j).filter((x) => b.effectiveRow(x) === 'front')) b.addBuff(a, { id: 'hallowed-line', mods: [{ stat: 'dmgReduce', flat: 0.2 }], t: 5, power: 0.2, label: 'Hallowed Line' }, j);

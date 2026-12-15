@@ -94,7 +94,7 @@ export const TUNING = {
       /** `heal`: × the heal of their Mend (and the Zealot's ignited brands). */
       zealot: { dmg: 1, hp: 1, power: 0.7, heal: 0.3 },
       obsidian: { dmg: 1, hp: 1, power: 1 },
-      wildwalker: { dmg: 1.4, hp: 1, power: 1 },
+      wildwalker: { dmg: 1.3, hp: 1, power: 1 },
       rustmancer: { dmg: 1, hp: 1, power: 0.85, heal: 0.3 },
       justiciar: { dmg: 1, hp: 1, power: 0.8 },
       stalker: { dmg: 0.75, hp: 1, power: 1 },
@@ -102,7 +102,7 @@ export const TUNING = {
       ironclad: { dmg: 1, hp: 1.2, power: 1 },
       /** `dmg` is applied with the base stats (hero.ts); `takeLess`: damage he takes is this much lower. */
       penitent: { dmg: 0.7, hp: 1, power: 1, takeLess: 0.05 },
-      marrow: { dmg: 1, hp: 1, power: 0.5, heal: 0.5, summonHp: 0.6, summonDmg: 0.85 },
+      marrow: { dmg: 1, hp: 1, power: 0.55, heal: 0.5, summonHp: 0.6, summonDmg: 0.85 },
     },
     /** Each Agility character's own bonus per 20 Agi (0.7), on top of their older one. */
     agiBonus: {

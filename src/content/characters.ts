@@ -410,7 +410,9 @@ const zealot: CharacterDef = {
 // 4. Obsidian (Umbra × Str): Black Rot
 // =====================================================================
 const rotMax = (o: Unit) => (hasPassive(o, 'festering') ? 8 : 5);
-const curseStep = (o: Unit) => (hasPassive(o, 'deep-curse') ? 0.02 : 0.015);
+/** The Rot curse per stack, and with Deep Curse (0.7 balance: was 3% and 4%). */
+const CURSE = 0.015, DEEP_CURSE = 0.02;
+const curseStep = (o: Unit) => (hasPassive(o, 'deep-curse') ? DEEP_CURSE : CURSE);
 function syncRot(b: Battle, o: Unit, t: Unit): void {
   const n = t.res.rot ?? 0;
   b.removeBuff(t, 'rot-curse');
@@ -436,7 +438,7 @@ const obsidian: CharacterDef = {
     desc: [
       'Each of her hits puts 1 Rot on the target, up to 5 stacks.',
       'Rot is a magic curse: each stack deals 6% of her physical power per second and lasts 8 s.',
-      'A rotting enemy deals −3% damage per stack.',
+      `A rotting enemy deals −${asPct(CURSE)} damage per stack.`,
       'Every 5th hit on the same enemy spreads 1 Rot to every other enemy.',
       'For every 20 Str, +2% armor per rotting enemy.',
     ],
@@ -536,7 +538,7 @@ const obsidian: CharacterDef = {
   passives: [
     passive('festering', 'Festering', 'Maximum Rot +3 (5 → 8).', {}, { strand: 'Rot' }),
     passive('black-blood', 'Black Blood', 'Heals for 15% of the Rot damage she deals.', {}, { strand: 'Rot' }),
-    passive('deep-curse', 'Deep Curse', 'The curse becomes −4% enemy damage per stack (instead of −3%).', {}, { strand: 'Rot' }),
+    passive('deep-curse', 'Deep Curse', `The curse becomes −${asPct(DEEP_CURSE)} enemy damage per stack (instead of −${asPct(CURSE)}).`, {}, { strand: 'Rot' }),
     passive('final-rot', 'Final Rot', "Enemies that die with Rot on them can't be raised or reassemble (Gravediggers, the Hollow King, Scrap Golems).", {}, { strand: 'Rot', map: true }),
     passive('blight', 'Blight', "Rot also lowers the enemy's max HP by 1% per stack while it lasts.", {}, { strand: 'Rot', map: true }),
     passive('carrion-aegis', 'Carrion Aegis', 'Each Rot spread (every 5th hit) also gives her a ward worth 20% of physical power.', {}, { strand: 'Rot' }),
