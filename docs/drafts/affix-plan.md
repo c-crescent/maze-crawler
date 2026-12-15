@@ -1,6 +1,6 @@
 # Affix plan: option A (draft)
 
-Status: **draft for review, nothing built.** Updated 2026-12-15 with the designer's answers (Epic and uniques 2 + 2; a unique's special affix is its effect; percentages step up with tier; requirements set by base and affixes; one hybrid per item; old saves ignored). Once approved, it replaces "Rarity and affixes" in [items-economy.md](../gdd/items-economy.md#rarity-and-affixes).
+Status: **draft for review, nothing built.** Updated 2026-12-15 with the designer's answers (see the decided list in section 6) and a quick lab check of sizes (section 7). Once approved, it replaces "Rarity and affixes" in [items-economy.md](../gdd/items-economy.md#rarity-and-affixes).
 References: the Path of Exile modifier list (poedb.tw/us/Modifiers_list) and unique list (poedb.tw/us/Unique_item).
 
 ## Summary
@@ -22,7 +22,7 @@ References: the Path of Exile modifier list (poedb.tw/us/Modifiers_list) and uni
 | Uncommon | 1 | Either side, 50/50 |
 | Rare | 2 | 1 prefix + 1 suffix |
 | Epic | 4 | **2 prefixes + 2 suffixes** (decided) |
-| Trinket (Uncommon+) | as above | The **first affix is always special** (side picked 50/50); the rest are generic |
+| Trinket (Uncommon+) | as above | The **first affix is always special** (decided: it makes up for trinkets having no base stats; side picked 50/50); the rest are generic |
 | Unique | 4, fixed | **2 prefixes + 2 suffixes** (decided). One of the four is its **effect**, a special affix on its own side; the other three are generic, set by hand (see [section 4](#uniques-effect-as-special-affix)) |
 
 So an Uncommon trinket is one special affix; a Rare trinket is one special plus one generic on the other side; an Epic trinket is one special plus three generic (2 + 2 in all).
@@ -35,14 +35,14 @@ So an Uncommon trinket is one special affix; a Rare trinket is one special plus 
 2. From that side's pool, drop affixes the item already has, a second hybrid (**at most one hybrid per item**, decided), and anything with weight 0 for this slot.
 3. Pick by **weight = slot weight × attribute fit**:
    - **Slot weight** (columns M, O, A, T below: main hand, offhand, armor, trinket): 0 = never, 1 = 100, 2 = 200, 3 = 300.
-   - **Attribute fit:** each affix is tagged with the attributes it suits (S, A, I) or none (—). If the item's base attribute isn't in the tag, × 0.25. Untagged affixes are always × 1. It isn't 0, so odd builds can still find their stats.
+   - **Attribute fit:** each affix is tagged with the attributes it suits (S, A, I) or none (—). If the item's base attribute isn't in the tag, **× 0.5** (decided). Untagged affixes are always × 1. It isn't 0, so odd builds can still find their stats.
 4. Roll quality 0–1, as today.
 
 ### Requirements (decided: set by base and affixes, scaling gently)
 
 Replaces today's flat 10 in the item's attribute (+5 Rare, +10 Epic and unique).
 
-- **Growth:** both parts use **r = 1 + 0.2 × (tier − 1)**: tier 1 × 1, tier 6 × 2, tier 11 × 3, tier 16 × 4. Gear grows +50% a tier, so the requirement grows less than half as fast as what the item gives.
+- **Growth:** both parts use **r = 1 + 0.3 × (tier − 1)** (decided): tier 1 × 1, tier 6 × 2.5, tier 11 × 4, tier 16 × 5.5. Gear grows +50% a tier, so the requirement grows a bit over half as fast as what the item gives.
 - **Base requirement:** **10 × r** in the base's attribute (Plate: Str, Robes: Int, Ring: Str, and so on).
 - **Each affix adds 2.5 × r** to one attribute:
   - the **base's attribute** if the affix's tag includes it, or the affix has no tag (Max HP, Haste, Vitality…), or it's a special affix (a unique's effect included);
@@ -52,18 +52,19 @@ Replaces today's flat 10 in the item's attribute (+5 Rare, +10 Epic and unique).
 
 **Examples:**
 
-| Item | Tier | Needs |
-|---|---|---|
-| Common Sword | 1 | 10 Str |
-| Rare Sword, all affixes fit | 1 | 15 Str (same as today) |
-| Epic Plate, all affixes fit | 1 | 20 Str (same as today) |
-| Epic Plate, all affixes fit | 6 | 40 Str |
-| Epic Plate, all fit | 16 | 80 Str |
-| Rare Plate with Magic Power (Int) + Max HP | 1 | 13 Str, 13 Int |
-| Rare Plate with Magic Power (Int) + Max HP | 6 | 25 Str, 25 Int |
-| Unique, any | 1 / 6 | 20 / 40 in its attribute |
+| Item | Tier 1 | Tier 6 | Tier 16 |
+|---|---|---|---|
+| Common | 10 | 25 | 55 |
+| Rare, all affixes fit | 15 (same as today) | 38 | 83 |
+| Epic or unique, all fit | 20 (same as today) | 50 | 110 |
+| Rare Plate with Magic Power (Int) + Max HP | 13 Str, 13 Int | 32 Str, 32 Int | 69 Str, 69 Int |
 
-**Against the characters** (balance lab points: level 20 ≈ tier 3, level 30 ≈ tier 6, level 45 ≈ tier 8–16): a character's main attribute is 10 + level from the fixed points alone, plus 2 free points a level. A tier-3 Epic needs 28 (a level-20 character has 30 from fixed points); tier 6 needs 40 (level 30: 40); tier 16 needs 80 (level 45: 55, so 25 of its 90 free points). Off-attribute affixes cost real points: a tier-6 Plate with one Int affix needs 25 Int, 15 points above the starting 10.
+**Against the characters** (balance lab points: level 20 ≈ tier 3, level 30 ≈ tier 6, level 45 ≈ tier 8–16): a character's main attribute is 10 + level from the fixed points alone, plus 2 free points a level.
+- **Tier 3** Epic: needs 32. A level-20 character has 30 from fixed points, so 2 free points.
+- **Tier 6** Epic: needs 50. Level 30 has 40, so 10 of its 60 free points.
+- **Tier 8** Epic: needs 62. Level 45 has 55, so 7 of 90 free points.
+- **Tier 16** Epic: needs 110. Level 45 has 55, so 55 of 90 free points: a real investment, and a reason to level before pushing that deep.
+- **Off-attribute** affixes cost real points: a tier-6 Plate with one Int affix needs 32 Int, 22 points above the starting 10.
 
 ### Sizes
 
@@ -73,6 +74,7 @@ Replaces today's flat 10 in the item's attribute (+5 Rare, +10 Epic and unique).
 - **Special affixes** don't grow, except where they say so; a unique's effect stays as written.
 - **Hybrids** give **60%** of each stat's pure size (PoE's hybrids sit around 60–70% of a pure mod). Two stats at 60% is 120% in total, paid for by being one affix.
 - **Percentage mods** (the "% Armor" kind) multiply everything the character has of that stat, gear and base included (`Mod.pct` already does this in battle.ts).
+- **Sizes after a quick lab check** (see [section 7](#7-quick-lab-check-2026-12-15)). Still placeholders, but now within about 2–6% of party strength each, where the first draft ran from 0% to 13%.
 
 ### Forge
 
@@ -83,63 +85,63 @@ Replaces today's flat 10 in the item's attribute (+5 Rare, +10 Epic and unique).
 
 | # | Affix | Tier-1 size | M | O | A | T | Fits | Notes |
 |---|---|---|---|---|---|---|---|---|
-| P1 | Physical Power | +6 | 3 | 1 | 1 | 2 | S A | today's affix |
-| P2 | Magic Power | +6 | 3 | 2 | 1 | 2 | I | today's affix |
-| P3 | % Physical Power | +8% | 2 | 1 | 0 | 1 | S A | new: `physPower` pct |
+| P1 | Physical Power | +4 | 3 | 1 | 1 | 2 | S A | today's affix |
+| P2 | Magic Power | +7 | 3 | 2 | 1 | 2 | I | today's affix |
+| P3 | % Physical Power | +15% | 2 | 1 | 0 | 1 | S A | new: `physPower` pct |
 | P4 | % Magic Power | +8% | 2 | 2 | 0 | 1 | I | new: `magicPower` pct |
-| P5 | Damage | +5% | 2 | 1 | 1 | 2 | — | today's affix |
-| P6 | Magic Pierce | ignores 8% of magic resistance | 2 | 1 | 0 | 1 | I | new: `mrPierce` |
-| P7 | Max HP | +30 | 0 | 2 | 3 | 2 | — | today's affix |
+| P5 | Damage | +6% | 2 | 1 | 1 | 2 | — | today's affix |
+| P6 | Armor Pierce | ignores 10% of the target's armor | 2 | 1 | 0 | 1 | S A | new: `armorPierce` stat (small engine change). Replaces Magic Pierce: enemies have almost no magic resistance |
+| P7 | Max HP | +12 | 0 | 2 | 3 | 2 | — | today's affix |
 | P8 | % Max HP | +6% | 0 | 1 | 2 | 1 | S | new |
 | P9 | Armor | +10 | 0 | 2 | 3 | 1 | S | today's affix |
 | P10 | % Armor | +15% | 0 | 2 | 2 | 0 | S | new |
-| P11 | Evasion | +8 | 0 | 2 | 3 | 1 | A | today's affix |
-| P12 | % Evasion | +15% | 0 | 1 | 2 | 0 | A | new |
+| P11 | Evasion | +12 | 0 | 2 | 3 | 1 | A | today's affix |
+| P12 | % Evasion | +30% | 0 | 1 | 2 | 0 | A | new |
 | P13 | Ward | +15 | 0 | 2 | 3 | 1 | I | today's affix |
-| P14 | % Ward | +15% | 0 | 2 | 2 | 0 | I | new |
-| P15 | Healing Done | +8% | 1 | 2 | 1 | 2 | I | today's affix |
+| P14 | % Ward | +30% | 0 | 2 | 2 | 0 | I | new |
+| P15 | Healing Done | +15% | 1 | 2 | 1 | 2 | I | today's affix |
 | P16 | Damage Reduction | 3% less damage taken | 0 | 2 | 2 | 0 | S | new: `dmgReduce` (cap 75%) |
-| P17 | Physical Power + Accuracy | +3.6 / +4.8 | 3 | 1 | 0 | 1 | S A | hybrid |
-| P18 | Magic Power + Ward | +3.6 / +9 | 2 | 2 | 1 | 1 | I | hybrid |
-| P19 | Max HP + Armor | +18 / +6 | 0 | 2 | 3 | 0 | S | hybrid |
-| P20 | Armor + Evasion | +6 / +4.8 | 0 | 1 | 2 | 0 | S A | hybrid |
-| P21 | Evasion + Max HP | +4.8 / +18 | 0 | 1 | 2 | 1 | A | hybrid |
-| P22 | Ward + Max HP | +9 / +18 | 0 | 1 | 2 | 1 | I | hybrid |
-| P23 | Magic Power + Healing Done | +3.6 / +4.8% | 2 | 2 | 0 | 1 | I | hybrid |
-| P24 | Armor + Magic Resistance | +6 / +6 | 0 | 2 | 2 | 0 | S | hybrid |
-| P25 | Physical Power + Max HP | +3.6 / +18 | 2 | 1 | 1 | 1 | S | hybrid |
+| P17 | Physical Power + Accuracy | +2.4 / +4.8 | 3 | 1 | 0 | 1 | S A | hybrid |
+| P18 | Magic Power + Ward | +4.2 / +9 | 2 | 2 | 1 | 1 | I | hybrid |
+| P19 | Max HP + Armor | +7.2 / +6 | 0 | 2 | 3 | 0 | S | hybrid |
+| P20 | Armor + Evasion | +6 / +7.2 | 0 | 1 | 2 | 0 | S A | hybrid |
+| P21 | Evasion + Max HP | +7.2 / +7.2 | 0 | 1 | 2 | 1 | A | hybrid |
+| P22 | Ward + Max HP | +9 / +7.2 | 0 | 1 | 2 | 1 | I | hybrid |
+| P23 | Magic Power + Healing Done | +4.2 / +9% | 2 | 2 | 0 | 1 | I | hybrid |
+| P24 | Armor + Magic Resistance | +6 / +12 | 0 | 2 | 2 | 0 | S | hybrid |
+| P25 | Physical Power + Max HP | +2.4 / +7.2 | 2 | 1 | 1 | 1 | S | hybrid |
 
 ## 3. Generic suffixes (25)
 
 | # | Affix | Tier-1 size | M | O | A | T | Fits | Notes |
 |---|---|---|---|---|---|---|---|---|
-| S1 | Strength | +3 | 1 | 1 | 1 | 3 | S | today's affix |
-| S2 | Agility | +3 | 1 | 1 | 1 | 3 | A | today's affix |
-| S3 | Intellect | +3 | 1 | 1 | 1 | 3 | I | today's affix |
-| S4 | Vitality | +3 | 0 | 1 | 2 | 3 | — | today's affix |
-| S5 | Crit Chance | +3% | 2 | 1 | 0 | 2 | A | today's affix |
-| S6 | Crit Damage | +15% | 2 | 1 | 0 | 2 | A | today's affix |
+| S1 | Strength | +2 | 1 | 1 | 1 | 3 | S | today's affix |
+| S2 | Agility | +2 | 1 | 1 | 1 | 3 | A | today's affix |
+| S3 | Intellect | +2 | 1 | 1 | 1 | 3 | I | today's affix |
+| S4 | Vitality | +1 | 0 | 1 | 2 | 3 | — | today's affix |
+| S5 | Crit Chance | +5% | 2 | 1 | 0 | 2 | A | today's affix |
+| S6 | Crit Damage | +25% | 2 | 1 | 0 | 2 | A | today's affix |
 | S7 | Haste | +4% | 2 | 1 | 1 | 2 | — | today's affix |
 | S8 | Accuracy | +8 | 2 | 1 | 0 | 1 | A | today's affix |
-| S9 | Magic Resistance | +10 | 0 | 2 | 3 | 2 | — | today's affix |
+| S9 | Magic Resistance | +20 | 0 | 2 | 3 | 2 | — | today's affix |
 | S10 | Regen | +1% | 0 | 1 | 2 | 2 | — | today's affix |
-| S11 | Healing Received | +8% | 0 | 1 | 2 | 2 | — | new: `healRecv` |
+| S11 | Healing Received | +15% | 0 | 1 | 2 | 2 | — | new: `healRecv` |
 | S12 | Effect Duration | timed effects the wearer applies last +10% | 1 | 2 | 0 | 2 | I | new: `buffDuration` |
-| S13 | Lingering | damage over time the wearer applies lasts +15% | 2 | 1 | 0 | 1 | — | new: `dotDuration` |
-| S14 | Crit Resistance | crits against the wearer do 15% less extra damage | 0 | 2 | 2 | 1 | S | new: `critResist` |
-| S15 | Hardy | −10% damage over time taken | 0 | 1 | 2 | 1 | — | new: `dotTaken` |
-| S16 | Strength + Agility | +1.8 / +1.8 | 1 | 1 | 1 | 2 | S A | hybrid |
-| S17 | Strength + Intellect | +1.8 / +1.8 | 1 | 1 | 1 | 2 | S I | hybrid |
-| S18 | Agility + Intellect | +1.8 / +1.8 | 1 | 1 | 1 | 2 | A I | hybrid |
-| S19 | Strength + Vitality | +1.8 / +1.8 | 1 | 1 | 2 | 2 | S | hybrid |
-| S20 | Agility + Vitality | +1.8 / +1.8 | 1 | 1 | 2 | 2 | A | hybrid |
-| S21 | Intellect + Vitality | +1.8 / +1.8 | 1 | 1 | 2 | 2 | I | hybrid |
+| S13 | Lingering | damage over time the wearer applies lasts +25% | 2 | 1 | 0 | 1 | — | new: `dotDuration` |
+| S14 | Crit Resistance | crits against the wearer do 30% less extra damage | 0 | 2 | 2 | 1 | S | new: `critResist` |
+| S15 | Hardy | −20% damage over time taken | 0 | 1 | 2 | 1 | — | new: `dotTaken` |
+| S16 | Strength + Agility | +1.2 / +1.2 | 1 | 1 | 1 | 2 | S A | hybrid |
+| S17 | Strength + Intellect | +1.2 / +1.2 | 1 | 1 | 1 | 2 | S I | hybrid |
+| S18 | Agility + Intellect | +1.2 / +1.2 | 1 | 1 | 1 | 2 | A I | hybrid |
+| S19 | Strength + Vitality | +1.2 / +0.6 | 1 | 1 | 2 | 2 | S | hybrid |
+| S20 | Agility + Vitality | +1.2 / +0.6 | 1 | 1 | 2 | 2 | A | hybrid |
+| S21 | Intellect + Vitality | +1.2 / +0.6 | 1 | 1 | 2 | 2 | I | hybrid |
 | S22 | All Attributes | +1 to Str, Agi, Int and Vit | 0 | 0 | 0 | 1 | — | hybrid, trinkets only |
-| S23 | Crit Chance + Crit Damage | +1.8% / +9% | 2 | 1 | 0 | 1 | A | hybrid |
-| S24 | Crit Chance + Accuracy | +1.8% / +4.8 | 2 | 1 | 0 | 1 | A | hybrid |
-| S25 | Magic Resistance + Regen | +6 / +0.6% | 0 | 1 | 2 | 1 | — | hybrid |
+| S23 | Crit Chance + Crit Damage | +3% / +15% | 2 | 1 | 0 | 1 | A | hybrid |
+| S24 | Crit Chance + Accuracy | +3% / +4.8 | 2 | 1 | 0 | 1 | A | hybrid |
+| S25 | Magic Resistance + Regen | +12 / +0.6% | 0 | 1 | 2 | 1 | — | hybrid |
 
-**About the counts:** all 18 of today's combat affixes stay (Foresight moves to the special pool). 32 are new: 13 pure (6 % versions of existing stats, 7 combat stats the engine has but no gear gives yet) and 19 hybrids.
+**About the counts:** all 18 of today's combat affixes stay (Foresight moves to the special pool). 32 are new: 13 pure (6 % versions of existing stats, 6 combat stats the engine has but no gear gives yet, and Armor Pierce, which needs a new stat) and 19 hybrids.
 
 ## 4. Special pool
 
@@ -254,12 +256,56 @@ Physical Power is the 4th affix 10 times, because most of these weapons have onl
 
 ## 6. Open questions
 
-**Decided (2026-12-15):** Epic 2 + 2, with rarity carrying the jump (target: several Epics and a unique per character at end game); uniques 2 + 2 with their effect as the special affix; percentages step up with tier; requirements from base plus affixes, scaling gently; one hybrid per item; old saves ignored.
+**Decided (2026-12-15):** Epic 2 + 2, with rarity carrying the jump (target: several Epics and a unique per character at end game); uniques 2 + 2 with their effect as the special affix; percentages step up with tier (+10% every 5 tiers for now, **re-check before 1.0**); requirements from base plus affixes, r = 1 + 0.3 per tier; off-attribute affixes at × 0.5 weight; one hybrid per item; trinkets always get a special affix; party-wide caps as drafted; unique 4th affixes and swaps as drafted; old saves ignored.
 
-1. **Off-attribute weight:** now that off-attribute affixes cost requirement points, keep them at × 0.25 of the weight, or raise to × 0.5 so more of them show up?
-2. **Requirement numbers:** r = 1 + 0.2 per tier, 10 base and 2.5 per affix. Gentle enough? (Tier 16 Epic: 80 in the main attribute.)
-3. **Trinkets:** special first affix always, or Rare+ only?
-4. **Party-wide specials (◆):** are the caps right? Gold, XP and Lucky Find feed the economy and need the balance runner.
-5. **Uniques:** OK with the 4th affixes and the 6 swaps?
-6. **Percentage steps:** +10% every 5 tiers, or faster?
-7. **Sizes:** new sizes are placeholders, like today's. Test them with the balance runner before playtesting?
+1. **Sizes from the lab check:** take the resized numbers (section 7) as the build's starting values?
+2. **Armor Pierce** in place of Magic Pierce (a new engine stat)? Or keep Magic Pierce and give more enemies magic resistance?
+3. **Flat vs percentage growth** (found in the lab check): at tier 5 flat affixes are × 3 and percentages × 1. Crit Chance and Damage % already trail, and the gap widens deeper. Leave for the 1.0 check, as decided, or look sooner?
+
+## 7. Quick lab check (2026-12-15)
+
+**How:** a throwaway script (not in the repo) using the balance lab's Warden search. Each pure generic affix was given to **all four party members** at its **tier-5 size** (roll 1.0), at **level 35, tier 5** (the lab's main point). The search finds the strongest Warden the party still beats, averaged over the 6 themes, 4 parties (the starting four; Ironclad, Stalker, Augur, Ravager; Obsidian, Penitent, Wildwalker, Marrow; Justiciar, Penitent, Rustmancer, Zealot) and 6 seeds. The same seeds were used with and without the affix. The table shows how much stronger a Warden the party beats. Run-to-run noise is about ±1 point.
+
+| Affix | First draft size | Gain | New size | Gain |
+|---|---|---|---|---|
+| Vitality | +3 | **13.4%** | +1 | 4.5% |
+| Max HP | +30 | **11.1%** | +12 | 5.5% |
+| Strength | +3 | 8.5% | +2 | 6.1% |
+| Agility | +3 | 7.9% | +2 | 6.4% |
+| Physical Power | +6 | 6.2% | +4 | 4.6% |
+| Intellect | +3 | 5.1% | +2 | 4.6% |
+| Haste | +4% | 4.4% | = | 4.4% |
+| Ward | +15 | 4.3% | = | 4.3% |
+| % Max HP | +6% | 4.2% | = | 4.2% |
+| Magic Power | +6 | 3.4% | +7 | 3.7% |
+| Effect Duration | +10% | 3.4% | = | 3.4% |
+| Damage Reduction | 3% | 3.1% | = | 3.1% |
+| Magic Resistance | +10 | 1.2% | +20 | 3.1% |
+| % Physical Power | +8% | 1.6% | +15% | 3.1% |
+| Armor | +10 | 2.9% | = | 2.9% |
+| % Magic Power | +8% | 2.8% | = | 2.8% |
+| Accuracy | +8 | 2.8% | = | 2.8% |
+| % Armor | +15% | 2.7% | = | 2.7% |
+| % Ward | +15% | 1.5% | +30% | 2.7% |
+| % Evasion | +15% | 1.0% | +30% | 2.6% |
+| Crit Resistance | 15% | 0.8% | 30% | 2.2% |
+| Crit Damage | +15% | 1.8% | +25% | 2.2% |
+| Healing Done | +8% | 1.1% | +15% | 2.1% |
+| Evasion | +8 | 1.9% | +12 | 2.0% |
+| Healing Received | +8% | 1.6% | +15% | 1.7% |
+| Damage | +5% | 2.6% | +6% | 1.6% (noise) |
+| Hardy (DoT taken) | −10% | 0.4% | −20% | 1.5% |
+| Crit Chance | +3% | 1.2% | +5% | 1.1% |
+| Lingering (DoT duration) | +15% | 0.0% | +25% | 0.2% |
+| Regen | +1% | 0.2% | = | 0.2% |
+| Magic Pierce | 8% | 0.1% | — | replaced |
+
+**What it says:**
+- **HP was far too strong.** Vitality and Max HP gave 2–3 times what anything else did. Cut hard.
+- **Main attributes are the strongest affixes even after the cut.** That's fine: they only help one class, and the off-attribute weight and requirements already price that.
+- **Magic Pierce does nothing:** only casters and one spirit have magic resistance (20), everyone else 0.
+
+**Limits:**
+- **One Warden fight at full HP.** Regen and anything between fights (Vitality's recovery, post-fight healing) isn't counted, which is why Regen reads 0.2%.
+- **Build affixes look weak when everyone has them:** Crit, Lingering, Healing Done and Damage % only help some characters. On the right build they're worth more than this shows.
+- **One point (level 35, tier 5), pure affixes only.** Hybrids follow from the 60% rule; special affixes weren't tested.
