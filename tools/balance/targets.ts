@@ -20,11 +20,11 @@ export function checkTargets(r: Report): TargetResult[] {
   const atWarden = firstFalls.length ? firstFalls.filter((x) => x.fallNode === 'warden').length / firstFalls.length : undefined;
   out.push({ name: 'First fall: at the scripted Warden', source: 'maze.md Onboarding', target: '80% or more of first falls', measured: atWarden === undefined ? 'n/a' : `${fmt(atWarden * 100, 0)}%`, pass: atWarden === undefined ? null : atWarden >= 0.8 });
 
-  // K1 a and U1 (0.7). They need a second run, and a --minutes cap long enough to see it end.
+  // K1 a and U1 (0.7); about 90 min since item 2 (Q2 d, was about 60). They need a second run, and a --minutes cap long enough to see it end.
   const second = r.runs.filter((x) => x.run === 2);
   const capped = second.filter((x) => x.result === 'cap').length > second.length / 2;
   const m2 = capped ? undefined : median(second.map((x) => x.minutes));
-  out.push({ name: 'Second run: time', source: 'maze.md Scaling', target: 'about 60 min (pass 45–75)', measured: capped ? 'most hit the time cap' : `${fmt(m2, 0)} min (median of ${second.length})`, pass: within(m2, 45, 75) });
+  out.push({ name: 'Second run: time', source: 'maze.md Scaling', target: 'about 90 min (pass 75–105)', measured: capped ? 'most hit the time cap' : `${fmt(m2, 0)} min (median of ${second.length})`, pass: within(m2, 75, 105) });
   const deep = (name: string) => median(r.parties?.find((p) => p.name === name)?.runs.filter((x) => x.run === 2).map((x) => x.depth) ?? []);
   const mixed = deep('mixed');
   if (r.parties && mixed) {

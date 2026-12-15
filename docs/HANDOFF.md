@@ -30,7 +30,10 @@ Last updated 2026-12-15. Read this first when picking the work back up.
 ### 0.7: what's left, in order
 
 1. ~~The 20% goal~~ done and approved (above).
-2. **Regions, bosses and elite modifiers.** In progress.
+2. **Regions, bosses and elite modifiers.** Measured (8 games × 3 runs, seeds 1, 101, 201), answered, waiting for approval.
+   - Normal fights and elites are even across the 6 regions (5.5–6.6 s and 6.5–7.8 s, 99–100% won); the 12 elite modifiers too (6.6–8.9 s, 99–100% won). No change.
+   - **Q1 a:** the Great Furnace and the Arbiter (tanks, 17.6–19.6 s against 9.3–11.8 s for the other bosses, all 100% won) are left as they are. Their Wardens are also the longest (34–36 s against 20–25 s), but Warden win rates are even (79–94%), so they stay too.
+   - **Q2 d:** the second run's target is now **about 90 minutes** (was about 60; it measures 89–96). maze.md → Scaling and the runner's check changed. **Gap Claude filled (to approve):** the pass range is 75–105, the same ±15 minutes as before.
 3. **Economy:** K7 a is approved but **not applied** (Gold per Fight 5 → 4, `rewards.gold.fight`); then Shards and building costs.
 4. **The designer's playtest**, plus feedback from GitHub Issues.
 5. **Finish:** GDD and tuning comments, CHANGELOG, version 0.7.0.
