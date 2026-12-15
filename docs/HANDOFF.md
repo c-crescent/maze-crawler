@@ -4,10 +4,29 @@ Last updated 2026-12-15. Read this first when picking the work back up.
 
 ## Where things stand
 
-- The project was reset on 2026-12-13 ("Start over", `9ef55b9`). The old design is history only and should not be reused.
-- The new GDD lives in `docs/gdd/`: a README (pitch, pillars, core loop, time model) and one file per system (`characters.md`, `combat.md`, `maze.md`, `items-economy.md`, `camp.md`, `ui.md`), plus `open-questions.md`.
-- Commits so far: `3f2dd6b` (draft v0.1), `dc5e783` (1–7), `e59cb0b` (8a), `44faf7d` (8b gimmicks), `444a6bb` (8c skills), region themes (9).
-- Uncommitted: the god-skill fill-out (enemy map, 6+6 for all 12). Ask before committing.
+- **The game is built and playable** (TypeScript, Vite, Preact): 12 characters, 6 regions, the camp, the Codex. Latest version **0.6.0**.
+- **0.7 (balance) is in progress** on `main`, in commits marked "0.7 in progress". `package.json` and the CHANGELOG still say 0.6.0 on purpose; both change in the last step. The designer does the pushing, and a push to `main` deploys to GitHub Pages.
+- **Design docs:** `docs/gdd/` (one file per system) and `docs/ROADMAP.md`. Where an old entry in this file disagrees with them, they win.
+- **Checks:** `npx vitest run`, `npx tsc --noEmit`, `npm run build`, `npm run balance` (options in `docs/gdd/tech.md`). Standard full run: `--games 8 --runs 3 --minutes 240 --parties` at seeds 1, 101 and 201.
+
+### 0.7: the goal
+
+Every party has at least one character of each attribute. Balance is how much each character **contributes** to a fight, with **75–130%** of the average as the pass range (`characters.md` → Balance). Even damage shares and single-attribute parties are **no longer goals**, so ignore those targets in older entries.
+
+- **Latest (`fb6ff54`):** Zealot 128, Marrow 128, Justiciar 122, Obsidian 122, Augur 118, Rustmancer 95, Ironclad 88, Pistoleer 85, Wildwalker 80, Penitent 80, Stalker 80, Ravager 74. Runs move by about 3 points.
+- **Full runs:** second run 55–72 min, depth 40–50 (target 45–75 min). Off target: Gold 96–102 per region (75–90), and the first fall at 3.9 min on one of three seeds (4–6).
+
+### 0.7: what's left, in order
+
+1. **Test several builds per character.** Every number above comes from one fixed build each (`BUILDS` in `tools/balance/policy.ts`), and Reap showed how much that hides. Start with the Ravager. The script used for single characters and builds was temporary and isn't in the repo; `contributionLab(points, parties)` in `tools/balance/contribution.ts` is the starting point, with `BUILDS` changed before the call.
+2. **Regions, bosses and elite modifiers.**
+3. **Economy:** K7 a is approved but **not applied** (Gold per Fight 5 → 4, `rewards.gold.fight`); then Shards and building costs.
+4. **The designer's playtest**, plus feedback from GitHub Issues.
+5. **Finish:** GDD and tuning comments, CHANGELOG, version 0.7.0.
+
+### Waiting for the designer's approval
+
+Built and committed, but the choices were Claude's: the four Agility bonuses, each Warden's numbers, and the small gaps marked "to approve" in the 0.7 entries below.
 
 ## How the designer works
 
@@ -18,7 +37,11 @@ Last updated 2026-12-15. Read this first when picking the work back up.
 - If an answer is ambiguous or conflicts with an earlier decision, ask instead of guessing. Point out every place you filled a gap yourself.
 - When the designer answers a menu of options with their own words, the options they named are replaced with their words. The rest are kept.
 
-## Open questions
+## History
+
+Everything below is a log, oldest design work first. "Uncommitted", "not built" and "next" in it describe that moment, not today.
+
+## Open questions (GDD phase, all resolved)
 
 From `docs/gdd/open-questions.md`:
 
@@ -29,7 +52,7 @@ From `docs/gdd/open-questions.md`:
    - **8c. First set done (2026-12-14):** skill structure in `combat.md` → Skills; 36 class skills (full 6+6) and 72 god skills (3+3 per character) in `skills.md`. Filling god skills out to 6+6 comes later.
    - **Held for 8b:** all settled (AL Pistoleer, AM Ironclad, AN Marrow, AO Augur).
 9. **Region themes: done (2026-12-14).** Structure in `maze.md` → Region themes; all 6 themes (Mire, Foundry, Crypt, Wildwood, Sanctum, Abyss) in `regions.md`. Each has a both-sides rule, a fixed-role family, an elite modifier and a boss.
-10. Engine / tech stack: deferred.
+10. Engine / tech stack: decided and built (`gdd/tech.md`).
 
 There's also a **Tuning** list in `open-questions.md`: values to set in play, not design questions.
 
