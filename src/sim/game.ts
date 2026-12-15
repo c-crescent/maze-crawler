@@ -72,6 +72,8 @@ export interface RunState {
   pathChoice: number;
   phase: 'travel' | 'fight' | 'stop';
   travelT: number;
+  /** How long the current walk takes in all, for the travel bar. Older saves lack it. */
+  travelDur?: number;
   node: NodeType | null; // node being entered or fought
   autoSalvage: boolean;
   nodesCleared: number;
@@ -295,12 +297,13 @@ export class Game {
       region: generateRegion(this.rng, depth, firstRun, theme),
       stepIdx: 0, path: null, pathIdx: 0, pathChoice: 0,
       effects: noEffects(), revealed: [], foreseen: [], scoutCarry: prev?.scoutCarry ?? 0, eventsSeen: [...(prev?.eventsSeen ?? [])],
-      phase: 'travel', travelT: this.travelTime(), node: null,
+      phase: 'travel', ...this.walk(), node: null,
       autoSalvage: prev?.autoSalvage ?? false, nodesCleared: prev?.nodesCleared ?? 0,
     };
   }
 
   private travelTime(): number { return T.time.travelMin + this.rng.next() * (T.time.travelMax - T.time.travelMin); }
+  private walk(): { travelT: number; travelDur: number } { const t = this.travelTime(); return { travelT: t, travelDur: t }; }
 
   /** The node the party is walking toward, or null if a fork comes next. */
   nextNode(): NodeType | null {
@@ -669,7 +672,7 @@ export class Game {
       if (carry > 0) this.reveal(carry);
     } else {
       run.phase = 'travel';
-      run.travelT = this.travelTime();
+      Object.assign(run, this.walk());
     }
     this.foresee();
   }

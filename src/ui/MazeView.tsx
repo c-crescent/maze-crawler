@@ -307,9 +307,27 @@ function Formation({ g, b, ui }: { g: Game; b: Battle | null; ui: Ui }) {
       ) : (
         <div class="fcol foe idle">
           {g.s.stop || run.phase !== 'travel' ? <span class="muted">The party waits.</span>
-            : <span>The party walks on… <span class="muted">({Math.max(0, run.travelT).toFixed(0)} s)</span></span>}
+            : <TravelBar g={g} />}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Between rooms: the party's lantern moves down a flagstone corridor toward the next room (or fork). */
+function TravelBar({ g }: { g: Game }) {
+  const run = g.s.run!;
+  const dur = run.travelDur ?? T.time.travelMax;
+  const f = Math.min(1, Math.max(0, 1 - run.travelT / dur));
+  const next = g.nextNode();
+  return (
+    <div class="travel" title={`The party walks on toward ${next ? NODE_LABEL[next] : 'a fork'}.`}>
+      <div class="travel-label">The party walks on…</div>
+      <div class="travel-track" role="progressbar" aria-label="Walking to the next room" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(f * 100)}>
+        <div class="travel-lit" style={{ width: `${(f * 100).toFixed(1)}%` }} />
+        <div class="travel-lantern" style={{ left: `${(f * 100).toFixed(1)}%` }} aria-hidden="true" />
+        <div class="travel-door" aria-hidden="true"><StatusIcon k={next ? `node-${next}` : 'node-fork'} /></div>
+      </div>
     </div>
   );
 }

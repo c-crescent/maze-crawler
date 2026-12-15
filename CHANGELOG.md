@@ -29,6 +29,7 @@ The balance pass (0.7, in progress). Every character is retuned so each one adds
 - **Enemies grow within a tier:** +13% HP and damage per region, so the last region before a Warden is about twice as hard as the first. It starts over in the next tier.
 - **Wardens are about equally hard.** Each has its own HP and damage (was ×15 and ×2.5 for all), and the Drowned Titan's Toxin, the Iron Colossus's Piston Slam, Rending Pounce and Umbral Lash hit less hard. The Drowned Titan on the first run is unchanged.
 - A party's second run now takes about 90 minutes.
+- **Travel bar:** between rooms, the seconds countdown is replaced by a lantern moving down a corridor toward the next room's door, which shows that room's icon (or a fork).
 
 ### Economy
 
