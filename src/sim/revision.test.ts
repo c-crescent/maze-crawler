@@ -301,15 +301,15 @@ describe('contribution numbers (U2, 0.7)', () => {
     };
     expect(burst(['searing-faith']) / burst([])).toBeCloseTo(1.2);
   });
-  it('Deep Curse: −4% enemy damage per stack of Rot instead of −3%', () => {
+  it('Deep Curse: a stronger Rot curse per stack (0.7 balance: 2% instead of 1.5%)', () => {
     const curse = (passives: string[]) => {
       const b = battle();
       const o = hero(b, 'obsidian', [], passives), t = b.add(unit(1));
       addRot(b, o, t, 5);
       return b.stat(t, 'dealLess');
     };
-    expect(curse([])).toBeCloseTo(0.15);
-    expect(curse(['deep-curse'])).toBeCloseTo(0.2);
+    expect(curse([])).toBeCloseTo(0.075);
+    expect(curse(['deep-curse'])).toBeCloseTo(0.1);
   });
   it("the Zealot's and the Rustmancer's Mend are weaker; the same Mend from another caster isn't", () => {
     const heal = (id: string) => {

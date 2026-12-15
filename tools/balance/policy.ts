@@ -19,7 +19,7 @@ export type PolicyName = 'sensible' | 'naive';
 export const BUILDS: Record<string, { actives: string[]; passives: string[] }> = {
   ravager: { actives: ['rampage', 'primal-roar', 'cleave', 'crushing-blow'], passives: ['thick-hide', 'insatiable', 'fated-hunt'] },
   pistoleer: { actives: ['quick-shot', 'hail-of-lead', 'long-shot', 'ricochet'], passives: ['steel-nerves', 'deadly-rhythm', 'keen-edge'] },
-  zealot: { actives: ['brand-of-purity', 'mend', 'brand-of-valor', 'barrier'], passives: ['sheltering-oath', 'arcane-focus', 'everburning'] },
+  zealot: { actives: ['brand-of-purity', 'hex-bolt', 'brand-of-valor', 'barrier'], passives: ['sheltering-oath', 'clarity', 'everburning'] },
   obsidian: { actives: ['plague-strike', 'obsidian-shell', 'nightmare-steed', 'cleave'], passives: ['festering', 'deep-curse', 'black-blood'] },
   wildwalker: { actives: ['wolf-form', 'primal-strike', 'crippling-strike', 'wild-surge'], passives: ['pack-tactics', 'deadly-rhythm', 'instinctive-shift'] },
   rustmancer: { actives: ['bolt-turret', 'enfeeble', 'barrier', 'mend'], passives: ['arcane-focus', 'extended-coils', 'spare-parts'] },

@@ -225,7 +225,7 @@ describe('Justiciar', () => {
     ally.hp = 300;
     for (let i = 0; i < 12; i++) b.step(0.1);
     expect(ally.res.guard).toBeGreaterThan(0);
-    expect(ally.res.guard).toBeCloseTo(b.stat(j, 'physPower') * 0.65); // U2 (0.7)
+    expect(ally.res.guard).toBeCloseTo(b.stat(j, 'physPower') * 0.4); // 0.7 balance (was 65%)
     expect(ally.ward).toBeGreaterThan(0);
     const before = ally.hp;
     b.loseHp(j, 40, undefined, 'test');

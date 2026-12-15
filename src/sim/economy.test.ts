@@ -49,7 +49,7 @@ describe('rarity and affixes', () => {
     const it = makeItem('amulet', 1, 'rare', [{ k: 'int', roll: 0.5 }, { k: 'maxHp', roll: 0.5 }]);
     h.gear.t1 = it;
     const after = heroBaseStats(h);
-    expect(after.magicPower - before.magicPower).toBe(3 * T.hero.perPoint.intMagicPower);
+    expect(after.magicPower - before.magicPower).toBeCloseTo(3 * T.hero.perPoint.intMagicPower * T.hero.characters.zealot.power);
     expect(after.maxHp - before.maxHp).toBe(30);
     expect(itemAttrs(it)).toEqual({ int: 3 });
     expect(itemMods(it)).toEqual([{ stat: 'maxHp', flat: 30 }]);

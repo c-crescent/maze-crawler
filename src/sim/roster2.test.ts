@@ -138,20 +138,21 @@ describe('Agility bonuses, per 20 Agi (0.7)', () => {
     const before = b.stat(z, 'evasion');
     s.skills[0].cd = 0;
     b.step(0.1);
-    expect(b.stat(z, 'evasion') / before).toBeCloseTo(3);
+    expect(b.stat(z, 'evasion') / before).toBeCloseTo(1 + 5 * T.hero.agiBonus.smokeEvasion); // 100 Agi: 5 steps
   });
-  it('Penitent: takes 15% less damage, and less again for each 5% of HP missing up to 40%', () => {
+  it('Penitent: takes less damage (his own number), and less again for each 5% of HP missing up to 40%', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1) });
     const p = b.add(hero('penitent', 10, agi(100)));
     b.start();
     p.hp = b.maxHp(p);
-    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(0.15);
+    const own = T.hero.characters.penitent.takeLess;
+    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(own);
     p.hp = b.maxHp(p) * 0.79;
-    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(0.15 + 0.15);
+    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(own + 0.15);
     p.hp = b.maxHp(p) * 0.6;
-    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(0.15 + 0.3);
+    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(own + 0.3);
     p.hp = b.maxHp(p) * 0.2; // nothing more past 40% missing
-    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(0.15 + 0.3);
+    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(own + 0.3);
   });
   it('Wildwalker: Bear takes less damage, Wolf heals from its hits, Stag gets magic power', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1) });
@@ -254,8 +255,8 @@ describe('Penitent', () => {
     // R1 a (0.7): the basic attack gets the same bonus.
     const lowBasic = b.hit(p, e, { pct: 1, canEvade: false, tag: 'basic', critBonus: -9 }).dmg;
     expect(lowBasic).toBeCloseTo(low, 0);
-    // His 50% damage bonus comes from the base stats only, so it isn't counted twice.
-    expect(p.base.dmgPct).toBeCloseTo(0.5);
+    // His own damage number comes from the base stats only, so it isn't counted twice.
+    expect(p.base.dmgPct).toBeCloseTo(T.hero.characters.penitent.dmg - 1);
     const o = { pct: 1 };
     p.hp = b.maxHp(p);
     for (const h of p.hooks) h.beforeHit?.(b, p, e, o);

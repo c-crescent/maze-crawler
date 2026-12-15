@@ -92,14 +92,14 @@ export const TUNING = {
       ravager: { dmg: 1.15, hp: 1, power: 1 },
       pistoleer: { dmg: 1.1, hp: 1, power: 1 },
       /** `heal`: × the heal of their Mend (and the Zealot's ignited brands). */
-      zealot: { dmg: 1, hp: 1, power: 0.7, heal: 0.3 },
+      zealot: { dmg: 1, hp: 1, power: 0.6, heal: 0.3 },
       obsidian: { dmg: 1, hp: 1, power: 1 },
       wildwalker: { dmg: 1.3, hp: 1, power: 1 },
-      rustmancer: { dmg: 1, hp: 1, power: 0.85, heal: 0.3 },
+      rustmancer: { dmg: 1, hp: 1, power: 0.75, heal: 0.3 },
       justiciar: { dmg: 1, hp: 1, power: 0.8 },
       stalker: { dmg: 0.75, hp: 1, power: 1 },
       augur: { dmg: 1, hp: 1, power: 0.65 },
-      ironclad: { dmg: 1, hp: 1.2, power: 1 },
+      ironclad: { dmg: 1, hp: 1.3, power: 1 },
       /** `dmg` is applied with the base stats (hero.ts); `takeLess`: damage he takes is this much lower. */
       penitent: { dmg: 0.7, hp: 1, power: 1, takeLess: 0.05 },
       marrow: { dmg: 1, hp: 1, power: 0.55, heal: 0.5, summonHp: 0.6, summonDmg: 0.85 },

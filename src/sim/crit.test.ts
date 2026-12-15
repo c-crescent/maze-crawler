@@ -1,3 +1,4 @@
+import { TUNING } from './tuning';
 // 0.7: Agility scales crits, crit tiers, and crit resistance.
 import { describe, expect, it } from 'vitest';
 import { Battle, makeUnit, zeroStats, type Stats } from './battle';
@@ -35,12 +36,16 @@ describe('crits from Agility', () => {
     expect(heroBaseStats(h).critDmg - before).toBeCloseTo(0.1);
   });
   it("a character's own damage and HP numbers apply (U2)", () => {
-    expect(heroBaseStats(newHero('pistoleer')).dmgPct).toBeCloseTo(0.1);
-    expect(heroBaseStats(newHero('ravager')).dmgPct).toBeCloseTo(-0.15);
-    expect(heroBaseStats(newHero('ironclad')).dmgPct).toBeCloseTo(0.15);
+    const own = TUNING.hero.characters;
+    for (const id of ['pistoleer', 'ravager', 'ironclad', 'zealot'] as const) expect(heroBaseStats(newHero(id)).dmgPct).toBeCloseTo(own[id].dmg - 1);
     const iron = newHero('ironclad');
-    expect(heroBaseStats(iron).maxHp).toBeCloseTo(iron.attrs.vit * 10 * 1.35);
-    expect(heroBaseStats(newHero('zealot')).dmgPct).toBeCloseTo(0);
+    expect(heroBaseStats(iron).maxHp).toBeCloseTo(iron.attrs.vit * 10 * own.ironclad.hp);
+    // `power` scales physical and magic power.
+    const z = newHero('zealot'), keep = own.zealot.power;
+    const scaled = heroBaseStats(z).magicPower;
+    own.zealot.power = 1;
+    expect(scaled).toBeCloseTo(heroBaseStats(z).magicPower * keep);
+    own.zealot.power = keep;
   });
   it('a hit reaches red crits past 200% chance', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1) });
