@@ -2,7 +2,7 @@
 import type { Unit } from '../sim/battle';
 import type { Rng } from '../sim/rng';
 import { TUNING as T } from '../sim/tuning';
-import { AURA_T, enemy, makeElite, normalFight, pickFamily, type EncounterKind, type EnemyOpts, type FamilyEntry } from './enemies';
+import { AURA_T, enemy, makeElite, normalFight, pickFamily, type EncounterKind, type EnemyOpts, type FamilyEntry, wardenMult } from './enemies';
 
 const A = () => T.abyss;
 
@@ -17,7 +17,7 @@ export function gloomfang(o: EnemyOpts): Unit {
 export function veilHulk(o: EnemyOpts): Unit {
   const u = enemy('Veil Hulk', 'tank', 'front', o);
   // Crits against it do only half their extra damage.
-  u.base.critTaken = -A().hulkCritCut * (T.combat.critMult - 1);
+  u.base.critResist = A().hulkCritCut;
   return u;
 }
 
@@ -136,8 +136,7 @@ export function lightlessOne(o: EnemyOpts): Unit {
  * Shades at 66% and 33%), Eclipse (the soft time limit: enemies +10% crit chance every 30 s).
  */
 export function voidMaw(o: EnemyOpts & { firstRun?: boolean }): Unit {
-  const hpMult = T.enemies.mult.warden.hp * (o.firstRun ? T.enemies.firstRunWardenHp : 1);
-  const u = enemy('The Void Maw', 'caster', 'front', { ...o, hpMult, dmgMult: T.enemies.mult.warden.dmg });
+  const u = enemy('The Void Maw', 'caster', 'front', { ...o, ...wardenMult('abyss', o.firstRun) });
   u.boss = true;
   u.flags.add('warden');
   u.res.eclipseT = o.firstRun ? 0 : A().eclipseEvery;
@@ -145,7 +144,7 @@ export function voidMaw(o: EnemyOpts & { firstRun?: boolean }): Unit {
     cd: A().mawLashCd,
     def: {
       id: 'umbral-lash', name: 'Umbral Lash', kind: 'active', cd: A().mawLashCd,
-      desc: 'Lashes the 2 party members with the lowest HP % for 150% magic damage. Crits inflict Dread.',
+      desc: `Lashes the 2 party members with the lowest HP % for ${Math.round(A().mawLash * 100)}% magic damage. Crits inflict Dread.`,
       use: (b, me) => {
         const ts = b.enemies(me).filter((x) => x.kind === 'hero' && b.targetable(x, me)).sort((a, c) => b.hpFrac(a) - b.hpFrac(c)).slice(0, A().mawLashTargets);
         if (!ts.length) return false;

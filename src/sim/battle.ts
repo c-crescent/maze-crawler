@@ -1,17 +1,17 @@
 // Real-time cooldown combat (combat.md). One Battle runs a single fight in fixed steps.
 import { Rng } from './rng';
-import { baseAccuracy, cooldownRate, depthFactor, evadeChance, mitigation, rollCrit } from './formulas';
+import { aim, cooldownRate, depthFactor, mitigation, rollCrit } from './formulas';
 import { TUNING as T } from './tuning';
 
 export type StatKey =
   | 'maxHp' | 'physPower' | 'magicPower' | 'armor' | 'mr' | 'evasion' | 'accuracy'
   | 'crit' | 'critDmg' | 'haste' | 'slow' | 'dmgPct' | 'takenPct' | 'dmgReduce' | 'dealLess'
-  | 'healRecv' | 'healDone' | 'wardMax' | 'regen' | 'mrPierce' | 'buffDuration' | 'dotDuration' | 'critTaken' | 'dotTaken';
+  | 'healRecv' | 'healDone' | 'wardMax' | 'regen' | 'mrPierce' | 'buffDuration' | 'dotDuration' | 'critTaken' | 'critResist' | 'dotTaken';
 
 export const STAT_KEYS: StatKey[] = [
   'maxHp', 'physPower', 'magicPower', 'armor', 'mr', 'evasion', 'accuracy', 'crit', 'critDmg', 'haste',
   'slow', 'dmgPct', 'takenPct', 'dmgReduce', 'dealLess', 'healRecv', 'healDone', 'wardMax', 'regen',
-  'mrPierce', 'buffDuration', 'dotDuration', 'critTaken', 'dotTaken',
+  'mrPierce', 'buffDuration', 'dotDuration', 'critTaken', 'critResist', 'dotTaken',
 ];
 
 export type Stats = Record<StatKey, number>;
@@ -53,6 +53,7 @@ export interface HitOpts {
   aoe?: boolean;
   ranged?: boolean;
   critBonus?: number;
+  critDmgBonus?: number;
   forceCrit?: boolean;
   noCrit?: boolean;
   tag?: string; // e.g. 'shot', 'basic'
@@ -61,7 +62,7 @@ export interface HitOpts {
   armorPierce?: number;
 }
 
-export interface HitResult { dmg: number; crit: 0 | 1 | 2; evaded: boolean; killed: boolean; blocked?: boolean }
+export interface HitResult { dmg: number; /** Crit tier: 1 crit, 2 overcrit, 3 and up red crit. */ crit: number; evaded: boolean; killed: boolean; blocked?: boolean }
 
 export interface Hooks {
   mods?: (b: Battle, u: Unit) => Mod[] | undefined;
@@ -90,6 +91,8 @@ export interface SkillDef {
   name: string;
   kind: 'active' | 'passive';
   cd?: number;
+  /** Souls (Marrow) or Parts (Rustmancer) a summon skill costs. */
+  cost?: number;
   desc: string;
   strand?: string;
   map?: boolean; // enemy-map skill
@@ -103,7 +106,7 @@ export interface SkillSlot {
   def: SkillDef;
   cd: number;
   builtIn?: boolean;
-  /** A cut on this slot's current cooldown (Fervor, Salvage, beast forms). Counts as haste, so it shares the cap. */
+  /** A cut on this slot's current cooldown (Fervor, beast forms). Counts as haste, so it shares the cap. */
   cut?: number;
 }
 
@@ -298,7 +301,6 @@ export class Battle {
 
   maxHp(u: Unit): number { return Math.max(1, this.stat(u, 'maxHp')); }
   hpFrac(u: Unit): number { return u.hp / this.maxHp(u); }
-  accuracy(u: Unit): number { return baseAccuracy(this.tier) + this.stat(u, 'accuracy'); }
   cdRate(u: Unit): number { return cooldownRate(this.stat(u, 'haste'), this.stat(u, 'slow')); }
 
   // ---------- queries ----------
@@ -502,14 +504,15 @@ export class Battle {
       return res;
     }
     const canEvade = o.canEvade ?? (type === 'phys' && !o.aoe);
-    if (canEvade) {
-      const ch = evadeChance(this.stat(tgt, 'evasion'), this.accuracy(src));
-      if (this.rng.chance(ch)) {
-        res.evaded = true;
-        tgt.lastHit = { dmg: 0, crit: 0, t: this.time, evaded: true };
-        if (!o.noHooks) for (const h of tgt.hooks) h.onEvade?.(this, tgt, src);
-        return res;
-      }
+    // Magic and area hits can't be evaded, except that the party keeps a share of its evade chance (Q2 a).
+    // An attack that says it can't be evaded (canEvade: false) always lands.
+    const partly = o.canEvade === undefined && src.side === 1 && tgt.side === 0;
+    const shot = aim(this.stat(tgt, 'evasion'), this.stat(src, 'accuracy'), this.tier, canEvade ? 1 : partly ? T.combat.evadeMagicArea : 0);
+    if (shot.miss > 0 && this.rng.chance(shot.miss)) {
+      res.evaded = true;
+      tgt.lastHit = { dmg: 0, crit: 0, t: this.time, evaded: true };
+      if (!o.noHooks) for (const h of tgt.hooks) h.onEvade?.(this, tgt, src);
+      return res;
     }
     let dmg = (o.base ?? this.baseFor(src, type)) * o.pct;
     // EZ a (testing): scales party skill hits (not basic attacks, DoTs or procs). 1 = off.
@@ -521,9 +524,8 @@ export class Battle {
     dmg *= 1 - Math.min(T.combat.dealLessCap, Math.max(0, this.stat(src, 'dealLess')));
     dmg *= 1 - Math.min(T.combat.takeLessCap, Math.max(0, this.stat(tgt, 'dmgReduce')));
     if (!o.noCrit) {
-      const c = o.forceCrit
-        ? rollCrit(Math.max(1, this.stat(src, 'crit') + (o.critBonus ?? 0)), this.stat(src, 'critDmg') + this.stat(tgt, 'critTaken'), this.rng.next())
-        : rollCrit(this.stat(src, 'crit') + (o.critBonus ?? 0), this.stat(src, 'critDmg') + this.stat(tgt, 'critTaken'), this.rng.next());
+      const chance = this.stat(src, 'crit') + (o.critBonus ?? 0);
+      const c = rollCrit(o.forceCrit ? Math.max(1, chance) : chance, this.stat(src, 'critDmg') + (o.critDmgBonus ?? 0) + shot.over * T.combat.overHitCritDmg + this.stat(tgt, 'critTaken'), this.rng.next(), Math.min(1, this.stat(tgt, 'critResist')));
       dmg *= c.mult;
       res.crit = c.level;
     }

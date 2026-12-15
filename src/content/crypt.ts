@@ -3,7 +3,7 @@ import type { Battle, Unit } from '../sim/battle';
 import { makeUnit, zeroStats } from '../sim/battle';
 import type { Rng } from '../sim/rng';
 import { TUNING as T } from '../sim/tuning';
-import { enemy, makeElite, normalFight, pickFamily, type EncounterKind, type EnemyOpts, type FamilyEntry } from './enemies';
+import { enemy, makeElite, normalFight, pickFamily, type EncounterKind, type EnemyOpts, type FamilyEntry, wardenMult } from './enemies';
 
 const C = () => T.crypt;
 
@@ -180,8 +180,7 @@ export function hollowKing(o: EnemyOpts): Unit {
  * Encroaching Dark (the soft time limit: the party's healing received −10% more every 30 s).
  */
 export function paleSovereign(o: EnemyOpts & { firstRun?: boolean }): Unit {
-  const hpMult = T.enemies.mult.warden.hp * (o.firstRun ? T.enemies.firstRunWardenHp : 1);
-  const u = enemy('The Pale Sovereign', 'caster', 'front', { ...o, hpMult, dmgMult: T.enemies.mult.warden.dmg });
+  const u = enemy('The Pale Sovereign', 'caster', 'front', { ...o, ...wardenMult('crypt', o.firstRun) });
   u.boss = true;
   u.flags.add('warden');
   u.res.darkT = o.firstRun ? 0 : C().sovereignDarkEvery;

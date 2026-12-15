@@ -289,7 +289,7 @@ const list: UniqueDef[] = [
     id: 'shroud-of-the-unseen', name: 'Shroud of the Unseen', theme: 'abyss', base: 'robes',
     affixes: [['int', 0.7], ['wardMax', 0.7]],
     effect: 'Crits against the wearer do half their extra damage.',
-    mods: [{ stat: 'critTaken', flat: -0.25 }],
+    mods: [{ stat: 'critResist', flat: 0.5 }],
   },
   {
     id: 'lightless-edge', name: 'Lightless Edge', theme: 'abyss', base: 'sword',

@@ -27,22 +27,33 @@ export function evadeChance(evasion: number, accuracy: number): number {
   return evasion / (evasion + Math.max(1, accuracy));
 }
 
+/**
+ * A hit's chance to miss, and its excess hit chance (Q1 a). Accuracy above the base counts as a share of the base at
+ * this depth: it first cancels the target's evade chance, and what's left over (`over`) becomes crit damage.
+ * `share` scales the evade chance (magic and area hits against the party: Q2 a).
+ */
+export function aim(evasion: number, extraAccuracy: number, tier: number, share = 1): { miss: number; over: number } {
+  const need = share * evadeChance(evasion, baseAccuracy(tier));
+  const extra = extraAccuracy / baseAccuracy(tier);
+  return { miss: Math.max(0, need - extra), over: Math.max(0, extra - need) };
+}
+
 /** Base accuracy for everyone: 100 × depth factor. The party adds Agi and gear on top. */
 export function baseAccuracy(tier: number): number {
   return T.combat.baseAccuracy * depthFactor(tier);
 }
 
 /**
- * Crit roll. Below 100% it's a normal roll. Past 100% every hit crits and the extra
- * chance rolls an overcrit, which applies the crit multiplier twice.
- * Returns the damage multiplier and the crit level (0 none, 1 crit, 2 overcrit).
+ * Crit roll (combat.md: Damage formula). Each full 100% of crit chance is a sure crit tier and the rest
+ * rolls the next one: crit, overcrit past 100%, red crit past 200% and for every tier above.
+ * Each tier adds the crit's extra damage again: ×1.5, ×2, ×2.5… `resist` takes a share off that extra damage.
+ * Returns the damage multiplier and the tier (0 none, 1 crit, 2 overcrit, 3 and up red crit).
  */
-export function rollCrit(chance: number, critDmgBonus: number, roll: number): { mult: number; level: 0 | 1 | 2 } {
-  const m = T.combat.critMult + critDmgBonus;
-  if (chance >= 1) {
-    return roll < chance - 1 ? { mult: m * m, level: 2 } : { mult: m, level: 1 };
-  }
-  return roll < chance ? { mult: m, level: 1 } : { mult: 1, level: 0 };
+export function rollCrit(chance: number, critDmgBonus: number, roll: number, resist = 0): { mult: number; level: number } {
+  const extra = Math.max(0, T.combat.critMult - 1 + critDmgBonus) * (1 - resist);
+  const sure = Math.floor(Math.max(0, chance));
+  const level = sure + (roll < chance - sure ? 1 : 0);
+  return { mult: 1 + extra * level, level };
 }
 
 /**

@@ -2,7 +2,7 @@
 import type { Battle, Unit } from '../sim/battle';
 import type { Rng } from '../sim/rng';
 import { TUNING as T } from '../sim/tuning';
-import { AURA_T, enemy, makeElite, normalFight, pickFamily, type EncounterKind, type EnemyOpts, type FamilyEntry } from './enemies';
+import { AURA_T, enemy, makeElite, normalFight, pickFamily, type EncounterKind, type EnemyOpts, type FamilyEntry, wardenMult } from './enemies';
 
 const F = () => T.foundry;
 
@@ -146,8 +146,7 @@ export function greatFurnace(o: EnemyOpts): Unit {
  * Assembly Line (2 Scrap Golems at 66% and 33%), Overheat (the soft time limit: +15% haste every 30 s).
  */
 export function ironColossus(o: EnemyOpts & { firstRun?: boolean }): Unit {
-  const hpMult = T.enemies.mult.warden.hp * (o.firstRun ? T.enemies.firstRunWardenHp : 1);
-  const u = machine(enemy('The Iron Colossus', 'tank', 'front', { ...o, hpMult, dmgMult: T.enemies.mult.warden.dmg }));
+  const u = machine(enemy('The Iron Colossus', 'tank', 'front', { ...o, ...wardenMult('foundry', o.firstRun) }));
   u.boss = true;
   u.flags.add('warden');
   u.res.plating = F().colossusPlating;
@@ -156,7 +155,7 @@ export function ironColossus(o: EnemyOpts & { firstRun?: boolean }): Unit {
     cd: F().colossusSlamCd,
     def: {
       id: 'piston-slam', name: 'Piston Slam', kind: 'active', cd: F().colossusSlamCd,
-      desc: "Hits every party member in the front row for 150%; it can't be evaded.",
+      desc: `Hits every party member in the front row for ${Math.round(F().colossusSlam * 100)}%; it can't be evaded.`,
       use: (b, me) => {
         const row = b.frontRow(0);
         if (!row.length) return false;

@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { Game } from '../sim/game';
 import { TUNING as T } from '../sim/tuning';
-import { baseAccuracy, depthFactor, evadeChance, mitigation, tierOf } from '../sim/formulas';
+import { aim, baseAccuracy, depthFactor, evadeChance, mitigation, tierOf } from '../sim/formulas';
 import { ArmorIcon, AimIcon, CritIcon, Emblem, GodIcon, ItemIcon, PronounIcon, EvadeIcon, HpIcon, MagicIcon, PhysIcon, ResistIcon, WardIcon } from './Icons';
 import { activePool, activeSlots, canEquip, def, effectiveAttrs, heroBaseStats, maxHpOf, passivePool, passiveSlots } from '../sim/hero';
 import { describeItem } from '../sim/items';
@@ -87,11 +87,18 @@ function StatsTab({ g, id, say }: { g: Game; id: string; say: (m: string | null)
   const armorPct = mitigation(s.armor, tier);
   const mrPct = mitigation(s.mr, tier);
   const dodge = evadeChance(s.evasion, enemyAcc);
-  const hit = 1 - evadeChance(avgEnemyEvasion, enemyAcc + s.accuracy);
+  const shot = aim(avgEnemyEvasion, s.accuracy, tier);
+  const hit = 1 - shot.miss;
+  const aimCrit = shot.over * T.combat.overHitCritDmg; // Q1 a: hit chance past 100%
   const max = maxHpOf(h);
   const regenPs = max * s.regen * T.recovery.inFightRegenShare;
-  const critMult = T.combat.critMult + s.critDmg;
+  const critMult = T.combat.critMult + s.critDmg + aimCrit;
   const pct = (x: number) => `${(x * 100).toFixed(x < 0.1 && x > 0 ? 1 : 0)}%`;
+  // Past 100% every hit crits, and the rest is the chance of the next tier.
+  const tier1 = Math.floor(s.crit), next = s.crit - tier1;
+  const name = (n: number) => (n === 1 ? 'crit' : n === 2 ? 'overcrit' : 'red crit');
+  const times = (n: number) => `×${(1 + (critMult - 1) * n).toFixed(2)}`;
+  const critText = tier1 < 1 ? `${pct(s.crit)} chance of a crit (${times(1)})` : `Every hit is at least ${tier1 === 2 ? 'an' : 'a'} ${name(tier1)} (${times(tier1)}); ${pct(next)} chance of ${times(tier1 + 1)}`;
   const line = (label: string, value: string, show = true) => show && <div class="dline"><span>{label}</span><span>{value}</span></div>;
   return (
     <div class="stats">
@@ -104,9 +111,9 @@ function StatsTab({ g, id, say }: { g: Game; id: string; say: (m: string | null)
       <div class="tiles small">
         <Tile icon={<ArmorIcon />} label="Armor" value={pct(armorPct)} title={`Takes ${pct(armorPct)} less physical damage at tier ${tier}`} />
         <Tile icon={<ResistIcon />} label="Resist" value={pct(mrPct)} title={`Takes ${pct(mrPct)} less magic damage at tier ${tier}`} />
-        <Tile icon={<EvadeIcon />} label="Evasion" value={pct(dodge)} title={`Dodges ${pct(dodge)} of enemy attacks at tier ${tier}`} />
-        <Tile icon={<AimIcon />} label="Accuracy" value={pct(hit)} title={`Hits an enemy of average evasion ${pct(hit)} of the time at tier ${tier}`} />
-        <Tile icon={<CritIcon />} label="Crit" value={pct(s.crit)} title={`${pct(s.crit)} chance to deal ×${critMult.toFixed(2)} damage`} />
+        <Tile icon={<EvadeIcon />} label="Evasion" value={pct(dodge)} title={`Dodges ${pct(dodge)} of enemy attacks, and ${pct(dodge * T.combat.evadeMagicArea)} of magic and area hits, at tier ${tier}`} />
+        <Tile icon={<AimIcon />} label="Accuracy" value={pct(hit)} title={`Hits an enemy of average evasion ${pct(hit)} of the time at tier ${tier}${aimCrit > 0 ? `; the hit chance past 100% gives +${pct(aimCrit)} crit damage` : ''}`} />
+        <Tile icon={<CritIcon />} label="Crit" value={pct(s.crit)} title={critText} />
       </div>
       <div class="muted small tier-note">Effects at tier {tier}{g.s.run ? '' : ', where the next run starts'}.</div>
 
@@ -119,14 +126,18 @@ function StatsTab({ g, id, say }: { g: Game; id: string; say: (m: string | null)
       {line('Physical power', String(Math.round(s.physPower)))}
       {line('Magic power', String(Math.round(s.magicPower)))}
       {line('Crit chance', pct(s.crit))}
-      {line('Crit damage', `×${critMult.toFixed(2)}`)}
+      {line('Crit damage', times(1))}
+      {line('Overcrit damage', times(2), s.crit > 1)}
+      {line('Red crit damage', times(3), s.crit > 2)}
       {line('Haste', pct(s.haste), s.haste !== 0)}
-      {line('Damage dealt', `+${pct(s.dmgPct)}`, s.dmgPct !== 0)}
+      {line('Damage dealt', `${s.dmgPct < 0 ? '−' : '+'}${pct(Math.abs(s.dmgPct))}`, Math.abs(s.dmgPct) > 1e-9)}
       {line('Chance to hit (average enemy)', pct(hit))}
+      {line('Crit damage from extra accuracy', `+${pct(aimCrit)}`, aimCrit > 0)}
       <h4>Defense</h4>
       {line('Physical damage taken', `−${pct(armorPct)}`)}
       {line('Magic damage taken', `−${pct(mrPct)}`)}
       {line('Enemy attacks dodged', pct(dodge))}
+      {line('Magic and area hits dodged', pct(dodge * T.combat.evadeMagicArea))}
       {line('Damage taken', `${s.takenPct > 0 ? '+' : '−'}${pct(Math.abs(s.takenPct))}`, s.takenPct !== 0)}
       <Respec g={g} id={id} say={say} />
     </div>

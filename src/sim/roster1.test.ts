@@ -166,25 +166,55 @@ describe('Wildwalker', () => {
 });
 
 describe('Rustmancer', () => {
-  it('builds at most 2 constructs; a turret running out triggers Salvage', () => {
+  const lab = (actives: (string | null)[], level = 10) => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1) });
-    const r = b.add(hero('rustmancer', 10, (h) => { h.actives = ['bolt-turret', 'iron-sentinel', 'mender-drone', null]; }));
-    const bolt = r.skills[0];
+    const r = b.add(hero('rustmancer', level, (h) => { h.actives = actives; }));
     const e = b.add(dummy(1, { maxHp: 1e9 }));
     e.hp = 1e9;
     e.weapon.dmg = 0;
     b.start();
     for (const s of r.skills) s.cd = 0;
-    for (let i = 0; i < 5; i++) b.step(0.1);
-    expect(constructsOf(b, r).length).toBe(2);
-    for (let i = 0; i < 155; i++) b.step(0.1); // the turret's 15 s run out
-    expect(b.units.some((u) => u.flags.has('dissolved'))).toBe(true);
-    for (let i = 0; i < 3; i++) b.step(0.1); // rebuilt at once, with Salvage's −30%
-    expect(constructsOf(b, r).filter((c) => c.name === 'Bolt Turret').length).toBe(1);
-    expect(bolt.cut).toBeCloseTo(0.3); // counts as haste, so it shares the cap
-    const left = bolt.cd;
-    for (let i = 0; i < 10; i++) b.step(0.1);
-    expect(left - bolt.cd).toBeCloseTo(1 / 0.7); // 12 s run down as 8.4 s
+    return { b, r };
+  };
+  it('pays Parts for constructs, and gains 1 every 12 s', () => {
+    const { b, r } = lab(['iron-sentinel', null, null, null]);
+    expect(r.res.parts).toBe(3);
+    b.step(0.1);
+    expect(constructsOf(b, r)).toHaveLength(1);
+    expect(r.res.parts).toBeCloseTo(1, 1);
+    r.skills[0].cd = 0;
+    for (let i = 0; i < 110; i++) b.step(0.1); // 11 s: 1 Part left over, not enough yet
+    expect(constructsOf(b, r)).toHaveLength(1);
+    for (let i = 0; i < 12; i++) b.step(0.1);
+    expect(constructsOf(b, r)).toHaveLength(2);
+  });
+  it('Salvage gives back half the cost when a construct falls apart', () => {
+    const { b, r } = lab(['bolt-turret', null, null, null]);
+    b.step(0.1);
+    r.skills[0].cd = 99;
+    const before = r.res.parts;
+    b.dissolve(constructsOf(b, r)[0]);
+    expect(r.res.parts - before).toBeCloseTo(0.5);
+  });
+  it('saves for an earlier, costlier skill; a later cheap one waits', () => {
+    const run = (order: string[]) => {
+      const { b, r } = lab([...order, null, null]);
+      r.res.parts = 1;
+      b.step(0.1);
+      return constructsOf(b, r).map((c) => c.name);
+    };
+    expect(run(['iron-sentinel', 'bolt-turret'])).toEqual([]);
+    expect(run(['bolt-turret', 'iron-sentinel'])).toEqual(['Bolt Turret']);
+  });
+  it('stops building at the cap of 5; constructs are weak', () => {
+    const { b, r } = lab(['iron-sentinel', null, null, null]);
+    for (let i = 0; i < 8; i++) { r.res.parts = 6; r.skills[0].cd = 0; b.step(0.1); }
+    const cs = constructsOf(b, r);
+    expect(cs).toHaveLength(5);
+    expect(b.maxHp(cs[0])).toBe(Math.round((b.maxHp(r) * 1.5 + 2 * b.stat(r, 'magicPower')) * 0.175));
+    expect(r.skills[0].def.desc).toContain('26.2% of his max HP');
+    expect(r.skills[0].def.desc).toContain('30% magic damage');
+    expect(r.skills[0].def.desc).toContain('Costs 2 Parts');
   });
   it('constructs are targetable and end with the fight', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1) });

@@ -879,3 +879,17 @@ button.cx-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.2re
   .details-back { align-items: flex-end; padding: 0; }
   .details { width: 100%; max-height: 80vh; border-radius: 10px 10px 0 0; border-width: 1px 0 0; padding-bottom: 1.2rem; }
 }
+
+/* ---- 0.7: crit tiers (crit gold, overcrit orange, red crit red and largest) ---- */
+.formation .float.crit.c2 { font-size: 1.45rem; color: #ff8a3a; }
+.formation .float.crit.c3 { font-size: 1.7rem; color: #ff6a5c; text-shadow: 0 0 3px #000, 0 0 5px #000, 0 1px 2px #000; }
+.formation .float.crit.c3::before { width: 3.6rem; height: 3.6rem; margin: -1.8rem 0 0 -1.8rem; opacity: 0.4; }
+
+/* ---- 0.7: a summon skill that is ready but waits for Souls or Parts ---- */
+.cds .cd.unpaid > span { opacity: 0.55; }
+.cds .cd.unpaid .cdbar { opacity: 0.35; }
+/* ---- 0.7: 4 or more summons in a row stand two across, so the formation doesn't outgrow the screen ---- */
+@media (min-width: 901px) {
+  .formation .fcol .cards:has(> .summon ~ .summon ~ .summon ~ .summon) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.3rem; }
+  .formation .fcol .cards:has(> .summon ~ .summon ~ .summon ~ .summon) > .card:not(.summon) { grid-column: 1 / -1; }
+}

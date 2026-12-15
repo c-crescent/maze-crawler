@@ -10,6 +10,7 @@ import { addRot } from '../content/characters';
 import { summonsOf } from '../content/roster2';
 import { gravedigger, hollowKing, wailingSpirit } from '../content/crypt';
 import { repairBot } from '../content/foundry';
+import { drownedTitan } from '../content/mire';
 import { TUNING as T } from './tuning';
 import { UNIQUES } from '../content/uniques';
 
@@ -131,7 +132,6 @@ describe('characters', () => {
     const b = battle();
     const s = hero(b, 'stalker', ['garrote']);
     b.add(unit(1));
-    s.base.accuracy = 1e9;
     const bonus: number[] = [];
     s.hooks.push({ beforeHit: (_b, _u, _t, o) => { bonus.push(o.critBonus ?? 0); } });
     s.res.blurT = 3; s.res.blurAt = -1; s.res.procAt = -1;
@@ -382,5 +382,22 @@ describe("V8: Lingering Magic on the Wraith's slow and the Chains stun", () => {
     const z = hero(b, 'zealot', [], ['lingering-magic']);
     UNIQUES['overclock-coil'].hooks!.onFightStart!(b, z);
     expect(z.buffs.find((x) => x.id === 'overclock-coil')!.t).toBeCloseTo(12.5);
+  });
+});
+
+describe('Wardens (0.7)', () => {
+  it('the scripted first-run Titan keeps its old strength when the normal one is tuned', () => {
+    const normal = drownedTitan({ tier: 1, step: 1 }), scripted = drownedTitan({ tier: 1, step: 1, firstRun: true });
+    const shared = T.enemies.mult.warden.hp * T.enemies.firstRunWardenHp;
+    expect(scripted.base.maxHp / normal.base.maxHp).toBeCloseTo(shared / (T.enemies.mult.warden.hp * T.enemies.wardens.mire.hp), 2);
+    const toxin = (titan: Unit) => {
+      const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+      const h = b.add(buildHeroUnit(newHero('ravager'), 1));
+      b.add(titan);
+      b.start();
+      b.hit(titan, h, { pct: 0.01, canEvade: false });
+      return h.dots.find((d) => d.id === 'toxin')!.perSec;
+    };
+    expect(toxin(scripted) / toxin(normal)).toBeCloseTo(T.mire.toxinPerStackFirstRun / T.mire.toxinPerStack, 2);
   });
 });

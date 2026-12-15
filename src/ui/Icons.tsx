@@ -220,6 +220,7 @@ const STATUS_SVG: Record<string, string> = {
   salvage: '<path fill-rule="evenodd" d="M10.2 2h3.6l.6 2.9a7.5 7.5 0 0 1 2 1.1l2.8-1 1.8 3.1-2.2 2a7.5 7.5 0 0 1 0 2.2l2.2 2-1.8 3.1-2.8-1a7.5 7.5 0 0 1-2 1.1l-.6 3h-3.6l-.6-3a7.5 7.5 0 0 1-2-1.1l-2.8 1-1.8-3.1 2.2-2a7.5 7.5 0 0 1 0-2.2l-2.2-2L4.8 5l2.8 1a7.5 7.5 0 0 1 2-1.1zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/>',
   // 0.4: Blur, Pressure, the wheel, Harvest, missing HP, disarm, control immunity, the Verdict, Darkness
   blur: '<path d="M12 3C7 3 3 12 3 12s4 9 9 9 9-9 9-9-4-9-9-9z" opacity="0.45"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 4l16 16"/>',
+  soul: '<path d="M12 2c1 4 6 6 6 11.5a6 6 0 0 1-12 0C6 11 7.500 9.500 8.500 8c.6 1.200 1.200 1.800 2 2 .6-2.600.3-5.200 1.500-8z"/><circle cx="10" cy="14" r="1.200" fill="#1b1516"/><circle cx="14" cy="14" r="1.200" fill="#1b1516"/>',
   pressure: '<circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 13l4-4M9 3h6"/>',
   wheel: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="1.8" d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6 6 18"/><circle cx="12" cy="12" r="2.4"/>',
   'wheel-next': '<path fill-rule="evenodd" d="M12 5C6.5 5 2.5 12 2.5 12s4 7 9.5 7 9.5-7 9.5-7S17.5 5 12 5zm0 3.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z"/>',

@@ -6,6 +6,8 @@ import { BossIcon, StatusIcon, WardenIcon } from './Icons';
 import { itemLines, RARITY_NAME, type Item } from '../sim/items';
 import { FORM_NAME, formOf } from '../content/roster1';
 import { missing, omen } from '../content/roster2';
+import { poolOf } from '../content/util';
+import { TUNING } from '../sim/tuning';
 import { ELITE_MODS, type EliteModId } from '../content/eliteMods';
 import { beastText, eliteText, ROLE_TEXT } from '../content/bestiary';
 import { GODS } from '../content/characters';
@@ -75,7 +77,7 @@ function SummonCard({ b, u, onOpen }: { b: Battle; u: Unit; onOpen?: () => void 
       <div class="name">
         <span title={u.name}>{u.name}</span>
         {u.lifetime !== undefined && u.res.maxLife > 0 && <LifeRing left={u.lifetime} max={u.res.maxLife} />}
-        {hit && <span key={`f${hit.t}`} class={`float ${hit.heal ? 'heal' : ''} ${hit.crit ? 'crit' : ''} ${hit.evaded ? 'miss' : ''}`}>{hit.evaded ? 'miss' : `${hit.heal ? '+' : ''}${hit.dmg}${hit.crit ? '!' : ''}`}</span>}
+        {hit && <span key={`f${hit.t}`} class={`float ${hit.heal ? 'heal' : ''} ${hit.crit ? `crit c${Math.min(3, hit.crit)}` : ''} ${hit.evaded ? 'miss' : ''}`}>{hit.evaded ? 'miss' : `${hit.heal ? '+' : ''}${hit.dmg}${'!'.repeat(Math.min(3, hit.crit))}`}</span>}
       </div>
       <Bar v={u.hp} max={max} cls="hp" ghost />
       {u.ward > 0 && <Bar v={u.ward} max={Math.max(b.stat(u, 'wardMax'), u.ward)} cls="ward" />}
@@ -119,7 +121,7 @@ export function UnitCard({ b, u, name, onOpen }: { b: Battle; u: Unit; name?: Co
       <div class="name">
         <span title={u.name}>{u.kind === 'enemy' && u.role && <span class="role" title={ROLE_TITLE[u.role] ?? u.role}><StatusIcon k={`role-${u.role}`} /></span>}{name ?? u.name}</span>
         {u.heroId === 'wildwalker' && <FormBadge u={u} />}
-        {hit && <span key={`f${hit.t}`} class={`float ${hit.heal ? 'heal' : ''} ${hit.crit ? 'crit' : ''} ${hit.evaded ? 'miss' : ''}`}>{hit.evaded ? 'miss' : `${hit.heal ? '+' : ''}${hit.dmg}${hit.crit ? '!' : ''}`}</span>}
+        {hit && <span key={`f${hit.t}`} class={`float ${hit.heal ? 'heal' : ''} ${hit.crit ? `crit c${Math.min(3, hit.crit)}` : ''} ${hit.evaded ? 'miss' : ''}`}>{hit.evaded ? 'miss' : `${hit.heal ? '+' : ''}${hit.dmg}${'!'.repeat(Math.min(3, hit.crit))}`}</span>}
       </div>
       <Bar v={u.hp} max={max} cls="hp" ghost />
       <div class="nums">{Math.min(Math.ceil(u.hp), Math.round(max))}/{Math.round(max)}{u.ward > 0 && ward > 0 ? ` · ward ${Math.round(u.ward)}` : ''}</div>
@@ -129,8 +131,9 @@ export function UnitCard({ b, u, name, onOpen }: { b: Battle; u: Unit; name?: Co
         <div class="cds">
           {skills.map((s) => {
             const n = castCount(s);
+            const short = unpaid(u, s);
             return (
-            <div class="cd" title={s.def.desc}>
+            <div class={`cd ${short ? 'unpaid' : ''}`} title={short ? `${short}. ${s.def.desc}` : s.def.desc}>
               {n > 0 && <div key={`c${n}`} class="fx-cast" aria-hidden="true" />}
               <span>{s.def.name}</span>
               <Bar v={(s.def.cd ?? 1) - s.cd} max={s.def.cd ?? 1} cls="cdbar" />
@@ -150,6 +153,13 @@ export function UnitCard({ b, u, name, onOpen }: { b: Battle; u: Unit; name?: Co
       {!u.alive && <Fallen />}
     </div>
   );
+}
+
+/** A summon skill off cooldown that the Souls or Parts don't cover yet. */
+function unpaid(u: Unit, s: Unit['skills'][number]): string | undefined {
+  const pool = poolOf(u);
+  if (!pool || s.def.cost === undefined || s.cd > 0 || (u.res[pool] ?? 0) + 1e-9 >= s.def.cost) return undefined;
+  return `Needs ${s.def.cost} ${pool === 'souls' ? (s.def.cost === 1 ? 'Soul' : 'Souls') : (s.def.cost === 1 ? 'Part' : 'Parts')}`;
 }
 
 /** The Wildwalker's current form as a colored symbol; the name is in the tooltip. */
@@ -196,7 +206,7 @@ function statusChips(u: Unit, b: Battle): Chip[] {
   }
   if (u.heroId === 'penitent' && u.alive) {
     const miss = Math.round(missing(b, u) * 100);
-    if (miss > 0) out.push({ icon: 'missing', kind: 'res', title: `${miss}% HP missing: his skills deal +${miss}% damage`, n: `${miss}%` });
+    if (miss > 0) out.push({ icon: 'missing', kind: 'res', title: `${miss}% HP missing: he deals +${miss}% damage`, n: `${miss}%` });
     if ((u.res.linkT ?? 0) > 0) out.push({ icon: 'link', kind: 'good', title: `Shared Suffering (${u.res.linkT.toFixed(1)} s)`, n: u.res.linkT.toFixed(1) });
   }
   if (u.heroId === 'marrow' && u.res.harvest) out.push({ icon: 'harvest', kind: 'res', title: `Harvest ${u.res.harvest}: summons +${u.res.harvest * 5}% damage and max HP`, n: u.res.harvest });
@@ -229,7 +239,14 @@ function statusChips(u: Unit, b: Battle): Chip[] {
   for (const [k, kind] of [['wrath', 'bad'], ['chains', 'ctl'], ['valor', 'good'], ['purity', 'good']] as const) {
     if (u.res[k]) out.push({ icon: 'brand', kind, title: `${cap(k)} brand ×${u.res[k]}`, n: u.res[k] > 1 ? u.res[k] : undefined });
   }
-  if (u.heroId === 'rustmancer' && u.res.salvage > 0) out.push({ icon: 'salvage', kind: 'res', title: `Salvage ${u.res.salvage}: his next construct skill has −30% cooldown`, n: u.res.salvage });
+  const pool = poolOf(u);
+  if (pool && u.alive) {
+    const P = TUNING.summons[pool], have = u.res[pool] ?? 0, whole = Math.floor(have + 1e-9);
+    const next = P.every && have < P.max ? ` · next in ${((1 - (have - whole)) * P.every).toFixed(0)} s` : '';
+    out.push(pool === 'souls'
+      ? { icon: 'soul', kind: 'res', title: `Souls ${whole}/${P.max}: they pay for summons. Every enemy that dies gives ${TUNING.summons.souls.perKill}${next}`, n: whole }
+      : { icon: 'salvage', kind: 'res', title: `Parts ${whole}/${P.max}: they pay for constructs${next}`, n: whole });
+  }
   if (u.res.hunger) out.push({ icon: 'hunger', kind: 'res', title: `Hunger ${u.res.hunger}`, n: u.res.hunger });
   if (u.res.heat !== undefined && u.heroId === 'pistoleer') {
     if (u.res.jam > 0) out.push({ icon: 'jam', kind: 'ctl', title: `Jammed: ${u.res.jam.toFixed(1)} s`, n: u.res.jam.toFixed(1) });
@@ -301,7 +318,7 @@ export function CardDetails({ g, of, onClose, onSheet }: { g: Game; of: CardOf; 
       : [u.flags.has('warden') ? 'Warden' : u.boss ? 'Boss' : u.flags.has('elite') ? 'Elite' : '', u.kind === 'summon' ? 'Summoned' : role ? `${role.name}: ${role.text}` : '', `${u.row} row`].filter(Boolean).join(' · ');
     hp = `${Math.max(0, Math.ceil(u.hp))}/${Math.round(max)} HP${u.ward > 0 ? ` · ward ${Math.round(u.ward)}` : ''}${u.alive ? '' : ' · fallen'}`;
     text = beastText(u.species);
-    skills = u.skills.filter((s) => s.def.cd).map((s) => ({ name: s.def.name, desc: s.def.desc, note: s.cd > 0 ? `ready in ${s.cd.toFixed(1)} s` : 'ready' }));
+    skills = u.skills.filter((s) => s.def.cd).map((s) => ({ name: s.def.name, desc: s.def.desc, note: s.cd > 0 ? `ready in ${s.cd.toFixed(1)} s` : (unpaid(u, s) ?? 'ready').toLowerCase() }));
     chips = statusChips(u, b);
     const own = u.flags.has('elite') ? eliteText(u.name, u.species) : undefined;
     if (own) text = [...text, `${own.name}: ${own.text}`];

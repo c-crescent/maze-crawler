@@ -3,7 +3,8 @@
 import type { Battle, Hooks, Mod, SkillDef, Unit, Side } from '../sim/battle';
 import { EPS, makeUnit, zeroStats } from '../sim/battle';
 import type { ClassId } from './classes';
-import { active, agiOf, anyEnemy, hasEnemies, hasPassive, intOf, passive, strOf } from './util';
+import { active, agiSteps, anyEnemy, hasEnemies, hasPassive, intOf, passive, strOf } from './util';
+import { TUNING as T } from '../sim/tuning';
 import { ROSTER1 } from './roster1';
 import { ROSTER2 } from './roster2';
 
@@ -54,6 +55,7 @@ const ravager: CharacterDef = {
       'Each stack gives +3% physical power, up to 10 stacks.',
       'Certain skills spend it. Stacks reset at the start of every fight.',
       'Every 20 Str adds +0.5% to the bonus per stack.',
+      'All his damage is 15% lower.',
     ],
     hooks: {
       onFightStart: (_b, u) => { u.res.hunger = 0; },
@@ -152,14 +154,18 @@ const pistoleer: CharacterDef = {
       'With a gun in each hand, the basic attack fires both guns: 2 shots of 60% each, each rolling crit on its own. Otherwise it is a normal basic attack.',
       'Each shot adds 1 Heat. At 10 Heat the guns jam for 3 s: no basic attack, but skills keep working. A jam resets Heat.',
       'Steady Aim: each shot that hits adds +4% crit chance until the next jam.',
-      'Every 20 Agi adds +10% crit damage.',
+      'Covering Fire: enemies she hits deal −2% damage for 3 s, for every 20 Agi.',
+      'All her damage is 10% higher.',
     ],
     hooks: {
       onFightStart: (_b, u) => { u.res.heat = 0; u.res.steady = 0; u.res.jam = 0; u.res.firstVolley = 1; },
       onTick: (_b, u, dt) => { if ((u.res.jam ?? 0) > 0) u.res.jam = Math.max(0, u.res.jam - dt); },
+      onHit: (b, u, t, r) => {
+        const v = T.hero.agiBonus.coverDealLess * agiSteps(u);
+        if (v > 0 && !r.evaded && t.alive && t.side !== u.side) b.addBuff(t, { id: 'covering-fire', mods: [{ stat: 'dealLess', flat: v }], t: T.hero.agiBonus.coverTime, power: v, debuff: true, label: 'Covering Fire' }, u);
+      },
       mods: (_b, u) => [
         { stat: 'crit', flat: 0.04 * (u.res.steady ?? 0) },
-        { stat: 'critDmg', flat: 0.1 * Math.floor(agiOf(u) / 20) },
         ...(hasPassive(u, 'overpressure') && (u.res.heat ?? 0) >= 7 ? [{ stat: 'dmgPct' as const, flat: 0.2 }] : []),
         ...(hasPassive(u, 'lockdown') && (u.res.jam ?? 0) > 0 ? [{ stat: 'armor' as const, pct: 0.4 }] : []),
       ],

@@ -3,8 +3,9 @@
 import type { Battle, Mod, SkillDef, Unit, Side } from '../sim/battle';
 import { makeUnit, zeroStats } from '../sim/battle';
 import { depthFactor } from '../sim/formulas';
+import { TUNING as T } from '../sim/tuning';
 import type { CharacterDef } from './characters';
-import { active, agiOf, anyEnemy, hasEnemies, hasPassive, intOf, passive, strOf } from './util';
+import { active, agiOf, agiSteps, anyEnemy, hasEnemies, hasPassive, passive, strOf, dmgText, hpText, summonDmg, summonHp, gainPool, summonSkill, tickPool } from './util';
 
 const foesOf = (u: Unit): Side => (1 - u.side) as Side;
 const mp = (b: Battle, u: Unit) => b.stat(u, 'magicPower');
@@ -17,7 +18,11 @@ const isControlled = (u: Unit) => u.stun > 0 || u.silence > 0 || u.disarm > 0 ||
 export const inBlur = (u: Unit) => (u.res.blurT ?? 0) > 0;
 const BLUR_MAX = 3;
 const blurChance = (u: Unit) => 0.15 + 0.02 * Math.floor(agiOf(u) / 20) + (hasPassive(u, 'deep-shadows') ? 0.05 : 0);
-function enterBlur(u: Unit): void { u.res.blurT = BLUR_MAX; }
+function enterBlur(b: Battle, u: Unit): void {
+  const v = T.hero.agiBonus.smokeEvasion * agiSteps(u);
+  if (!inBlur(u) && v > 0) for (const a of b.partyOf(u)) b.addBuff(a, { id: 'smoke', mods: [{ stat: 'evasion', pct: v }], t: T.hero.agiBonus.smokeTime, power: v, label: 'Smoke' }, u);
+  u.res.blurT = BLUR_MAX;
+}
 /** Out of Blur, the Stalker reaches the enemy back row (a taunt still holds them). */
 function blurTarget(b: Battle, u: Unit): Unit | undefined {
   if (!inBlur(u)) return b.pickTarget(u);
@@ -35,6 +40,8 @@ const stalker: CharacterDef = {
       "In Blur, enemies can't target the Stalker. Area attacks that sweep a row still hit them.",
       "Out of Blur: the next attack leaves Blur, gets +50% crit chance, and can reach the enemy back row at full damage. Blur lasts until that attack, or at most 3 s.",
       'Every 20 Agi adds +2% Blur chance.',
+      'Smoke: entering Blur gives the whole party +20% evasion rating for 3 s, for every 20 Agi.',
+      'Agi gives them only half the usual crit damage (+0.5% per point).',
     ],
     hooks: {
       onFightStart: (_b, u) => { u.res.blurT = 0; u.res.blurAt = -1; u.res.procAt = -1; },
@@ -60,9 +67,9 @@ const stalker: CharacterDef = {
         // One Blur roll per attack, not per hit.
         if (u.res.procAt === b.action) return;
         u.res.procAt = b.action;
-        if (!inBlur(u) && b.rng.chance(blurChance(u))) enterBlur(u);
+        if (!inBlur(u) && b.rng.chance(blurChance(u))) enterBlur(b, u);
       },
-      onSkill: (_b, u) => { if (hasPassive(u, 'cloak-and-dagger')) enterBlur(u); },
+      onSkill: (b, u) => { if (hasPassive(u, 'cloak-and-dagger')) enterBlur(b, u); },
       onKill: (_b, u) => {
         if (!hasPassive(u, 'killing-rhythm')) return;
         const v = u.skills.find((s) => s.def.id === 'vanish');
@@ -73,7 +80,7 @@ const stalker: CharacterDef = {
   },
   builtIns: [],
   actives: [
-    active('vanish', 'Vanish', 12, 'Enters Blur right away, so the next attack is guaranteed to come out of Blur.', (_b, u) => { enterBlur(u); },
+    active('vanish', 'Vanish', 12, 'Enters Blur right away, so the next attack is guaranteed to come out of Blur.', (b, u) => { enterBlur(b, u); },
       { canUse: (b, u) => hasEnemies(b, u) && !inBlur(u), strand: 'Shadow' }),
     active('backstab', 'Backstab', 8, 'Hits for 200%. Out of Blur, it deals double damage (400%).', (b, u) => {
       const blur = inBlur(u);
@@ -99,7 +106,7 @@ const stalker: CharacterDef = {
         b.log(`${u.name} executes ${t.name}.`, 'skill');
         b.loseHp(t, t.hp + t.ward + 1, u, 'coup-de-grace');
       } else b.hit(u, t, { pct: 3, isSkill: true });
-      if (!t.alive) enterBlur(u);
+      if (!t.alive) enterBlur(b, u);
     }, { canUse: hasEnemies, strand: 'Shadow' }),
     active('garrote', 'Garrote', 12, 'Hits for 100% and silences the target for 2 s (3 s out of Blur).', (b, u) => {
       const blur = inBlur(u);
@@ -351,6 +358,7 @@ const ironclad: CharacterDef = {
       'Vent, below 40% HP: repairs 3% of max HP per Pressure (self-repair, not healing).',
       'Otherwise Overclock: for 6 s, +4% haste and +4% physical power per Pressure (at most +50% each).',
       'Pressure resets every fight. Every 20 Str adds +0.5% per Pressure to both.',
+      'All its damage is 15% lower.',
     ],
     hooks: {
       onFightStart: (_b, u) => {
@@ -451,9 +459,9 @@ const penitent: CharacterDef = {
     desc: [
       'No ward: ward from allies becomes healing, 1 to 1; his own ward from Int becomes max HP (+3 per Int).',
       'Blood offering: each skill costs 10% of his current HP. It can never kill him.',
-      'His skills deal +1% damage for every 1% of HP missing (+80% at 20% HP). The basic attack doesn\'t get this.',
+      'His attacks and skills deal +1% damage for every 1% of HP missing (+80% at 20% HP).',
       'The passive doesn\'t heal; his skills do (Absolution, Sanguine Grace).',
-      'For every 20 Agi, +2% evasion rating for every 10% of HP missing.',
+      'For every 20 Agi, +2% evasion rating and −0.75% damage taken for every 10% of HP missing.',
     ],
     hooks: {
       onFightStart: (_b, u) => { u.ward = 0; u.res.paid = 0; u.res.rose = 0; u.res.linkT = 0; u.res.wasCtl = 0; },
@@ -466,7 +474,7 @@ const penitent: CharacterDef = {
         }
         u.res.wasCtl = ctl ? 1 : 0;
       },
-      beforeHit: (b, u, t, o) => { if (o.isSkill && t.side !== u.side) o.pct *= 1 + missing(b, u); },
+      beforeHit: (b, u, t, o) => { if (t.side !== u.side) o.pct *= 1 + missing(b, u); },
       onHit: (b, u, t, r, o) => {
         if (o.isSkill && r.dmg > 0 && t.side !== u.side && hasPassive(u, 'sanguine-grace')) b.heal(u, u, r.dmg * missing(b, u) / 4);
       },
@@ -495,6 +503,7 @@ const penitent: CharacterDef = {
       mods: (b, u) => {
         const miss = missing(b, u);
         const out: Mod[] = [{ stat: 'evasion', pct: 0.02 * Math.floor(agiOf(u) / 20) * Math.floor(miss * 10) }];
+        out.push({ stat: 'dmgReduce', flat: T.hero.agiBonus.penitentTakeLess * agiSteps(u) * Math.floor(miss * 10) });
         if (hasPassive(u, 'last-rites')) out.push({ stat: 'dmgReduce', flat: 0.4 * miss });
         if (hasPassive(u, 'undying-faith')) out.push({ stat: 'healRecv', flat: 0.5 * miss });
         return out;
@@ -503,11 +512,11 @@ const penitent: CharacterDef = {
   },
   builtIns: [],
   actives: [
-    active('lash-of-penance', 'Lash of Penance', 6, 'Hits one enemy for 120%. Below 50% HP, it strikes a second time.', (b, u) => {
+    active('lash-of-penance', 'Lash of Penance', 6, 'Hits one enemy for 150%. Below 50% HP, it strikes a second time.', (b, u) => {
       const t = b.pickTarget(u);
       if (!t) return false;
-      b.hit(u, t, { pct: 1.2, isSkill: true });
-      if (b.hpFrac(u) < 0.5 && t.alive) b.hit(u, t, { pct: 1.2, isSkill: true });
+      b.hit(u, t, { pct: 1.5, isSkill: true });
+      if (b.hpFrac(u) < 0.5 && t.alive) b.hit(u, t, { pct: 1.5, isSkill: true });
     }, { strand: 'Sacrifice' }),
     active('absolution', 'Absolution', 14, 'Heals him for 10% of max HP, plus 0.5% for every 1% of HP missing (50% at 80% missing).', (b, u) => {
       b.heal(u, u, b.maxHp(u) * (0.1 + 0.5 * missing(b, u)));
@@ -522,10 +531,10 @@ const penitent: CharacterDef = {
         if (b.stunUnit(t, secs, u) && t.boss) t.res.martyrImmune = b.time + 8;
       }
     }, { canUse: (b, u) => hasEnemies(b, u) && b.hpFrac(u) > 0.2, strand: 'Sacrifice' }),
-    active('bloodletting', 'Bloodletting', 8, 'Hits for 100%. The target bleeds for 50%, plus 2% for every 1% of his HP missing, over 5 s (210% at 80% missing).', (b, u) => {
+    active('bloodletting', 'Bloodletting', 8, 'Hits for 125%. The target bleeds for 50%, plus 2% for every 1% of his HP missing, over 5 s (210% at 80% missing).', (b, u) => {
       const t = b.pickTarget(u);
       if (!t) return false;
-      const r = b.hit(u, t, { pct: 1, isSkill: true });
+      const r = b.hit(u, t, { pct: 1.25, isSkill: true });
       if (!r.evaded && t.alive) b.addDot(u, t, { id: 'bloodletting', total: b.baseFor(u, 'phys') * (0.5 + 2 * missing(b, u)), seconds: 5, type: 'phys', label: 'Bleed' });
     }, { strand: 'Sacrifice' }),
     active('shared-suffering', 'Shared Suffering', 14, 'Links him to one enemy for 6 s: a share of the damage he takes (not his Blood offering) is also dealt to it, equal to half his missing HP % (40% at 80% missing).', (b, u) => {
@@ -566,7 +575,6 @@ const SUMMON: Record<SummonKind, { name: string; hp: number; row: 'front' | 'bac
 /** Summon HP also grows with magic power (the Int tie-in, like the Rustmancer's constructs). */
 const SUMMON_MP_HP = 2;
 const harvestMax = (m: Unit) => (hasPassive(m, 'reapers-due') ? 15 : 10);
-export const summonCap = (m: Unit) => 3 + Math.floor(intOf(m) / 40);
 
 export function summonsOf(b: Battle, m: Unit): Unit[] {
   return b.units.filter((x) => x.alive && x.owner === m.uid && x.flags.has('undead'));
@@ -584,7 +592,7 @@ function makeSummon(b: Battle, m: Unit, kind: SummonKind, hpOverride?: number): 
   const dominion = hasPassive(m, 'dominion') ? 0.15 : 0;
   const f = depthFactor(b.tier);
   const base = zeroStats();
-  base.maxHp = Math.round(hpOverride ?? (b.maxHp(m) * k.hp + SUMMON_MP_HP * mp(b, m)) * (1 + dominion));
+  base.maxHp = Math.round(hpOverride ?? summonHp(b.maxHp(m) * k.hp + SUMMON_MP_HP * mp(b, m)) * (1 + dominion));
   base.magicPower = mp(b, m);
   base.dmgPct = dominion;
   base.armor = k.armor * f;
@@ -602,11 +610,11 @@ function makeSummon(b: Battle, m: Unit, kind: SummonKind, hpOverride?: number): 
   s.res.born = b.time + (m.res.bornSeq = (m.res.bornSeq ?? 0) + 1) * 1e-6;
   s.atkTimer = k.interval * 0.5;
   if (kind === 'zombie') s.targetWeight = 2;
-  if (hasPassive(m, 'grave-ward')) s.ward = b.stat(m, 'wardMax') * 0.5;
+  if (hasPassive(m, 'grave-ward')) s.ward = b.stat(m, 'wardMax') * summonHp(0.5);
   s.hooks.push({
     basicAttack: (bb, me) => {
       // The Wraith's bolt and the Abomination's slam (an area attack) can't be evaded.
-      const magic = (t: Unit, p: number, o: { aoe?: boolean } = {}) => bb.hit(me, t, { pct: p, type: 'magic', canEvade: kind !== 'wraith' && !o.aoe, tag: 'basic', ...o });
+      const magic = (t: Unit, p: number, o: { aoe?: boolean } = {}) => bb.hit(me, t, { pct: summonDmg(p), type: 'magic', canEvade: kind !== 'wraith' && !o.aoe, tag: 'basic', ...o });
       if (kind === 'zombie') { const t = bb.pickTarget(me); if (t) magic(t, 0.4); }
       if (kind === 'wraith') {
         const t = bb.pickTarget(me);
@@ -655,9 +663,9 @@ function makeSummon(b: Battle, m: Unit, kind: SummonKind, hpOverride?: number): 
 function raise(b: Battle, m: Unit, kind: SummonKind): boolean {
   if (!hasEnemies(b, m)) return false;
   const need = SUMMON[kind].spots;
-  const cap = summonCap(m);
+  const cap = T.summons.cap;
   if (need > cap) return false;
-  // At the cap, the oldest summons crumble to make room (no Corpse Explosion).
+  // Only the Abomination is raised at the cap: the oldest summons crumble to make room (no Corpse Explosion).
   while (spotsUsed(b, m) + need > cap) {
     const oldest = summonsOf(b, m).filter((x) => !x.flags.has('splinter')).sort((a, c) => a.res.born - c.res.born)[0];
     if (!oldest) break;
@@ -667,19 +675,25 @@ function raise(b: Battle, m: Unit, kind: SummonKind): boolean {
   return true;
 }
 
+/** At the cap she waits for a summon to fall, so Souls aren't spent on replacing healthy ones. */
+const roomFor = (kind: SummonKind) => (b: Battle, m: Unit) => hasEnemies(b, m) && (kind === 'abomination' || spotsUsed(b, m) < T.summons.cap);
+
 const marrow: CharacterDef = {
   id: 'marrow', name: 'Marrow', given: 'Izanami', cls: 'int', god: 'umbra', pronoun: 'she', defaultRow: 'back',
   gimmick: {
     name: 'Bone Harvest',
     desc: [
       'Summons are skills: Zombies (front row) tank, Wraiths (back row) cast, Skeleton Archers (back row) snipe and reach the enemy back row.',
-      'At most 3 summons at once; summoning at the cap replaces the oldest. All summons crumble at the end of each fight.',
+      `At most ${T.summons.cap} summons at once. All summons crumble at the end of each fight.`,
+      `Souls pay for summons: she starts each fight with ${T.summons.souls.start}, gains ${T.summons.souls.perKill} for every enemy that dies${T.summons.souls.every ? ` and 1 every ${T.summons.souls.every} s` : ''}, and holds up to ${T.summons.souls.max}. If an earlier summon skill is ready but too expensive, later ones wait for it.`,
       "Summons are units enemies can target, and they don't count as party members. Undead: they can't be healed, but ward works.",
       'Harvest: each enemy a summon kills gives the whole group +5% damage and +5% max HP, up to 10 kills. It resets when the fight ends.',
-      'Summon HP and damage scale from magic power. Every 40 Int adds +1 to the summon maximum.',
+      'Summon HP and damage scale from magic power.',
     ],
     hooks: {
-      onFightStart: (_b, m) => { m.res.harvest = 0; m.res.bornSeq = 0; },
+      onFightStart: (_b, m) => { m.res.harvest = 0; m.res.bornSeq = 0; m.res.souls = T.summons.souls.start; },
+      onTick: (_b, m, dt) => tickPool(m, 'souls', dt),
+      onAnyDeath: (_b, m, victim) => { if (victim.side !== m.side && !victim.alive && m.alive) gainPool(m, 'souls', T.summons.souls.perKill); },
       mods: (b, m) => {
         if (!hasPassive(m, 'necrotic-bond')) return undefined;
         const n = Math.min(3, summonsOf(b, m).length);
@@ -689,10 +703,10 @@ const marrow: CharacterDef = {
   },
   builtIns: [],
   actives: [
-    active('raise-zombie', 'Raise Zombie', 10, 'A Zombie in the front row with 80% of her max HP. Its slam hits for 40% magic damage, and enemies target it more often than the party\'s front row.', (b, m) => raise(b, m, 'zombie'), { strand: 'Summons' }),
-    active('summon-wraith', 'Summon Wraith', 12, "A Wraith in the back row with 40% of her max HP. Its spirit bolt hits for 70% magic damage, can't be evaded, and slows the target by 10% for 3 s.", (b, m) => raise(b, m, 'wraith'), { strand: 'Summons' }),
-    active('raise-skeleton-archer', 'Raise Skeleton Archer', 12, 'A Skeleton Archer in the back row with 30% of her max HP. Its shot hits the lowest-HP enemy in either row for 60% magic damage.', (b, m) => raise(b, m, 'archer'), { strand: 'Summons' }),
-    active('raise-abomination', 'Raise Abomination', 30, 'A huge summon in the front row that takes 2 summon spots. It has 200% of her max HP, and its slam hits every enemy in the front row for 60% magic damage that can\'t be evaded.', (b, m) => raise(b, m, 'abomination'), { strand: 'Summons' }),
+    summonSkill('souls', 'raise-zombie', 'Raise Zombie', 5, 1, `A Zombie in the front row with ${hpText(0.8)} of her max HP. Its slam hits for ${dmgText(0.4)} magic damage, and enemies target it more often than the party's front row.`, roomFor('zombie'), (b, m) => raise(b, m, 'zombie'), { strand: 'Summons' }),
+    summonSkill('souls', 'summon-wraith', 'Summon Wraith', 6, 1, `A Wraith in the back row with ${hpText(0.4)} of her max HP. Its spirit bolt hits for ${dmgText(0.7)} magic damage, can't be evaded, and slows the target by 10% for 3 s.`, roomFor('wraith'), (b, m) => raise(b, m, 'wraith'), { strand: 'Summons' }),
+    summonSkill('souls', 'raise-skeleton-archer', 'Raise Skeleton Archer', 6, 1, `A Skeleton Archer in the back row with ${hpText(0.3)} of her max HP. Its shot hits the lowest-HP enemy in either row for ${dmgText(0.6)} magic damage.`, roomFor('archer'), (b, m) => raise(b, m, 'archer'), { strand: 'Summons' }),
+    summonSkill('souls', 'raise-abomination', 'Raise Abomination', 15, 2, `A huge summon in the front row that takes 2 summon spots; at the cap it replaces the oldest summons. It has ${hpText(2)} of her max HP, and its slam hits every enemy in the front row for ${dmgText(0.6)} magic damage that can't be evaded.`, roomFor('abomination'), (b, m) => raise(b, m, 'abomination'), { strand: 'Summons' }),
     active('dark-pact', 'Dark Pact', 16, 'Sacrifices the weakest summon: every ally heals for 30% of its remaining HP. Counts as destroyed (Corpse Explosion triggers).', (b, m) => {
       const s = summonsOf(b, m).sort((a, c) => a.hp - c.hp)[0];
       if (!s) return false;
@@ -711,7 +725,7 @@ const marrow: CharacterDef = {
     }, { canUse: (b, m) => hasEnemies(b, m) && summonsOf(b, m).length > 0, strand: 'Summons' }),
   ],
   passives: [
-    passive('grave-ward', 'Grave Ward', "Each new summon starts with a ward worth 50% of the Marrow's ward.", {}, { strand: 'Summons' }),
+    passive('grave-ward', 'Grave Ward', `Each new summon starts with a ward worth ${hpText(0.5)} of the Marrow's ward.`, {}, { strand: 'Summons' }),
     passive('corpse-explosion', 'Corpse Explosion', "When a summon is destroyed, it bursts for 100% magic damage on every enemy in the front row. These kills are the Marrow's, so they don't feed Harvest.", {}, { strand: 'Summons' }),
     passive('reapers-due', "Reaper's Due", 'The Harvest maximum goes up by 5 (10 → 15 kills, +75%).', {}, { strand: 'Summons' }),
     passive('bone-splinter', 'Bone Splinter', 'When a Zombie takes a crit, it splits off a small copy (30% of its HP, once per Zombie). The copy ignores the cap.', {}, { strand: 'Summons', map: true }),

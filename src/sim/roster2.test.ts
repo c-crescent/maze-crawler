@@ -10,7 +10,7 @@ import { UNIQUES } from '../content/uniques';
 import { CHARACTERS, CHARACTER_ORDER } from '../content/characters';
 import { flicker } from '../content/abyss';
 import { ironSaint } from '../content/sanctum';
-import { inBlur, summonsOf, summonCap, omen } from '../content/roster2';
+import { inBlur, summonsOf, omen } from '../content/roster2';
 
 afterEach(() => resetTuning());
 
@@ -131,6 +131,53 @@ describe('Stalker', () => {
   });
 });
 
+describe('Agility bonuses, per 20 Agi (0.7)', () => {
+  const agi = (n: number) => (h: ReturnType<typeof newHero>) => { h.attrs.agi = n; h.actives = [null, null, null, null]; h.passives = h.passives.map(() => null); };
+  it('Pistoleer: enemies she hits deal less damage for 3 s', () => {
+    const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+    const p = b.add(hero('pistoleer', 10, agi(100)));
+    const e = bag(b);
+    b.start();
+    b.hit(p, e, { pct: 1, canEvade: false });
+    expect(b.stat(e, 'dealLess')).toBeCloseTo(0.1);
+  });
+  it('Stalker: entering Blur gives the party evasion, once per entry', () => {
+    const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+    const s = b.add(hero('stalker', 10, (h) => { agi(100)(h); h.actives = ['vanish', null, null, null]; }));
+    const z = b.add(hero('zealot', 10));
+    bag(b);
+    b.start();
+    const before = b.stat(z, 'evasion');
+    s.skills[0].cd = 0;
+    b.step(0.1);
+    expect(b.stat(z, 'evasion') / before).toBeCloseTo(2);
+  });
+  it('Penitent: takes less damage for each 10% of HP missing', () => {
+    const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+    const p = b.add(hero('penitent', 10, agi(100)));
+    b.start();
+    p.hp = b.maxHp(p);
+    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(0);
+    p.hp = b.maxHp(p) * 0.45;
+    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(0.1875);
+  });
+  it('Wildwalker: Bear takes less damage, Wolf heals from its hits, Stag gets magic power', () => {
+    const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+    const w = b.add(hero('wildwalker', 10, agi(100)));
+    const e = bag(b);
+    b.start();
+    const human = b.stat(w, 'magicPower');
+    w.res.form = 1;
+    expect(b.stat(w, 'dmgReduce')).toBeCloseTo(0.15);
+    w.res.form = 3;
+    expect(b.stat(w, 'magicPower') - human).toBeCloseTo(30);
+    w.res.form = 2;
+    w.hp = 1;
+    const r = b.hit(w, e, { pct: 1, canEvade: false });
+    expect(w.hp - 1).toBeCloseTo(r.dmg * 0.15, 0);
+  });
+});
+
 describe('Augur', () => {
   it('spins the wheel every 8 s; Read the Omens turns a negative result aside', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(4) });
@@ -191,6 +238,9 @@ describe('Penitent', () => {
     p.hp = b.maxHp(p) * 0.2;
     const low = b.hit(p, e, { pct: 1, canEvade: false, isSkill: true, critBonus: -9 }).dmg;
     expect(low / full).toBeCloseTo(1.8, 1);
+    // R1 a (0.7): the basic attack gets the same bonus.
+    const lowBasic = b.hit(p, e, { pct: 1, canEvade: false, tag: 'basic', critBonus: -9 }).dmg;
+    expect(lowBasic).toBeCloseTo(low, 0);
     p.hp = b.maxHp(p) * 0.8;
     p.skills[0].cd = 0;
     b.step(0.1);
@@ -199,22 +249,49 @@ describe('Penitent', () => {
 });
 
 describe('Marrow', () => {
-  it('raises at most 3 summons, +1 per 40 Int (the oldest crumbles); they cannot be healed; kills feed Harvest', () => {
+  it('raises at most 5 summons, then waits; they cannot be healed; kills feed Harvest', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1) });
     const m = b.add(hero('marrow', 10, (h) => { h.actives = ['raise-zombie', null, null, null]; }));
     bag(b);
     b.start();
-    const cap = summonCap(m);
-    expect(cap).toBeGreaterThanOrEqual(3);
-    for (let i = 0; i < cap + 1; i++) { m.skills[0].cd = 0; b.step(0.1); }
+    const cap = 5;
+    for (let i = 0; i < cap + 1; i++) { m.res.souls = 3; m.skills[0].cd = 0; b.step(0.1); }
     const ss = summonsOf(b, m);
     expect(ss).toHaveLength(cap);
-    expect(b.units.filter((u) => u.res.crumbled)).toHaveLength(1);
+    expect(b.units.filter((u) => u.res.crumbled)).toHaveLength(0);
+    expect(m.res.souls).toBe(3); // nothing spent at the cap
     expect(ss[0].canBeHealed).toBe(false);
     expect(b.partyOf(m)).not.toContain(ss[0]);
     const weak = b.add(dummy(1, { maxHp: 1 }));
     b.hit(ss[0], weak, { pct: 1, canEvade: false });
     expect(weak.alive).toBe(false);
     expect(m.res.harvest).toBe(1);
+    expect(m.res.souls).toBe(4); // every enemy death gives a Soul
+  });
+  it('3 Souls pay for 3 summons; without one she waits; a kill by anyone brings the next', () => {
+    const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+    const m = b.add(hero('marrow', 10, (h) => { h.actives = ['raise-zombie', null, null, null]; }));
+    bag(b);
+    b.start();
+    for (let i = 0; i < 6; i++) { m.skills[0].cd = 0; b.step(0.1); }
+    expect(summonsOf(b, m)).toHaveLength(3);
+    expect(m.res.souls).toBe(0);
+    b.loseHp(b.add(dummy(1, { maxHp: 1 })), 5, undefined, 'test');
+    expect(m.res.souls).toBe(1);
+    m.skills[0].cd = 0;
+    b.step(0.1);
+    expect(summonsOf(b, m)).toHaveLength(4);
+  });
+  it('the Abomination costs 2 Souls and replaces the 2 oldest at the cap', () => {
+    const b = new Battle({ tier: 1, rng: Rng.seed(1) });
+    const m = b.add(hero('marrow', 10, (h) => { h.actives = ['raise-zombie', 'raise-abomination', null, null]; }));
+    bag(b);
+    b.start();
+    m.skills[1].cd = 99;
+    for (let i = 0; i < 5; i++) { m.res.souls = 3; m.skills[0].cd = 0; b.step(0.1); }
+    m.skills[1].cd = 0;
+    b.step(0.1);
+    expect(summonsOf(b, m).map((x) => x.name).sort()).toEqual(['Abomination', 'Zombie', 'Zombie', 'Zombie']);
+    expect(m.res.souls).toBeLessThanOrEqual(1);
   });
 });

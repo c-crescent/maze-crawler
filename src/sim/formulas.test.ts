@@ -33,12 +33,17 @@ describe('crits', () => {
     expect(rollCrit(0.3, 0, 0.1)).toEqual({ mult: 1.5, level: 1 });
     expect(rollCrit(0.3, 0, 0.5)).toEqual({ mult: 1, level: 0 });
   });
-  it('overcrits apply the multiplier twice past 100%', () => {
-    expect(rollCrit(1.3, 0, 0.2)).toEqual({ mult: 2.25, level: 2 });
+  it('past 100% each tier adds the extra damage again: overcrit, then red crit, with no cap', () => {
+    expect(rollCrit(1.3, 0, 0.2)).toEqual({ mult: 2, level: 2 });
     expect(rollCrit(1.3, 0, 0.5)).toEqual({ mult: 1.5, level: 1 });
+    expect(rollCrit(2.3, 0, 0.2)).toEqual({ mult: 2.5, level: 3 });
+    expect(rollCrit(2.3, 0, 0.5)).toEqual({ mult: 2, level: 2 });
+    expect(rollCrit(4, 0, 0.5)).toEqual({ mult: 3, level: 4 });
   });
-  it('+crit damage adds to the 1.5', () => {
-    expect(rollCrit(1.5, 0.5, 0.1).mult).toBe(4);
+  it('+crit damage adds to the extra damage of every tier; crit resistance takes a share off it', () => {
+    expect(rollCrit(1.5, 0.5, 0.1).mult).toBe(3);
+    expect(rollCrit(1.5, 0.5, 0.1, 0.5).mult).toBe(2);
+    expect(rollCrit(0.5, 0.5, 0.9, 0.5).mult).toBe(1);
   });
 });
 

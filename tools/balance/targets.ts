@@ -20,6 +20,20 @@ export function checkTargets(r: Report): TargetResult[] {
   const atWarden = firstFalls.length ? firstFalls.filter((x) => x.fallNode === 'warden').length / firstFalls.length : undefined;
   out.push({ name: 'First fall: at the scripted Warden', source: 'maze.md Onboarding', target: '80% or more of first falls', measured: atWarden === undefined ? 'n/a' : `${fmt(atWarden * 100, 0)}%`, pass: atWarden === undefined ? null : atWarden >= 0.8 });
 
+  // K1 a and K5 a (0.7). They need a second run, and a --minutes cap long enough to see it end.
+  const second = r.runs.filter((x) => x.run === 2);
+  const capped = second.filter((x) => x.result === 'cap').length > second.length / 2;
+  const m2 = capped ? undefined : median(second.map((x) => x.minutes));
+  out.push({ name: 'Second run: time', source: 'maze.md Scaling', target: 'about 60 min (pass 45–75)', measured: capped ? 'most hit the time cap' : `${fmt(m2, 0)} min (median of ${second.length})`, pass: within(m2, 45, 75) });
+  const deep = (name: string) => median(r.parties?.find((p) => p.name === name)?.runs.filter((x) => x.run === 2).map((x) => x.depth) ?? []);
+  const mixed = deep('mixed');
+  if (r.parties && mixed) {
+    for (const p of r.parties.filter((x) => x.name !== 'mixed')) {
+      const ratio = (deep(p.name) ?? NaN) / mixed;
+      out.push({ name: `Second run: ${p.name} against mixed`, source: 'characters.md Balance', target: '67–150% of its depth', measured: `${fmt(ratio * 100, 0)}%`, pass: within(ratio, 2 / 3, 1.5) });
+    }
+  }
+
   const lab = r.lab.level1Fight;
   out.push({ name: 'Level-1 fight, 4 enemies', source: 'combat.md Base stats', target: '15–20 s', measured: `${fmt(lab.medianSeconds)} s (median), ${fmt(lab.winRate * 100, 0)}% won`, pass: within(lab.medianSeconds, 15, 20) });
 

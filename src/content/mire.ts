@@ -2,7 +2,7 @@
 import type { Battle, Unit } from '../sim/battle';
 import type { Rng } from '../sim/rng';
 import { TUNING as T } from '../sim/tuning';
-import { atk, enemy, makeElite, normalFight, power, type EncounterKind, type EnemyOpts, type FamilyEntry } from './enemies';
+import { atk, enemy, makeElite, normalFight, power, type EncounterKind, type EnemyOpts, type FamilyEntry, wardenMult } from './enemies';
 
 // Mire numbers live in tuning.ts (T.mire).
 const M = () => T.mire;
@@ -116,12 +116,11 @@ export function mireMother(o: EnemyOpts): Unit {
 }
 
 export function drownedTitan(o: EnemyOpts & { firstRun?: boolean }): Unit {
-  const hpMult = T.enemies.mult.warden.hp * (o.firstRun ? T.enemies.firstRunWardenHp : 1);
-  const u = enemy('The Drowned Titan', 'bruiser', 'front', { ...o, hpMult, dmgMult: T.enemies.mult.warden.dmg });
+  const u = enemy('The Drowned Titan', 'bruiser', 'front', { ...o, ...wardenMult('mire', o.firstRun) });
   u.boss = true;
   u.flags.add('warden');
   u.res.riseT = o.firstRun ? 0 : M().risingWaterEvery;
-  const toxinPerStack = M().toxinPerStack * power(o);
+  const toxinPerStack = (o.firstRun ? M().toxinPerStackFirstRun : M().toxinPerStack) * power(o);
   const setToxin = (b: Battle, me: Unit, t: Unit, n: number) => {
     t.res.toxin = Math.min(M().toxinMax, n);
     if (t.res.toxin > 0) b.setDot(me, t, { id: 'toxin', total: toxinPerStack * t.res.toxin * 999, seconds: 999, type: 'magic', label: `Toxin ×${t.res.toxin}` });

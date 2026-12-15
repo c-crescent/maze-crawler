@@ -14,8 +14,12 @@ export interface RoleStats { hp: number; atk: number; interval: number; armor: n
 
 export interface EnemyOpts { tier: number; hpMult?: number; dmgMult?: number; /** Region within the tier, 0–9 (EX a). */ step?: number }
 
-/** HP and damage grow a little with each region inside a tier (EX a); armor, evasion and resist step only with tiers. */
-export const power = (o: EnemyOpts) => depthFactor(o.tier) * (1 + T.scaling.regionGrowth * (o.step ?? 0));
+/** HP and damage grow with each region (K2 a); armor, evasion and resist step only with tiers. */
+export function power(o: EnemyOpts): number {
+  const S = T.scaling;
+  const regions = (o.step ?? 0) + (S.growthCarries ? (o.tier - 1) * (S.regionsPerTier - 1) : 0);
+  return depthFactor(o.tier) * (1 + S.regionGrowth * regions);
+}
 
 export function enemy(name: string, role: Role, row: 'front' | 'back', o: EnemyOpts, over: Partial<RoleStats> = {}): Unit {
   const s: RoleStats = { ...(T.enemies.roles[role] as RoleStats), ...over };
@@ -34,6 +38,12 @@ export function enemy(name: string, role: Role, row: 'front' | 'back', o: EnemyO
   u.hp = base.maxHp;
   u.species = name;
   return u;
+}
+
+/** A Warden's multipliers: the shared ones times its own. The scripted first-run Warden skips its own and gets extra HP. */
+export function wardenMult(theme: keyof typeof T.enemies.wardens, firstRun?: boolean): { hpMult: number; dmgMult: number } {
+  const all = T.enemies.mult.warden, own = T.enemies.wardens[theme];
+  return firstRun ? { hpMult: all.hp * T.enemies.firstRunWardenHp, dmgMult: all.dmg } : { hpMult: all.hp * own.hp, dmgMult: all.dmg * own.dmg };
 }
 
 export const atk = (u: Unit) => u.weapon.dmg;

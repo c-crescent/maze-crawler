@@ -35,8 +35,10 @@ export const TERMS: { title: string; terms: () => Term[] }[] = [
     title: 'Numbers',
     terms: () => [
       { name: 'Physical and magic', text: 'Physical damage is lowered by armor, magic damage by magic resistance. Both count for less in deeper tiers.' },
-      { name: 'Crit', text: `A crit deals ×${C().critMult} damage. Crit Damage adds to that.` },
-      { name: 'Evasion', text: "The chance to avoid an attack, measured against the attacker's accuracy. Skills that count as spells and area attacks can't be evaded." },
+      { name: 'Crit', text: `A crit deals ×${C().critMult} damage. Crit Damage adds to that. Agility raises both.` },
+      { name: 'Overcrit and red crit', text: 'Past 100% crit chance every hit crits, and the rest is the chance of an overcrit, which adds the extra damage twice. Past 200%, red crits add it three times, and so on.' },
+      { name: 'Evasion', text: "The chance to avoid an attack, measured against the attacker's accuracy. The party also evades magic and area hits, at half that chance. Enemies can't evade yours, and an attack that says it can't be evaded always lands." },
+      { name: 'Accuracy', text: `Agility and gear add accuracy. It cancels the target's evade chance, and whatever is left over becomes crit damage: ${C().overHitCritDmg}% for each 1% past a sure hit. Deeper tiers need more of it.` },
       { name: 'Haste', text: `Shortens cooldowns and the time between attacks, by at most ${p(C().hasteCap)}. Slow takes away from it.` },
       { name: 'Ward', text: 'A shield that takes damage before HP. It refills at the start of each fight.' },
       { name: 'Regen', text: 'A share of max HP healed after each fight, and a little during it.' },

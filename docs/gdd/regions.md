@@ -26,7 +26,7 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 - Below **30% HP**, she floods the field. **Every party member** takes a damage over time that **stacks every 5 s** until the fight ends: **1 magic damage per second per stack**, × the depth factor.
 - The fight is a race: kill her fast, or outheal the flood.
 
-**Warden: The Drowned Titan** (working name; front row, with 2 Bog Brutes; Warden multipliers ×15 HP, ×2.5 damage)
+**Warden: The Drowned Titan** (working name; front row, with 2 Bog Brutes; multipliers ×12 HP, ×2.5 damage; ×15 and ×2.5 before 0.7)
 - **Toxin:** each of its hits adds **1 Toxin** to the target, up to **10**. Toxin is a poison (magic damage over time) that grows with the stacks and lasts until **cleansed** or the fight ends.
 - **Engulf** (a skill, 12 s): drags the **front-row member with the most HP** under: **stunned 2 s** and **+3 Toxin**.
 - **Bloat** (at **66% and 33% HP**): spits out **2 Bloaters**.
@@ -40,7 +40,7 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 - **Fen Witch:** the poison cloud replaces her basic attack: her attack as magic damage over 4 s on the whole front row, every 3 s.
 - **Thorn Archer** and **Toxic** poison: 30% of the attack over 4 s per hit.
 - **Elite modifiers:** hasted +25% haste, armored ×1.5 armor, vampiric heals 20% of damage dealt.
-- **Toxin:** 1.5 magic damage per second per stack, × the depth factor.
+- **Toxin:** 0.4 magic damage per second per stack, × the depth factor (1.5 before 0.7). The **scripted first-run Titan** keeps 1.5 and the old multipliers, so the party falls there.
 - **Family weights:** Bog Brute 3, Mudback 2, Fen Witch 2, Thorn Archer 2, Leech Swarm 1, Bloater 1.
 
 **Leans:** damage-over-time builds (Rot, bleeds, Venom Blade) get the +25% too. Parties without healing feel the pressure.
@@ -69,9 +69,9 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 
 **Leans:** magic gets around the extra armor (Int class, Stag). Armor shred cuts both ways. Pure physical parties fight a bit slower.
 
-**Warden: The Iron Colossus** (working name; Claude's draft (Q1 b), **approved (R1 a)**; front row, with 2 Hammer Drones; Warden multipliers ×15 HP, ×2.5 damage)
+**Warden: The Iron Colossus** (working name; Claude's draft (Q1 b), **approved (R1 a)**; front row, with 2 Hammer Drones; multipliers ×9 HP, ×5 damage; ×15 and ×2.5 before 0.7)
 - **Plating:** **+60% armor**, losing **5%** of it for each **crit** it takes (down to none). Crit builds peel it open.
-- **Piston Slam** (a skill, 10 s): **150%** of its attack to **the party's whole front row**, and it **can't be evaded**.
+- **Piston Slam** (a skill, 10 s): **60%** of its attack (150% before 0.7, with a weaker attack) to **the party's whole front row**, and it **can't be evaded**.
 - **Assembly Line** (at **66% and 33% HP**): builds **2 Scrap Golems** (which reassemble once, as usual).
 - **Overheat** (a soft time limit): every **30 s**, it gets **+15% haste**, stacking until the fight ends. On the scripted first run it starts at once.
 - **Leans:** magic and crits (the Plating), area damage for the Golems, and steady healing or ward for the front row against Piston Slam.
@@ -111,7 +111,7 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 
 **Leans:** ward does well (shields aren't healing). Heal-heavy parties, the Ironclad and the Penitent's ward conversion feel the rule more. The Marrow's summons can't be healed anyway. Back-row reach (Stalker, Wolf) helps against the Gravedigger.
 
-**Warden: The Pale Sovereign** (working name; Claude's draft (Q1 b), **approved (R1 a)**; front row, with 2 Ghouls; Warden multipliers ×15 HP, ×2.5 damage)
+**Warden: The Pale Sovereign** (working name; Claude's draft (Q1 b), **approved (R1 a)**; front row, with 2 Ghouls; multipliers ×15 HP, ×3 damage; ×15 and ×2.5 before 0.7)
 - **Death Grip** (a skill, 12 s): seizes the party member with the **lowest HP**: **silenced 3 s**, **1.0 ×** its attack as magic damage, and it **heals for 50%** of it (the region rule applies).
 - **Grave Tide** (at **66% and 33% HP**): **2 Ghouls** claw their way up.
 - **Encroaching Dark** (a soft time limit): every **30 s**, the party's **healing received −10%** more, stacking until the fight ends.
@@ -151,8 +151,8 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 
 **Leans:** skill-heavy builds get more turns. Fragile back-row characters have to deal with the Panther. Taunts (Challenge, Magnet Field) answer the Hunt.
 
-**Warden: The Thorn Matriarch** (working name; Claude's draft (Q1 a, 0.4), **approved (R1 a)**; front row, with 2 Dire Wolves; Warden multipliers ×15 HP, ×2.5 damage)
-- **Rending Pounce** (a skill, 10 s): leaps at a party member in the **back row** (the front row if the back is empty): **180%** of its attack that **can't be evaded**, and a **bleed** of **100%** over 4 s.
+**Warden: The Thorn Matriarch** (working name; Claude's draft (Q1 a, 0.4), **approved (R1 a)**; front row, with 2 Dire Wolves; multipliers ×12 HP, ×3.25 damage; ×15 and ×2.5 before 0.7)
+- **Rending Pounce** (a skill, 10 s): leaps at a party member in the **back row** (the front row if the back is empty): **100%** of its attack (180% before 0.7) that **can't be evaded**, and a **bleed** of **50%** (was 100%) over 4 s.
 - **The Pack Answers** (at **66% and 33% HP**): **2 Dire Wolves** join the fight (and their Pack bonus with them).
 - **Overgrowth** (a soft time limit): every **30 s**, she regenerates **+0.5% of max HP per second** more, stacking until the fight ends. It counts as healing, so Grievous Wounds and the Crypt-style cuts work on it.
 - **Leans:** a sturdy back row or ward for it against the Pounce, area damage for the wolves, and healing cuts (Grievous Wounds) against the Overgrowth.
@@ -192,7 +192,7 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 
 **Leans:** spread-out damage does well; one huge hitter gets stunned more often. Control-heavy builds are a little weaker. Back-row reach helps against the Bell-Ringer and Silencer.
 
-**Warden: The High Inquisitor** (working name; Claude's draft (Q1 a, 0.4), **approved (R1 a)**; front row, with 2 Temple Guards; Warden multipliers ×15 HP, ×2.5 damage)
+**Warden: The High Inquisitor** (working name; Claude's draft (Q1 a, 0.4), **approved (R1 a)**; front row, with 2 Temple Guards; multipliers ×15 HP, ×4 damage; ×15 and ×2.5 before 0.7)
 - **Sentence** (a skill, 12 s): the party member who has **dealt the most damage** this fight is **stunned for 2 s**, then **takes +25% damage** for 5 s.
 - **The Choir** (at **66% and 33% HP**): **2 Martyrs** step forward. Killing them heals the Inquisitor's side and makes it immune to control, so it pays to leave them for last or burst through.
 - **The Inquisition** (a soft time limit): every **30 s**, **Judgment stuns 0.5 s longer**, stacking until the fight ends.
@@ -231,7 +231,7 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 **Leans:** the Agi class gets +15% crit, but so do the enemies. Evasion builds run into the Void Seer. Area attacks and spells do well against the evasive family and the Darkness.
 
 **Warden: The Void Maw** (working name; Claude's draft (Q1 a, 0.4), **approved (R1 a)**; front row, with 2 Gloomfangs; Warden multipliers ×15 HP, ×2.5 damage)
-- **Umbral Lash** (a skill, 10 s): lashes the **2 party members with the lowest HP %** for **150%** magic damage. Its crits inflict **Dread**.
+- **Umbral Lash** (a skill, 10 s): lashes the **2 party members with the lowest HP %** for **110%** magic damage (150% before 0.7). Its crits inflict **Dread**.
 - **Shatter** (at **66% and 33% HP**): **2 Mirror Shades** step out of it (and split again when crit).
 - **Eclipse** (a soft time limit): every **30 s**, **every enemy** gets **+10% crit chance**, stacking until the fight ends.
 - **Leans:** healing and ward on whoever is lowest (the Lash chases low HP), crit damage reduction, and area damage for the Shades. Crit builds split the Shades faster: a trade-off.

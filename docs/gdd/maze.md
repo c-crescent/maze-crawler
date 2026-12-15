@@ -170,7 +170,8 @@ Each stop type can be turned off in the Menu (0.6). **All are on for a new playe
 ## Scaling
 
 - A **tier** is **10 regions** (about 100 nodes).
-- **Stepped walls:** enemy stats are **flat within a tier**, then jump at each boundary.
+- **Growth within a tier (K2 a and S1 a, 0.7; was flat):** enemy HP and damage grow **+13%** of the tier's numbers per region, so region 10 has ×2.17. The growth starts over in the next tier. Armor, evasion and magic resistance still step only with tiers.
+- **Run length (K1 a):** a mixed party's **second run** should last **about 60 minutes**.
 - **Additive steps:** each tier adds **+100% of base stats**, so tier *n* = base × *n*. Tier 20 is 20 times the base (FA b; was +50%). Gear grows only **+50% per tier** (see [items-economy.md](items-economy.md#weapons-and-base-stats)), so the party's power has to come from levels, skills and gear rarity too.
 - **Wardens:** the last region of each tier ends in a **Warden** instead of a normal boss. A Warden is a tougher boss, and beating it breaks through to the next tier.
 - The **depth factors** for armor and evasion step with the tiers, so gear keeps its value within a tier (formula in [combat.md](combat.md#armor-and-evasion)).

@@ -2,7 +2,7 @@
 import type { Unit } from '../sim/battle';
 import type { Rng } from '../sim/rng';
 import { TUNING as T } from '../sim/tuning';
-import { AURA_T, atk, enemy, makeElite, normalFight, pickFamily, type EncounterKind, type EnemyOpts, type FamilyEntry } from './enemies';
+import { AURA_T, atk, enemy, makeElite, normalFight, pickFamily, type EncounterKind, type EnemyOpts, type FamilyEntry, wardenMult } from './enemies';
 
 const W = () => T.wildwood;
 
@@ -151,8 +151,7 @@ export function huntLord(o: EnemyOpts): Unit {
  * Overgrowth (the soft time limit: she regenerates a little more every 30 s).
  */
 export function thornMatriarch(o: EnemyOpts & { firstRun?: boolean }): Unit {
-  const hpMult = T.enemies.mult.warden.hp * (o.firstRun ? T.enemies.firstRunWardenHp : 1);
-  const u = beast(enemy('The Thorn Matriarch', 'bruiser', 'front', { ...o, hpMult, dmgMult: T.enemies.mult.warden.dmg }));
+  const u = beast(enemy('The Thorn Matriarch', 'bruiser', 'front', { ...o, ...wardenMult('wildwood', o.firstRun) }));
   u.boss = true;
   u.flags.add('warden');
   u.res.growT = o.firstRun ? 0 : W().overgrowthEvery;
@@ -160,7 +159,7 @@ export function thornMatriarch(o: EnemyOpts & { firstRun?: boolean }): Unit {
     cd: W().matriarchPounceCd,
     def: {
       id: 'rending-pounce', name: 'Rending Pounce', kind: 'active', cd: W().matriarchPounceCd,
-      desc: "Leaps at a party member in the back row: 180% that can't be evaded, and a bleed of 100% over 4 s.",
+      desc: `Leaps at a party member in the back row: ${Math.round(W().matriarchPounce * 100)}% that can't be evaded, and a bleed of ${Math.round(W().matriarchBleed * 100)}% over 4 s.`,
       use: (b, me) => {
         const foes = b.enemies(me).filter((x) => b.targetable(x, me));
         const back = foes.filter((x) => x.row === 'back');

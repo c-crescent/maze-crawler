@@ -20,8 +20,24 @@ export const TUNING = {
     tierStep: 1,
     /** Regions per tier. */
     regionsPerTier: 10,
-    /** EX a: enemy HP and damage grow by this share of base per region inside a tier (region 1 = +0). */
-    regionGrowth: 0,
+    /** K2 a (0.7): enemy HP and damage grow by this share of the tier's numbers per region (region 1 = +0). Was 0, then 0.1; S1 a set 0.13. */
+    regionGrowth: 0.13,
+    /** 0: the growth starts over in each tier. 1: it carries on from tier to tier, so enemies never get weaker after a Warden. */
+    growthCarries: 0,
+  },
+
+  /** Summons (0.7, M1): the Marrow's undead and the Rustmancer's constructs. Many at once, each one weak. */
+  summons: {
+    /** Most at once, for each summoner. Was 3 + 1 per 40 Int (Marrow) and 2 (Rustmancer). */
+    cap: 5,
+    /** × every summon's HP and starting ward. 1 = the 0.6 numbers. Was 0.25 before T1. */
+    hp: 0.175,
+    /** × the damage of every summon's attacks (and the Mender Drone's healing). */
+    dmg: 0.5,
+    /** N1 (0.7): what summon skills cost. `every`: seconds for 1 more (0 = never). `max`: the most held. */
+    souls: { start: 3, max: 6, perKill: 1, every: 0 },
+    /** `refund`: the share of its cost a construct gives back when it falls apart (Salvage). */
+    parts: { start: 3, max: 6, every: 12, refund: 0.5 },
   },
 
   combat: {
@@ -29,6 +45,10 @@ export const TUNING = {
     armorK: 100,
     /** Base accuracy for everyone, × the depth factor. */
     baseAccuracy: 100,
+    /** Q1 a (0.7): hit chance past 100% becomes crit damage, this many % for each 1% over. */
+    overHitCritDmg: 3,
+    /** Q2 a (0.7): the share of its evade chance the party has against magic and area hits. */
+    evadeMagicArea: 0.5,
     critMult: 1.5,
     /** Net haste cap, and the floor (−1 = cooldowns at most doubled). */
     hasteCap: 0.75,
@@ -58,9 +78,31 @@ export const TUNING = {
     startMain: 15,
     perPoint: {
       strPhysPower: 2, strArmor: 1,
-      agiCrit: 0.004, agiEvasion: 1, agiAccuracy: 1,
+      /** K3 (0.7): Agi's damage comes from crits. Was 0.004 and no crit damage. */
+      agiCrit: 0.02, agiCritDmg: 0.01, /** Q2 a (0.7): was 1. */ agiEvasion: 4, agiAccuracy: 1,
       intMagicPower: 2, intWard: 3,
       vitHp: 10, vitRegen: 0.005,
+    },
+    /**
+     * R1 a (0.7): evens out damage shares (about 22–28% each). `dmg` multiplies all damage the
+     * character deals; `agiCritDmg` multiplies the crit damage Agi gives it.
+     */
+    characters: {
+      ravager: { dmg: 0.85 },
+      pistoleer: { dmg: 1.1 },
+      stalker: { agiCritDmg: 0.5 },
+      ironclad: { dmg: 0.85 },
+    } as Record<string, { dmg?: number; agiCritDmg?: number }>,
+    /** Each Agility character's own bonus per 20 Agi (0.7), on top of their older one. */
+    agiBonus: {
+      /** Pistoleer, Covering Fire: enemies she hits deal this much less damage. */
+      coverDealLess: 0.02, coverTime: 3,
+      /** Wildwalker, per form: damage taken in Bear, share of damage healed in Wolf, magic power in Stag. */
+      bearTakeLess: 0.03, wolfHeal: 0.03, stagMagic: 6,
+      /** Stalker, Smoke: the party's evasion rating when they enter Blur. */
+      smokeEvasion: 0.2, smokeTime: 3,
+      /** Penitent: damage taken, for each whole 10% of HP missing. */
+      penitentTakeLess: 0.0075,
     },
     /** Points per level: fixed main attribute, fixed Vit, free. */
     levelMain: 1,
@@ -251,7 +293,7 @@ export const TUNING = {
   enemies: {
     /** Base stats at tier 1 (open question 12). */
     roles: {
-      bruiser: { hp: 300, atk: 8, interval: 2, armor: 20, evasion: 10, mr: 0 },
+      bruiser: { hp: 320, atk: 8, interval: 2, armor: 20, evasion: 10, mr: 0 },
       tank: { hp: 500, atk: 5, interval: 2, armor: 60, evasion: 5, mr: 0 },
       caster: { hp: 180, atk: 10, interval: 3, armor: 10, evasion: 0, mr: 20, magic: true, ranged: true },
       archer: { hp: 200, atk: 7, interval: 2, armor: 10, evasion: 20, mr: 0, ranged: true },
@@ -261,6 +303,11 @@ export const TUNING = {
       elite: { hp: 2.5, dmg: 1.5 },
       boss: { hp: 6, dmg: 1.5 },
       warden: { hp: 15, dmg: 2.5 },
+    },
+    /** Each Warden's own share of the Warden multipliers, so the six are about equally hard (0.7). */
+    wardens: {
+      mire: { hp: 0.8, dmg: 1 }, foundry: { hp: 0.6, dmg: 2 }, crypt: { hp: 1, dmg: 1.2 },
+      wildwood: { hp: 0.8, dmg: 1.3 }, sanctum: { hp: 1, dmg: 1.6 }, abyss: { hp: 1, dmg: 1 },
     },
     /** The scripted first-run Warden's extra HP. */
     firstRunWardenHp: 3,
@@ -300,7 +347,10 @@ export const TUNING = {
     titanEngulfCd: 12,
     titanEngulfStun: 2,
     titanEngulfToxin: 3,
-    toxinPerStack: 1.5,
+    /** Was 1.5 (0.7): over half of the Titan's damage. */
+    toxinPerStack: 0.4,
+    /** The scripted first-run Titan keeps its old Toxin, HP and damage: the party has to fall there. */
+    toxinPerStackFirstRun: 1.5,
     toxinMax: 10,
     risingWaterEvery: 30,
     risingWaterStep: 0.1,
@@ -342,7 +392,7 @@ export const TUNING = {
     colossusPlating: 0.6,
     colossusPlatingPerCrit: 0.05,
     colossusSlamCd: 10,
-    colossusSlam: 1.5,
+    colossusSlam: 0.6,
     colossusOverheatEvery: 30,
     colossusOverheatHaste: 0.15,
   },
@@ -420,8 +470,8 @@ export const TUNING = {
     frenzyHaste: 0.3,
     /** The Thorn Matriarch (Warden, Q1 a draft). Rending Pounce: × its attack on a back-row member, plus a bleed. */
     matriarchPounceCd: 10,
-    matriarchPounce: 1.8,
-    matriarchBleed: 1.0,
+    matriarchPounce: 1,
+    matriarchBleed: 0.5,
     matriarchWolves: 2,
     /** Overgrowth: every n seconds, she regenerates this much more of her max HP per second. */
     overgrowthEvery: 30,
@@ -499,7 +549,7 @@ export const TUNING = {
     lightlessFlickersAt: 0.5,
     /** The Void Maw (Warden, Q1 a draft). Umbral Lash: × its attack as magic damage on the 2 lowest-HP members. */
     mawLashCd: 10,
-    mawLash: 1.5,
+    mawLash: 1.1,
     mawLashTargets: 2,
     mawShades: 2,
     /** Eclipse: every n seconds, enemies get this much more crit chance. */

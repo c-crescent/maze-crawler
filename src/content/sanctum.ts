@@ -3,7 +3,7 @@
 import type { Unit } from '../sim/battle';
 import type { Rng } from '../sim/rng';
 import { TUNING as T } from '../sim/tuning';
-import { enemy, makeElite, normalFight, pickFamily, type EncounterKind, type EnemyOpts, type FamilyEntry } from './enemies';
+import { enemy, makeElite, normalFight, pickFamily, type EncounterKind, type EnemyOpts, type FamilyEntry, wardenMult } from './enemies';
 
 const S = () => T.sanctum;
 
@@ -178,8 +178,7 @@ export function arbiter(o: EnemyOpts): Unit {
  * 66% and 33%), Inquisition (the soft time limit: Judgment stuns 0.5 s longer every 30 s).
  */
 export function highInquisitor(o: EnemyOpts & { firstRun?: boolean }): Unit {
-  const hpMult = T.enemies.mult.warden.hp * (o.firstRun ? T.enemies.firstRunWardenHp : 1);
-  const u = enemy('The High Inquisitor', 'bruiser', 'front', { ...o, hpMult, dmgMult: T.enemies.mult.warden.dmg });
+  const u = enemy('The High Inquisitor', 'bruiser', 'front', { ...o, ...wardenMult('sanctum', o.firstRun) });
   u.boss = true;
   u.flags.add('warden');
   u.res.inqT = o.firstRun ? 0 : S().inquisitionEvery;

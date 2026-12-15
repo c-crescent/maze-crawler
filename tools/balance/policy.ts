@@ -6,7 +6,8 @@ import { Rng } from '../../src/sim/rng';
 import type { Game, Stop } from '../../src/sim/game';
 import { activeSlots, canEquip, passiveSlots } from '../../src/sim/hero';
 import { BUILDINGS, PARTY_MAX } from '../../src/sim/game';
-import { rarityRank, type Item } from '../../src/sim/items';
+import { buyPrice, rarityRank, type AffixKey, type Item } from '../../src/sim/items';
+import { CHARACTERS } from '../../src/content/characters';
 import { GOD_IDS } from '../../src/content/shrines';
 
 export type PolicyName = 'sensible' | 'naive';
@@ -19,23 +20,32 @@ export const BUILDS: Record<string, { actives: string[]; passives: string[] }> =
   ravager: { actives: ['devour', 'gnash', 'cleave', 'crushing-blow'], passives: ['thick-hide', 'wild-blood', 'fated-hunt'] },
   pistoleer: { actives: ['cooldown-cycle', 'hail-of-lead', 'long-shot', 'ricochet'], passives: ['overpressure', 'quickdraw', 'keen-edge'] },
   zealot: { actives: ['brand-of-wrath', 'mend', 'brand-of-valor', 'barrier'], passives: ['searing-faith', 'arcane-focus', 'everburning'] },
-  obsidian: { actives: ['plague-strike', 'reap', 'wither', 'challenge'], passives: ['festering', 'deep-curse', 'black-blood'] },
+  obsidian: { actives: ['plague-strike', 'reap', 'wither', 'cleave'], passives: ['festering', 'deep-curse', 'black-blood'] },
   wildwalker: { actives: ['bear-form', 'primal-strike', 'thorn-bloom', 'wild-surge'], passives: ['regrowth', 'thick-fur', 'instinctive-shift'] },
   rustmancer: { actives: ['iron-sentinel', 'bolt-turret', 'overload', 'surge-field'], passives: ['reinforced-plating', 'dominion', 'spare-parts'] },
   justiciar: { actives: ['shield-bash', 'verdict', 'intervene', 'hallowed-line'], passives: ['stalwart', 'vigilance', 'retribution'] },
   stalker: { actives: ['backstab', 'venom-blade', 'coup-de-grace', 'vanish'], passives: ['cloak-and-dagger', 'assassins-mark', 'keen-edge'] },
   augur: { actives: ['wrath-of-the-wild', 'wild-growth', 'read-the-omens', 'rejuvenate'], passives: ['echoing-omen', 'quickened-wheel', 'arcane-focus'] },
-  ironclad: { actives: ['piston-slam', 'steam-burst', 'magnet-field', 'overdrive-core'], passives: ['heat-sink', 'redline', 'iron-skin'] },
+  ironclad: { actives: ['piston-slam', 'steam-burst', 'cleave', 'overdrive-core'], passives: ['heat-sink', 'redline', 'iron-skin'] },
   penitent: { actives: ['lash-of-penance', 'bloodletting', 'absolution', 'mark-of-contrition'], passives: ['sanguine-grace', 'last-rites', 'fervor'] },
   marrow: { actives: ['raise-zombie', 'raise-skeleton-archer', 'summon-wraith', 'ossuary-shield'], passives: ['grave-ward', 'corpse-explosion', 'shadow-veil'] },
 };
 
 const SLOTS = ['main', 'off', 'armor'] as const;
 
+/** Affixes nobody of that class wants, worth a reroll when there's Scrap to spare. */
+const USELESS: Record<'str' | 'agi' | 'int', AffixKey[]> = {
+  str: ['int', 'magicPower', 'foresight', 'healDone'],
+  agi: ['int', 'magicPower', 'foresight', 'healDone'],
+  int: ['str', 'physPower', 'foresight', 'accuracy'],
+};
+
 export class Policy {
   private rng: Rng;
   /** --party: from the second run on, these characters always go, in this order (unlocked for the test if needed). */
   party?: string[];
+  /** Gold spent at merchants, so income can still be measured. */
+  spent = 0;
 
   constructor(public name: PolicyName, seed: number) {
     // The runner's own choices use their own random stream, so changing the policy doesn't
@@ -66,6 +76,9 @@ export class Policy {
     }
     this.prepare(g);
     for (const id of g.s.party) for (const it of Object.values(g.s.heroes[id].gear)) if (it && !g.temperError(it)) g.temper(it.id);
+    for (const id of g.s.party) for (const it of Object.values(g.s.heroes[id].gear)) {
+      for (let i = 0; it && i < it.affixes.length; i++) if (USELESS[CHARACTERS[id].cls].includes(it.affixes[i].k) && !g.rerollError(it)) g.reroll(it.id, i);
+    }
     let t = g.deepestShortcut();
     while (t > 1 && g.shortcutError(t)) t--;
     g.setStartTier(t);
@@ -80,7 +93,7 @@ export class Policy {
     else if (st.kind === 'levelup') { g.spendByPreset(); if (!naive) this.prepare(g); }
     else if (st.kind === 'fullpack') g.keepGoing();
     else if (st.kind === 'fallen') g.acknowledgeFall();
-    else if (st.kind === 'merchant') g.leaveMerchant();
+    else if (st.kind === 'merchant') { if (!naive) this.shop(g); g.leaveMerchant(); }
     else if (st.kind === 'loot') g.takeLoot();
     // Offerings and events, like the defaults with stops off: pay for the blessing if it can, then any choice it can take.
     else if (st.kind === 'shrine') { if (g.answerShrine(true)) g.answerShrine(false); }
@@ -92,6 +105,19 @@ export class Policy {
     const can = g.eventChoices().filter((c) => !c.error);
     const locked = this.name === 'sensible' ? can.filter((c) => c.lock) : [];
     return (this.name === 'naive' ? g.rng : this.rng).pick(locked.length ? locked : can).i;
+  }
+
+  /** Buy what would be an upgrade for someone in the party, cheapest first. */
+  private shop(g: Game): void {
+    for (const it of [...(g.s.run?.merchant ?? [])].sort((a, b) => buyPrice(a) - buyPrice(b))) {
+      const better = g.s.party.some((id) => {
+        const h = g.s.heroes[id];
+        if (it.slot === 'trinket') return (['t1', 't2'] as const).some((s) => canEquip(h, it, s) === null && score(it) > (h.gear[s] ? score(h.gear[s]!) : 0));
+        return SLOTS.some((s) => h.gear[s]?.base === it.base && canEquip(h, it, s) === null && score(it) > score(h.gear[s]!));
+      });
+      const price = buyPrice(it);
+      if (better && g.buy(it.id) === null) { this.spent += price; this.prepare(g); }
+    }
   }
 
   /** Outside fights: skills from the build, gear upgrades, salvage. */

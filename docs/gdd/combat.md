@@ -80,7 +80,7 @@ Starting values (ES a, from the 0.1 build), to adjust in play. Fights are automa
   - Members who fell in a fight the party **won** get back up with this heal. They sit out only the rest of that fight.
   - **Rest node:** heal **40%** of max HP.
   - **In-fight trickle:** **a tenth** of the Vit regen % per second.
-- A run's risk therefore builds up over a run, and a fall is usually the end of a slow decline.
+- **Falls come at Wardens** (K6 a, 0.7). The party recovers enough between fights that Fights, Elites and bosses are rarely lost, so each Warden is the test of the run. (Was: "a fall is usually the end of a slow decline".)
 
 ## Damage formula
 
@@ -91,7 +91,7 @@ Starting values (Tuning 1), to adjust in play. Each hit goes through these steps
 3. **Bonuses:** two pools that multiply together.
    - **The user's** "+X% damage" bonuses (Hunger, Overclock, Alpha…) **add together**.
    - **The target's** "takes +X%" effects (Ill Omen, Mark of Contrition…) **add together**.
-4. **Crit:** **×1.5**, and "+crit damage" adds to the 1.5. An **overcrit** applies the crit multiplier **twice** (×2.25 by default).
+4. **Crit:** **×1.5**, and "+crit damage" adds to the 1.5. Crits come in **tiers** (K3, 0.7): each full 100% of crit chance is a sure tier, and the rest is the chance of the next. Each tier **adds the extra damage again**: crit ×1.5, **overcrit** ×2 (past 100%), **red crit** ×2.5 (past 200%), and +0.5 for every tier above, without a cap. (Before 0.7 an overcrit multiplied twice, ×2.25; with Agi scaling that ran away late.) **"Half the extra damage of crits"** (Veil Hulk, Thick Fur, Shroud of the Unseen) takes its share off the extra damage of every tier, crit damage bonuses included.
 5. **Mitigation:** armor against physical, **magic resistance against magic**. Both use the same ratio: value / (value + K × depth factor), with the same K.
 6. **Variance:** **±10%**.
 
@@ -107,9 +107,10 @@ Starting values (Tuning 2), to adjust in play.
   - **Enemy accuracy = 100 × depth factor.**
   - **Party accuracy = 100 × depth factor + Agi (+1 per point) + gear** (an accuracy affix).
   - "+X% evasion rating" effects (Smoke Bomb, Shadow Veil, Hunter's Eye) **multiply the rating**.
+  - **Accuracy past a sure hit (Q1 a, 0.7):** extra accuracy counts as a share of 100 × depth factor. It first cancels the target's evade chance, and every **1%** left over gives **+3% crit damage**. Example: 60 extra accuracy in tier 2 is 30%; against 9% evade, 21% is left, so +63% crit damage. Because it's measured against the depth, it fades unless Agi and gear keep up.
   - Example in tier 1: 15 evasion gives 13% evade, 60 gives 38%, and 60 with Smoke Bomb gives 44%.
-- Attacks that **can't be evaded** (spells, area attacks, boss slams) skip the evasion roll.
-- **Wand and staff basic attacks** deal magic damage (against magic resistance) but **can be evaded**: only skills count as spells. Enemy Casters' attacks still can't be evaded.
+- Attacks that **can't be evaded** (spells, area attacks, boss slams) skip the evasion roll. **Exception (Q2 a, 0.7):** the party evades enemies' **magic and area hits at half** its evade chance. Attacks whose text says they can't be evaded (Piston Slam, Rending Pounce, the Hammer Drone's slam, Arcane) always land, and so does damage over time.
+- **Wand and staff basic attacks** deal magic damage (against magic resistance) but **can be evaded**: only skills count as spells. Enemy Casters' attacks count as magic hits, so the party evades them at half chance (0.7).
 
 ## Targeting
 
@@ -126,7 +127,7 @@ Starting values (Tuning 3), to adjust in play. These apply to **both sides**, fo
 
 Starting values (Tuning 4), to adjust in play.
 
-- **Haste** cuts cooldowns directly. **Every cooldown cut counts as haste**, including skill-specific ones (Fervor, Salvage, Deadly Rhythm, the Wildwalker's Agi tie-in), so all of them share the cap: cooldown × (1 − net haste), where **net haste = haste − slow**. Net haste is capped at **+75%** (cooldowns at a quarter). Below zero it lengthens cooldowns, at most **doubling** them (net −100%). Net haste also applies to the **basic attack interval** in the same way, so haste and slow make every attack faster or slower.
+- **Haste** cuts cooldowns directly. **Every cooldown cut counts as haste**, including skill-specific ones (Fervor, Deadly Rhythm, the Wildwalker's Agi tie-in), so all of them share the cap: cooldown × (1 − net haste), where **net haste = haste − slow**. Net haste is capped at **+75%** (cooldowns at a quarter). Below zero it lengthens cooldowns, at most **doubling** them (net −100%). Net haste also applies to the **basic attack interval** in the same way, so haste and slow make every attack faster or slower.
 - **Enemy "deals less damage" debuffs** (Rot's curse, Dread, Enfeeble…) **add together**, capped at **−50%**.
 - **Party "takes less damage" effects** (Last Rites, Hallowed Line, Necrotic Bond…) **add together**, capped at **−75%**.
 - **Control on bosses:** after **any stun**, a boss or Warden is **immune to stuns for 8 s**.
@@ -200,13 +201,13 @@ Starting values (open question 12), to adjust in play. Enemies hit softly but ha
 
 | Role | HP | Attack | Armor | Evasion | Magic resistance |
 |---|---|---|---|---|---|
-| Bruiser | 300 | 8 every 2 s | 20 | 10 | 0 |
+| Bruiser | 320 (0.7; was 300) | 8 every 2 s | 20 | 10 | 0 |
 | Tank | 500 | 5 every 2 s | 60 | 5 | 0 |
 | Caster | 180 | 10 magic every 3 s (can't be evaded) | 10 | 0 | 20 |
 | Archer | 200 | 7 every 2 s | 10 | 20 | 0 |
 | Special | about 250 | Fitted to its twist | — | — | — |
 
-- **Multipliers:** Elite ×2.5 HP and ×1.5 damage (plus modifiers). Boss ×6 HP and ×1.5 damage. Warden ×15 HP and ×2.5 damage.
+- **Multipliers:** Elite ×2.5 HP and ×1.5 damage (plus modifiers). Boss ×6 HP and ×1.5 damage. Warden ×15 HP and ×2.5 damage, adjusted per Warden so the six are about equally hard (0.7; see [regions.md](regions.md)).
 - **Group sizes:** a Fight has **3–5 enemies**, always at least one in the front row. An Elite fight is **1 elite + 2 normal**. A boss comes with **2 normal** enemies.
 - **Basic attack interval:** **2 s** for everyone (casters 3 s), and weapons change it for the party (see [items-economy.md](items-economy.md)).
 - **Enemy crits:** every enemy has a flat **5%** crit chance (×1.5 damage). Enemies have no attributes, so this replaces Agi.

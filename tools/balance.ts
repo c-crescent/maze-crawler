@@ -6,6 +6,7 @@
 //   npm run balance -- --set enemies.mult.boss.hp=4 --set combat.armorK=120
 //   npm run balance -- --policy naive              the 0.1 runner's old way of playing
 //   npm run balance -- --party justiciar,wildwalker,rustmancer,zealot   always send these 4
+//   npm run balance -- --parties                  also play all-Str, all-Agi and all-Int parties
 //   npm run balance -- --json out.json             also write every number as JSON
 //   npm run balance -- --list                      list every tunable value and its path
 import { writeFileSync } from 'node:fs';
@@ -35,6 +36,7 @@ function parse(argv: string[]): Options & { json?: string; list: boolean } {
       setTuning(k, Number(v));
       o.overrides[k] = Number(v);
     } else if (a === '--party') o.party = next().split(',').map((x) => x.trim()).filter(Boolean);
+    else if (a === '--parties') o.parties = true;
     else if (a === '--lab') o.labFights = Number(next());
     else if (a === '--json') o.json = next();
     else if (a === '--list') o.list = true;

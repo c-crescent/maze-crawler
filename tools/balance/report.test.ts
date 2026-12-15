@@ -22,6 +22,14 @@ describe('balance runner', () => {
     for (const id of ['justiciar', 'wildwalker', 'rustmancer']) expect(r.heroes[id].dealt).toBeGreaterThan(0);
     expect(printReport(r)).toContain('LAB · roster');
   });
+  it('--parties plays one party per attribute and checks how even they are', () => {
+    const r = runBalance({ games: 1, runs: 2, seed: 3, minutes: 5, policy: 'sensible', overrides: {}, labFights: 1, parties: true });
+    expect(r.parties!.map((p) => p.name)).toEqual(['mixed', '4 str', '4 agi', '4 int']);
+    expect(r.targets.filter((t) => t.name.includes('against mixed'))).toHaveLength(3);
+    expect(r.lab.levels).toHaveLength(12 * 3);
+    const text = printReport(r);
+    for (const x of ['PARTIES', 'LAB · by level', 'NORMAL FIGHTS around each Warden', 'Second run: time']) expect(text).toContain(x);
+  });
   it('fills skill slots and upgrades gear with the sensible policy', () => {
     const r = runBalance({ games: 1, runs: 2, seed: 3, minutes: 10, policy: 'sensible', overrides: {}, labFights: 2 });
     const used = Object.keys(r.heroes.ravager.bySource);

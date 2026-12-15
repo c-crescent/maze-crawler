@@ -101,6 +101,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - The passive only builds Hunger. **Certain Primal skills spend it** for bigger effects (see [skills.md](skills.md#1-ravager-primal--str)).
 - Stacks **reset at the start of every fight**.
 - **Str tie-in:** every **20 Str** adds **+0.5%** to the bonus per stack. For example, at 60 Str each stack gives +4.5%, so a full 10 stacks give +45%.
+- **Damage ×0.85** on everything he deals (R1 a, 0.7), to keep his share near the others'.
 
 **Role:** an attacker who starts slow in every fight and builds up by hitting. He picks when to spend the built-up Hunger on a Primal skill.
 
@@ -114,7 +115,8 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **Without a gun in each hand**, the basic attack is a normal one (no shots, no Heat). Skill shots still add Heat and Steady Aim, and a jam still stops the basic attack.
 - **Heat:** each shot adds **1 Heat**, and Heat never cools on its own. At **10 Heat** (5 attacks), the guns **jam** for **3 seconds** of game time. During a jam the basic attack stops but equipped skills keep working. A jam resets Heat to 0.
 - **Steady Aim:** each shot that **hits** (isn't evaded) adds **+4% crit chance** until the next jam. **A jam resets it.** A full Heat cycle builds up to +40%.
-- **Agi tie-in:** every **20 Agi** adds **+10% crit damage** to the Pistoleer's crits.
+- **Damage ×1.1** on everything she deals (R1 a, 0.7).
+- **Agi tie-in, Covering Fire (0.7):** enemies she hits deal **−2% damage** for **3 s**, for every **20 Agi**. It replaces +10% crit damage per 20 Agi, which ran away late (R1 a).
 - Heat and Steady Aim **reset at the start of every fight**.
 
 **Role:** ranged damage from either row that rises and falls in short, sharp waves. It builds quickly, peaks just before a jam, and then drops back to zero.
@@ -163,9 +165,9 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
   - **Stag:** a spellcaster. Its spells scale from **Int** (magic power), so a Stag build needs to put points into Int.
 - Using a beast-form skill **shifts** the Wildwalker into that form, and it **stays in it until the next shift**. Each form changes the **basic attack** and gives its own bonuses. The forms are detailed in [skills.md](skills.md#5-wildwalker-primal--agi).
 - **Return:** a **built-in skill** that takes it back to human form. It doesn't use a skill slot.
-- Every fight **starts in human form**.
+- Every fight **starts in human form**, where basic attacks hit for **140%** (R1 a, 0.7; was 100%).
 - **Pounce (Wolf only):** the **first hit after shifting into Wolf** is a **guaranteed crit**.
-- **Agi tie-in:** every **20 Agi** gives **−3% cooldown on beast-form skills**.
+- **Agi tie-in:** every **20 Agi** gives **−3% cooldown on beast-form skills**, and a bonus by form (0.7): **Bear** takes **−3% damage**, **Wolf** heals itself for **3% of the damage its hits deal**, **Stag** gets **+6 magic power**.
 
 **Role:** a shapeshifter whose role is set by the forms equipped: the Bear holds the front, the Wolf dives for enemy casters, and the Stag casts from the back.
 
@@ -179,9 +181,13 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **Constructs are skills.** The Constructs strand adds **construct skills** to the Rustmancer's skill pool. There are two kinds:
   - **Turrets** act as **back-row units**. **Enemies can target them** like anyone in the back row. Each one lasts **15 seconds** unless it's destroyed first.
   - **Automatons** act as **front-row units**. **Enemies can target them**, and they last until destroyed.
-- No more than **2 constructs** can be out at once. All constructs fall apart at the end of a fight. They don't count as party members.
-- **Salvage:** whenever a construct **falls apart**, the Rustmancer's next construct skill gets **−30% cooldown**. That includes being destroyed and a turret's 15 seconds running out.
-- **Int tie-in:** construct HP and damage scale from the Rustmancer's **magic power**. Every new construct also starts with a ward equal to **50% of the Rustmancer's ward**.
+- No more than **5 constructs** can be out at once (0.7, M1; was 2). All constructs fall apart at the end of a fight. They don't count as party members.
+- **Parts (N1 a, 0.7):** construct skills cost Parts (turrets **1**, the Iron Sentinel **2**). He starts every fight with **3**, gains **1 every 12 s** and holds up to **6**. Build cooldowns were halved, so Parts are the limit.
+- **Salvage:** whenever a construct **falls apart**, it gives back **half its cost**. That includes being destroyed, detonated, and a turret's 15 seconds running out. (Before 0.7: −30% cooldown on the next construct skill.)
+- **Saving up:** skills fire in slot order. If an earlier construct skill is ready but too expensive, the later ones wait. The same goes for the Marrow's Souls.
+- **Int tie-in:** construct HP and damage scale from the Rustmancer's **magic power**. Every new construct also starts with a ward equal to **8.8% of the Rustmancer's ward** (0.7; was 50%).
+
+**0.7 (M1):** many at once, each one weak. The HP and ward numbers below are × **0.175** (× 0.25 until T1) and the attack numbers × **0.5** (`tuning.summons`); [skills.md](skills.md) has the results.
 
 **Filled in for 0.3 (Claude's, approved R4 a):** a turret has **50%** of the Rustmancer's max HP and an automaton **150%**, plus **2 ×** his magic power. Construct armor and resistance are **10** (turrets) or **40** (automatons), × the depth factor. Constructs show as **smaller cards** in the party formation, with a ring for a turret's time left (Q6 a). Salvage applies to the **4 build skills** (Bolt Turret, Iron Sentinel, Flame Turret, Mender Drone). The Flame Turret's burn is **40% of magic power over 4 s**.
 
@@ -208,7 +214,8 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **Each attack** the Stalker makes (basic attack and skills) has a **15% chance** to put them in **Blur**.
 - **In Blur**, enemies **can't target** the Stalker. Area attacks still hit them.
 - **Out of Blur:** the Stalker's next attack leaves Blur, gets **+50% crit chance**, and **can reach the enemy back row** at full melee damage. Blur lasts until that attack, or for at most **3 seconds**.
-- **Agi tie-in:** every **20 Agi** adds **+2% Blur chance**.
+- **Agi tie-in:** every **20 Agi** adds **+2% Blur chance**. **Smoke (0.7):** entering Blur gives the **whole party +20% evasion rating** for **3 s**, for every 20 Agi.
+- **Crit damage from Agi is halved** for the Stalker: +0.5% per point instead of +1% (R1 a, 0.7).
 
 **Role:** a **melee assassin** in the front row. They slip out of reach, then strike from Blur, often at enemy casters and archers, with a likely crit. Past 100% crit chance, the bonus turns into overcrits.
 
@@ -251,6 +258,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
   - **Overclock**, otherwise: spends all Pressure. For **6 seconds** it gets **+4% haste and +4% physical power per Pressure** (+40% each at 10). Capped at **+50%** each (Tuning 4).
 - Pressure **resets at the start of every fight**.
 - **Str tie-in:** every **20 Str** adds **+0.5%** per Pressure to both Vent and Overclock. For example, at 60 Str: 4.5% repair, or +5.5% haste and physical power per Pressure.
+- **Damage ×0.85** on everything it deals (R1 a, 0.7).
 
 **Role:** a front-line brute who welcomes hits. Every blow builds Pressure, which automatically becomes either repair or a burst of power, depending on how hurt it is.
 
@@ -265,9 +273,9 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
   - **Ward from allies** (the Justiciar's Guard, the Augur's *Stars Shelter*, the Zealot's Sheltering Oath) is turned into **healing** for the same amount, 1 to 1.
   - **His own ward from Int** is turned into **max HP** instead, point for point (+3 max HP per Int).
 - **Blood offering:** each **skill** the Penitent uses costs **10% of his current HP**. Because it's a share of *current* HP, the cost alone can never kill him, but it does keep pulling them down.
-- **Strength through suffering:** his **skills** deal **+1% damage for every 1% of HP missing**, so +80% at 20% HP. The basic attack doesn't get this bonus.
+- **Strength through suffering:** his **basic attack and skills** deal **+1% damage for every 1% of HP missing**, so +80% at 20% HP. (Before 0.7, only skills; R1 a.)
 - **The passive itself doesn't heal.** His self-heals come from his skills (Absolution, Sanguine Grace). Other healing works on him normally.
-- **Agi tie-in:** for every **20 Agi**, he gains **+2% evasion rating for every 10% of HP missing**.
+- **Agi tie-in:** for every **20 Agi**, he gains **+2% evasion rating** and takes **−0.75% damage** (0.7) **for every 10% of HP missing**.
 
 **Role:** a fast, risky damage dealer who bleeds to power his skills. He's strongest and hardest to hit near death, and he pulls himself back up with his own skills.
 
@@ -282,13 +290,16 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
   - **Zombies** (front row) are **tanks**.
   - **Wraiths** (back row) **cast spells**.
   - **Skeleton archers** (back row) are **snipers**, and their shots **reach the enemy back row**.
-- No more than **3 summons** can be out at once. All summons **crumble at the end of each fight**.
+- No more than **5 summons** can be out at once (0.7, M1; was 3, +1 per 40 Int). All summons **crumble at the end of each fight**.
 - Summons are units that **enemies can target**, and they don't count as party members.
 - **Undead:** summons **can't be healed**. Ward shields still work on them.
+- **Souls (N1 a, 0.7):** summon skills cost Souls (**1** each, the Abomination **2**). She starts every fight with **3**, gains **1 for every enemy that dies**, whoever kills it, and holds up to **6**. Summon cooldowns were halved, so Souls are the limit.
 - **Harvest:** each enemy **killed by a summon** makes the **whole summon group** stronger: **+5% damage and +5% max HP** per kill, up to **10 kills** (+50%). The bonus also applies to summons raised later in the same fight, and it resets when the fight ends. Kills by the Marrow or the party don't count.
-- **Int tie-in:** summon HP and damage scale from **magic power**. Every **40 Int** also adds **+1** to the summon maximum.
+- **Int tie-in:** summon HP and damage scale from **magic power**. (The +1 summon per 40 Int went away with the cap of 5 in 0.7.)
 
 **Role:** a back-row necromancer whose squad snowballs. Once the summons start landing kills, the whole group grows stronger, but they can't be patched up, so losses have to be replaced.
+
+**0.7 (M1):** many at once, each one weak. The HP and ward numbers below are × **0.175** (× 0.25 until T1) and the attack numbers × **0.5** (`tuning.summons`); [skills.md](skills.md) has the results.
 
 **Filled in for 0.4 (Claude's, approved R2 a):** like the Rustmancer's constructs, a summon's HP is a share of the Marrow's max HP **plus 2 × her magic power**, and their hits are magic. Zombie **80%** HP, slam 40%, and enemies target it twice as often; Wraith **40%**, bolt 70% and a 10% slow; Skeleton Archer **30%**, 60% on the lowest-HP enemy in either row; Abomination **200%**, 60% on the enemy front row, and it takes **2 spots**. At the cap, the **oldest** summon crumbles to make room (no Corpse Explosion). Harvest shows as a chip on the Marrow. Given name **Izanami**, pronoun **she**; default row **back**; staff and robes.
 
@@ -314,7 +325,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 - **Numbers start small and grow slowly.** Long-term growth comes mostly from **percentages**, not from ever-bigger raw numbers. Tens of thousands late in the game is fine. No suffixes (K, M) or scientific notation are needed.
 - **Armor uses a ratio scaled by depth:** reduction = armor / (armor + K × depth factor). Old armor loses value as you go deeper. Values are in [combat.md](combat.md#armor-and-evasion).
-- **Crit chance has no cap.** Past 100%, every hit crits, and the extra chance rolls an **overcrit** (a double crit) for even more damage. For example, 130% crit gives a 30% overcrit chance on every hit.
+- **Crit chance has no cap.** Past 100%, every hit crits, and the extra chance rolls an **overcrit**; past 200%, a **red crit** (0.7). For example, 130% crit gives a 30% overcrit chance on every hit. See [combat.md](combat.md#damage-formula).
 - **Evasion has no cap**, but it is kept in check two ways:
   - Enemies gain **accuracy** with depth, and evasion is measured against it as a ratio (like armor), so it never reaches 100%.
   - Some attacks **can't be evaded**: boss slams, area attacks and spells.
@@ -324,11 +335,15 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 | Attribute | Per point |
 |---|---|
 | Str | +2 physical power, +1 armor |
-| Agi | +0.4% crit chance, +1 evasion rating, +1 accuracy |
+| Agi | +2% crit chance, +1% crit damage (0.7; was +0.4% crit chance only), +4 evasion rating (0.7; was +1), +1 accuracy |
 | Int | +2 magic power, +3 ward |
 | Vit | +10 max HP, +0.5% regen |
 
 **Starting values:** about 100 HP, 10 in each attribute, and about 15 in the class's main attribute.
+
+## Balance
+
+- **How even parties should be (K5 a, 0.7):** in the second run, a party of one attribute reaches at least **two thirds** of a mixed party's depth, and at most **1.5×**. The balance runner checks it with `--parties`.
 
 ## Levels
 

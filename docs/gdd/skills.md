@@ -211,9 +211,9 @@ Festering with Deep Curse reaches −40% enemy damage at 8 stacks (kept; enemy d
 
 | # | Skill | Cooldown | Basic attack in this form | Form bonuses |
 |---|---|---|---|---|
-| 1 | **Bear Form** | 12 s | **Maul:** **150%** physical (130% before R2 b), melee | **+30% armor** and **+20% max HP**. **Moves the Wildwalker to the front row** |
-| 2 | **Wolf Form** | 10 s | **Bite:** **100%** physical (80% before R2 b), with a **30% shorter cooldown**. It **reaches the enemy back row** | **+15% evasion rating**, and **Pounce**. Stays in the current row |
-| 3 | **Stag Form** | 12 s | **Antler Bolt:** **100% magic** (from Int), which **can't be evaded** | Every **3rd** Antler Bolt also **heals** the lowest-HP ally for **40%** of magic power. **Moves the Wildwalker to the back row** |
+| 1 | **Bear Form** | 12 s | **Maul:** **210%** physical (150% before 0.7, R1 a), melee | **+30% armor** and **+20% max HP**. **Moves the Wildwalker to the front row** |
+| 2 | **Wolf Form** | 10 s | **Bite:** **140%** physical (100% before 0.7, R1 a), with a **30% shorter cooldown**. It **reaches the enemy back row** | **+15% evasion rating**, and **Pounce**. Stays in the current row |
+| 3 | **Stag Form** | 12 s | **Antler Bolt:** **140% magic** (from Int; 100% before 0.7, R1 a), which **can't be evaded** | Every **3rd** Antler Bolt also **heals** the lowest-HP ally for **40%** of magic power. **Moves the Wildwalker to the back row** |
 
 Human form (Return) also stays in the current row. The Wildwalker doesn't go back to its formation row on its own.
 
@@ -221,7 +221,7 @@ Human form (Return) also stays in the current row. The Wildwalker doesn't go bac
 
 | # | Skill | Strand | Cooldown | Human | Bear | Wolf | Stag |
 |---|---|---|---|---|---|---|---|
-| 4 | **Primal Strike** | Beasts | 9 s | Hits for **150%** | Hits for **200%** and **taunts** the target for 2 s | Hits an enemy **in either row** for **120%**, plus a **bleed** of 100% over 4 s | **Heals** the lowest-HP ally for **100%** magic |
+| 4 | **Primal Strike** | Beasts | 9 s | Hits for **210%** | Hits for **280%** and **taunts** the target for 2 s | Hits an enemy **in either row** for **170%**, plus a **bleed** of 100% over 4 s | **Heals** the lowest-HP ally for **100%** magic |
 | 5 | **Wild Surge** | Hunger | 16 s | For 6 s: **+3% damage** per hit (up to 10) | For 6 s: **+3% armor** per hit **taken** (up to 10) | For 6 s: **+3% haste** per hit (up to 10) | For 6 s: **+3% magic power** per spell (up to 10) |
 | 6 | **Thorn Bloom** | Wild regen | 16 s | Party regenerates **1.5% of max HP per second** for 5 s | The **front row reflects 15%** of damage taken for 5 s | The party gets **+15% evasion rating** for 5 s | Party regenerates **2.5% of max HP per second** for 5 s |
 
@@ -251,11 +251,11 @@ The first-set passives (1–3) don't change with forms. **Filled out to 6 + 6.**
 
 | # | Skill | Strand | Cooldown | Effect |
 |---|---|---|---|---|
-| 1 | **Bolt Turret** | Constructs (turret) | 12 s | Builds a turret that fires once per second at a random enemy in either row, for **80%** magic damage |
-| 2 | **Iron Sentinel** | Constructs (automaton) | 18 s | Builds an automaton with HP worth **150% of the Rustmancer's max HP**. It hits for **60%** magic damage, and **enemies target it more often** than the party's front row |
+| 1 | **Bolt Turret** | Constructs (turret) | 6 s, **1 Part** | Builds a turret that fires once per second at a random enemy in either row, for **40%** magic damage |
+| 2 | **Iron Sentinel** | Constructs (automaton) | 9 s, **2 Parts** | Builds an automaton with HP worth **26.2% of the Rustmancer's max HP**. It hits for **30%** magic damage, and **enemies target it more often** than the party's front row |
 | 3 | **Overload** | Constructs | 14 s | **Detonates one construct** (the turret closest to running out first, then the automaton with the lowest HP). It deals **150%** magic damage (200% before R3 b) to **every enemy in the front row**, and **Salvage** triggers. Can't be used with no construct out |
-| 4 | **Flame Turret** | Constructs (turret) | 14 s | Builds a turret that sprays **every enemy in the front row** for **40%** magic damage every 2 s, and sets them **burning** (damage over time) |
-| 5 | **Mender Drone** | Constructs (turret) | 18 s | Builds a turret that **heals** the lowest-HP ally **or construct** for **40%** of magic power every 3 s |
+| 4 | **Flame Turret** | Constructs (turret) | 7 s, **1 Part** | Builds a turret that sprays **every enemy in the front row** for **20%** magic damage every 2 s, and sets them **burning** (damage over time) |
+| 5 | **Mender Drone** | Constructs (turret) | 9 s, **1 Part** | Builds a turret that **heals** the lowest-HP ally **or construct** for **20%** of magic power every 3 s |
 | 6 | **Surge Field** | Machines instead of flesh | 16 s | For **5 s**, every construct gets **+40% haste and damage** |
 
 **Passives**
@@ -377,16 +377,16 @@ Magnet Field overlaps with the Str class's Challenge on purpose: Challenge adds 
 
 ### 11. Penitent (Devotion × Agi)
 
-Every skill interacts with **missing HP** (always a % of max HP). The gimmick's +1% skill damage per 1% missing applies on top.
+Every skill interacts with **missing HP** (always a % of max HP). The gimmick's +1% damage per 1% missing applies on top.
 
 **Actives**
 
 | # | Skill | Strand | Cooldown | Effect |
 |---|---|---|---|---|
-| 1 | **Lash of Penance** | Sacrifice | 6 s | Hits one enemy for **120%**. **Below 50% HP**, it strikes a **second time** |
+| 1 | **Lash of Penance** | Sacrifice | 6 s | Hits one enemy for **150%** (120% before 0.7, R1 a). **Below 50% HP**, it strikes a **second time** |
 | 2 | **Absolution** | Protection (self-heal) | 14 s | Heals him for **10% of max HP, plus 0.5% for every 1% of HP missing** (50% at 80% missing) |
 | 3 | **Martyrdom** | Sacrifice (control) | 14 s | Costs **an extra 20% of current HP**, then **stuns every enemy in the front row** for **0.5 s, plus 0.025 s for every 1% of HP missing** (2.5 s at 80% missing). No damage. A boss or Warden stunned by it is **immune to Martyrdom's stun for 8 s** |
-| 4 | **Bloodletting** | Sacrifice | 8 s | Hits for **100%**. The target **bleeds** for **50%, plus 2% for every 1% of his HP missing**, over **5 s** (210% at 80% missing) |
+| 4 | **Bloodletting** | Sacrifice | 8 s | Hits for **125%** (100% before 0.7, R1 a). The target **bleeds** for **50%, plus 2% for every 1% of his HP missing**, over **5 s** (210% at 80% missing) |
 | 5 | **Shared Suffering** | Sacrifice | 14 s | **Links him to one enemy** for **6 s**: a share of the damage **he** takes (not his Blood offering costs) is also dealt to that enemy, equal to **half his missing HP %** (40% at 80% missing) |
 | 6 | **Mark of Contrition** | Brands | 12 s | **Marks one enemy** for **6 s**: it takes **+0.25% damage from every source for every 1% of his HP missing** (+20% at 80%). Not a Zealot Brand: no stacks, no ignition |
 
@@ -409,26 +409,26 @@ There's no hard safety net (no "survive at 1 HP"); Resurrection is a chance, not
 
 | # | Skill | Cooldown | HP | Attack |
 |---|---|---|---|---|
-| 1 | **Raise Zombie** | 10 s | **80%** of the Marrow's max HP | A slam for **40%** magic damage. **Enemies target zombies more often** than the party's front row |
-| 2 | **Summon Wraith** | 12 s | **40%** | A spirit bolt for **70%** magic damage that **can't be evaded** and **slows** the target by **10%** for 3 s |
-| 3 | **Raise Skeleton Archer** | 12 s | **30%** | A shot for **60%** magic damage that **reaches the enemy back row** and aims at the **lowest-HP enemy** |
+| 1 | **Raise Zombie** | 5 s, **1 Soul** | **14%** of the Marrow's max HP | A slam for **20%** magic damage. **Enemies target zombies more often** than the party's front row |
+| 2 | **Summon Wraith** | 6 s, **1 Soul** | **7%** | A spirit bolt for **35%** magic damage that **can't be evaded** and **slows** the target by **10%** for 3 s |
+| 3 | **Raise Skeleton Archer** | 6 s, **1 Soul** | **5.3%** | A shot for **30%** magic damage that **reaches the enemy back row** and aims at the **lowest-HP enemy** |
 
 **More actives**
 
 | # | Skill | Strand | Cooldown | Effect |
 |---|---|---|---|---|
-| 4 | **Raise Abomination** | Summons | 30 s | A huge summon in the **front row** that **takes up 2 summon spots**. It has **200% of her max HP**, and its slam hits **every enemy in the front row** for **60%** magic damage. It's an area attack, so it **can't be evaded** (V5 a) |
+| 4 | **Raise Abomination** | Summons | 15 s, **2 Souls** | A huge summon in the **front row** that **takes up 2 summon spots**. It has **35% of her max HP**, and its slam hits **every enemy in the front row** for **30%** magic damage. It's an area attack, so it **can't be evaded** (V5 a) |
 | 5 | **Dark Pact** | Summons | 16 s | **Sacrifices the weakest summon**: **every ally** heals for **30% of its remaining HP**. Counts as **destroyed** (Corpse Explosion triggers) |
 | 6 | **Ossuary Shield** | Summons | 15 s | For **6 s**, **all her summons** take **−25% damage** and each gets a **ward** worth **60% of her magic power** |
 
-- Summoning at the cap **replaces the oldest summon**. It crumbles without triggering Corpse Explosion.
+- At the cap she **waits** for a summon to fall, so Souls aren't spent on replacing healthy ones (0.7; before, the oldest was replaced). A crumbling summon doesn't trigger Corpse Explosion.
 - At the cap, the Abomination replaces the 2 oldest summons.
 
 **Passives**
 
 | # | Skill | Strand | Effect |
 |---|---|---|---|
-| 1 | **Grave Ward** | Summons | Each new summon starts with a **ward** worth **50% of the Marrow's ward** |
+| 1 | **Grave Ward** | Summons | Each new summon starts with a **ward** worth **8.8% of the Marrow's ward** |
 | 2 | **Corpse Explosion** | Summons | When a summon is **destroyed**, it bursts for **100%** magic damage on **every enemy in the front row**. These kills count as the Marrow's, not as summon kills, so they don't feed Harvest |
 | 3 | **Reaper's Due** | Summons | The Harvest maximum goes up by **5** (10 → 15 kills, +75%) |
 | 4 | **Bone Splinter** (enemy map) | Summons | When a **Zombie** takes a **crit**, it **splits off a small copy** (**30% of its HP**, once per Zombie). The copy ignores the cap |
