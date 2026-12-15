@@ -1,14 +1,14 @@
 # Affix plan: option A (draft)
 
-Status: **draft for review, nothing built.** Once approved, it replaces "Rarity and affixes" in [items-economy.md](../gdd/items-economy.md#rarity-and-affixes).
+Status: **draft for review, nothing built.** Updated 2026-12-15 with the designer's answers (Epic 2 + 2; percentages step up with tier; a unique's special affix is its effect). Once approved, it replaces "Rarity and affixes" in [items-economy.md](../gdd/items-economy.md#rarity-and-affixes).
 References: the Path of Exile modifier list (poedb.tw/us/Modifiers_list) and unique list (poedb.tw/us/Unique_item).
 
 ## Summary
 
-- **Two pools.** A **generic pool** of 25 prefixes and 25 suffixes (stats, pure or hybrid) rolls on all random gear. A **special pool** of 13 prefixes and 13 suffixes (small effects) rolls only on trinkets, or is set by hand on uniques.
+- **Two pools.** A **generic pool** of 25 prefixes and 25 suffixes (stats, pure or hybrid) rolls on all random gear. A **special pool** holds effects: 13 prefixes and 13 suffixes that roll only on trinkets, plus each unique's own effect, which is that unique's fixed special affix.
 - **Prefix and suffix.** Prefixes are power, damage and the defenses you can see (HP, armor, evasion, ward). Suffixes are attributes, crit, haste, resistance, sustain and duration. A Rare always gets one of each, so it's never all offense or all defense.
 - **Weights by slot and base attribute.** This replaces the even pick: Magic Power mostly rolls on Int gear and weapons, armor on body armor and offhands, and so on. Fewer dead rolls, without class locks.
-- **Kept from today:** sizes stored as a roll (0–1) and read at the item's tier; ±25% roll range; flat affixes grow with tier and percentages don't; the Forge's reroll; uniques fixed.
+- **Kept from today:** sizes stored as a roll (0–1) and read at the item's tier; ±25% roll range; flat affixes grow with tier; the Forge's reroll; uniques fixed. **Changed:** percentages now step up with tier too (see Sizes).
 
 ## 1. Rules
 
@@ -19,11 +19,13 @@ References: the Path of Exile modifier list (poedb.tw/us/Modifiers_list) and uni
 | Common | 0 | — |
 | Uncommon | 1 | Either side, 50/50 |
 | Rare | 2 | 1 prefix + 1 suffix |
-| Epic | 3 | 2 + 1 or 1 + 2, 50/50. At most **2 per side** |
+| Epic | 4 | **2 prefixes + 2 suffixes** (decided) |
 | Trinket (Uncommon+) | as above | The **first affix is always special** (side picked 50/50); the rest are generic |
-| Unique | fixed | Its effect + **2 generic + 1 special**, set by hand; at most 2 per side |
+| Unique | 4, fixed | **2 prefixes + 2 suffixes** (decided). One of the four is its **effect**, a special affix on its own side; the other three are generic, set by hand (see [section 4](#uniques-effect-as-special-affix)) |
 
-So an Uncommon trinket is one special affix; a Rare trinket is one special plus one generic on the other side; an Epic trinket is one special plus two generic.
+So an Uncommon trinket is one special affix; a Rare trinket is one special plus one generic on the other side; an Epic trinket is one special plus three generic (2 + 2 in all).
+
+**The jump from Rare (2) to Epic (4)** is big: an Epic now has twice a Rare's affixes, where today it has 1.5 times. Epics are 3% of drops, so it fits "Epic is the find", but Epic prices, Scrap and Forge costs may need a look (open question 1).
 
 ### Rolling
 
@@ -37,7 +39,9 @@ So an Uncommon trinket is one special affix; a Rare trinket is one special plus 
 ### Sizes
 
 - Sizes below are **tier 1**. Each roll is 75–125% of the size.
-- **Flat** sizes grow with the item's tier (× 1 + 0.5 × (tier − 1)), like base stats. **Percentages** and special affixes don't.
+- **Flat** sizes grow with the item's tier (× 1 + 0.5 × (tier − 1)), like base stats.
+- **Percentages step up with tier (decided):** × (1 + 0.1 × ⌊(tier − 1) ÷ 5⌋), so +10% of their size every 5 tiers: tiers 1–5 × 1.0, 6–10 × 1.1, 11–15 × 1.2. Slow on purpose: a percentage already scales with everything under it. Tempering an item past a step makes its percentages bigger too. Step size and length are placeholders.
+- **Special affixes** don't grow, except where they say so; a unique's effect stays as written.
 - **Hybrids** give **60%** of each stat's pure size (PoE's hybrids sit around 60–70% of a pure mod). Two stats at 60% is 120% in total, paid for by being one affix.
 - **Percentage mods** (the "% Armor" kind) multiply everything the character has of that stat, gear and base included (`Mod.pct` already does this in battle.ts).
 
@@ -110,7 +114,7 @@ So an Uncommon trinket is one special affix; a Rare trinket is one special plus 
 
 ## 4. Special pool
 
-Small effects, not stats. They roll **only on trinkets** (as the first affix), or are **set by hand on uniques**. Sizes are fixed (no tier growth); the roll is ±25% like everything else, except where it says fixed.
+Small effects, not stats. Two kinds: the **trinket specials** below, which roll **only on trinkets** (as the first affix), and **unique effects**, each the fixed special affix of one unique and never found anywhere else. Sizes are fixed (no tier growth); the roll is ±25% like everything else, except where it says fixed.
 
 Patterns borrowed from PoE uniques: **conditions** (low or full HP, the first seconds of a fight), **scaling off an attribute**, **on kill / on hit / on crit**, **auras** (here: the wearer's row), **every N seconds**, and **trade-offs** (a bonus with a cost). None repeats an existing unique's effect; a few are weaker cousins, noted.
 
@@ -152,27 +156,81 @@ Patterns borrowed from PoE uniques: **conditions** (low or full HP, the first se
 | X-S12 | Ward Siphon | hits restore 1% of max ward, at most once a second | onHit |
 | X-S13 | Last Light | when the wearer falls, allies heal 10% of their max HP | onDeath |
 
-### Specials on uniques
+### Uniques: effect as special affix
 
-- Each unique gets **1 special affix** on top of its 2 fixed generic affixes and its effect. All 36 are assigned by hand when this is built.
-- **No two uniques share the same pair of generic affixes plus special**, so each stays unique even though the pool is shared with trinkets.
-- The special should **support the unique's effect, not repeat it**. For example: Leechfang (heals on basic attacks) + Bloodied; Starless Bow (can't be evaded) + First Blood; Furnace Heart (damage grows over the fight) + Fleet or Field Medic.
+**Decided:** a unique has 2 prefixes + 2 suffixes, and **its effect is its special affix**. Trinket specials never go on uniques, and unique effects never roll on trinkets.
+
+**Which side an effect takes**, following the generic split:
+- **Prefix:** damage, and things done to enemies (poison, slows, silences, armor ignored, thorns, unevadable hits).
+- **Suffix:** protection, recovery and speed (less damage taken, healing, ward, haste, cooldowns, control on the wearer).
+- Hit-based healing (Leechfang) counts as a prefix: it comes from damage dealt.
+
+Each unique keeps its 2 fixed affixes and gets one more generic affix (roll 0.6–0.7) on the side that's short. **6 uniques** would have 3 affixes on one side, so one of their fixed affixes changes (marked **→**). Third affixes are Claude's picks, chosen to fit the base and the effect.
+
+| Unique | Effect (side) | Fixed affixes (side) | 4th generic affix |
+|---|---|---|---|
+| **Mire** | | | |
+| Bogwalker's Plate | less damage over time taken (S) | Vit (S), Armor (P) | Max HP (P) |
+| Leechfang | basic attacks heal 10% (P) | Agi (S), Crit (S) | Physical Power (P) |
+| Drowned Bell | slows every enemy at the start (P) | Int (S), Haste (S) | Magic Power (P) |
+| Bogcleaver | basic attacks poison (P) | Str (S), Damage (P) | Lingering (S) |
+| Witchbloom Staff | damage over time lasts 50% longer (S) | Int (S), Magic Power (P) | Damage (P) |
+| Leech Charm | crits heal 3% of max HP (S) | Agi (S), Max HP (P) | Evasion (P) |
+| **Foundry** | | | |
+| Riveted Bulwark | front row +10% armor (S) | Armor (P), Vit (S) | Max HP (P) |
+| Overclock Coil | +20% haste for the first 10 s (S) | Haste (S), **Crit → Damage** (P) | Physical Power (P) |
+| Slaghammer | every 4th attack unevadable, +50% (P) | Str (S), Physical Power (P) | Haste (S) |
+| Rivetgun | ignores 25% of armor (P) | Agi (S), Accuracy (S) | Physical Power (P) |
+| Arc Focus | magic hits jump for 30% (P) | Int (S), Damage (P) | Haste (S) |
+| Furnace Heart | +1% damage per second (P) | Int (S), Vit (S) | Magic Power (P) |
+| **Crypt** | | | |
+| Gravewarden's Shroud | ward back on kills (S) | Int (S), Ward (P) | % Ward (P) |
+| Bonecaller's Ring | heals 5% on kills (S) | Vit (S), **Regen → Max HP** (P) | Physical Power (P) |
+| Lichbane | +50% against raised enemies (P) | Magic Power (P), Int (S) | Haste (S) |
+| Deathknight's Plate | survives one blow per fight (S) | Str (S), Max HP (P) | Armor (P) |
+| Gravebow | +25% damage to the back row (P) | Agi (S), Crit Damage (S) | Physical Power (P) |
+| Ghoulhide Jerkin | haste on kills (S) | Agi (S), Max HP (P) | Evasion (P) |
+| **Wildwood** | | | |
+| Packleader's Pelt | +4% damage per ally standing (P) | Agi (S), Evasion (P) | Crit Chance (S) |
+| Thornroot Band | attackers take 10% back (P) | Vit (S), Regen (S) | Max HP (P) |
+| Huntsman's Fang | +30% damage below 50% HP (P) | Agi (S), Crit Damage (S) | Physical Power (P) |
+| Ironhide Shield | blocks a hit every 8 s (S) | Str (S), Armor (P) | Max HP (P) |
+| Thornspeaker's Staff | overhealing becomes ward (S) | Int (S), Healing Done (P) | Magic Power (P) |
+| Mossweave Robes | heals below 50% HP (S) | Int (S), **Vit → Max HP** (P) | Ward (P) |
+| **Sanctum** | | | |
+| Censer of Calm | control on the wearer halved (S) | Int (S), Magic Power (P) | Healing Done (P) |
+| Penitent's Chain | +25% damage after control (P) | Vit (S), Healing Done (P) | Magic Resistance (S) |
+| Arbiter's Gavel | +30% against controlled enemies (P) | Str (S), Armor (P) | Haste (S) |
+| Executioner's Axe | kills reset the longest skill (S) | Str (S), **Crit Damage → Physical Power** (P) | % Physical Power (P) |
+| Pilgrim's Charm | immune to the first control (S) | **Agi → Evasion** (P), Magic Resistance (S) | Max HP (P) |
+| Inquisitor's Pistol | every 6 s a silencing shot (P) | Agi (S), Haste (S) | Physical Power (P) |
+| **Abyss** | | | |
+| Voidglass Lens | crits give haste (S) | Crit (S), **Accuracy → Damage** (P) | Physical Power (P) |
+| Shroud of the Unseen | crits on the wearer do half extra (S) | Int (S), Ward (P) | Max HP (P) |
+| Lightless Edge | crits inflict Dread (P) | Str (S), Crit (S) | Physical Power (P) |
+| Abyssal Plate | below 50% HP, +25% evasion (S) | Str (S), Evasion (P) | Armor (P) |
+| Starless Bow | basic attacks can't be evaded (P) | Agi (S), Crit (S) | Physical Power (P) |
+| Hungering Staff | kills give magic power (P) | Int (S), Crit Damage (S) | Magic Power (P) |
+
+Physical Power is the 4th affix 10 times, because most of these weapons have only suffixes today. Swapping some for % Physical Power or hybrids would spread them out.
 
 ## 5. Moving from today
 
 - **Keys stay:** today's 18 combat affixes keep their keys, so saves keep working. Each gets a side and weights. Foresight keeps its key and moves to the special pool.
-- **Old items** keep their affixes even when they break the new rules (e.g. an Epic with 3 suffixes); the rules apply to new rolls and rerolls. Old trinkets have no special affix until rerolled. That needs no save version bump.
-- **Uniques:** add the special to each of the 36 in `content/uniques.ts`; old copies pick it up when read, because it comes from the unique's definition.
+- **Old items** keep their affixes even when they break the new rules (e.g. an Epic with 3 affixes, or 3 suffixes); the rules apply to new rolls and rerolls. Old trinkets have no special affix until rerolled. That needs no save version bump.
+- **Uniques:** each of the 36 in `content/uniques.ts` gets its effect's side and its 4th affix, and the 6 marked swaps. Old copies stored their affixes when they dropped, so they'd keep the old two unless the game refreshes a unique's affixes from its definition on load (proposed: yes, a unique is meant to be the same everywhere).
 - **Code:** `AFFIXES` gains `side`, `weights` (M/O/A/T), `fits`, `hybrid`, and for hybrids a list of stats; specials get `hooks` or a game-side reader (like Foresight). `rollAffix` takes side and slot and picks by weight. The balance runner's `USELESS` list can go: weights do that job.
 - **UI:** item rows could show prefixes, then suffixes, then the special in a color of its own. The Codex lists both pools.
 
 ## 6. Open questions
 
-1. **Epic split:** random 2+1 / 1+2, or always 2 prefixes + 1 suffix?
-2. **Hybrid limit:** at most one hybrid per item, or no limit?
-3. **Attribute fit off-tag:** × 0.25, or 0 (a hard filter: Magic Power never on Str gear)?
-4. **Percentages and tier:** keep them flat forever, or give them PoE-style steps (e.g. +10% of size every 5 tiers) so tempering helps percentage items too?
-5. **Trinkets:** special first affix always, or a chance (e.g. Rare+ only)? And should specials ever roll on non-trinkets at Epic?
-6. **Party-wide specials (◆):** are the caps right? Gold, XP and Lucky Find feed the economy and need the balance runner.
-7. **Uniques:** one special each as drafted, or swap one of the 2 generic affixes for it (keeping 2 affixes in all)?
+**Decided (2026-12-15):** Epic 2 + 2; uniques 2 + 2 with one special; percentages step up with tier; a unique's special affix is its effect.
+
+1. **Rare to Epic:** with Epics at 4 affixes, should Rares go to 3 (1 + 2 or 2 + 1) to smooth the step? And should Epic prices, Scrap and Forge costs rise?
+2. **Attribute fit off-tag:** × 0.25 (off-attribute affixes rare), or 0 (never)? Note: everyone starts with 10 in every attribute, so anyone can wear Common and Uncommon gear of any attribute (see the answer in chat).
+3. **Hybrid limit:** at most one hybrid per item, or no limit? With 4 affixes on Epics, one feels tight.
+4. **Trinkets:** special first affix always, or Rare+ only?
+5. **Party-wide specials (◆):** are the caps right? Gold, XP and Lucky Find feed the economy and need the balance runner.
+6. **Uniques:** OK with the 4th affixes and the 6 swaps above? Refresh old copies from the definition?
+7. **Percentage steps:** +10% every 5 tiers, or faster?
 8. **Sizes:** new sizes are placeholders, like today's. Test them with the balance runner before playtesting?
