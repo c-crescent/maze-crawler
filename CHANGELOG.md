@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.6.0 — UI and quality of life (2026-12-15, test build)
+
+A Codex to look things up in, settings for what stops the game, and a better fit on phones. Nothing about fights, loot or the maze changes unless you turn a stop off. Saves from 0.5 carry over.
+
+### Codex
+
+- **Characters, regions and enemies, items, the maze, and combat terms**, behind the book icon.
+- It fills in as you play: what you haven't met shows as Unknown, with a count. The rules are always open.
+- Older saves start with what they can prove: your followers, uniques found, Wardens beaten and the region you're in.
+
+### Decision stops
+
+- The Save button is now **Menu**. In it, each kind of stop can be **turned off**: forks, bosses and Wardens, level-ups, events and offerings, merchants, notable finds, and a full pack. Each switch says what the party does instead. A defeat always stops.
+- Optional **browser notifications** when the party starts waiting while the tab is hidden. Most phones can't show them.
+
+### Battle cards
+
+- **Click or tap a card** to read everything on it: what the enemy does, its modifiers, statuses and skills. The game waits while it's open.
+
+### Phones
+
+- The header takes about half the space it did. New game is in the Menu.
+- Blessings and curses show only their names; tap one to read it.
+
+### Saving
+
+- **Copy save** button. Importing now asks first, and shows both games' level and depth.
+- The game warns you when it's open in a second tab, and when it can't save.
+- "While you were away" names the stop the party is waiting at and any uniques it found.
+
 ## 0.5.0 — Maze content (2026-12-15, test build)
 
 The rooms that did nothing now do something: shrines, 20 events, curses and blessings. Elites get random modifiers, and every region has its full set of uniques. Saves from 0.4 carry over.

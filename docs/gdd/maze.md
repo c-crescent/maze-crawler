@@ -150,16 +150,22 @@ The game runs on its own until one of these happens, then pauses (also in a back
 
 ### Turning stops off
 
-Each stop type can be turned off in settings. **All are on for a new player.** A stop that is off is replaced by a default action:
+Each stop type can be turned off in the Menu (0.6). **All are on for a new player.** A stop that is off is replaced by a default action:
 
 | Stop | Default action when off |
 |---|---|
 | Route fork | Take a random path |
-| Boss or big threat | Always fight |
+| Boss or Warden (one switch, H3) | Always fight |
 | Level-up | Spend points by each character's preset |
-| Event | Pick one of the choices at random |
-| Notable loot | Keep it in the pack, subject to auto-salvage rules |
+| Event | Pick one of the choices at random. Shrine offerings share this switch: pay if the party has the Gold |
+| Merchant (C4 a) | Walk past without buying |
+| Notable loot | Keep it in the pack (uniques are never auto-salvaged) |
 | Full pack | Keep going, and auto-salvage new finds |
+
+- **Defeat** can't be turned off (H1).
+- **A respec** always opens the point-spending card, even with Level-up stops off (H2).
+- Turning a stop off doesn't answer one that is already showing (H4).
+- The switches are part of the save, and New game turns them all back on (H5).
 
 ## Scaling
 

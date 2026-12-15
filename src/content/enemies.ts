@@ -32,6 +32,7 @@ export function enemy(name: string, role: Role, row: 'front' | 'back', o: EnemyO
     weapon: { dmg: s.atk * p * (o.dmgMult ?? 1), offDmg: 0, interval: s.interval, ranged: !!s.ranged, magic: !!s.magic },
   });
   u.hp = base.maxHp;
+  u.species = name;
   return u;
 }
 

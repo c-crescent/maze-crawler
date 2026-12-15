@@ -3,24 +3,29 @@ import { Runtime } from './runtime';
 import { MazeView } from './MazeView';
 import { CampView } from './CampView';
 import { CharacterSheet } from './CharacterSheet';
-import { SavePanel } from './SavePanel';
+import { MenuPanel } from './MenuPanel';
+import { Codex } from './Codex';
+import { waitingAt } from './stops';
 import { CodexIcon, GoldIcon, PauseIcon, SalvageIcon, ScrapIcon, ShardIcon } from './Icons';
 import { xpToNext } from '../sim/formulas';
 import { Game, newGame, packSize, scrapValue } from '../sim/game';
-import { ItemLines, ItemName } from './Cards';
+import { CardDetails, ItemLines, ItemName } from './Cards';
 import { canEquip, type Hero } from '../sim/hero';
 import { VERSION } from '../version';
 import { sellPrice, type GearSlot, type Item } from '../sim/items';
 
 /** What the UI can open, besides the Camp or Maze view in the middle. */
+export type CardOf = { uid: number } | { hero: string };
 export type Ui = {
   /** Open a character's slider (null closes it). */
   sheet: (id: string | null) => void;
+  /** Open the details of a battle card, by unit or hero (null closes them). The game waits while they're open. */
+  card: (of: CardOf | null) => void;
   /** Show the pack: on phones its slide-out opens; on wider screens the pane flashes. */
   pack: () => void;
 };
 
-type Overlay = 'codex' | 'save' | null;
+type Overlay = 'codex' | 'menu' | null;
 type Drawer = 'party' | 'pack' | 'log' | null;
 
 const PHONE = '(max-width: 900px)';
@@ -51,6 +56,7 @@ export function App() {
   const [sheet, setSheet] = useState<string | null>(null);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [drawer, setDrawer] = useState<Drawer>(null);
+  const [card, setCard] = useState<CardOf | null>(null);
   const [flash, setFlash] = useState(0);
   const phone = usePhone();
   useEffect(() => r.subscribe(() => setTick((n) => n + 1)), [r]);
@@ -59,13 +65,16 @@ export function App() {
 
   // A character sheet that is open pauses the maze (fights too: the sheet is read-only then).
   const open = sheet && g.s.unlocked.includes(sheet) ? sheet : null;
-  r.paused = !!open && !!g.s.run;
+  // So do a battle card's details, while what they show is still on screen.
+  const detail = card && g.s.run && !g.s.stop && ('hero' in card ? !g.battle : g.battle?.units.some((u) => u.uid === card.uid)) ? card : null;
+  r.paused = (!!open || !!detail) && !!g.s.run;
 
   const ui: Ui = {
+    card: (of) => { setCard(of); r.paused = (!!of || !!open) && !!g.s.run; r.emit(); },
     sheet: (id) => {
       const next = id === open ? null : id;
       setSheet(next);
-      if (next) { setOverlay(null); if (phone) setDrawer('party'); }
+      if (next) { setOverlay(null); setCard(null); if (phone) setDrawer('party'); }
       r.paused = !!next && !!g.s.run;
       r.emit();
     },
@@ -83,6 +92,7 @@ export function App() {
   };
   const toggleOverlay = (o: Overlay) => {
     setOverlay(overlay === o ? null : o);
+    setCard(null);
     if (open) closeSheet();
     setDrawer(null);
   };
@@ -90,7 +100,8 @@ export function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (open) closeSheet();
+      if (detail) ui.card(null);
+      else if (open) closeSheet();
       else if (overlay) setOverlay(null);
       else if (drawer) setDrawer(null);
     };
@@ -100,6 +111,7 @@ export function App() {
 
   // A sheet left open for a character who is gone (new game, import) closes itself.
   if (sheet && !open) setSheet(null);
+  if (card && !detail) setCard(null);
 
   const sheetEl = open && <CharacterSheet key={open} g={g} id={open} onClose={closeSheet} phone={phone} />;
   const partyEl = phone && open ? sheetEl : <PartyPane g={g} open={open} ui={ui} />;
@@ -109,24 +121,28 @@ export function App() {
       <header class="top">
         <div class="top-left">
           <div class="brand">Maze Crawler <span class="ver">{VERSION} test build</span></div>
-          <div class="res"><Speed r={r} /></div>
+          <div class="res speedbox"><Speed r={r} /></div>
         </div>
-        <div class="res">
-          <span>Level {g.s.level} <small>({Math.floor(g.s.xp)}/{Math.round(xpToNext(g.s.level))} XP)</small></span>
+        <div class="res main-res">
+          <span class="lvl">Level {g.s.level} <small>({Math.floor(g.s.xp)}/{Math.round(xpToNext(g.s.level))} XP)</small></span>
           <span class="resv" title="Gold" aria-label={`${g.s.gold} Gold`}><GoldIcon />{g.s.gold}</span>
           <span class="resv" title="Scrap, for the Forge" aria-label={`${g.s.scrap} Scrap`}><ScrapIcon />{g.s.scrap}</span>
           <span class="resv" title="Relic Shards" aria-label={`${g.s.shards} Relic Shards`}><ShardIcon />{g.s.shards}</span>
-          <button class={`iconbtn ${overlay === 'codex' ? 'on' : ''}`} title="Codex" aria-label="Codex" onClick={() => toggleOverlay('codex')}><CodexIcon /></button>
-          <button class={overlay === 'save' ? 'on' : ''} onClick={() => toggleOverlay('save')}>Save</button>
+          <button class={`iconbtn ${overlay === 'codex' ? 'on' : ''}`} title="Codex" aria-label="Codex" data-k="codex" onClick={() => toggleOverlay('codex')}><CodexIcon /></button>
+          <button class={`menubtn ${overlay === 'menu' ? 'on' : ''}`} onClick={() => toggleOverlay('menu')}>Menu</button>
           <button class="newgame" onClick={() => {
             if (!confirm('Start a new game? This erases the current save in this browser.')) return;
             r.replace(new Game(newGame()));
-            setSheet(null); setOverlay(null); setDrawer(null); r.paused = false;
+            setSheet(null); setOverlay(null); setDrawer(null); setCard(null); r.paused = false;
           }}>New game</button>
         </div>
       </header>
-      {r.loadError && <div class="notice warn">{r.loadError} <button onClick={() => { r.loadError = null; r.emit(); }}>OK</button></div>}
+      {r.loadError && <div class="notice warn">{r.loadError} <button onClick={() => { r.loadError = null; r.holdSaves = false; r.emit(); }}>OK</button></div>}
+      {r.saveError && <div class="notice warn" role="alert">{r.saveError}</div>}
+      {r.otherTab && <div class="notice warn" role="alert">The game is also open in another tab, and the two overwrite each other's saves. Close one of them.</div>}
       {r.away && <AwayPanel r={r} />}
+
+      {detail && <CardDetails g={g} of={detail} onClose={() => ui.card(null)} onSheet={(id) => ui.sheet(id)} />}
 
       {phone && (
         <>
@@ -154,11 +170,11 @@ export function App() {
           {overlay && (
             <div class="slider overlay">
               <div class="slider-head">
-                <h3>{overlay === 'codex' ? 'Codex' : 'Save'}</h3>
+                <h3>{overlay === 'codex' ? 'Codex' : 'Menu'}</h3>
                 <button class="quiet" onClick={() => setOverlay(null)}>✕ Close</button>
               </div>
-              {overlay === 'codex' && <div class="stub">Codex: <b>Not ready yet</b> (coming in 0.6).</div>}
-              {overlay === 'save' && <SavePanel r={r} onDone={() => { setSheet(null); }} />}
+              {overlay === 'codex' && <Codex g={g} />}
+              {overlay === 'menu' && <MenuPanel r={r} onDone={() => { setSheet(null); setCard(null); }} />}
             </div>
           )}
         </section>
@@ -183,7 +199,7 @@ function Speed({ r }: { r: Runtime }) {
   const set = (speed: 1 | 2) => { r.userPaused = false; g.setSpeed(speed); r.emit(); };
   return (
     <span class="speed">
-      <button class={`iconbtn ${paused ? 'on' : ''}`} title={r.paused && !r.userPaused ? 'Paused while a character sheet is open' : r.userPaused ? 'Paused: click to resume' : 'Pause'}
+      <button class={`iconbtn ${paused ? 'on' : ''}`} title={r.paused && !r.userPaused ? 'Paused while a character sheet or card is open' : r.userPaused ? 'Paused: click to resume' : 'Pause'}
         aria-label="Pause" onClick={() => { r.userPaused = !r.userPaused; r.emit(); }}><PauseIcon /></button>
       <button class={!paused && g.s.speed === 1 ? 'on' : ''} onClick={() => set(1)}>1×</button>
       <button class={!paused && g.s.speed === 2 ? 'on' : ''} disabled={locked} title={locked ? '2× unlocks after the first fall' : undefined} onClick={() => set(2)}>2×</button>
@@ -314,7 +330,8 @@ function AwayPanel({ r }: { r: Runtime }) {
     <div class="notice">
       <b>While you were away</b> ({mins < 1 ? 'under a minute' : `${mins} min`} played):{' '}
       {a.fights} fights won, {a.xp} XP{a.levels ? `, ${a.levels} level${a.levels > 1 ? 's' : ''}` : ''}, {a.items} items, {a.gold} Gold.
-      {g.s.stop && <> The party is waiting at a stop.</>}{' '}
+      {a.uniques.length > 0 && <> Uniques found: <b>{a.uniques.join(', ')}</b>.</>}
+      {g.s.stop && <> The party is waiting {waitingAt(g)}.</>}{' '}
       <button onClick={() => { r.away = null; r.emit(); }}>OK</button>
     </div>
   );

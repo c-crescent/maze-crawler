@@ -7,6 +7,10 @@ import { itemLines, RARITY_NAME, type Item } from '../sim/items';
 import { FORM_NAME, formOf } from '../content/roster1';
 import { missing, omen } from '../content/roster2';
 import { ELITE_MODS, type EliteModId } from '../content/eliteMods';
+import { beastText, eliteText, ROLE_TEXT } from '../content/bestiary';
+import { GODS } from '../content/characters';
+import type { CardOf } from './App';
+import { useEffect, useRef } from 'preact/hooks';
 
 function Bar({ v, max, cls, ghost }: { v: number; max: number; cls: string; ghost?: boolean }) {
   const p = max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0;
@@ -59,13 +63,13 @@ function LifeRing({ left, max }: { left: number; max: number }) {
 }
 
 /** Q6 a: a construct or other summon is a smaller card in the party formation. */
-function SummonCard({ b, u }: { b: Battle; u: Unit }) {
+function SummonCard({ b, u, onOpen }: { b: Battle; u: Unit; onOpen?: () => void }) {
   const max = b.maxHp(u);
   const fx = unitFx(u, max);
   const hit = u.lastHit && b.time - u.lastHit.t < 0.8 ? u.lastHit : undefined;
   const statuses = statusChips(u, b);
   return (
-    <div class={`card unit summon ${u.side === 0 ? 'ally' : 'enemy'} ${u.alive ? '' : 'dead'}`}>
+    <div class={`card unit summon ${u.side === 0 ? 'ally' : 'enemy'} ${u.alive ? '' : 'dead'}`} {...opens(onOpen, u.name)}>
       {fx.hitN > 0 && <div key={`h${fx.hitN}`} class={`fx-hit ${fx.heavy ? 'heavy' : ''}`} aria-hidden="true" />}
       {fx.dealN > 0 && <div key={`d${fx.dealN}`} class="fx-deal" aria-hidden="true" />}
       <div class="name">
@@ -84,8 +88,17 @@ function SummonCard({ b, u }: { b: Battle; u: Unit }) {
   );
 }
 
-export function UnitCard({ b, u, name }: { b: Battle; u: Unit; name?: ComponentChildren }) {
-  if (u.kind === 'summon') return <SummonCard b={b} u={u} />;
+/** A battle card opens its details when clicked, tapped, or chosen with the keyboard (C5 a). */
+function opens(onOpen: (() => void) | undefined, name: string) {
+  if (!onOpen) return {};
+  return {
+    role: 'button', tabIndex: 0, 'aria-label': `${name}: details`, onClick: onOpen,
+    onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } },
+  } as const;
+}
+
+export function UnitCard({ b, u, name, onOpen }: { b: Battle; u: Unit; name?: ComponentChildren; onOpen?: () => void }) {
+  if (u.kind === 'summon') return <SummonCard b={b} u={u} onOpen={onOpen} />;
   const max = b.maxHp(u);
   const ward = b.stat(u, 'wardMax');
   const statuses = statusChips(u, b);
@@ -93,7 +106,7 @@ export function UnitCard({ b, u, name }: { b: Battle; u: Unit; name?: ComponentC
   const skills = u.skills.filter((s) => s.def.cd);
   const fx = unitFx(u, max);
   return (
-    <div class={`card unit ${u.side === 0 ? 'ally' : 'enemy'} ${u.alive ? '' : 'dead'} ${u.boss ? 'boss' : ''} ${u.flags.has('warden') ? 'warden' : ''} ${u.flags.has('elite') ? 'elite' : ''}`}>
+    <div class={`card unit ${u.side === 0 ? 'ally' : 'enemy'} ${u.alive ? '' : 'dead'} ${u.boss ? 'boss' : ''} ${u.flags.has('warden') ? 'warden' : ''} ${u.flags.has('elite') ? 'elite' : ''}`} {...opens(onOpen, u.name)}>
       {fx.hitN > 0 && <div key={`h${fx.hitN}`} class={`fx-hit ${fx.heavy ? 'heavy' : ''}`} aria-hidden="true" />}
       {fx.dealN > 0 && <div key={`d${fx.dealN}`} class="fx-deal" aria-hidden="true" />}
       {u.boss && (
@@ -226,25 +239,27 @@ function statusChips(u: Unit, b: Battle): Chip[] {
   return out;
 }
 
-const ROLE_TITLE: Record<string, string> = {
-  bruiser: 'Bruiser: hits hard up front', tank: 'Tank: soaks up hits', caster: 'Caster: magic from the back',
-  archer: 'Archer: shoots from the back', special: 'Special: has its own trick',
-};
+const ROLE_TITLE: Record<string, string> = Object.fromEntries(Object.entries(ROLE_TEXT).map(([k, r]) => [k, `${r.name}: ${r.text}`]));
 
 /**
  * A party member between fights. Same fixed size and layout as their battle card, so nothing
  * jumps when a fight starts or ends: HP, ward (full; it refills each fight) and every skill ready.
  */
-export function HeroCard({ g, id, name }: { g: Game; id: string; name?: ComponentChildren }) {
+function heroSkills(g: Game, id: string) {
   const h = g.s.heroes[id];
-  const max = maxHpOf(h);
-  const s = heroBaseStats(h);
-  const skills = [
+  return [
     ...h.actives.slice(0, activeSlots(g.s.level)).map((sid) => (sid ? findSkill(h, sid) : undefined)),
     ...def(h).builtIns,
   ].filter((k): k is NonNullable<typeof k> => !!k && !!k.cd);
+}
+
+export function HeroCard({ g, id, name, onOpen }: { g: Game; id: string; name?: ComponentChildren; onOpen?: () => void }) {
+  const h = g.s.heroes[id];
+  const max = maxHpOf(h);
+  const s = heroBaseStats(h);
+  const skills = heroSkills(g, id);
   return (
-    <div class={`card unit ally resting ${h.hp <= 0 ? 'dead' : ''}`}>
+    <div class={`card unit ally resting ${h.hp <= 0 ? 'dead' : ''}`} {...opens(onOpen, g.heroName(id))}>
       <div class="name"><span>{name ?? g.heroName(id)}</span></div>
       <Bar v={h.hp} max={max} cls="hp" ghost />
       <div class="nums">{Math.ceil(h.hp)}/{max}{s.wardMax ? ` · ward ${Math.round(s.wardMax)}` : ''}</div>
@@ -259,6 +274,59 @@ export function HeroCard({ g, id, name }: { g: Game; id: string; name?: Componen
       </div>
       <div class="status" />
       {h.hp <= 0 && <Fallen />}
+    </div>
+  );
+}
+
+/** Everything on a battle card in words: what it is, its skills, and what is on it now (C5 a). */
+export function CardDetails({ g, of, onClose, onSheet }: { g: Game; of: CardOf; onClose: () => void; onSheet: (id: string) => void }) {
+  const u = 'uid' in of ? g.battle?.units.find((x) => x.uid === of.uid) : undefined;
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const from = document.activeElement as HTMLElement | null;
+    close.current?.focus();
+    return () => from?.focus?.();
+  }, []);
+  const heroId = 'hero' in of ? of.hero : u?.heroId;
+  const b = g.battle;
+  let name = '', kind = '', hp = '';
+  let text: string[] = [];
+  let skills: { name: string; desc: string; note: string }[] = [];
+  let chips: Chip[] = [];
+  if (u && b) {
+    const max = b.maxHp(u);
+    name = u.name;
+    const role = u.role ? ROLE_TEXT[u.role as keyof typeof ROLE_TEXT] : undefined;
+    kind = u.heroId ? `${GODS[def(u.heroId).god].theme} · ${u.row} row`
+      : [u.flags.has('warden') ? 'Warden' : u.boss ? 'Boss' : u.flags.has('elite') ? 'Elite' : '', u.kind === 'summon' ? 'Summoned' : role ? `${role.name}: ${role.text}` : '', `${u.row} row`].filter(Boolean).join(' · ');
+    hp = `${Math.max(0, Math.ceil(u.hp))}/${Math.round(max)} HP${u.ward > 0 ? ` · ward ${Math.round(u.ward)}` : ''}${u.alive ? '' : ' · fallen'}`;
+    text = beastText(u.species);
+    skills = u.skills.filter((s) => s.def.cd).map((s) => ({ name: s.def.name, desc: s.def.desc, note: s.cd > 0 ? `ready in ${s.cd.toFixed(1)} s` : 'ready' }));
+    chips = statusChips(u, b);
+    const own = u.flags.has('elite') ? eliteText(u.name, u.species) : undefined;
+    if (own) text = [...text, `${own.name}: ${own.text}`];
+  } else if (heroId) {
+    const h = g.s.heroes[heroId];
+    const w = heroBaseStats(h).wardMax;
+    name = g.heroName(heroId);
+    kind = `${GODS[def(h).god].theme} · ${h.row} row`;
+    hp = `${Math.ceil(h.hp)}/${maxHpOf(h)} HP${w ? ` · ward ${Math.round(w)}` : ''}`;
+    skills = heroSkills(g, heroId).map((k) => ({ name: k.name, desc: k.desc, note: `every ${k.cd} s` }));
+  }
+  return (
+    <div class="details-back" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div class="details" role="dialog" aria-modal="true" aria-label={name}>
+        <div class="slider-head"><h3>{name}</h3><button ref={close} class="quiet" onClick={onClose}>✕ Close</button></div>
+        <div class="muted small">{kind}</div>
+        <div class="small">{hp}</div>
+        {text.length > 0 && <div class="dt-text">{text.map((t) => <div key={t}>{t}</div>)}</div>}
+        {chips.length > 0 && <h4>Active now</h4>}
+        {chips.map((c, i) => <div class="dt-row" key={i}><span class={`chip k-${c.kind}`}><StatusIcon k={c.icon} />{c.n !== undefined && <b>{c.n}</b>}</span><span>{c.title}</span></div>)}
+        {skills.length > 0 && <h4>Skills</h4>}
+        {skills.map((s) => <div class="cx-entry" key={s.name}><div class="cx-name"><b>{s.name}</b><span class="cx-tag">{s.note}</span></div><div class="cx-text">{s.desc}</div></div>)}
+        {heroId && <div class="choices"><button onClick={() => onSheet(heroId)}>Open the character sheet</button></div>}
+        <div class="muted small">The game waits while this is open.</div>
+      </div>
     </div>
   );
 }

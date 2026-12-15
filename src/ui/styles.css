@@ -819,3 +819,63 @@ button.reroll:hover:not(:disabled) { border-color: #9db8d4; }
 .stop button.option:disabled .opt-label { color: var(--muted); }
 .fork-rooms .node, .node.n-fork { white-space: nowrap; }
 .ahead :has(> .fork-rooms) { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+
+/* ---- 0.6: Menu, Codex, card details ---- */
+.switches { display: flex; flex-direction: column; gap: 0.35rem; margin: 0.4rem 0 0.9rem; max-width: 36rem; }
+button.switch { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; width: 100%; padding: 0.45rem 0.7rem; text-align: left; text-transform: none; letter-spacing: normal; border-color: var(--line); background: #181213; }
+.sw-text { display: flex; flex-direction: column; gap: 0.1rem; }
+.sw-name { color: var(--text); font-size: 0.95rem; }
+.sw-note { color: var(--muted); font-size: 0.82rem; }
+.sw-state { flex: none; min-width: 3rem; text-align: center; padding: 0.15rem 0.5rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+button.switch.on .sw-state { color: #bfe0b4; border-color: #5c8a58; background: #1b2a1b; }
+
+.cx-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; position: sticky; top: -0.6rem; z-index: 1; background: var(--panel); padding: 0.4rem 0; }
+.codex section { padding: 0.5rem 0 0.8rem; }
+.cx-count, .cx-tag { color: var(--muted); font-size: 0.82rem; margin-left: 0.6rem; text-transform: none; letter-spacing: normal; }
+.cx-tag .icon { vertical-align: -0.12em; }
+.cx-entry { padding: 0.3rem 0; border-bottom: 1px dotted #2a2222; }
+.cx-name { display: flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 0.4rem; }
+.cx-name b { font-weight: normal; color: #ecdcc0; }
+.cx-name .cx-tag { margin-left: auto; }
+.cx-text { color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
+.cx-unknown { padding: 0.3rem 0; color: var(--muted); font-style: italic; opacity: 0.75; }
+.codex h4 { margin: 0.9rem 0 0.2rem; font-size: 0.95rem; }
+button.cx-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 0.5rem; width: 100%; padding: 0.5rem 0.6rem; margin: 0.15rem 0; text-align: left; text-transform: none; letter-spacing: normal; font-size: 0.95rem; border-color: var(--line); background: #181213; }
+.cx-head b { font-weight: normal; }
+.cx-head .cx-tag { margin-left: auto; }
+.cx-arrow { color: var(--accent); width: 0.9rem; }
+.cx-body { padding: 0.2rem 0.6rem 0.8rem; border-left: 2px solid var(--line); margin-left: 0.4rem; }
+.cx-item { display: flex; gap: 0.7rem; padding: 0.45rem 0; border-bottom: 1px dotted #2a2222; }
+
+.card.unit[role='button'] { cursor: pointer; }
+.card.unit[role='button']:focus-visible, .effect:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.details-back { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: #0009; padding: 1rem; }
+.details { width: min(30rem, 100%); max-height: 85vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--accent); border-radius: 8px; padding: 0.8rem 1rem; }
+.details h4 { margin: 0.8rem 0 0.2rem; font-size: 0.95rem; }
+.dt-text { margin-top: 0.5rem; font-size: 0.9rem; line-height: 1.4; }
+.dt-row { display: flex; align-items: center; gap: 0.7rem; padding: 0.25rem 0; font-size: 0.9rem; }
+.dt-row .chip { flex: none; cursor: default; }
+.details .choices { margin: 0.8rem 0 0.4rem; }
+
+@media (max-width: 900px) {
+  /* Phones: the header is two short rows. New game is in the Menu. */
+  .top { gap: 0.35rem 0.6rem; padding: 0.45rem 0.6rem; }
+  .top-left, .main-res { display: contents; }
+  .brand { order: 1; font-size: 1.1rem; margin-right: auto; white-space: nowrap; }
+  .brand .ver, .res .newgame { display: none; }
+  .speedbox { order: 2; }
+  .main-res > * { display: inline-flex; align-items: center; line-height: 1; }
+  .main-res > [data-k='codex'] { order: 3; }
+  .main-res > .menubtn { order: 4; }
+  .main-res > .lvl { order: 5; margin-right: auto; }
+  .main-res > .resv { order: 6; }
+  .main-res > span { font-size: 0.95rem; }
+  .speedbox .speed button, .main-res > button { height: 2.1rem; }
+  .main-res > button { padding: 0 0.6rem; }
+  .speed button, .main-res > .iconbtn { width: 2.3rem; padding: 0; justify-content: center; }
+  .effect .e-text { display: none; }
+  .effect.open .e-text { display: inline; }
+  .effect { padding: 0.3rem 0.55rem; cursor: pointer; }
+  .details-back { align-items: flex-end; padding: 0; }
+  .details { width: 100%; max-height: 80vh; border-radius: 10px 10px 0 0; border-width: 1px 0 0; padding-bottom: 1.2rem; }
+}

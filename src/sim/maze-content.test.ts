@@ -138,7 +138,7 @@ describe('shrines', () => {
     for (const gold of [20, 19]) {
       const g = game({ party: ['ravager'], steps: [node('shrine'), ...STEPS.slice(1)] });
       g.s.run!.region.shrineGods['0'] = 'machina';
-      g.s.eventStops = false;
+      g.s.stops.event = false;
       g.s.gold = gold;
       priv(g).enterNode('shrine');
       expect(g.s.stop).toBeNull();
@@ -465,7 +465,7 @@ describe('events', () => {
   it('with Event stops off, it picks by itself and the run goes on', () => {
     for (let s = 1; s <= 60; s++) {
       const g = game({ party: ['ravager', 'zealot'], at: 2, seed: s });
-      g.s.eventStops = false;
+      g.s.stops.event = false;
       g.s.run!.node = 'event';
       priv(g).enterNode('event');
       expect(g.s.stop?.kind).not.toBe('event');
@@ -883,12 +883,12 @@ describe('save v4', () => {
     old.v = 3;
     old.pack = [JSON.parse(JSON.stringify(makeUnique('lichbane', 1)))];
     old.heroes.ravager.gear.t1 = JSON.parse(JSON.stringify(makeUnique('thornroot-band', 1)));
-    delete old.uniquesFound; delete old.eventStops; delete old.run.region.shrineGods;
+    delete old.uniquesFound; delete old.stops; delete old.seen; delete old.run.region.shrineGods;
     for (const k of ['effects', 'revealed', 'foreseen', 'scoutCarry', 'eventsSeen', 'pathChoice']) delete old.run[k];
     const up = deserialize(JSON.stringify(old));
     expect(up.v).toBe(SAVE_VERSION);
     expect(up.uniquesFound.sort()).toEqual(['lichbane', 'thornroot-band']);
-    expect(up.eventStops).toBe(true);
+    expect(up.stops.event).toBe(true);
     expect(up.run!.pathChoice).toBe(1);
     expect(up.run!.effects).toEqual(noEffects());
     expect(Object.keys(up.run!.region.shrineGods)).toEqual([roomKey(1, 1, 0)]);

@@ -52,7 +52,7 @@ export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
       {g.s.stop && <StopPrompt g={g} ui={ui} />}
 
       {/* While a choice is showing, the party steps aside so the choice has the room. */}
-      {!g.s.stop && <Formation g={g} b={b} />}
+      {!g.s.stop && <Formation g={g} b={b} ui={ui} />}
 
       {!b && !g.s.stop && (
         <div class="return-camp">
@@ -181,17 +181,22 @@ function Option({ label, text, lock, error, onClick }: { label: string; text: st
 /** Blessings, boons and curses on the party, under the region banner. They end with the region. */
 function Effects({ g }: { g: Game }) {
   const run = g.s.run!;
-  const chips = effectChips(run.effects);
-  if (!chips.length && !run.scoutCarry) return null;
+  // On phones only the names show; a tap opens the effect (C6 a).
+  const [open, setOpen] = useState<string | null>(null);
+  const chips = [
+    ...effectChips(run.effects).map((c) => ({ key: c.key, cls: `e-${c.kind} ${c.god ? `god-${c.god}` : ''}`, icon: c.god ? <GodIcon god={c.god} /> : <StatusIcon k={c.kind === 'curse' ? 'down' : 'up'} />, name: c.name, text: c.text, title: `${c.name}: ${c.text}. Until the region ends.` })),
+    ...(run.scoutCarry > 0 ? [{ key: 'scout', cls: 'e-info', icon: <StatusIcon k="node-fork" />, name: 'Scouted ahead', text: `shows the next region's first fork${run.scoutCarry > 1 ? 's' : ''}`, title: "Scouted past this region's last fork" }] : []),
+  ];
+  if (!chips.length) return null;
+  const toggle = (k: string) => setOpen(open === k ? null : k);
   return (
     <div class="effects">
       {chips.map((c) => (
-        <span key={c.key} class={`effect e-${c.kind} ${c.god ? `god-${c.god}` : ''}`} title={`${c.name}: ${c.text}. Until the region ends.`}>
-          {c.god ? <GodIcon god={c.god} /> : <StatusIcon k={c.kind === 'curse' ? 'down' : 'up'} />}
-          <b>{c.name}</b><span class="e-text">{c.text}</span>
+        <span key={c.key} class={`effect ${c.cls} ${open === c.key ? 'open' : ''}`} title={c.title} role="button" tabIndex={0} aria-expanded={open === c.key}
+          onClick={() => toggle(c.key)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(c.key); } }}>
+          {c.icon}<b>{c.name}</b><span class="e-text">{c.text}</span>
         </span>
       ))}
-      {run.scoutCarry > 0 && <span class="effect e-info" title="Scouted past this region's last fork"><StatusIcon k="node-fork" /><b>Scouted ahead</b><span class="e-text">shows the next region's first fork{run.scoutCarry > 1 ? 's' : ''}</span></span>}
     </div>
   );
 }
@@ -262,20 +267,20 @@ export function LevelUp({ g }: { g: Game }) {
  * (CSS reorders) enemy back, enemy front, the separator, ally front, ally back.
  * Between fights the party stands alone.
  */
-function Formation({ g, b }: { g: Game; b: Battle | null }) {
+function Formation({ g, b, ui }: { g: Game; b: Battle | null; ui: Ui }) {
   const run = g.s.run!;
   let ally: { front: ComponentChildren[]; back: ComponentChildren[] };
   let foe: { front: ComponentChildren[]; back: ComponentChildren[] } | null = null;
   if (b) {
     // A side whose front row has fallen is hit through its back row, so those units show as Front.
     const place = (list: Unit[]) => ({
-      front: list.filter((u) => b.effectiveRow(u) === 'front').map((u) => <UnitCard b={b} u={u} key={u.uid} />),
-      back: list.filter((u) => b.effectiveRow(u) === 'back').map((u) => <UnitCard b={b} u={u} key={u.uid} />),
+      front: list.filter((u) => b.effectiveRow(u) === 'front').map((u) => <UnitCard b={b} u={u} key={u.uid} onOpen={() => ui.card({ uid: u.uid })} />),
+      back: list.filter((u) => b.effectiveRow(u) === 'back').map((u) => <UnitCard b={b} u={u} key={u.uid} onOpen={() => ui.card({ uid: u.uid })} />),
     });
     ally = place(b.units.filter((u) => u.side === 0 && (u.alive || u.kind === 'hero')));
     foe = place(b.units.filter((u) => u.side === 1 && u.alive));
   } else {
-    const card = (id: string) => <HeroCard g={g} id={id} key={id} />;
+    const card = (id: string) => <HeroCard g={g} id={id} key={id} onOpen={() => ui.card({ hero: id })} />;
     ally = {
       front: g.s.party.filter((id) => g.s.heroes[id].row === 'front').map(card),
       back: g.s.party.filter((id) => g.s.heroes[id].row === 'back').map(card),

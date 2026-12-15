@@ -155,6 +155,8 @@ export interface Unit {
   owner?: number;
   canBeHealed: boolean;
   blocks?: Block[];
+  /** An enemy's name without an elite's theme modifier: its Codex entry. Raised zombies have none. */
+  species?: string;
   /** An elite's random modifiers (combat.md → Elite modifiers), shown as chips. */
   eliteMods?: string[];
   lastHit?: { dmg: number; crit: number; t: number; heal?: boolean; evaded?: boolean };

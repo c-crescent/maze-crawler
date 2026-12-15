@@ -15,7 +15,7 @@ import { CLASS_NAME, drawEvent, eventDef, goldOf, partsText, priceOf, type Event
 import { ELITE_MODS, type EliteModId } from '../content/eliteMods';
 import { TUNING as T } from './tuning';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export const PARTY_MAX = 4;
 export { scrapValue };
 
@@ -51,6 +51,15 @@ export interface AheadView extends Partial<RoomView> { /** A fork, by its number
 
 /** A choice on the event card. */
 export interface ChoiceView { i: number; label: string; text: string; /** What unlocked it, e.g. "Primal". */ lock?: string; /** Why it can't be taken now. */ error?: string }
+
+/** Decision stops that can be turned off (maze.md → Turning stops off). Defeat always stops (H1). */
+export type StopKey = 'fork' | 'boss' | 'levelup' | 'event' | 'loot' | 'fullpack' | 'merchant';
+export const STOP_KEYS: StopKey[] = ['fork', 'boss', 'levelup', 'event', 'merchant', 'loot', 'fullpack'];
+export const allStops = (): Record<StopKey, boolean> => ({ fork: true, boss: true, levelup: true, event: true, merchant: true, loot: true, fullpack: true });
+
+/** What the party has met, for the Codex. Enemies by species; effects as "bless:primal", "frail", "vigor"… Uniques are in uniquesFound. */
+export type SeenKind = 'theme' | 'enemy' | 'event' | 'effect' | 'mod';
+export const nothingSeen = (): Record<SeenKind, string[]> => ({ theme: [], enemy: [], event: [], effect: [], mod: [] });
 
 export interface RunState {
   depth: number;
@@ -110,8 +119,10 @@ export interface GameState {
   wardensBeaten: string[];
   /** Uniques ever found, kept or not (a Warden's first-win unique prefers new ones). */
   uniquesFound: string[];
-  /** Event stops (events and offerings). Off: a default is taken. The setting itself comes in 0.6. */
-  eventStops: boolean;
+  /** Which decision stops are on. Off: the stop's default is taken and the run goes on. */
+  stops: Record<StopKey, boolean>;
+  /** What the Codex shows. */
+  seen: Record<SeenKind, string[]>;
   /** Waygate: the tier the next run starts at. */
   startTier: number;
   depthRecord: number;
@@ -132,7 +143,7 @@ export function newGame(seed = Date.now()): GameState {
     level: 1, xp: 0, heroes, unlocked: starters, party: [...starters], pendingPoints: {},
     pack: [], gold: 0, scrap: 0, shards: 0,
     shrines: { primal: 0, machina: 0, devotion: 0, umbra: 0 }, hints: { primal: 0, machina: 0, devotion: 0, umbra: 0 },
-    buildings: { forge: 0, quartermaster: 0, waygate: 0 }, salvageBelow: 0, wardensBeaten: [], uniquesFound: [], eventStops: true, startTier: 1,
+    buildings: { forge: 0, quartermaster: 0, waygate: 0 }, salvageBelow: 0, wardensBeaten: [], uniquesFound: [], stops: allStops(), seen: nothingSeen(), startTier: 1,
     depthRecord: 0, falls: 0, runs: 0, speed: 1,
     run: null, stop: null, log: [],
   };
@@ -147,7 +158,7 @@ export interface GameObserver {
   note?(kind: 'event' | 'shrine' | 'blessing' | 'boon' | 'curse' | 'lifted' | 'revealed', id: string): void;
 }
 
-export interface Summary { seconds: number; fights: number; xp: number; items: number; levels: number; gold: number }
+export interface Summary { seconds: number; fights: number; xp: number; items: number; levels: number; gold: number; /** Names of uniques found. */ uniques: string[] }
 
 /** Wraps state with the parts that live only in memory (the running fight). */
 export class Game {
@@ -169,6 +180,14 @@ export class Game {
     if (this.s.log.length > 300) this.s.log.splice(0, this.s.log.length - 300);
   }
 
+  // ---------------- settings and Codex ----------------
+  /** Turn a decision stop on or off. One that is already showing still waits for its answer (H4). */
+  setStopOn(k: StopKey, on: boolean): void { this.s.stops[k] = on; this.rev++; }
+
+  private markSeen(kind: SeenKind, id: string | undefined): void {
+    if (id && !this.s.seen[kind].includes(id)) this.s.seen[kind].push(id);
+  }
+
   // ---------------- time ----------------
   /** Advance by real seconds (already multiplied by speed). Stops on a decision stop. */
   advance(seconds: number): number {
@@ -185,7 +204,7 @@ export class Game {
   /** Catch-up after time away (capped by the caller). Returns a summary. */
   catchUp(seconds: number): Summary {
     const before = { xp: this.totalXp(), items: this.s.pack.length, level: this.s.level, gold: this.s.gold };
-    this.summary = { seconds: 0, fights: 0, xp: 0, items: 0, levels: 0, gold: 0 };
+    this.summary = { seconds: 0, fights: 0, xp: 0, items: 0, levels: 0, gold: 0, uniques: [] };
     const done = this.advance(seconds);
     const sum = this.summary;
     sum.seconds = done;
@@ -270,6 +289,7 @@ export class Game {
     // Q3 a: the scripted first run stays in the Mire (onboarding is tuned for it). Later runs draw from the deck.
     const themeDeck = prev ? [...prev.themeDeck] : [];
     const theme: ThemeId = firstRun ? 'mire' : drawTheme(this.rng, themeDeck, prev?.region.theme);
+    this.markSeen('theme', theme);
     return {
       depth, firstRun, themeDeck,
       region: generateRegion(this.rng, depth, firstRun, theme),
@@ -359,12 +379,13 @@ export class Game {
     const st = run.region.steps[run.stepIdx];
     if (!run.path && st.t === 'fork') {
       this.foresee();
+      if (!this.s.stops.fork) { this.takePath(this.rng.int(0, st.paths.length - 1)); return; }
       this.setStop({ kind: 'fork', options: st.paths.map((p) => p[0]) });
       return;
     }
     const node = this.nextNode()!;
     run.node = node;
-    if (node === 'boss' || node === 'warden') {
+    if ((node === 'boss' || node === 'warden') && this.s.stops.boss) {
       this.setStop({ kind: 'boss', node });
       return;
     }
@@ -387,7 +408,9 @@ export class Game {
       this.enterEvent();
       return;
     }
-    if (node === 'merchant') {
+    if (node === 'merchant' && !this.s.stops.merchant) {
+      this.log('The party walks past a merchant.', 'info');
+    } else if (node === 'merchant') {
       const n = this.rng.int(T.merchant.stockMin, T.merchant.stockMax);
       run.merchant = [];
       for (let i = 0; i < n; i++) run.merchant.push(rollItem(this.rng, tier));
@@ -426,6 +449,7 @@ export class Game {
   // ---------------- blessings and curses (maze.md → Shrines, events and rests) ----------------
   /** A god's blessing. The same god's doesn't stack: the stronger one is kept. */
   private bless(god: GodId, strength: number): void {
+    this.markSeen('effect', `bless:${god}`);
     const e = this.s.run!.effects;
     if ((e.blessings[god] ?? 0) >= strength) { this.log(`The party already has the ${godTheme(god)} blessing.`, 'info'); return; }
     e.blessings[god] = strength;
@@ -438,6 +462,7 @@ export class Game {
     if (!e.boons.includes(id)) e.boons.push(id);
     this.log(`${BOONS[id].name}: ${BOONS[id].text()}, until the region ends.`, 'kill');
     this.observer?.note?.('boon', id);
+    this.markSeen('effect', id);
   }
 
   private addCurse(id: CurseId): void {
@@ -445,6 +470,7 @@ export class Game {
     if (!e.curses.includes(id)) e.curses.push(id);
     this.log(`Cursed: ${CURSES[id].name} (${CURSES[id].text()}), until the region ends.`, 'warn');
     this.observer?.note?.('curse', id);
+    this.markSeen('effect', id);
   }
 
   /** Lift the oldest curse (B7 a). */
@@ -467,7 +493,7 @@ export class Game {
       this.log(`A ${godTheme(god)} shrine answers its follower.`, 'info');
       this.shrineVisit(god, 1);
       this.advanceCursor();
-    } else if (this.s.eventStops) {
+    } else if (this.s.stops.event) {
       this.log(`A ${godTheme(god)} shrine. No one here follows its god.`, 'info');
       this.setStop({ kind: 'shrine', god });
     } else this.resolveShrine(god, this.s.gold >= this.offeringCost()); // Q9 a: pay if you have the Gold
@@ -510,7 +536,8 @@ export class Game {
     run.event = { id: e.id, god: e.followsGod ? this.rng.pick(GOD_IDS) : undefined };
     this.log(`Event: ${e.title}.`, 'info');
     this.observer?.note?.('event', e.id);
-    if (this.s.eventStops) { this.setStop({ kind: 'event' }); return; }
+    this.markSeen('event', e.id);
+    if (this.s.stops.event) { this.setStop({ kind: 'event' }); return; }
     this.resolveEvent(this.rng.pick(this.eventChoices().filter((c) => !c.error)).i);
   }
 
@@ -654,21 +681,26 @@ export class Game {
 
   // ---------------- stop answers ----------------
   chooseFork(i: number): void {
+    if (this.s.stop?.kind !== 'fork') return;
+    this.s.stop = null;
+    this.takePath(i);
+    this.rev++;
+  }
+
+  /** Walk down a path of the fork the party stands at. */
+  private takePath(i: number): void {
     const run = this.s.run;
     const st = run?.region.steps[run.stepIdx];
-    if (!run || this.s.stop?.kind !== 'fork' || st?.t !== 'fork') return;
+    if (!run || st?.t !== 'fork') return;
     run.path = st.paths[i];
     run.pathIdx = 0;
     run.pathChoice = i;
-    this.s.stop = null;
     this.log(`The party takes the ${i === 0 ? 'left' : 'right'} path.`, 'info');
     this.foresee(); // the next fork comes into view
     const node = run.path[0];
     run.node = node;
     // The fork node itself is reached at once: the walk was the approach to the fork.
-    if (node === 'boss' || node === 'warden') { this.setStop({ kind: 'boss', node }); return; }
     this.enterNode(node);
-    this.rev++;
   }
 
   confirmBoss(): void {
@@ -691,8 +723,13 @@ export class Game {
     this.s.stop = null;
     if (this.s.run) this.s.run.phase = 'travel';
     this.checkLevelStop();
-    if (!this.s.stop && this.s.run && this.s.pack.length >= packSize(this.s) && !this.s.run.autoSalvage) this.setStop({ kind: 'fullpack' });
+    if (this.s.pack.length >= packSize(this.s)) this.packStop();
     this.rev++;
+  }
+
+  /** A full pack stops the run, unless the stop is off or the player chose to keep going: then finds are salvaged. */
+  private packStop(): void {
+    if (this.s.stops.fullpack && !this.s.stop && this.s.run && !this.s.run.autoSalvage) this.setStop({ kind: 'fullpack' });
   }
 
   /** Return to camp: the run ends and the maze shifts. Not during a fight. */
@@ -708,7 +745,7 @@ export class Game {
     this.battle = null;
     this.s.stop = null;
     for (const h of Object.values(this.s.heroes)) h.hp = maxHpOf(h);
-    if (Object.values(this.s.pendingPoints).some((n) => n > 0)) this.s.stop = { kind: 'levelup' };
+    this.checkLevelStop();
     this.rev++;
   }
 
@@ -741,8 +778,16 @@ export class Game {
     const foes = b.units.filter((u) => u.side === 1).map((u) => u.name + (u.eliteMods?.length ? ` (${u.eliteMods.map((m) => ELITE_MODS[m as EliteModId].name).join(', ')})` : ''));
     this.log(`${NODE_LABEL[node]}: ${foes.join(', ')}.`, node === 'fight' ? 'info' : 'warn');
     this.observer?.fightStart?.(b, this.fightInfo());
+    this.markFoes(b);
     b.start();
     this.battle = b;
+  }
+
+  private markFoes(b: Battle): void {
+    for (const u of b.units) if (u.side === 1) {
+      this.markSeen('enemy', u.species);
+      for (const m of u.eliteMods ?? []) this.markSeen('mod', m);
+    }
   }
 
   private endFight(result: 'won' | 'lost'): void {
@@ -752,6 +797,7 @@ export class Game {
     const tier = tierOf(run.depth);
     this.observer?.fightEnd?.(b, result, this.fightInfo());
     this.battle = null;
+    this.markFoes(b); // also those who joined later
     for (const u of b.units) if (u.kind === 'hero' && u.heroId) syncHeroFromUnit(this.s.heroes[u.heroId], u, b);
     if (result === 'lost') {
       this.fall(run);
@@ -824,7 +870,6 @@ export class Game {
   }
 
   private addLoot(it: Item): void {
-    const run = this.s.run;
     this.s.itemSeq = currentItemSeq();
     const size = packSize(this.s);
     if (it.rarity === 'unique') {
@@ -832,6 +877,11 @@ export class Game {
       // Uniques are never salvaged, so one is kept even in a full pack. Notable loot stops the game.
       this.s.pack.push(it);
       this.log(`Found a unique: ${it.name}!`, 'kill');
+      this.summary?.uniques.push(it.name);
+      if (!this.s.stops.loot) { // it stays in the pack, and may have filled it
+        if (this.s.pack.length >= size) this.packStop();
+        return;
+      }
       if (this.s.stop?.kind === 'loot') this.s.stop.items.push(it.id);
       else if (!this.s.stop) this.setStop({ kind: 'loot', items: [it.id] });
       return;
@@ -842,12 +892,12 @@ export class Game {
     }
     if (this.s.pack.length >= size) {
       this.salvageItem(it, 'pack full');
-      if (run && !run.autoSalvage && !this.s.stop) this.setStop({ kind: 'fullpack' });
+      this.packStop();
       return;
     }
     this.s.pack.push(it);
     this.log(`Found: ${it.rarity === 'common' ? '' : `${RARITY_NAME[it.rarity]} `}${it.name}.`);
-    if (this.s.pack.length >= size && run && !run.autoSalvage && !this.s.stop) this.setStop({ kind: 'fullpack' });
+    if (this.s.pack.length >= size) this.packStop();
   }
 
   /** What an amount of Gold comes to with the Quartermaster's bonus and Fortune (they add up). */
@@ -904,7 +954,19 @@ export class Game {
   }
 
   private checkLevelStop(): void {
-    if (!this.s.stop && Object.values(this.s.pendingPoints).some((n) => n > 0)) this.setStop({ kind: 'levelup' });
+    if (this.s.stop || !Object.values(this.s.pendingPoints).some((n) => n > 0)) return;
+    if (this.s.stops.levelup) this.setStop({ kind: 'levelup' });
+    else this.spendPending();
+  }
+
+  /** Spend every point left by each character's preset. */
+  private spendPending(): void {
+    for (const [id, n] of Object.entries(this.s.pendingPoints)) {
+      const h = this.s.heroes[id];
+      h.attrs[h.preset] += n;
+      if (h.preset === 'vit') h.hp += T.hero.perPoint.vitHp * n;
+    }
+    this.s.pendingPoints = {};
   }
 
   spendPoint(heroId: string, attr: 'str' | 'agi' | 'int' | 'vit'): void {
@@ -916,19 +978,13 @@ export class Game {
   }
 
   spendByPreset(): void {
-    for (const [id, n] of Object.entries(this.s.pendingPoints)) {
-      const h = this.s.heroes[id];
-      h.attrs[h.preset] += n;
-      if (h.preset === 'vit') h.hp += T.hero.perPoint.vitHp * n;
-    }
-    this.s.pendingPoints = {};
+    this.spendPending();
     this.finishLevelUp();
   }
 
   finishLevelUp(): void {
     if (this.s.stop?.kind !== 'levelup') return;
-    for (const [id, n] of Object.entries(this.s.pendingPoints)) if (n > 0) this.s.heroes[id].attrs[this.s.heroes[id].preset] += n;
-    this.s.pendingPoints = {};
+    this.spendPending();
     this.resumeAfterStop();
   }
 

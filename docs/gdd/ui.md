@@ -6,16 +6,17 @@ Text and icons, like *A Dark Room* or *Kittens Game*. The dark fantasy mood come
 
 ## Layout: panes, no tabs
 
-- **Header:** on the left, the game name and the speed controls (Pause, 1×, 2×). On the right, level and XP, resources as icons with their amounts (Gold a coin, Scrap a cog, Shards a crystal; names on hover), and three buttons: **Codex** (a book icon), **Save** and **New game** (asks to confirm). The depth record is in the Camp view. Where the party is isn't repeated here: the Maze view's region banner shows the region and depth, and each mode has its own accent color: warm at camp, cold in the maze.
+- **Header:** on the left, the game name and the speed controls (Pause, 1×, 2×). On the right, level and XP, resources as icons with their amounts (Gold a coin, Scrap a cog, Shards a crystal; names on hover), and three buttons: **Codex** (a book icon), **Menu** (called Save before 0.6, H7) and **New game** (asks to confirm). The depth record is in the Camp view. Where the party is isn't repeated here: the Maze view's region banner shows the region and depth, and each mode has its own accent color: warm at camp, cold in the maze.
 - **Left column, always visible**, in two scrollable panes:
   - **Party** (top): a short list: each character's name (opens the slider) and row. Clicking the row switches front and back, outside fights only. No HP or statuses here; those are in the battle view. At camp, the bench is listed under the party, dimmed.
   - **Pack** (bottom): the shared pack. Each item has a Salvage button (a hammer icon, the Scrap it gives on hover) beside it, on the same line.
 - **Middle:** the **Camp** view or the **Maze** view (node map and combat). It switches by itself: Maze while a run is on, Camp otherwise. Camp keeps choosing who goes and their order.
 - **Right:** the event log.
 - **Character slider:** clicking a name in the Party pane (party or bench) slides that character's sheet out over part of the middle (see [Character sheet](#character-sheet)). Another name switches it; the same name, ✕ or Esc closes it. **An open slider pauses the maze** (see [combat.md](combat.md#changes-during-a-run)); during a fight it is read-only.
-- **Codex:** opens as a panel over the middle with Close. The maze keeps running.
-- **Save:** Export, Import and New game, in both modes. Below them, a short **test-build note** and **feedback**: a **Copy report** button (version, party, depth, falls) and a **Send feedback** link to GitHub Issues (Q5 d, R4 c). Later also the settings.
+- **Codex:** opens as a panel over the middle with Close. The maze keeps running. See [Codex](#codex).
+- **Menu:** the decision-stop switches, browser notifications, and the save (Copy save, Show save, Import, New game), in both modes. Below them, a short **test-build note** and **feedback**: a **Copy report** button (version, party, depth, falls) and a **Send feedback** link to GitHub Issues (Q5 d, R4 c).
 - **On phones:** the middle fills the screen. **Party** and **Pack** become buttons on the left edge that slide their pane in from the left; **Log** is a button on the right edge that slides in from the right. Tapping a name in the Party pane shows that character's sheet in the same slide-out, with a ← Party button back; only one slide-out is open at a time.
+- **Phone header (0.6, C6 a):** two short rows, about a tenth of the screen: name, speed, Codex and Menu; then level and resources. New game is in the Menu, and the version number isn't shown.
 
 ## Camp view
 
@@ -79,8 +80,9 @@ Both sides in formation, in the Maze view. It stays on screen for the whole run:
 - **Ahead (AH c):** a slim bar labeled AHEAD, each room as a small colored icon and word (Fight, Elite, Treasure, Rest… a fork), joined by arrows. A revealed fork also shows the first room of each path (0.5).
 - **Decision stops (AH c):** every stop is a centered card with a gold double frame: a small spaced kicker (CROSSROADS, BOSS, WARDEN, PACK FULL, DEFEAT, LEVEL UP), a title, an italic flavor line and centered buttons. The fork's buttons carry turn arrows. Boss, Warden and defeat cards are red instead of gold. While a stop is showing, the party formation is hidden.
 - **Event and shrine cards (0.5, B2 a):** the same card, with one wide button per choice: its name, and under it what it does. Locked choices the party can take carry 🔒 and the god or class that opened them. A choice the party can't pay for is grey, with the reason.
-- **Region effects (0.5):** blessings, boons and curses show as chips under the banner, each with its effect: green edges help, red ones harm.
+- **Region effects (0.5):** blessings, boons and curses show as chips under the banner, each with its effect: green edges help, red ones harm. On phones only the names show; a tap opens the effect (0.6, C6 a).
 - **Elite modifiers (0.5):** orange symbols at the start of the elite's status row. Elite cards are a little taller to fit them.
+- **Card details (0.6, C5 a):** clicking or tapping a battle card opens a panel with everything on it in words: kind, role and row, HP and ward, what the enemy does (with an elite's own modifier), every modifier, status and counter on it now, and its skills. Party members also get a button to their character sheet. The game waits while it's open. It works between fights too. On phones it slides up from the bottom.
 
 ## Decision stops
 
@@ -88,11 +90,23 @@ A clear prompt in the Maze view. A browser tab that is waiting signals it in thr
 
 1. A marker in the page title, for example `(!) Maze Crawler`.
 2. A different tab icon (favicon).
-3. **Optional browser notifications.** They are off until the player turns them on in settings and the browser grants permission. They can be turned off again at any time.
+3. **Optional browser notifications.** They are off until the player turns them on in the Menu and the browser grants permission. They can be turned off again at any time. One per stop, and only if the party reached it while the tab is hidden (H6). The switch is kept per browser, not in the save (H5). Where the browser can't show them (Android, most other phones) it is greyed out and says so.
+
+Each stop can be turned off in the Menu: see [maze.md](maze.md#turning-stops-off). A switch that is off says what the party does instead.
+
+## Codex
+
+Five tabs (0.6, C1 a): **Characters** (each follower's gimmick, skills and passives), **Regions** (rule, line, elites, enemies, boss and Warden; elite modifiers), **Items** (uniques by region, kinds of gear, rarity and affixes), **Maze** (rooms, blessings, boons, curses, events) and **Combat** (terms and statuses).
+
+- **Hidden until met (C2 a):** what the party hasn't met is one line, "Unknown ×3", with a count in the heading ("4 of 6"). Rules are always open: rooms, combat terms, kinds of gear, rarity.
+- **What counts as met:** a region when a run enters it; an enemy or elite modifier when it's in a fight, also if it joined later; an event or effect when it comes up; a unique when found; a follower when unlocked.
+- **Enemies show no numbers (C3 a):** role, row and what they do. Uniques and gear show their tier-1 stats.
+- **Old saves (H8)** start with their followers, uniques found, Wardens beaten, the Mire if a run was played, and the run in progress.
+- Enemy texts are in `src/content/bestiary.ts`, terms in `glossary.ts`. Placeholders until 0.9.
 
 ## Catch-up summary
 
-After the game has caught up on missed time (see [README](README.md#time-model)), a short **"while you were away"** panel shows fights won, loot, XP and the stop the party is waiting at. The full log keeps all the details.
+After the game has caught up on missed time (see [README](README.md#time-model)), a short **"while you were away"** panel shows fights won, loot, XP, the names of uniques found (0.6) and which stop the party is waiting at ("before a boss: The Arbiter"). The full log keeps all the details.
 
 ## Speed
 
@@ -107,4 +121,5 @@ None at launch.
 ## Saving
 
 - Autosave to browser local storage.
-- **Export and import** the save as a text string.
+- **Export and import** the save as a text string. **Copy save** copies it; importing asks first and shows both games' level and depth record (0.6, C7 a).
+- **Warnings (0.6, C7 a):** while the game is open in another tab of the same browser, and while autosave fails (storage full or blocked). A save that can't be loaded or backed up isn't overwritten while its message shows.

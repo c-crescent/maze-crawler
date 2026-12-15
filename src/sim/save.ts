@@ -1,9 +1,10 @@
 // Versioned saves (tech.md: Saving). The save is the GameState as JSON, base64-wrapped for export.
 // A fight in progress isn't saved: on load, the party re-enters that fight from its pre-fight HP.
-import { newGame, SAVE_VERSION, type GameState } from './game';
+import { allStops, newGame, nothingSeen, SAVE_VERSION, type GameState } from './game';
 import { rollShrineGods } from './maze';
 import { noEffects } from '../content/effects';
 import { GOD_IDS } from '../content/shrines';
+import { THEMES, type ThemeId } from '../content/regions';
 
 export const SAVE_KEY = 'maze-crawler-save';
 
@@ -57,6 +58,31 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     s.v = 4;
     return s;
   },
+  // 4 → 5 (0.6): a switch per decision stop, and what the Codex has seen. An old save starts the
+  // Codex with what it can prove: Wardens beaten, the first run's Mire, and the run in progress.
+  4: (s) => {
+    s.stops = { ...allStops(), event: s.eventStops ?? true };
+    delete s.eventStops;
+    const seen = nothingSeen();
+    const add = (list: string[], id?: string) => { if (id && !list.includes(id)) list.push(id); };
+    if ((s.runs ?? 0) > 0) add(seen.theme, 'mire');
+    for (const key of s.wardensBeaten ?? []) {
+      const theme = String(key).split(':')[0] as ThemeId;
+      if (!THEMES[theme]) continue;
+      add(seen.theme, theme);
+      add(seen.enemy, THEMES[theme].warden);
+    }
+    const run = s.run;
+    if (run) {
+      add(seen.theme, run.region.theme);
+      for (const e of run.eventsSeen ?? []) add(seen.event, e);
+      for (const g of Object.keys(run.effects?.blessings ?? {})) add(seen.effect, `bless:${g}`);
+      for (const e of [...(run.effects?.boons ?? []), ...(run.effects?.curses ?? [])]) add(seen.effect, e);
+    }
+    s.seen = seen;
+    s.v = 5;
+    return s;
+  },
 };
 
 export function serialize(s: GameState): string {
@@ -75,6 +101,8 @@ export function deserialize(json: string): GameState {
   // Fill any field a hand-edited save is missing, so loading never crashes.
   const fresh = newGame(1);
   for (const k of Object.keys(fresh) as (keyof GameState)[]) if (s[k] === undefined) s[k] = fresh[k];
+  s.stops = { ...fresh.stops, ...s.stops };
+  s.seen = { ...fresh.seen, ...s.seen };
   fixItemIds(s as GameState);
   return s as GameState;
 }
