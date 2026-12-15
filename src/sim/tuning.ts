@@ -147,7 +147,7 @@ export const TUNING = {
     /** XP per won fight, × the depth factor (DU d). */
     xp: { fight: 150, elite: 300, boss: 600, warden: 1500 },
     /** Gold per won fight, × tier. */
-    gold: { fight: 5, elite: 15, boss: 30, warden: 100 },
+    gold: { fight: 4, elite: 15, boss: 30, warden: 100 },
     treasureGold: 20,
     treasureItemsMin: 2,
     treasureItemsMax: 3,
