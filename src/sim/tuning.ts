@@ -89,15 +89,20 @@ export const TUNING = {
      * ignited brands), `summonHp` and `summonDmg` its summons, on top of tuning.summons.
      */
     characters: {
-      ravager: { dmg: 0.85 },
-      pistoleer: { dmg: 1.1 },
+      ravager: { dmg: 0.85, hp: 1 },
+      pistoleer: { dmg: 1.1, hp: 1 },
       /** `heal`: × the heal of their Mend (and the Zealot's ignited brands). */
-      zealot: { heal: 0.3 },
-      rustmancer: { heal: 0.3 },
+      zealot: { dmg: 1, hp: 1, heal: 0.3 },
+      obsidian: { dmg: 1, hp: 1 },
+      wildwalker: { dmg: 1, hp: 1 },
+      rustmancer: { dmg: 1, hp: 1, heal: 0.3 },
+      justiciar: { dmg: 1, hp: 1 },
+      stalker: { dmg: 1, hp: 1 },
+      augur: { dmg: 1, hp: 1 },
       ironclad: { dmg: 1.15, hp: 1.35 },
       /** `dmg` is applied with the base stats (hero.ts); `takeLess`: damage he takes is this much lower. */
-      penitent: { dmg: 1.5, takeLess: 0.15 },
-      marrow: { summonHp: 0.6, summonDmg: 0.85 },
+      penitent: { dmg: 1.5, hp: 1, takeLess: 0.15 },
+      marrow: { dmg: 1, hp: 1, summonHp: 0.6, summonDmg: 0.85 },
     },
     /** Each Agility character's own bonus per 20 Agi (0.7), on top of their older one. */
     agiBonus: {
