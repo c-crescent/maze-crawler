@@ -1,12 +1,14 @@
 # Affix plan: option A (draft)
 
-Status: **draft for review, nothing built.** Updated 2026-12-15 with the designer's answers (Epic 2 + 2; percentages step up with tier; a unique's special affix is its effect). Once approved, it replaces "Rarity and affixes" in [items-economy.md](../gdd/items-economy.md#rarity-and-affixes).
+Status: **draft for review, nothing built.** Updated 2026-12-15 with the designer's answers (Epic and uniques 2 + 2; a unique's special affix is its effect; percentages step up with tier; requirements set by base and affixes; one hybrid per item; old saves ignored). Once approved, it replaces "Rarity and affixes" in [items-economy.md](../gdd/items-economy.md#rarity-and-affixes).
 References: the Path of Exile modifier list (poedb.tw/us/Modifiers_list) and unique list (poedb.tw/us/Unique_item).
 
 ## Summary
 
 - **Two pools.** A **generic pool** of 25 prefixes and 25 suffixes (stats, pure or hybrid) rolls on all random gear. A **special pool** holds effects: 13 prefixes and 13 suffixes that roll only on trinkets, plus each unique's own effect, which is that unique's fixed special affix.
 - **Prefix and suffix.** Prefixes are power, damage and the defenses you can see (HP, armor, evasion, ward). Suffixes are attributes, crit, haste, resistance, sustain and duration. A Rare always gets one of each, so it's never all offense or all defense.
+- **Goal (designer):** at end game, each character wears **several Epics and a unique**. Rarity weights carry the jump from Rare (2 affixes) to Epic (4).
+- **Requirements come from the item:** a base requirement plus a bit per affix, both growing gently with tier. Affixes that suit another attribute add a requirement in that attribute, so off-attribute rolls cost points.
 - **Weights by slot and base attribute.** This replaces the even pick: Magic Power mostly rolls on Int gear and weapons, armor on body armor and offhands, and so on. Fewer dead rolls, without class locks.
 - **Kept from today:** sizes stored as a roll (0–1) and read at the item's tier; ±25% roll range; flat affixes grow with tier; the Forge's reroll; uniques fixed. **Changed:** percentages now step up with tier too (see Sizes).
 
@@ -25,16 +27,43 @@ References: the Path of Exile modifier list (poedb.tw/us/Modifiers_list) and uni
 
 So an Uncommon trinket is one special affix; a Rare trinket is one special plus one generic on the other side; an Epic trinket is one special plus three generic (2 + 2 in all).
 
-**The jump from Rare (2) to Epic (4)** is big: an Epic now has twice a Rare's affixes, where today it has 1.5 times. Epics are 3% of drops, so it fits "Epic is the find", but Epic prices, Scrap and Forge costs may need a look (open question 1).
+**Rare (2) to Epic (4)** is a big step, on purpose (decided): rarity weights carry it, and the end-game target is several Epics and a unique per character. Prices, Scrap and Forge costs stay as they are.
 
 ### Rolling
 
 1. Pick the side (by the table above).
-2. From that side's pool, drop affixes the item already has, a second hybrid (**at most one hybrid per item**), and anything with weight 0 for this slot.
+2. From that side's pool, drop affixes the item already has, a second hybrid (**at most one hybrid per item**, decided), and anything with weight 0 for this slot.
 3. Pick by **weight = slot weight × attribute fit**:
    - **Slot weight** (columns M, O, A, T below: main hand, offhand, armor, trinket): 0 = never, 1 = 100, 2 = 200, 3 = 300.
    - **Attribute fit:** each affix is tagged with the attributes it suits (S, A, I) or none (—). If the item's base attribute isn't in the tag, × 0.25. Untagged affixes are always × 1. It isn't 0, so odd builds can still find their stats.
 4. Roll quality 0–1, as today.
+
+### Requirements (decided: set by base and affixes, scaling gently)
+
+Replaces today's flat 10 in the item's attribute (+5 Rare, +10 Epic and unique).
+
+- **Growth:** both parts use **r = 1 + 0.2 × (tier − 1)**: tier 1 × 1, tier 6 × 2, tier 11 × 3, tier 16 × 4. Gear grows +50% a tier, so the requirement grows less than half as fast as what the item gives.
+- **Base requirement:** **10 × r** in the base's attribute (Plate: Str, Robes: Int, Ring: Str, and so on).
+- **Each affix adds 2.5 × r** to one attribute:
+  - the **base's attribute** if the affix's tag includes it, or the affix has no tag (Max HP, Haste, Vitality…), or it's a special affix (a unique's effect included);
+  - otherwise the **first attribute in its tag**. If the item doesn't already need that attribute, it starts a **second requirement** at 10 × r, plus the 2.5 × r.
+- **Round up** each requirement. Attribute affixes still **don't count** toward requirements (the character's own points do), as today.
+- **Tempering** recalculates the requirement at the new tier, so a tempered item can need more than its wearer has. The Forge says so before you pay.
+
+**Examples:**
+
+| Item | Tier | Needs |
+|---|---|---|
+| Common Sword | 1 | 10 Str |
+| Rare Sword, all affixes fit | 1 | 15 Str (same as today) |
+| Epic Plate, all affixes fit | 1 | 20 Str (same as today) |
+| Epic Plate, all affixes fit | 6 | 40 Str |
+| Epic Plate, all fit | 16 | 80 Str |
+| Rare Plate with Magic Power (Int) + Max HP | 1 | 13 Str, 13 Int |
+| Rare Plate with Magic Power (Int) + Max HP | 6 | 25 Str, 25 Int |
+| Unique, any | 1 / 6 | 20 / 40 in its attribute |
+
+**Against the characters** (balance lab points: level 20 ≈ tier 3, level 30 ≈ tier 6, level 45 ≈ tier 8–16): a character's main attribute is 10 + level from the fixed points alone, plus 2 free points a level. A tier-3 Epic needs 28 (a level-20 character has 30 from fixed points); tier 6 needs 40 (level 30: 40); tier 16 needs 80 (level 45: 55, so 25 of its 90 free points). Off-attribute affixes cost real points: a tier-6 Plate with one Int affix needs 25 Int, 15 points above the starting 10.
 
 ### Sizes
 
@@ -216,21 +245,21 @@ Physical Power is the 4th affix 10 times, because most of these weapons have onl
 
 ## 5. Moving from today
 
-- **Keys stay:** today's 18 combat affixes keep their keys, so saves keep working. Each gets a side and weights. Foresight keeps its key and moves to the special pool.
-- **Old items** keep their affixes even when they break the new rules (e.g. an Epic with 3 affixes, or 3 suffixes); the rules apply to new rolls and rerolls. Old trinkets have no special affix until rerolled. That needs no save version bump.
-- **Uniques:** each of the 36 in `content/uniques.ts` gets its effect's side and its 4th affix, and the 6 marked swaps. Old copies stored their affixes when they dropped, so they'd keep the old two unless the game refreshes a unique's affixes from its definition on load (proposed: yes, a unique is meant to be the same everywhere).
+- **Keys stay:** today's 18 combat affixes keep their keys. Each gets a side, weights and a tag. Foresight keeps its key and moves to the special pool.
+- **Old saves are ignored (decided):** no migration and no compatibility work. A save version bump may reset gear or the save; whichever is simpler when built.
+- **Uniques:** each of the 36 in `content/uniques.ts` gets its effect's side, its 4th affix and the 6 marked swaps.
+- **Requirements:** `reqFor(rarity)` becomes a function of base, tier and affixes, and `Item.req`/`Item.attr` become a list of requirements (one or more attributes). `canEquip`, item rows ("Requires 13 Str, 13 Int") and the Equip menu read the list. `T.items.reqRarity` goes.
 - **Code:** `AFFIXES` gains `side`, `weights` (M/O/A/T), `fits`, `hybrid`, and for hybrids a list of stats; specials get `hooks` or a game-side reader (like Foresight). `rollAffix` takes side and slot and picks by weight. The balance runner's `USELESS` list can go: weights do that job.
 - **UI:** item rows could show prefixes, then suffixes, then the special in a color of its own. The Codex lists both pools.
 
 ## 6. Open questions
 
-**Decided (2026-12-15):** Epic 2 + 2; uniques 2 + 2 with one special; percentages step up with tier; a unique's special affix is its effect.
+**Decided (2026-12-15):** Epic 2 + 2, with rarity carrying the jump (target: several Epics and a unique per character at end game); uniques 2 + 2 with their effect as the special affix; percentages step up with tier; requirements from base plus affixes, scaling gently; one hybrid per item; old saves ignored.
 
-1. **Rare to Epic:** with Epics at 4 affixes, should Rares go to 3 (1 + 2 or 2 + 1) to smooth the step? And should Epic prices, Scrap and Forge costs rise?
-2. **Attribute fit off-tag:** × 0.25 (off-attribute affixes rare), or 0 (never)? Note: everyone starts with 10 in every attribute, so anyone can wear Common and Uncommon gear of any attribute (see the answer in chat).
-3. **Hybrid limit:** at most one hybrid per item, or no limit? With 4 affixes on Epics, one feels tight.
-4. **Trinkets:** special first affix always, or Rare+ only?
-5. **Party-wide specials (◆):** are the caps right? Gold, XP and Lucky Find feed the economy and need the balance runner.
-6. **Uniques:** OK with the 4th affixes and the 6 swaps above? Refresh old copies from the definition?
-7. **Percentage steps:** +10% every 5 tiers, or faster?
-8. **Sizes:** new sizes are placeholders, like today's. Test them with the balance runner before playtesting?
+1. **Off-attribute weight:** now that off-attribute affixes cost requirement points, keep them at × 0.25 of the weight, or raise to × 0.5 so more of them show up?
+2. **Requirement numbers:** r = 1 + 0.2 per tier, 10 base and 2.5 per affix. Gentle enough? (Tier 16 Epic: 80 in the main attribute.)
+3. **Trinkets:** special first affix always, or Rare+ only?
+4. **Party-wide specials (◆):** are the caps right? Gold, XP and Lucky Find feed the economy and need the balance runner.
+5. **Uniques:** OK with the 4th affixes and the 6 swaps?
+6. **Percentage steps:** +10% every 5 tiers, or faster?
+7. **Sizes:** new sizes are placeholders, like today's. Test them with the balance runner before playtesting?
