@@ -5,49 +5,31 @@ Last updated 2026-12-15. Read this first when picking the work back up.
 ## Where things stand
 
 - **The game is built and playable** (TypeScript, Vite, Preact): 12 characters, 6 regions, the camp, the Codex. Latest version **0.6.0**.
-- **0.7 (balance) is in progress** on `main`, in commits marked "0.7 in progress". `package.json` still says 0.6.0 on purpose, and the CHANGELOG's "Unreleased" section has only the speed-up so far; the version and the balance notes come in the last step. The designer does the pushing, and a push to `main` deploys to GitHub Pages.
+- **0.7 (balance) is in progress** on `main` (the balance pass itself is on branch `claude/nice-rubin-qmwcqn`), in commits marked "0.7 in progress". `package.json` still says 0.6.0 on purpose, and the CHANGELOG's "Unreleased" section has only the speed-up so far; the version and the balance notes come in the last step. The designer does the pushing, and a push to `main` deploys to GitHub Pages.
 - **Design docs:** `docs/gdd/` (one file per system) and `docs/ROADMAP.md`. Where an old entry in this file disagrees with them, they win.
 - **Checks:** `npx vitest run`, `npx tsc --noEmit`, `npm run build`, `npm run balance` (options in `docs/gdd/tech.md`). Standard full run: `--games 8 --runs 3 --minutes 240 --parties` at seeds 1, 101 and 201.
 
 ### 0.7: the 20% goal, where it stands (start here)
 
-**Designer's goal:** "Every class is within 20% contribution value to another's." The strongest of the 12 contributes at most **1.2 times** the weakest, at **level 35** (tier 5), each with the **best build found**. This replaces the older 75–130% range. Every party has at least one character of each attribute.
+**Done (balance pass, 2026-12-15, on branch `claude/nice-rubin-qmwcqn`, not on `main`).** The designer asked Claude to work alone: get everyone into the band, numbers before mechanics, re-search builds after each change, god-skill share 60–70%.
 
-**The standard (designer, 2026-12-15):** the **Penitent at +32%**, so everyone should land between about **+29% and +35%**. Lower the strong ones rather than raising the weak, to contain power creep.
+- **The band moved (designer, option a):** with roughly equal characters each one adds about +36%, and every cut to one character makes the partners worth more, so +29–35% couldn't be reached by lowering the strong. The band is now **about +33% to +39%** (same width, 1.2× at most).
+- **Result at level 35 (Adds):** Penitent 38, Wildwalker 38, Justiciar 37, Augur 37, Pistoleer 37, Stalker 37, Obsidian 37, Ironclad 36, Marrow 36, Zealot 35, Rustmancer 35, Ravager 35 — **1.09×**. On fresh seeds (3000, 7000): 34–37, 1.10×.
+- **God skills:** 44 of 72 (61%). Builds searched again for all 12 after the changes; only the Zealot's changed (Hex Bolt for Mend, Clarity for Arcane Focus, both class for class).
+- **What changed:** new per-character `power` dial (× physical and magic power) next to `dmg` and `hp`, and an entry for every character in `tuning.hero.characters`. The values, and the three skill numbers that changed (Rot curse, Guard, Oath of Blood) plus Smoke, are in the table in characters.md → Balance.
+- **Full runs (seeds 1, 101, 201):** first fall 4.1–4.3 min (pass). **Second run 89–96 min (fails 45–75)**, but it was 128–143 min before this pass, so it's a pacing problem for the next item, not a regression. Gold per tier-1 region 92–93 (fails 75–90): K7 a still isn't applied.
+- **Tests:** 249 pass; the number tests now read the tuning instead of fixed values. `tsc` passes.
 
-**Now** ("Adds": how much stronger the enemies can be thanks to the character; `npm run balance -- --contribution`; runs move by a point or two): Marrow 41, Obsidian 40, Justiciar 40, Penitent 40, Stalker 36, Augur 35, Ironclad 34, Zealot 33, Rustmancer 31, Pistoleer 30, Ravager 27, Wildwalker 23. **FAIL, 1.74 times** (2.95 at its worst).
+**Claude's choices, to approve:**
+- The blunt dials (`dmg`, `hp`, `power`) do most of the work. Halving the Marrow's power (×0.55) also shows on her character sheet. The Penitent now deals 30% *less* damage than his base.
+- Tried and dropped: Zombies drawing attacks once instead of twice as often (made the Marrow stronger), a lower summon cap.
+- The starters still play their old builds until the first fall (`FIRST_RUN_BUILDS`).
 
-**Next, one character at a time** (measured lettered options, the designer picks, then it's built with texts and tests, then everyone is measured again):
-
-1. **Penitent, trim from +40% to about +32%.** Measured with his new build: +10% damage instead of +50% gives +35%, +25% gives +37%, so it needs a bit more, such as a smaller cut to damage taken (now 15%). Values in `tuning.hero.characters.penitent` (`dmg`, `takeLess`); they work with `--set`.
-2. **Obsidian, Justiciar, Marrow:** down by about 5 to 6 points each. Nothing measured yet.
-3. **Stalker and Ironclad:** a point or two, if they're still above +35%.
-4. **Wildwalker:** the one clear raise, to about +29%. Options are already measured (in the log). **Ravager:** about two points. Both may rise a little by themselves as the others drop.
-5. **Step 7, final check:** all 12 again, builds searched again, god skills counted, then full runs (second run 45–75 min, first fall 4–6 min) and tests.
-6. **Step 8:** skill texts, GDD and this file, then ask about a commit.
-
-**God skills against class skills:** the designer wants 66/33 over all 12 characters together. Now **44 of 72** (61%); 64% was accepted as close enough. The last three build changes (Justiciar, Penitent, Rustmancer) each cost a god skill, so watch it.
-
-**Committed up to here** (2026-12-15, "0.7 in progress: the 20% goal"), not pushed by Claude. 249 tests, `tsc` and the build pass.
-
-**Built so far** (details in the log under History):
-- **Tools:** `--contribution` on several cores with pass or fail, `--builds <character>`, new files `builds.ts`, `pool.ts`, `poolWorker.ts`; new `BUILDS` for all 12.
-- **Class skills down:** Crippling Strike, Barrier, Deadly Rhythm, Quick Shot, Mend, Arcane Focus, Swift.
-- **God skills up:** Primal Strike, Pack Tactics, Long Shot, Steel Nerves, Bolt Turret, Ossuary Shield, Grave Ward.
-- **Penitent up:** suffering counts double, +50% damage, takes 15% less. **Rustmancer down:** slower Parts, smaller Salvage, weak Mend.
-
-**Good to know**
-- "Adds" is only comparable within one measurement: every change to a character moves their partners too. Predictions from single tests were off by up to 8 points.
-- A nerf to one skill often just moves the best build. Always measure a few builds next to the nerf, and run `--builds` after building it. `--builds` only swaps for a gain of 2 points, so try equal god skills as a starting build.
-- Class skills alone already gave the Rustmancer +28%. Mend and Barrier carry much of the Intellect characters.
-- `characters.<id>.dmg` and `.hp` in the tuning are applied by `hero.ts`; don't apply them again in a character's hooks.
-- To try code changes, copy `src` and `tools` to a scratch folder and link `node_modules`. The earlier scratch scripts are temporary.
-
-**Claude's choices, to confirm:** the starters play their old builds until the first fall in full runs (`FIRST_RUN_BUILDS`), because the new ones beat the scripted first Warden in about half the games. That can happen to a real player too; look at it in step 7.
+**Tools (scratch, not committed):** a level-35-only contribution run on 4 workers (about 95 s) and a one-character probe (about 17 s, same seeds as the lab). The lab's `Pool` uses cores − 2 workers, so on 4 cores it's slow; `contributionLab(run, { info: [] })` skips levels 20 and 45.
 
 ### 0.7: what's left, in order
 
-1. **The 20% goal** (above).
+1. ~~The 20% goal~~ done (above); waiting for the designer's approval.
 2. **Regions, bosses and elite modifiers.**
 3. **Economy:** K7 a is approved but **not applied** (Gold per Fight 5 → 4, `rewards.gold.fight`); then Shards and building costs.
 4. **The designer's playtest**, plus feedback from GitHub Issues.
