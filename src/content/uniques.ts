@@ -1,8 +1,6 @@
 // Uniques (items-economy.md → Uniques): hand-made items with fixed affixes and a special effect.
-// 0.2 has a small placeholder pool for the Mire (Q2 a); 0.3 adds 3 for the Foundry and 3 for the Crypt (Q5 a);
-// 0.4 adds 3 each for the Wildwood, the Sanctum and the Abyss (Q4 a).
-// The full pools for every theme come in 0.5; names and text are placeholders until 0.8–0.9.
-import type { Hooks, Mod } from '../sim/battle';
+// 6 per theme, 36 in all: 2 Str, 2 Agi and 2 Int each (0.5 sheet 5). Names and text are placeholders until 0.8–0.9.
+import { isBasic, type Hooks, type Mod } from '../sim/battle';
 import type { AffixKey } from '../sim/items';
 
 export interface UniqueDef {
@@ -42,6 +40,26 @@ const list: UniqueDef[] = [
       onFightStart: (b, u) => { for (const e of b.enemies(u)) b.slow(e, 0.15, 6, u, 'drownedbell'); },
     },
   },
+  {
+    id: 'bogcleaver', name: 'Bogcleaver', theme: 'mire', base: 'greataxe',
+    affixes: [['str', 0.7], ['dmgPct', 0.6]],
+    effect: 'Basic attacks poison the target for 30% of the hit over 4 s.',
+    hooks: {
+      onHit: (b, u, t, r, o) => { if (isBasic(o) && r.dmg > 0 && t.alive) b.addDot(u, t, { id: 'bogcleaver', total: r.dmg * 0.3, seconds: 4, type: 'magic', label: 'Poison', fixed: true }); },
+    },
+  },
+  {
+    id: 'witchbloom-staff', name: 'Witchbloom Staff', theme: 'mire', base: 'staff',
+    affixes: [['int', 0.7], ['magicPower', 0.7]],
+    effect: 'Damage over time the wearer applies lasts 50% longer.',
+    mods: [{ stat: 'dotDuration', flat: 0.5 }],
+  },
+  {
+    id: 'leech-charm', name: 'Leech Charm', theme: 'mire', base: 'charm',
+    affixes: [['agi', 0.6], ['maxHp', 0.7]],
+    effect: 'Crits heal the wearer for 3% of max HP.',
+    hooks: { onHit: (b, u, _t, r) => { if (r.crit && r.dmg > 0) b.heal(u, u, b.maxHp(u) * 0.03); } },
+  },
   // ---------------- Foundry ----------------
   {
     id: 'riveted-bulwark', name: 'Riveted Bulwark', theme: 'foundry', base: 'shield',
@@ -73,6 +91,31 @@ const list: UniqueDef[] = [
       },
     },
   },
+  {
+    id: 'rivetgun', name: 'Rivetgun', theme: 'foundry', base: 'gun',
+    affixes: [['agi', 0.7], ['accuracy', 0.7]],
+    effect: "Basic attacks ignore 25% of the target's armor.",
+    hooks: { beforeHit: (_b, _u, _t, o) => { if (isBasic(o)) o.armorPierce = Math.max(o.armorPierce ?? 0, 0.25); } },
+  },
+  {
+    id: 'arc-focus', name: 'Arc Focus', theme: 'foundry', base: 'focus',
+    affixes: [['int', 0.6], ['dmgPct', 0.7]],
+    effect: 'Magic skill hits jump to a second enemy for 30% of the damage.',
+    hooks: {
+      onHit: (b, u, t, r, o) => {
+        if (!o.isSkill || o.type !== 'magic' || r.dmg <= 0 || t.side === u.side) return;
+        const others = b.enemies(u).filter((x) => x !== t && b.targetable(x, u));
+        // No hooks on the jump, so it can't jump again; it doesn't roll its own crit.
+        if (others.length) b.hit(u, b.rng.pick(others), { pct: o.pct * 0.3, base: o.base, type: 'magic', canEvade: false, noCrit: true, noHooks: true, tag: 'arc-focus' });
+      },
+    },
+  },
+  {
+    id: 'furnace-heart', name: 'Furnace Heart', theme: 'foundry', base: 'amulet',
+    affixes: [['int', 0.7], ['vit', 0.6]],
+    effect: '+1% damage for each second of the fight, up to +25%.',
+    hooks: { mods: (b) => [{ stat: 'dmgPct', flat: Math.min(0.25, Math.floor(b.time + 1e-6) * 0.01) }] },
+  },
   // ---------------- Crypt ----------------
   {
     id: 'gravewardens-shroud', name: "Gravewarden's Shroud", theme: 'crypt', base: 'robes',
@@ -99,6 +142,35 @@ const list: UniqueDef[] = [
       onKill: (_b, _u, victim) => { victim.flags.add('noRaise'); },
     },
   },
+  {
+    id: 'deathknights-plate', name: "Deathknight's Plate", theme: 'crypt', base: 'plate',
+    affixes: [['str', 0.6], ['maxHp', 0.8]],
+    effect: 'Once per fight, a blow that would fell the wearer leaves them at 1 HP with a ward worth 20% of max HP.',
+    hooks: {
+      // Before the death is resolved. HP is set directly: a dying unit can't be healed.
+      onDamageTaken: (b, u) => {
+        if (u.hp > 0 || u.res.deathknight) return;
+        u.res.deathknight = 1;
+        u.hp = 1;
+        b.addWard(u, b.maxHp(u) * 0.2);
+        b.log(`${u.name} refuses to fall.`, 'warn');
+      },
+    },
+  },
+  {
+    id: 'gravebow', name: 'Gravebow', theme: 'crypt', base: 'bow',
+    affixes: [['agi', 0.7], ['critDmg', 0.6]],
+    effect: '+25% damage to the back row.',
+    hooks: { beforeHit: (_b, u, t, o) => { if (t.side !== u.side && t.row === 'back') o.pct *= 1.25; } },
+  },
+  {
+    id: 'ghoulhide-jerkin', name: 'Ghoulhide Jerkin', theme: 'crypt', base: 'leather',
+    affixes: [['agi', 0.7], ['maxHp', 0.6]],
+    effect: 'Each time an enemy falls, +20% haste for 4 s.',
+    hooks: {
+      onAnyDeath: (b, u, victim) => { if (u.alive && victim.side !== u.side) b.addBuff(u, { id: 'ghoulhide', mods: [{ stat: 'haste', flat: 0.2 }], t: 4, power: 0.2, label: 'Ghoulhide' }, u); },
+    },
+  },
   // ---------------- Wildwood ----------------
   {
     id: 'packleaders-pelt', name: "Packleader's Pelt", theme: 'wildwood', base: 'leather',
@@ -123,6 +195,24 @@ const list: UniqueDef[] = [
     hooks: {
       beforeHit: (b, _u, t, o) => { if (b.hpFrac(t) < 0.5) o.pct *= 1.3; },
     },
+  },
+  {
+    id: 'ironhide-shield', name: 'Ironhide Shield', theme: 'wildwood', base: 'shield',
+    affixes: [['str', 0.6], ['armor', 0.7]],
+    effect: 'Blocks one hit fully every 8 s.',
+    hooks: { onFightStart: (_b, u) => { (u.blocks ??= []).push({ every: 8, cd: 0 }); } },
+  },
+  {
+    id: 'thornspeakers-staff', name: "Thornspeaker's Staff", theme: 'wildwood', base: 'staff',
+    affixes: [['int', 0.7], ['healDone', 0.7]],
+    effect: "The wearer's healing past full HP becomes ward on whoever was healed, up to 20% of their max HP.",
+    hooks: { onFightStart: (_b, u) => { u.flags.add('overhealWard'); } },
+  },
+  {
+    id: 'mossweave-robes', name: 'Mossweave Robes', theme: 'wildwood', base: 'robes',
+    affixes: [['int', 0.6], ['vit', 0.7]],
+    effect: 'Below 50% HP, heals 1% of max HP per second.',
+    hooks: { onTick: (b, u, dt) => { if (b.hpFrac(u) < 0.5) b.heal(u, u, b.maxHp(u) * 0.01 * dt); } },
   },
   // ---------------- Sanctum ----------------
   {
@@ -151,6 +241,41 @@ const list: UniqueDef[] = [
       beforeHit: (_b, _u, t, o) => { if (t.stun > 0 || t.silence > 0) o.pct *= 1.3; },
     },
   },
+  {
+    id: 'executioners-axe', name: "Executioner's Axe", theme: 'sanctum', base: 'greataxe',
+    affixes: [['str', 0.7], ['critDmg', 0.7]],
+    effect: "A kill resets the cooldown of the wearer's longest skill.",
+    hooks: {
+      onKill: (_b, u) => { u.res.axeReset = 1; },
+      // On the next step, after the killing skill's own cooldown was set, so a kill by that skill counts too.
+      onTick: (_b, u) => {
+        if (!u.res.axeReset) return;
+        u.res.axeReset = 0;
+        const longest = u.skills.filter((s) => !s.builtIn && s.def.cd).reduce<typeof u.skills[number] | undefined>((a, s) => (!a || s.def.cd! > a.def.cd! ? s : a), undefined);
+        if (longest) longest.cd = 0;
+      },
+    },
+  },
+  {
+    id: 'pilgrims-charm', name: "Pilgrim's Charm", theme: 'sanctum', base: 'charm',
+    affixes: [['agi', 0.6], ['mr', 0.7]],
+    effect: 'Immune to the first control effect of each fight.',
+    hooks: { onFightStart: (_b, u) => { u.flags.add('firstControl'); } },
+  },
+  {
+    id: 'inquisitors-pistol', name: "Inquisitor's Pistol", theme: 'sanctum', base: 'gun',
+    affixes: [['agi', 0.7], ['haste', 0.6]],
+    effect: 'Every 6 s, the next basic attack that hits silences its target for 1.5 s.',
+    hooks: {
+      onFightStart: (_b, u) => { u.res.inquisitorT = 6; },
+      onTick: (_b, u, dt) => { u.res.inquisitorT = Math.max(0, u.res.inquisitorT - dt); },
+      onHit: (b, u, t, r, o) => {
+        if (!isBasic(o) || r.dmg <= 0 || !t.alive || u.res.inquisitorT > 1e-6) return;
+        u.res.inquisitorT = 6;
+        b.silenceUnit(t, 1.5, u);
+      },
+    },
+  },
   // ---------------- Abyss ----------------
   {
     id: 'voidglass-lens', name: 'Voidglass Lens', theme: 'abyss', base: 'talisman',
@@ -172,6 +297,27 @@ const list: UniqueDef[] = [
     effect: 'Crits inflict Dread (−10% damage dealt for 4 s).',
     hooks: {
       onHit: (b, u, t, r) => { if (r.crit && t.alive && t.side !== u.side) b.dread(t, 0.1, 4, u); },
+    },
+  },
+  {
+    id: 'abyssal-plate', name: 'Abyssal Plate', theme: 'abyss', base: 'plate',
+    affixes: [['str', 0.7], ['evasion', 0.8]],
+    effect: 'Below 50% HP, +25% evasion rating.',
+    hooks: { mods: (b, u) => (b.hpFrac(u) < 0.5 ? [{ stat: 'evasion', pct: 0.25 }] : undefined) },
+  },
+  {
+    id: 'starless-bow', name: 'Starless Bow', theme: 'abyss', base: 'bow',
+    affixes: [['agi', 0.7], ['crit', 0.6]],
+    effect: "Basic attacks can't be evaded.",
+    hooks: { beforeHit: (_b, _u, _t, o) => { if (isBasic(o)) o.canEvade = false; } },
+  },
+  {
+    id: 'hungering-staff', name: 'Hungering Staff', theme: 'abyss', base: 'staff',
+    affixes: [['int', 0.7], ['critDmg', 0.6]],
+    effect: 'Each kill gives +5% magic power until the fight ends, up to 5 times.',
+    hooks: {
+      onKill: (_b, u) => { u.res.hungering = Math.min(5, (u.res.hungering ?? 0) + 1); },
+      mods: (_b, u) => (u.res.hungering ? [{ stat: 'magicPower', pct: 0.05 * u.res.hungering }] : undefined),
     },
   },
 ];

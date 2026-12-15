@@ -195,7 +195,7 @@ export function foundryEncounter(rng: Rng, kind: EncounterKind, tier: number, fi
   const o: EnemyOpts = { tier, step };
   const pickNormal = () => pickFamily(rng, FAMILY())(o);
   if (kind === 'fight') return normalFight(rng, o, FAMILY(), hammerDrone);
-  if (kind === 'elite') return [makeElite(rng, o, FAMILY(), 'Overclocked', (u) => { machine(u); overclocked(u); }), pickNormal(), pickNormal()];
+  if (kind === 'elite') return [makeElite(rng, o, FAMILY(), 'Overclocked', (u) => { machine(u); overclocked(u); }, ['hasted']), pickNormal(), pickNormal()];
   if (kind === 'boss') return [greatFurnace(o), pickNormal(), pickNormal()];
   return [ironColossus({ ...o, firstRun }), hammerDrone(o), hammerDrone(o)];
 }

@@ -234,7 +234,7 @@ const pistoleer: CharacterDef = {
 type EnemyBrand = 'wrath' | 'chains';
 type AllyBrand = 'valor' | 'purity';
 /** Lingering Magic counts here (V7 b), so a brand's timer, its fire and its slow all agree. */
-const brandDur = (b: Battle, z: Unit) => (hasPassive(z, 'everburning') ? 14 : 10) * (1 + b.stat(z, 'buffDuration'));
+const brandDur = (b: Battle, z: Unit, dot = false) => (hasPassive(z, 'everburning') ? 14 : 10) * (1 + b.stat(z, 'buffDuration') + (dot ? b.stat(z, 'dotDuration') : 0));
 const brandPow = (u: Unit) => 1 + 0.1 * Math.floor(intOf(u) / 20);
 const mp = (b: Battle, u: Unit) => b.stat(u, 'magicPower');
 
@@ -243,8 +243,8 @@ function refreshEnemyBrandEffects(b: Battle, z: Unit, t: Unit, type: EnemyBrand)
   if (type === 'wrath') {
     if (n <= 0) b.removeDot(z, t, 'brand-wrath');
     else {
-      const sec = Math.max(0.1, t.res.wrathT ?? brandDur(b, z));
-      b.setDot(z, t, { id: 'brand-wrath', total: 0.2 * mp(b, z) * n * brandPow(z) * sec, seconds: sec, type: 'magic', label: 'Holy fire' });
+      const sec = Math.max(0.1, t.res.wrathT ?? brandDur(b, z, true));
+      b.setDot(z, t, { id: 'brand-wrath', total: 0.2 * mp(b, z) * n * brandPow(z) * sec, seconds: sec, type: 'magic', label: 'Holy fire', exact: true });
     }
   } else {
     b.removeBuff(t, 'brand-chains');
@@ -254,7 +254,7 @@ function refreshEnemyBrandEffects(b: Battle, z: Unit, t: Unit, type: EnemyBrand)
 function addEnemyBrand(b: Battle, z: Unit, t: Unit, type: EnemyBrand, n = 1): void {
   if (!t.alive) return;
   t.res[type] = Math.min(3, (t.res[type] ?? 0) + n);
-  t.res[`${type}T`] = brandDur(b, z);
+  t.res[`${type}T`] = brandDur(b, z, type === 'wrath'); // Wrath is damage over time (Witchbloom Staff)
   refreshEnemyBrandEffects(b, z, t, type);
 }
 function brandTarget(b: Battle, z: Unit, type: EnemyBrand): Unit | undefined {
@@ -406,7 +406,7 @@ function syncRot(b: Battle, o: Unit, t: Unit): void {
   b.removeBuff(t, 'rot-curse');
   if (n <= 0) { b.removeDot(o, t, 'rot'); return; }
   const sec = Math.max(0.1, t.res.rotT ?? 8);
-  b.setDot(o, t, { id: 'rot', total: 0.06 * b.stat(o, 'physPower') * n * sec, seconds: sec, type: 'magic', label: 'Rot' });
+  b.setDot(o, t, { id: 'rot', total: 0.06 * b.stat(o, 'physPower') * n * sec, seconds: sec, type: 'magic', label: 'Rot', exact: true });
   const mods: Mod[] = [{ stat: 'dealLess', flat: curseStep(o) * n }];
   if (hasPassive(o, 'blight')) mods.push({ stat: 'maxHp', pct: -0.01 * n });
   b.addBuff(t, { id: 'rot-curse', mods, t: sec, power: n, debuff: true, label: `Rot ×${n}` });
@@ -414,7 +414,7 @@ function syncRot(b: Battle, o: Unit, t: Unit): void {
 export function addRot(b: Battle, o: Unit, t: Unit, n: number): void {
   if (!t.alive || t.side === o.side) return;
   t.res.rot = Math.min(rotMax(o), (t.res.rot ?? 0) + n);
-  t.res.rotT = 8;
+  t.res.rotT = 8 * (1 + b.stat(o, 'dotDuration'));
   syncRot(b, o, t);
 }
 function rotting(b: Battle, o: Unit): number { return b.enemies(o).filter((x) => (x.res.rot ?? 0) > 0).length; }

@@ -11,13 +11,15 @@ Settled 2026-12-15 (0.5 sheets 3–4). Working titles only: all event text comes
 - **Fight:** a normal Fight of the region's theme, with normal rewards. Losing it is a normal fall.
 - **Shard:** 1 Relic Shard, the rare gain. Only the Wounded Pilgrim gives one (Q13 a).
 - **Elite fight** (Q15 a): an Elite of the region's theme, with normal Elite rewards.
-- **Boss weakened:** the region's boss starts with **15% less HP**. Not Wardens.
+- **Boss weakened:** the region's boss starts with **15% less HP**. Not Wardens: the two events that give it (the Furnace Valve, the Trial) **don't appear in a region that ends in a Warden** (B6 a).
 - **Random curse:** one of the 6 curses, at random.
 - **Blessings, boons, curses and Scout ahead:** see [maze.md](maze.md#shrines-events-and-rests) and [Fork hints](maze.md#fork-hints).
 
 ## Structure
 
 - Each event has **2 open choices** and **1 locked choice** that needs a god's follower or a class in the party, so the party sees **2–3 choices** (Q11 a: a locked choice the party can't take is **hidden**). The locked choice is usually the best.
+- A choice the party **can't pay for** is shown **greyed out with the reason** (B5 a).
+- A fight inside an event pays its follow-up **after the win**, also if the page was closed in between.
 - With Event stops off, a choice is **picked at random** among those the party can take.
 - **Which event (Q16 b):** **3 in 4** events come from the region's own pool (the 8 general events plus its theme's 2); **1 in 4** comes from the **other themes'** events.
 - **Repeats (Q17 a):** the same event can't come twice in one run until every event that can show up there has been seen.

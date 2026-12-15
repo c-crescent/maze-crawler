@@ -28,6 +28,7 @@ export interface Report {
   heroes: Record<string, HeroTotals>;
   takenFrom: Record<string, number>;
   killers: Record<string, number>;
+  notes: Record<string, number>;
   caps: Recorder['caps'];
   time: { total: number; fights: number };
   regions: { tier1: { count: number; gold: number; shards: number } };
@@ -94,7 +95,7 @@ export function runBalance(o: Options): Report {
 
   const fightTime = rec.fights.reduce((a, f) => a + f.seconds, 0);
   const report: Report = {
-    options: o, runs, fights: rec.fights, heroes: rec.heroes, takenFrom: rec.takenFrom, killers: rec.killers, caps: rec.caps,
+    options: o, runs, fights: rec.fights, heroes: rec.heroes, takenFrom: rec.takenFrom, killers: rec.killers, notes: rec.notes, caps: rec.caps,
     time: { total: totalTime, fights: fightTime }, regions,
     lab: { level1Fight: level1FightLab(300), generation: generationLab(2000), roster: rosterLab(o.labFights ?? 40) },
     targets: [],
@@ -250,6 +251,22 @@ export function printReport(r: Report): string {
     const won = fs.filter((f) => f.result === 'won');
     return [`${th} · ${n}`, String(fs.length), pct(won.length, fs.length), f1(median(won.map((f) => f.seconds))), f1(percentile(won.map((f) => f.seconds), 0.9))];
   })).filter((row) => row[1] !== '0')));
+
+  out.push('\nMAZE CONTENT (0.5)');
+  const notes = (kind: string) => Object.entries(r.notes).filter(([k]) => k.startsWith(`${kind}:`)).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k.slice(kind.length + 1), v] as const);
+  for (const [kind, name] of [['shrine', 'Shrines met'], ['blessing', 'Blessings gained'], ['boon', 'Boons'], ['curse', 'Curses'], ['lifted', 'Curses lifted'], ['event', 'Events']]) {
+    const ns = notes(kind);
+    out.push(`  ${name}: ${ns.reduce((a, [, v]) => a + v, 0)}${ns.length ? ` (${ns.map(([k, v]) => `${k} ${v}`).join(', ')})` : ''}`);
+  }
+  const elites = r.fights.filter((f) => f.node === 'elite' && f.eliteMods);
+  const mods = [...new Set(elites.flatMap((f) => f.eliteMods!))].sort();
+  out.push(table(['Elites with', 'Count', 'Won', 'Median s'], [
+    ...[1, 2, 3].map((n) => [`${n} modifier${n > 1 ? 's' : ''}`, elites.filter((f) => f.eliteMods!.length === n)] as const),
+    ...mods.map((m) => [m, elites.filter((f) => f.eliteMods!.includes(m))] as const),
+  ].filter(([, fs]) => fs.length).map(([k, fs]) => {
+    const won = fs.filter((f) => f.result === 'won');
+    return [k, String(fs.length), pct(won.length, fs.length), f1(median(won.map((f) => f.seconds)))];
+  })));
 
   out.push('\nPARTY (all fights)');
   const ids = Object.keys(r.heroes);

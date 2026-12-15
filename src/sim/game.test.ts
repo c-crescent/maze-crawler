@@ -16,6 +16,8 @@ function autoplay(g: Game, maxLoops = 20000): void {
     else if (st.kind === 'fallen') g.acknowledgeFall();
     else if (st.kind === 'merchant') g.leaveMerchant();
     else if (st.kind === 'loot') g.takeLoot();
+    else if (st.kind === 'shrine') g.answerShrine(false);
+    else if (st.kind === 'event') g.chooseEvent(g.eventChoices().find((c) => !c.error)!.i);
   }
 }
 
@@ -28,7 +30,7 @@ describe('maze generation', () => {
       expect([3, 4]).toContain(forks.length);
       for (const f of forks) if (f.t === 'fork') expect(f.paths[0][0]).not.toBe(f.paths[1][0]);
       const last = forks[forks.length - 1];
-      expect(last.t === 'fork' && last.paths.map((p) => p[0])).toEqual(['rest', 'merchant']);
+      expect(last.t === 'fork' && last.paths.map((p) => p[0]).sort()).toEqual(['merchant', 'rest']);
       expect(r.steps[r.steps.length - 1]).toEqual({ t: 'node', node: 'boss' });
       // No two Elites in a row along any path.
       for (const f of forks) if (f.t === 'fork') for (const p of f.paths) for (let i = 1; i < p.length; i++) expect(p[i] === 'elite' && p[i - 1] === 'elite').toBe(false);
@@ -109,6 +111,10 @@ describe('pack', () => {
       else if (st.kind === 'boss') g.confirmBoss();
       else if (st.kind === 'levelup') g.spendByPreset();
       else if (st.kind === 'fallen') g.acknowledgeFall();
+      else if (st.kind === 'shrine') g.answerShrine(false);
+      else if (st.kind === 'event') g.chooseEvent(g.eventChoices()[0].i);
+      else if (st.kind === 'merchant') g.leaveMerchant();
+      else if (st.kind === 'loot') g.takeLoot();
     }
     expect(g.s.pack.length).toBeLessThanOrEqual(packSize(g.s));
     void saw;
@@ -130,6 +136,7 @@ describe('revision answers (EL, EO)', () => {
     for (let n = 0; n < 2000 && g.s.stop?.kind !== 'fork'; n++) {
       if (g.s.stop?.kind === 'levelup') g.spendByPreset();
       else if (g.s.stop?.kind === 'fullpack') g.keepGoing();
+      else if (g.s.stop?.kind === 'loot') g.takeLoot();
       else g.advance(1);
     }
     expect(g.s.stop?.kind).toBe('fork');

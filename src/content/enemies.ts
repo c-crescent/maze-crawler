@@ -5,6 +5,7 @@ import { makeUnit, zeroStats } from '../sim/battle';
 import { depthFactor } from '../sim/formulas';
 import type { Rng } from '../sim/rng';
 import { TUNING as T } from '../sim/tuning';
+import { addEliteMods, type EliteModId } from './eliteMods';
 
 export type Role = 'bruiser' | 'tank' | 'caster' | 'archer' | 'special';
 export type EncounterKind = 'fight' | 'elite' | 'boss' | 'warden';
@@ -35,7 +36,6 @@ export function enemy(name: string, role: Role, row: 'front' | 'back', o: EnemyO
 }
 
 export const atk = (u: Unit) => u.weapon.dmg;
-export const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export interface FamilyEntry { make: (o: EnemyOpts) => Unit; w: number }
 
@@ -43,24 +43,17 @@ export function pickFamily(rng: Rng, fam: FamilyEntry[]): (o: EnemyOpts) => Unit
   return rng.weighted(fam.map((f) => ({ item: f.make, w: f.w })));
 }
 
-type EliteMod = 'hasted' | 'armored' | 'vampiric';
-const ELITE_MODS: EliteMod[] = ['hasted', 'armored', 'vampiric'];
-
 /**
- * An elite: a family member with elite multipliers, the theme's own modifier (always on) and one random modifier.
- * themeMod adds the theme modifier's effect; its name goes into the elite's name.
+ * An elite: a family member with elite multipliers, the theme's own modifier (always on, and in its name) and
+ * 1–3 random modifiers by tier, shown as chips. `never`: random modifiers this theme's elites don't roll.
  */
-export function makeElite(rng: Rng, o: EnemyOpts, fam: FamilyEntry[], themeName: string, themeMod: (u: Unit) => void): Unit {
+export function makeElite(rng: Rng, o: EnemyOpts, fam: FamilyEntry[], themeName: string, themeMod: (u: Unit) => void, never: EliteModId[] = []): Unit {
   const make = pickFamily(rng, fam);
   const u = make({ ...o, hpMult: T.enemies.mult.elite.hp, dmgMult: T.enemies.mult.elite.dmg });
   u.flags.add('elite');
   themeMod(u);
-  const mod = rng.pick(ELITE_MODS);
-  const em = T.enemies.eliteMods;
-  if (mod === 'hasted') u.base.haste += em.hasted;
-  if (mod === 'armored') u.base.armor *= em.armored;
-  if (mod === 'vampiric') u.hooks.push({ onHit: (b, me, _t, r) => { if (r.dmg) b.heal(me, me, r.dmg * em.vampiric); } });
-  u.name = `${cap(mod)} ${themeName} ${u.name}`;
+  addEliteMods(rng, u, o.tier, never);
+  u.name = `${themeName} ${u.name}`;
   return u;
 }
 

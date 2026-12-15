@@ -45,8 +45,7 @@ export function ghoul(o: EnemyOpts): Unit {
 
 export function boneKnight(o: EnemyOpts): Unit {
   const u = enemy('Bone Knight', 'tank', 'front', o);
-  u.res.blockEvery = C().boneShieldEvery;
-  u.res.blockCd = 0;
+  u.blocks = [{ every: C().boneShieldEvery, cd: 0 }];
   return u;
 }
 
@@ -58,8 +57,10 @@ export function lichAcolyte(o: EnemyOpts): Unit {
 
 export function graveArcher(o: EnemyOpts): Unit {
   const u = enemy('Grave Archer', 'archer', 'back', o);
+  u.flags.add('ownAim');
   u.hooks.push({
     basicAttack: (b, me) => {
+      // Already aims at the lowest HP %, so Marksman would do nothing (B9 a).
       const foes = b.enemies(me).filter((x) => b.targetable(x));
       const t = b.tauntTarget(me, foes) ?? b.lowestHp(foes);
       if (t) b.hit(me, t, { pct: 1, tag: 'basic' });

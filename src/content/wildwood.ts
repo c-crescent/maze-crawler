@@ -46,6 +46,7 @@ export function ironhideBoar(o: EnemyOpts): Unit {
 
 export function thornspeaker(o: EnemyOpts): Unit {
   const u = beast(enemy('Thornspeaker', 'caster', 'back', o));
+  u.flags.add('ownAim').add('noHits'); // only damage over time, on random members
   // Brambles replace its basic attack: a damage over time on 2 party members, and the beasts heal a little.
   u.hooks.push({
     basicAttack: (b, me) => {
@@ -83,7 +84,7 @@ export function shadowPanther(o: EnemyOpts): Unit {
     basicAttack: (b, me) => {
       const foes = b.enemies(me).filter((x) => b.targetable(x, me));
       const back = foes.filter((x) => x.row === 'back');
-      const t = b.tauntTarget(me, foes) ?? (back.length ? b.rng.pick(back) : b.pickTarget(me));
+      const t = b.tauntTarget(me, foes) ?? b.marksmanTarget(me, foes) ?? (back.length ? b.rng.pick(back) : b.pickTarget(me));
       if (t) b.hit(me, t, { pct: 1, tag: 'basic' });
       return true;
     },

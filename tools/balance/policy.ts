@@ -82,6 +82,16 @@ export class Policy {
     else if (st.kind === 'fallen') g.acknowledgeFall();
     else if (st.kind === 'merchant') g.leaveMerchant();
     else if (st.kind === 'loot') g.takeLoot();
+    // Offerings and events, like the defaults with stops off: pay for the blessing if it can, then any choice it can take.
+    else if (st.kind === 'shrine') { if (g.answerShrine(true)) g.answerShrine(false); }
+    else if (st.kind === 'event') g.chooseEvent(this.pickEvent(g));
+  }
+
+  /** Sensible takes a locked choice when there is one (usually the best); otherwise, and for naive, a random one it can pay for. */
+  private pickEvent(g: Game): number {
+    const can = g.eventChoices().filter((c) => !c.error);
+    const locked = this.name === 'sensible' ? can.filter((c) => c.lock) : [];
+    return (this.name === 'naive' ? g.rng : this.rng).pick(locked.length ? locked : can).i;
   }
 
   /** Outside fights: skills from the build, gear upgrades, salvage. */

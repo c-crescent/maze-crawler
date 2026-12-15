@@ -6,6 +6,7 @@ import { BossIcon, StatusIcon, WardenIcon } from './Icons';
 import { itemLines, RARITY_NAME, type Item } from '../sim/items';
 import { FORM_NAME, formOf } from '../content/roster1';
 import { missing, omen } from '../content/roster2';
+import { ELITE_MODS, type EliteModId } from '../content/eliteMods';
 
 function Bar({ v, max, cls, ghost }: { v: number; max: number; cls: string; ghost?: boolean }) {
   const p = max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0;
@@ -156,11 +157,13 @@ function Fallen() {
   );
 }
 
-type Chip = { icon: string; kind: 'bad' | 'ctl' | 'good' | 'res'; title: string; n?: string | number };
+type Chip = { icon: string; kind: 'bad' | 'ctl' | 'good' | 'res' | 'elite'; title: string; n?: string | number };
 
 /** Statuses as small symbols: red harm, violet control, green help, gold resources (GO b). */
 function statusChips(u: Unit, b: Battle): Chip[] {
   const out: Chip[] = [];
+  // An elite's random modifiers come first; they stay for the whole fight.
+  for (const m of u.eliteMods ?? []) { const d = ELITE_MODS[m as EliteModId]; out.push({ icon: `mod-${m}`, kind: 'elite', title: `${d.name}: ${d.desc()}` }); }
   if (u.disarm > 0) out.push({ icon: 'disarm', kind: 'ctl', title: `Disarmed: no basic attacks (${u.disarm.toFixed(1)} s)`, n: u.disarm.toFixed(1) });
   if ((u.res.ccImmuneT ?? 0) > 0) out.push({ icon: 'immune', kind: 'good', title: `Immune to control (${u.res.ccImmuneT.toFixed(1)} s)`, n: u.res.ccImmuneT.toFixed(1) });
   if (u.flags.has('controlImmune')) out.push({ icon: 'immune', kind: 'good', title: 'Immune to control' });

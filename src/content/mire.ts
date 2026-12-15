@@ -25,6 +25,7 @@ export function mudback(o: EnemyOpts): Unit {
 }
 export function fenWitch(o: EnemyOpts): Unit {
   const u = enemy('Fen Witch', 'caster', 'back', o);
+  u.flags.add('ownAim').add('noHits'); // only damage over time, on the whole front row
   u.hooks.push({
     basicAttack: (b, me) => {
       for (const t of b.frontRow(0)) b.addDot(me, t, { id: 'poison-cloud', total: atk(me), seconds: M().dotSeconds, type: 'magic', label: 'Poison cloud' });

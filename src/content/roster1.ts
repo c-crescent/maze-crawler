@@ -399,7 +399,7 @@ const justiciar: CharacterDef = {
       'Shields scale from physical power, which comes from Str.',
     ],
     hooks: {
-      onFightStart: (_b, j) => { j.res.guardT = 1; takenLog.set(j, []); if (hasPassive(j, 'aegis')) { j.res.blockEvery = 6; j.res.blockCd = 0; } },
+      onFightStart: (_b, j) => { j.res.guardT = 1; takenLog.set(j, []); if (hasPassive(j, 'aegis')) { (j.blocks ??= []).push({ every: 6, cd: 0 }); } },
       onTick: (b, j, dt) => {
         j.res.guardT -= dt;
         if (j.res.guardT <= 0) { j.res.guardT = hasPassive(j, 'vigilance') ? 4 : 6; giveGuard(b, j); }

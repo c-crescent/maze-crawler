@@ -3,16 +3,19 @@
 import { Battle, type LogLine } from './battle';
 import { depthFactor, STEP, tierOf, xpToNext } from './formulas';
 import { Rng, type RngState } from './rng';
-import { generateRegion, NODE_LABEL, NOT_READY, SCRIPTED_WARDEN_DEPTH, type NodeType, type Region } from './maze';
+import { generateRegion, NODE_LABEL, roomGod, roomKey, SCRIPTED_WARDEN_DEPTH, type NodeType, type Region } from './maze';
 import { activePool, activeSlots, applyLevelFixed, buildHeroUnit, canEquip, def, heroBaseStats, mainAttr, maxHpOf, newHero, passivePool, passiveSlots, syncHeroFromUnit, type Hero } from './hero';
-import { buyPrice, currentItemSeq, rarityRank, RARITY_NAME, retier, rollAffix, rollItem, rollUnique, scrapValue, sellPrice, setItemSeq, type GearSlot, type Item } from './items';
+import { buyPrice, currentItemSeq, rarityRank, RARITY_NAME, retier, rollAffix, rollItem, affixValue, rollUnique, scrapValue, sellPrice, setItemSeq, type GearSlot, type Item } from './items';
 import type { EncounterKind } from '../content/enemies';
 import { drawTheme, themeOf, type ThemeId } from '../content/regions';
 import { CHARACTERS, GODS, type GodId } from '../content/characters';
 import { GOD_IDS, nextFollower, shrineMax } from '../content/shrines';
+import { applyToEnemy, applyToHero, BOONS, blessingText, CURSE_IDS, CURSES, godTheme, goldBonus, noEffects, recoveryMult, xpMult, type BoonId, type CurseId, type Effects } from '../content/effects';
+import { CLASS_NAME, drawEvent, eventDef, goldOf, partsText, priceOf, type EventChoice, type EventDef, type Need, type Part } from '../content/events';
+import { ELITE_MODS, type EliteModId } from '../content/eliteMods';
 import { TUNING as T } from './tuning';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const PARTY_MAX = 4;
 export { scrapValue };
 
@@ -33,7 +36,21 @@ export type Stop =
   | { kind: 'fallen' }
   | { kind: 'merchant' }
   /** Notable loot (a unique): the items found, by id. */
-  | { kind: 'loot'; items: number[] };
+  | { kind: 'loot'; items: number[] }
+  /** A Shrine with no follower of its god in the party: pay an offering, or walk on. */
+  | { kind: 'shrine'; god: GodId }
+  /** An event; its details are in run.event. */
+  | { kind: 'event' };
+
+/** The event the party is at. While one of its fights runs, `after` is what it still owes once the fight is won. */
+export interface EventState { id: string; god?: GodId; after?: Part[] }
+
+/** A room as the Ahead bar and a revealed fork show it. */
+export interface RoomView { node: NodeType; god?: GodId }
+export interface AheadView extends Partial<RoomView> { /** A fork, by its number of paths. */ fork?: number; /** Its paths' first rooms, if revealed. */ revealed?: RoomView[] }
+
+/** A choice on the event card. */
+export interface ChoiceView { i: number; label: string; text: string; /** What unlocked it, e.g. "Primal". */ lock?: string; /** Why it can't be taken now. */ error?: string }
 
 export interface RunState {
   depth: number;
@@ -42,6 +59,8 @@ export interface RunState {
   stepIdx: number;
   path: NodeType[] | null; // the chosen fork path, walked node by node
   pathIdx: number;
+  /** Which path of the fork was taken. */
+  pathChoice: number;
   phase: 'travel' | 'fight' | 'stop';
   travelT: number;
   node: NodeType | null; // node being entered or fought
@@ -51,6 +70,17 @@ export interface RunState {
   merchant?: Item[];
   /** Q2 a: the themes still to come before the deck is reshuffled. */
   themeDeck: ThemeId[];
+  /** Blessings, boons and curses: until the region or the run ends. */
+  effects: Effects;
+  /** Forks in this region whose first rooms are shown, by step. */
+  revealed: number[];
+  /** Forks Foresight has already rolled for. */
+  foreseen: number[];
+  /** Reveals left over from a Scout ahead near the region's end: they carry into the next one (B10 a). */
+  scoutCarry: number;
+  event?: EventState;
+  /** Events met this run, oldest first. */
+  eventsSeen: string[];
 }
 
 export interface GameState {
@@ -78,6 +108,10 @@ export interface GameState {
   salvageBelow: number;
   /** Warden theme-and-tier pairs beaten, e.g. "mire:1" (each gives a unique the first time). */
   wardensBeaten: string[];
+  /** Uniques ever found, kept or not (a Warden's first-win unique prefers new ones). */
+  uniquesFound: string[];
+  /** Event stops (events and offerings). Off: a default is taken. The setting itself comes in 0.6. */
+  eventStops: boolean;
   /** Waygate: the tier the next run starts at. */
   startTier: number;
   depthRecord: number;
@@ -98,7 +132,7 @@ export function newGame(seed = Date.now()): GameState {
     level: 1, xp: 0, heroes, unlocked: starters, party: [...starters], pendingPoints: {},
     pack: [], gold: 0, scrap: 0, shards: 0,
     shrines: { primal: 0, machina: 0, devotion: 0, umbra: 0 }, hints: { primal: 0, machina: 0, devotion: 0, umbra: 0 },
-    buildings: { forge: 0, quartermaster: 0, waygate: 0 }, salvageBelow: 0, wardensBeaten: [], startTier: 1,
+    buildings: { forge: 0, quartermaster: 0, waygate: 0 }, salvageBelow: 0, wardensBeaten: [], uniquesFound: [], eventStops: true, startTier: 1,
     depthRecord: 0, falls: 0, runs: 0, speed: 1,
     run: null, stop: null, log: [],
   };
@@ -109,6 +143,8 @@ export interface FightInfo { node: EncounterKind; depth: number; tier: number; l
 export interface GameObserver {
   fightStart?(b: Battle, info: FightInfo): void;
   fightEnd?(b: Battle, result: 'won' | 'lost', info: FightInfo): void;
+  /** Maze content met: an event, or a blessing, boon or curse gained. */
+  note?(kind: 'event' | 'shrine' | 'blessing' | 'boon' | 'curse' | 'lifted' | 'revealed', id: string): void;
 }
 
 export interface Summary { seconds: number; fights: number; xp: number; items: number; levels: number; gold: number }
@@ -201,6 +237,7 @@ export class Game {
     for (const id of this.s.party) this.s.heroes[id].hp = maxHpOf(this.s.heroes[id]);
     const depth = (tier - 1) * T.scaling.regionsPerTier;
     this.s.run = this.newRegionRun(depth, firstRun);
+    this.foresee();
     if (tier > 1) this.log(`The Waygate opens onto tier ${tier}${cost ? ` (−${cost} Relic Shards)` : ''}.`, 'info');
     this.log(`The party descends into the maze. Depth ${depth + 1}: the ${themeOf(this.s.run.region.theme).name}.`, 'info');
     this.rev++;
@@ -236,7 +273,8 @@ export class Game {
     return {
       depth, firstRun, themeDeck,
       region: generateRegion(this.rng, depth, firstRun, theme),
-      stepIdx: 0, path: null, pathIdx: 0,
+      stepIdx: 0, path: null, pathIdx: 0, pathChoice: 0,
+      effects: noEffects(), revealed: [], foreseen: [], scoutCarry: prev?.scoutCarry ?? 0, eventsSeen: [...(prev?.eventsSeen ?? [])],
       phase: 'travel', travelT: this.travelTime(), node: null,
       autoSalvage: prev?.autoSalvage ?? false, nodesCleared: prev?.nodesCleared ?? 0,
     };
@@ -254,23 +292,73 @@ export class Game {
   }
 
   /** What the party can see: nodes up to and including the next fork. */
-  visibleAhead(): { node?: NodeType; fork?: NodeType[] }[] {
+  visibleAhead(): AheadView[] {
     const run = this.s.run;
     if (!run) return [];
-    const out: { node?: NodeType; fork?: NodeType[] }[] = [];
-    if (run.path) for (let i = run.pathIdx; i < run.path.length; i++) out.push({ node: run.path[i] }); // EO a: the chosen path is visible
+    const out: AheadView[] = [];
+    const room = (node: NodeType, key: string): RoomView => ({ node, god: roomGod(run.region, node, key) });
+    if (run.path) for (let i = run.pathIdx; i < run.path.length; i++) out.push(room(run.path[i], roomKey(run.stepIdx, run.pathChoice, i))); // EO a: the chosen path is visible
     for (let i = run.stepIdx + (run.path ? 1 : 0); i < run.region.steps.length; i++) {
       const st = run.region.steps[i];
-      if (st.t === 'fork') { out.push({ fork: st.paths.map((p) => p[0]) }); break; }
-      out.push({ node: st.node });
+      if (st.t === 'fork') { out.push({ fork: st.paths.length, revealed: this.forkRooms(i) }); break; }
+      out.push(room(st.node, roomKey(i)));
     }
     return out;
+  }
+
+  // ---------------- fork hints (maze.md → Fork hints) ----------------
+  /** A fork's first rooms, if it's revealed. Defaults to the fork the party stands at. */
+  forkRooms(step = this.s.run?.stepIdx ?? 0): RoomView[] | undefined {
+    const run = this.s.run;
+    const st = run?.region.steps[step];
+    if (!run || st?.t !== 'fork') return undefined;
+    if (!run.effects.boons.includes('keenEye') && !run.revealed.includes(step)) return undefined;
+    return st.paths.map((p, j) => ({ node: p[0], god: roomGod(run.region, p[0], roomKey(step, j, 0)) }));
+  }
+
+  /** The region's forks still ahead, by step. */
+  private forksAhead(): number[] {
+    const run = this.s.run!;
+    const out: number[] = [];
+    for (let i = run.stepIdx + (run.path ? 1 : 0); i < run.region.steps.length; i++) if (run.region.steps[i].t === 'fork') out.push(i);
+    return out;
+  }
+
+  /** Reveal the next n forks. What the region has no forks for carries into the next one. */
+  private reveal(n: number): void {
+    const run = this.s.run!;
+    const ahead = this.forksAhead();
+    for (const f of ahead.slice(0, n)) if (!run.revealed.includes(f)) run.revealed.push(f);
+    run.scoutCarry = Math.max(run.scoutCarry, n - ahead.length);
+    this.observer?.note?.('revealed', String(n));
+  }
+
+  /** The party's chance to foresee a fork: every worn Foresight affix adds up, to at most 100%. */
+  foresight(): number {
+    let c = 0;
+    for (const id of this.s.party) for (const it of Object.values(this.s.heroes[id].gear)) for (const a of it?.affixes ?? []) if (a.k === 'foresight') c += affixValue(a, it!.tier);
+    return Math.min(1, c);
+  }
+
+  /** Foresight rolls once per fork, when the fork comes into view (or on reaching it, if the trinket went on later). */
+  private foresee(): void {
+    const run = this.s.run;
+    if (!run) return;
+    const f = this.forksAhead()[0];
+    if (f === undefined || run.foreseen.includes(f) || this.forkRooms(f)) return;
+    const c = this.foresight();
+    if (c <= 0) return;
+    run.foreseen.push(f);
+    if (!this.rng.chance(c)) return;
+    run.revealed.push(f);
+    this.log('Foresight: the next fork is revealed.', 'info');
   }
 
   private arrive(): void {
     const run = this.s.run!;
     const st = run.region.steps[run.stepIdx];
     if (!run.path && st.t === 'fork') {
+      this.foresee();
       this.setStop({ kind: 'fork', options: st.paths.map((p) => p[0]) });
       return;
     }
@@ -291,9 +379,15 @@ export class Game {
       this.startFight();
       return;
     }
-    if (NOT_READY[node]) {
-      this.log(`${NODE_LABEL[node]}: Not ready yet (coming in ${NOT_READY[node]}). The party walks on.`, 'info');
-    } else if (node === 'merchant') {
+    if (node === 'shrine') {
+      this.enterShrine(roomGod(run.region, 'shrine', this.currentRoom()) ?? this.rng.pick(GOD_IDS));
+      return;
+    }
+    if (node === 'event') {
+      this.enterEvent();
+      return;
+    }
+    if (node === 'merchant') {
       const n = this.rng.int(T.merchant.stockMin, T.merchant.stockMax);
       run.merchant = [];
       for (let i = 0; i < n; i++) run.merchant.push(rollItem(this.rng, tier));
@@ -304,10 +398,7 @@ export class Game {
     } else if (node === 'recruit') {
       this.recruitHint(run.region.recruitGod ?? this.rng.pick(GOD_IDS));
     } else if (node === 'rest') {
-      for (const id of this.s.party) {
-        const h = this.s.heroes[id];
-        h.hp = Math.min(maxHpOf(h), h.hp + Math.round(maxHpOf(h) * T.recovery.rest));
-      }
+      this.healParty(T.recovery.rest);
       this.log(`Rest: the party heals ${Math.round(T.recovery.rest * 100)}% of max HP.`, 'info');
     } else if (node === 'treasure') {
       const got = this.gainGold(T.rewards.treasureGold * tier);
@@ -316,6 +407,217 @@ export class Game {
       for (let i = 0; i < n; i++) this.addLoot(this.dropItem(tier, false));
     }
     this.advanceCursor();
+  }
+
+  /** The room the party is in, for its god. */
+  private currentRoom(): string {
+    const run = this.s.run!;
+    return run.path ? roomKey(run.stepIdx, run.pathChoice, run.pathIdx) : roomKey(run.stepIdx);
+  }
+
+  /** Heal everyone by a share of their max HP. */
+  private healParty(share: number): void {
+    for (const id of this.s.party) {
+      const h = this.s.heroes[id];
+      h.hp = Math.min(maxHpOf(h), h.hp + Math.round(maxHpOf(h) * share));
+    }
+  }
+
+  // ---------------- blessings and curses (maze.md → Shrines, events and rests) ----------------
+  /** A god's blessing. The same god's doesn't stack: the stronger one is kept. */
+  private bless(god: GodId, strength: number): void {
+    const e = this.s.run!.effects;
+    if ((e.blessings[god] ?? 0) >= strength) { this.log(`The party already has the ${godTheme(god)} blessing.`, 'info'); return; }
+    e.blessings[god] = strength;
+    this.log(`${godTheme(god)} blessing${strength < 1 ? ' (half strength)' : ''}: ${blessingText(god, strength)}, until the region ends.`, 'kill');
+    this.observer?.note?.('blessing', god);
+  }
+
+  private addBoon(id: BoonId): void {
+    const e = this.s.run!.effects;
+    if (!e.boons.includes(id)) e.boons.push(id);
+    this.log(`${BOONS[id].name}: ${BOONS[id].text()}, until the region ends.`, 'kill');
+    this.observer?.note?.('boon', id);
+  }
+
+  private addCurse(id: CurseId): void {
+    const e = this.s.run!.effects;
+    if (!e.curses.includes(id)) e.curses.push(id);
+    this.log(`Cursed: ${CURSES[id].name} (${CURSES[id].text()}), until the region ends.`, 'warn');
+    this.observer?.note?.('curse', id);
+  }
+
+  /** Lift the oldest curse (B7 a). */
+  private liftCurse(): void {
+    const id = this.s.run!.effects.curses.shift();
+    if (!id) return;
+    this.log(`The ${CURSES[id].name} curse is lifted.`, 'kill');
+    this.observer?.note?.('lifted', id);
+  }
+
+  /** Does anyone in the party follow this god? */
+  hasFollower(god: GodId): boolean { return this.s.party.some((id) => def(id).god === god); }
+
+  /** An offering's price at a Shrine. */
+  offeringCost(): number { return T.effects.offeringGold * tierOf(this.s.run?.depth ?? 0); }
+
+  private enterShrine(god: GodId): void {
+    this.observer?.note?.('shrine', god);
+    if (this.hasFollower(god)) {
+      this.log(`A ${godTheme(god)} shrine answers its follower.`, 'info');
+      this.shrineVisit(god, 1);
+      this.advanceCursor();
+    } else if (this.s.eventStops) {
+      this.log(`A ${godTheme(god)} shrine. No one here follows its god.`, 'info');
+      this.setStop({ kind: 'shrine', god });
+    } else this.resolveShrine(god, this.s.gold >= this.offeringCost()); // Q9 a: pay if you have the Gold
+  }
+
+  /** A blessing or an offering lifts a curse and reveals the next fork; walking on does neither. */
+  private shrineVisit(god: GodId, strength: number): void {
+    this.bless(god, strength);
+    this.liftCurse();
+    this.reveal(1);
+  }
+
+  private resolveShrine(god: GodId, pay: boolean): void {
+    if (pay) {
+      const c = this.offeringCost();
+      this.s.gold -= c;
+      this.log(`The party leaves an offering: −${c} Gold.`, 'info');
+      this.shrineVisit(god, T.effects.offeringShare);
+    } else this.log('The party walks on from the shrine.', 'info');
+    this.advanceCursor();
+  }
+
+  /** Answer an offering. */
+  answerShrine(pay: boolean): string | null {
+    const st = this.s.stop;
+    if (st?.kind !== 'shrine' || !this.s.run) return 'No shrine here';
+    if (pay && this.s.gold < this.offeringCost()) return `Needs ${this.offeringCost()} Gold`;
+    this.s.stop = null;
+    this.resolveShrine(st.god, pay);
+    this.checkLevelStop();
+    this.rev++;
+    return null;
+  }
+
+  // ---------------- events (events.md) ----------------
+  private enterEvent(): void {
+    const run = this.s.run!;
+    const warden = run.region.steps.some((s) => s.t === 'node' && s.node === 'warden');
+    const e = drawEvent(this.rng, run.region.theme, warden, run.eventsSeen);
+    run.event = { id: e.id, god: e.followsGod ? this.rng.pick(GOD_IDS) : undefined };
+    this.log(`Event: ${e.title}.`, 'info');
+    this.observer?.note?.('event', e.id);
+    if (this.s.eventStops) { this.setStop({ kind: 'event' }); return; }
+    this.resolveEvent(this.rng.pick(this.eventChoices().filter((c) => !c.error)).i);
+  }
+
+  private meets(n: Need, shown?: GodId): boolean {
+    if ('cls' in n) return this.s.party.some((id) => def(id).cls === n.cls);
+    const god = n.god === 'shown' ? shown : n.god;
+    return !!god && this.hasFollower(god);
+  }
+
+  /** The event the party is at. */
+  eventNow(): { def: EventDef; god?: GodId } | null {
+    const ev = this.s.run?.event;
+    const d = ev && eventDef(ev.id);
+    return d ? { def: d, god: ev.god } : null;
+  }
+
+  /** The choices on the card. A locked one the party can't take isn't there (Q11 a); one it can't pay for is, with why (B5 a). */
+  eventChoices(): ChoiceView[] {
+    const ev = this.eventNow();
+    if (!ev) return [];
+    const tier = tierOf(this.s.run!.depth);
+    const out: ChoiceView[] = [];
+    ev.def.choices.forEach((c: EventChoice, i) => {
+      if (c.needs && !this.meets(c.needs, ev.god)) return;
+      const price = priceOf(c, tier);
+      const n = c.needs;
+      out.push({
+        i, label: c.label, text: partsText(c.parts, tier, (x) => this.goldFor(x)),
+        lock: !n ? undefined : 'cls' in n ? CLASS_NAME[n.cls] : godTheme(n.god === 'shown' ? ev.god! : n.god),
+        error: this.s.gold < price ? `Needs ${price} Gold` : undefined,
+      });
+    });
+    return out;
+  }
+
+  chooseEvent(i: number): string | null {
+    if (this.s.stop?.kind !== 'event' || !this.s.run) return 'No event here';
+    const c = this.eventChoices().find((x) => x.i === i);
+    if (!c) return 'No such choice';
+    if (c.error) return c.error;
+    this.s.stop = null;
+    this.resolveEvent(i);
+    if (!this.battle) this.checkLevelStop();
+    this.rev++;
+    return null;
+  }
+
+  private resolveEvent(i: number): void {
+    const run = this.s.run!;
+    const c = this.eventNow()!.def.choices[i];
+    this.log(`The party's choice: ${c.label}.`, 'info');
+    const at = c.parts.findIndex((x) => x.k === 'fight');
+    if (at < 0) {
+      this.applyParts(c.parts);
+      this.leaveEvent();
+      return;
+    }
+    // What comes after the fight is saved with the run, so a reload in the middle of it still pays.
+    this.applyParts(c.parts.slice(0, at));
+    const f = c.parts[at] as Part & { k: 'fight' };
+    run.event!.after = c.parts.slice(at + 1);
+    run.node = f.elite ? 'elite' : 'fight';
+    run.phase = 'fight';
+    this.startFight();
+  }
+
+  private leaveEvent(): void {
+    this.s.run!.event = undefined;
+    this.advanceCursor();
+  }
+
+  private applyParts(parts: Part[]): void {
+    const run = this.s.run!;
+    const tier = tierOf(run.depth);
+    for (const x of parts) {
+      switch (x.k) {
+        case 'gold': this.log(`+${this.gainGold(goldOf(x.size, tier))} Gold.`, 'info'); break;
+        case 'pay': this.s.gold -= goldOf(x.size, tier); this.log(`−${goldOf(x.size, tier)} Gold.`, 'info'); break;
+        case 'item': for (let n = 0; n < (x.n ?? 1); n++) this.addLoot(this.dropItem(tier, false, x.good ? T.events.goodRarity : 0)); break;
+        case 'heal': this.healParty(x.pct); this.log(`The party heals ${Math.round(x.pct * 100)}% of max HP.`, 'info'); break;
+        case 'hurt':
+          // It can't kill: each is left with at least 1 HP.
+          for (const id of this.s.party) { const h = this.s.heroes[id]; if (h.hp > 0) h.hp = Math.max(1, h.hp - Math.round(maxHpOf(h) * x.pct)); }
+          this.log(`Everyone loses ${Math.round(x.pct * 100)}% of max HP.`, 'warn');
+          break;
+        case 'scout': this.reveal(T.events.scoutForks); this.log(`Scouted ahead: the next ${T.events.scoutForks} forks are revealed.`, 'info'); break;
+        // A random blessing or curse prefers one the party doesn't have.
+        case 'bless': this.bless(x.god === 'random' ? this.pickNew(GOD_IDS, (g) => (run.effects.blessings[g] ?? 0) >= 1) : x.god, 1); break;
+        case 'boon': this.addBoon(x.id); break;
+        case 'curse': this.addCurse(x.id === 'random' ? this.pickNew(CURSE_IDS, (c) => run.effects.curses.includes(c)) : x.id); break;
+        case 'lift': this.liftCurse(); break;
+        case 'shard': this.s.shards++; this.log('+1 Relic Shard.', 'info'); break;
+        case 'bossWeak': run.effects.bossWeak = true; this.log(`The region's boss is weakened: ${Math.round(T.effects.bossWeak * 100)}% less HP.`, 'kill'); break;
+        case 'gamble': {
+          const won = this.rng.chance(x.chance);
+          if (!won && !x.lose.length) this.log('No luck.', 'warn');
+          this.applyParts(won ? x.win : x.lose);
+          break;
+        }
+        case 'fight': break; // handled by resolveEvent
+      }
+    }
+  }
+
+  private pickNew<K>(all: readonly K[], has: (k: K) => boolean): K {
+    const fresh = all.filter((k) => !has(k));
+    return this.rng.pick(fresh.length ? fresh : all);
   }
 
   private advanceCursor(): void {
@@ -335,10 +637,14 @@ export class Game {
       this.s.run = this.newRegionRun(depth, run.firstRun && depth <= SCRIPTED_WARDEN_DEPTH, run);
       if (depth % T.scaling.regionsPerTier === 0) this.log(`The party breaks through to tier ${tierOf(depth)}. Enemies grow stronger.`, 'warn');
       this.log(`Depth ${depth + 1}: the ${themeOf(this.s.run.region.theme).name}.`, 'info');
+      const carry = this.s.run.scoutCarry;
+      this.s.run.scoutCarry = 0;
+      if (carry > 0) this.reveal(carry);
     } else {
       run.phase = 'travel';
       run.travelT = this.travelTime();
     }
+    this.foresee();
   }
 
   private setStop(stop: Stop): void {
@@ -353,8 +659,10 @@ export class Game {
     if (!run || this.s.stop?.kind !== 'fork' || st?.t !== 'fork') return;
     run.path = st.paths[i];
     run.pathIdx = 0;
+    run.pathChoice = i;
     this.s.stop = null;
     this.log(`The party takes the ${i === 0 ? 'left' : 'right'} path.`, 'info');
+    this.foresee(); // the next fork comes into view
     const node = run.path[0];
     run.node = node;
     // The fork node itself is reached at once: the walk was the approach to the fork.
@@ -425,10 +733,12 @@ export class Game {
     for (const id of this.s.party) {
       const h = this.s.heroes[id];
       if (h.hp <= 0) continue;
-      b.add(buildHeroUnit(h, this.s.level));
+      const u = buildHeroUnit(h, this.s.level);
+      applyToHero(u, run.effects);
+      b.add(u);
     }
-    for (const e of theme.encounter(this.rng, node, tier, run.firstRun && node === 'warden', run.depth % T.scaling.regionsPerTier)) b.add(e);
-    const foes = b.units.filter((u) => u.side === 1).map((u) => u.name);
+    for (const e of theme.encounter(this.rng, node, tier, run.firstRun && node === 'warden', run.depth % T.scaling.regionsPerTier)) { applyToEnemy(e, run.effects); b.add(e); }
+    const foes = b.units.filter((u) => u.side === 1).map((u) => u.name + (u.eliteMods?.length ? ` (${u.eliteMods.map((m) => ELITE_MODS[m as EliteModId].name).join(', ')})` : ''));
     this.log(`${NODE_LABEL[node]}: ${foes.join(', ')}.`, node === 'fight' ? 'info' : 'warn');
     this.observer?.fightStart?.(b, this.fightInfo());
     b.start();
@@ -448,15 +758,16 @@ export class Game {
       return;
     }
     if (this.summary) this.summary.fights++;
-    const xp = Math.round(T.rewards.xp[node] * depthFactor(tier));
+    const xp = Math.round(T.rewards.xp[node] * depthFactor(tier) * xpMult(run.effects));
     const gold = this.gainGold(T.rewards.gold[node] * tier);
     this.log(`Victory in ${b.time.toFixed(0)} s: +${xp} XP, +${gold} Gold.`, 'kill');
-    // Post-fight recovery: 10% + the regen % (Vit and gear). Fallen members get back up with it (placeholder).
+    const rec = recoveryMult(run.effects);
+    // Post-fight recovery: 10% + the regen % (Vit and gear), halved by Weary and doubled by Vigor. Fallen members get back up with it (placeholder).
     for (const id of this.s.party) {
       const h = this.s.heroes[id];
       const m = maxHpOf(h);
       const qm = this.s.buildings.quartermaster * T.economy.qmHeal;
-      h.hp = Math.min(m, h.hp + Math.round(m * (T.recovery.postFight + qm + heroBaseStats(h).regen)));
+      h.hp = Math.min(m, h.hp + Math.round(m * (T.recovery.postFight + qm + heroBaseStats(h).regen) * rec));
     }
     const R = T.rewards;
     if (node === 'boss') { this.s.shards += R.shardsBoss; this.log(`+${R.shardsBoss} Relic Shard.`, 'info'); }
@@ -464,7 +775,9 @@ export class Game {
     if (node === 'warden') { this.s.shards += R.shardsWarden; this.log(`+${R.shardsWarden} Relic Shards.`, 'info'); }
     const loot: Item[] = [];
     const bossy = node === 'boss' || node === 'warden';
-    for (let i = 0; i < T.rewards.drops[node]; i++) {
+    // Each random elite modifier past the first drops one more item (Q3 b).
+    const extra = b.units.reduce((a, u) => a + Math.max(0, (u.eliteMods?.length ?? 0) - 1), 0);
+    for (let i = 0; i < T.rewards.drops[node] + extra; i++) {
       // A Warden's drops include at least one Rare or better.
       loot.push(this.dropItem(tier, bossy, node === 'warden' && i === 0 ? T.rewards.wardenMinRarity : 0));
     }
@@ -474,10 +787,14 @@ export class Game {
       if (!this.s.wardensBeaten.includes(key)) {
         this.s.wardensBeaten.push(key);
         // The first win over each theme-and-tier Warden gives a unique from the theme's pool.
-        const u = rollUnique(this.rng, tier, run.region.theme);
+        // It prefers one never found in this save, counting what dropped just now (Q22 a).
+        const found = [...this.s.uniquesFound, ...loot.slice(0, -1).flatMap((it) => it.unique ?? [])];
+        const u = rollUnique(this.rng, tier, run.region.theme, found);
         if (u) loot[loot.length - 1] = u;
       }
     }
+    // An event's fight: now it pays what it promised.
+    if (run.event) { const after = run.event.after ?? []; run.event = undefined; this.applyParts(after); }
     this.advanceCursor();
     for (const it of loot) this.addLoot(it);
     this.gainXp(xp);
@@ -511,6 +828,7 @@ export class Game {
     this.s.itemSeq = currentItemSeq();
     const size = packSize(this.s);
     if (it.rarity === 'unique') {
+      if (it.unique && !this.s.uniquesFound.includes(it.unique)) this.s.uniquesFound.push(it.unique);
       // Uniques are never salvaged, so one is kept even in a full pack. Notable loot stops the game.
       this.s.pack.push(it);
       this.log(`Found a unique: ${it.name}!`, 'kill');
@@ -532,9 +850,14 @@ export class Game {
     if (this.s.pack.length >= size && run && !run.autoSalvage && !this.s.stop) this.setStop({ kind: 'fullpack' });
   }
 
-  /** Gold from any source, with the Quartermaster's bonus. Returns what was gained. */
+  /** What an amount of Gold comes to with the Quartermaster's bonus and Fortune (they add up). */
+  goldFor(n: number): number {
+    return Math.round(n * (1 + this.s.buildings.quartermaster * T.economy.qmGold + (this.s.run ? goldBonus(this.s.run.effects) : 0)));
+  }
+
+  /** Gold from any source, with bonuses. Returns what was gained. */
   private gainGold(n: number): number {
-    const got = Math.round(n * (1 + this.s.buildings.quartermaster * T.economy.qmGold));
+    const got = this.goldFor(n);
     this.s.gold += got;
     return got;
   }
@@ -764,7 +1087,7 @@ export class Game {
     if (idx < 0 || idx >= it.affixes.length) return 'No such affix';
     this.s.scrap -= this.rerollCost(it);
     const others = it.affixes.filter((_, i) => i !== idx).map((a) => a.k);
-    it.affixes[idx] = rollAffix(this.rng, others);
+    it.affixes[idx] = rollAffix(this.rng, others, it.slot);
     this.log(`Rerolled an affix on ${it.name}.`, 'info');
     for (const h of Object.values(this.s.heroes)) h.hp = Math.min(h.hp, maxHpOf(h));
     this.rev++;

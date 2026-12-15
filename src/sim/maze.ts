@@ -10,17 +10,36 @@ export type NodeType =
 
 export type Step = { t: 'node'; node: NodeType } | { t: 'fork'; paths: NodeType[][] };
 
-/** recruitGod: the god of the region's recruit-hint node, if it has one (shown on the node). */
-export interface Region { theme: ThemeId; depth: number; steps: Step[]; recruitGod?: GodId }
+export interface Region {
+  theme: ThemeId; depth: number; steps: Step[];
+  /** The god of the region's recruit-hint node, if it has one (shown on the node). */
+  recruitGod?: GodId;
+  /** Each Shrine's god, by room key (see roomKey). A region can have more than one Shrine. */
+  shrineGods: Record<string, GodId>;
+}
+
+/** Where a room is in a region: a step, or a room on one of a fork's paths. */
+export function roomKey(step: number, path?: number, i = 0): string { return path === undefined ? `${step}` : `${step}.${path}.${i}`; }
+
+/** The god a room shows, if it belongs to one. */
+export function roomGod(r: Region, node: NodeType, key: string): GodId | undefined {
+  return node === 'shrine' ? r.shrineGods[key] : node === 'recruit' ? r.recruitGod : undefined;
+}
+
+/** Give every Shrine in the region a god. */
+export function rollShrineGods(steps: Step[], pick: () => GodId): Record<string, GodId> {
+  const out: Record<string, GodId> = {};
+  steps.forEach((s, i) => {
+    if (s.t === 'node') { if (s.node === 'shrine') out[roomKey(i)] = pick(); } else {
+      s.paths.forEach((p, j) => p.forEach((n, k) => { if (n === 'shrine') out[roomKey(i, j, k)] = pick(); }));
+    }
+  });
+  return out;
+}
 
 export const NODE_LABEL: Record<NodeType, string> = {
   fight: 'Fight', elite: 'Elite', treasure: 'Treasure', rest: 'Rest', shrine: 'Shrine', event: 'Event',
   merchant: 'Merchant', recruit: 'Recruit hint', boss: 'Boss', warden: 'Warden',
-};
-
-/** Node types that do nothing yet; they show as "Not ready yet" for testers. */
-export const NOT_READY: Partial<Record<NodeType, string>> = {
-  shrine: '0.5', event: '0.5',
 };
 
 /** Tuning 5 chances, from tuning.ts. */
@@ -76,10 +95,11 @@ export function generateRegion(rng: Rng, depth: number, firstRun: boolean, theme
     steps.push({ t: 'node', node: mid });
     prev = mid;
   }
-  steps.push({ t: 'fork', paths: [['rest'], ['merchant']] });
+  // Rest and Merchant on a random side: this fork is as blind as the others.
+  steps.push({ t: 'fork', paths: rng.chance(0.5) ? [['rest'], ['merchant']] : [['merchant'], ['rest']] });
   const end: NodeType = depth % T.scaling.regionsPerTier === T.scaling.regionsPerTier - 1 || (firstRun && depth === SCRIPTED_WARDEN_DEPTH) ? 'warden' : 'boss';
   steps.push({ t: 'node', node: end });
-  const region: Region = { theme, depth, steps };
+  const region: Region = { theme, depth, steps, shrineGods: rollShrineGods(steps, () => rng.pick(GOD_IDS)) };
   if (ctx.recruitUsed) region.recruitGod = rng.pick(GOD_IDS);
   return region;
 }

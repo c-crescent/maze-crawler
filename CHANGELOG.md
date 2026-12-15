@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.5.0 — Maze content (2026-12-15, test build)
+
+The rooms that did nothing now do something: shrines, 20 events, curses and blessings. Elites get random modifiers, and every region has its full set of uniques. Saves from 0.4 carry over.
+
+### Shrines, blessings and curses
+
+- **Shrines** belong to one of the four gods. With a follower of that god in the party you get a **blessing** until the region ends. Without one, you can leave an **offering** of Gold for half of it. Either way, a visit lifts your oldest curse and shows you the next fork.
+- **Curses** are small setbacks from events that last until the region ends or a shrine lifts them.
+- Everything on the party shows under the region's name.
+
+### Events
+
+- **20 events**: 8 that can turn up anywhere and 2 for each region. Each shows what its choices do.
+- Some choices (🔒) open only with a certain god's follower or class in the party. They're usually the best ones.
+- The texts are placeholders for now.
+
+### Forks
+
+- Shrines, some events and the new trinket affix **Foresight** show the first room down each path before you choose.
+- The last fork before a boss no longer always has Rest on the left.
+
+### Elites
+
+- Elites have **1 to 3 random modifiers** by tier, 12 in all, from Hasted to Volatile. Hover the orange symbols on their card to read them.
+- From tier 3, elites with more modifiers **drop more items**.
+
+### Uniques
+
+- **18 new uniques**: 6 per region now, 36 in all.
+- A Warden's first-win unique is one **you've never found**, while there are any left.
+
+### Other
+
+- The Abyss's **Flicker** can always be hit between attacks, however fast it gets.
+
 ## 0.4.1 — Fixes (2026-12-15, test build)
 
 Places where the game didn't do what its own text says, and a few rules made clearer. Saves from 0.4.0 carry over.

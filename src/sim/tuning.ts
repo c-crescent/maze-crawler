@@ -177,6 +177,7 @@ export const TUNING = {
       maxHp: 30, wardMax: 15, regen: 0.01,
       armor: 10, mr: 10, evasion: 8, accuracy: 8,
       healDone: 0.08,
+      foresight: 0.25,
     },
     /** Trinkets never drop as Common, which would carry nothing (gap filled in 0.2). */
     trinketMinRarity: 1,
@@ -211,6 +212,40 @@ export const TUNING = {
     nodeChances: { fight: 47, elite: 18, event: 10, treasure: 8, shrine: 6, rest: 5, merchant: 4, recruit: 2 },
     /** Chance of a 3rd regular fork (EU a). 2 forks give 8 rooms before the boss, 3 give 11; 1 in 3 averages 9. */
     thirdForkChance: 1 / 3,
+    /** An event comes from the region's own pool this often, else from the other themes' (events.md, Q16 b). */
+    ownEventChance: 0.75,
+  },
+
+  /** maze.md → Shrines, events and rests. A half-strength blessing gives half of each number. */
+  effects: {
+    /** A shrine's offering without a follower: Gold × tier, for this share of the blessing. */
+    offeringGold: 20,
+    offeringShare: 0.5,
+    primalHp: 0.1,
+    /** In-fight regen is raised by this much (1 = doubled). */
+    primalRegen: 1,
+    machinaArmor: 0.15,
+    devotionWard: 0.1,
+    umbraCrit: 0.1,
+    fortuneGold: 0.25,
+    bountyXp: 0.25,
+    vigorHeal: 2,
+    frailHp: 0.1,
+    sluggishHaste: 0.1,
+    exposedArmor: 0.15,
+    unluckyCrit: 0.05,
+    wearyHeal: 0.5,
+    hauntedWard: 0.1,
+    /** Boss weakened: HP it starts without. */
+    bossWeak: 0.15,
+  },
+
+  /** events.md → Shared parts. Gold is × tier. */
+  events: {
+    smallGold: 15,
+    largeGold: 40,
+    goodRarity: 2,
+    scoutForks: 2,
   },
 
   enemies: {
@@ -232,7 +267,13 @@ export const TUNING = {
     crit: 0.05,
     fightSizeMin: 3,
     fightSizeMax: 5,
-    eliteMods: { hasted: 0.25, armored: 1.5, vampiric: 0.2 },
+    /** Random elite modifiers: one more from each of these tiers on (combat.md → Elite modifiers, Q1 a). */
+    eliteModTiers: [1, 3, 5],
+    eliteMods: {
+      hasted: 0.25, armored: 1.5, vampiric: 0.2, warded: 0.25, thorned: 0.15,
+      frenzyBelow: 0.5, frenzyDmg: 0.3, frenzyHaste: 0.2,
+      regen: 0.01, commander: 0.15, volatile: 3, dread: 0.1, dreadSeconds: 4,
+    },
   },
 
   mire: {

@@ -76,8 +76,11 @@ Both sides in formation, in the Maze view. It stays on screen for the whole run:
 - **Fight timer (GO g):** the divider shows a ring filling toward the 300 s limit, with the seconds beside it. In the last minute the ring, text and divider turn red.
 
 - **Region header (HD b):** a centered banner: "DEPTH 2" in small spaced capitals, the region name large ("The Mire"), a thin rule with a diamond, and the region rule as an italic subtitle.
-- **Ahead (AH c):** a slim bar labeled AHEAD, each room as a small colored icon and word (Fight, Elite, Treasure, Rest… a fork), joined by arrows.
+- **Ahead (AH c):** a slim bar labeled AHEAD, each room as a small colored icon and word (Fight, Elite, Treasure, Rest… a fork), joined by arrows. A revealed fork also shows the first room of each path (0.5).
 - **Decision stops (AH c):** every stop is a centered card with a gold double frame: a small spaced kicker (CROSSROADS, BOSS, WARDEN, PACK FULL, DEFEAT, LEVEL UP), a title, an italic flavor line and centered buttons. The fork's buttons carry turn arrows. Boss, Warden and defeat cards are red instead of gold. While a stop is showing, the party formation is hidden.
+- **Event and shrine cards (0.5, B2 a):** the same card, with one wide button per choice: its name, and under it what it does. Locked choices the party can take carry 🔒 and the god or class that opened them. A choice the party can't pay for is grey, with the reason.
+- **Region effects (0.5):** blessings, boons and curses show as chips under the banner, each with its effect: green edges help, red ones harm.
+- **Elite modifiers (0.5):** orange symbols at the start of the elite's status row. Elite cards are a little taller to fit them.
 
 ## Decision stops
 

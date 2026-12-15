@@ -240,7 +240,7 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 **Numbers (0.4 placeholders, Q3 a; retune in 0.7):**
 - **Gloomfang, Veil Hulk, Void Seer:** the Mire's Bruiser, Tank and Caster stats. The Veil Hulk takes half the extra damage of a crit (×1.25 instead of ×1.5).
 - **Shade Archer:** the Archer's stats with 40 evasion.
-- **Flicker:** 150 HP, 9 damage every **3.5 s**, 5 armor, 20 evasion. It hides for 2 s after each attack, so it can be hit for 1.5 s between attacks. (At first it attacked every 1.5 s and so was never in reach: fights hit the time limit. Claude slowed it.)
+- **Flicker:** 150 HP, 9 damage every **3.5 s**, 5 armor, 20 evasion. It hides for 2 s after each attack, so it can be hit for 1.5 s between attacks. (At first it attacked every 1.5 s and so was never in reach: fights hit the time limit. Claude slowed it.) Since 0.5, haste shortens the hide as much as the attack, so a Hasted or Frenzied elite can still be hit.
 - **Mirror Shade:** the generic Special's stats; the copy has 30% of its max HP and doesn't split again.
 - **Darkness** is a party-wide miss chance: it applies to the party's **physical, single-target** hits only. Summons and constructs are part of the party for it.
 - **Family weights:** Gloomfang 3, Veil Hulk 2, Void Seer 2, Shade Archer 2, Flicker 1, Mirror Shade 1.

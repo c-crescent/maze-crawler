@@ -196,7 +196,6 @@ button.primary { background: var(--tint); }
 .formation.fighting .fsep { background: linear-gradient(var(--tint), transparent); }
 .node.n-elite, .node.n-boss, .node.n-warden { color: var(--warn); }
 .node.n-rest, .node.n-treasure { color: var(--good); }
-.unready { color: var(--muted); font-size: 0.8rem; }
 .activity { margin: 0.5rem 0; color: #cdbb9f; }
 .choices { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0; }
 .lv-row { margin: 0.4rem 0; }
@@ -396,6 +395,8 @@ button.primary { background: var(--tint); }
 .chip { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.4rem; height: 1.4rem; border-radius: 4px; border: 1px solid var(--line); background: #120e0f; font-size: 0.9rem; cursor: help; }
 .chip b { position: absolute; right: -0.3rem; bottom: -0.35rem; font-size: 0.58rem; font-weight: normal; line-height: 1; background: #120e0f; border: 1px solid var(--line); border-radius: 3px; padding: 0.05rem 0.15rem; color: var(--text, #e6d6bc); }
 .chip.k-bad { color: #d66a52; } .chip.k-ctl { color: #c9a0e0; } .chip.k-good { color: #7fb08a; } .chip.k-res { color: #d8b45a; }
+
+.chip.k-elite { color: #e8955a; border-color: #7a4a2a; }
 
 /* ---- GO d: enemy role badges ---- */
 .card.unit .name .role { display: inline-flex; vertical-align: -0.1em; width: 1.2rem; height: 1.2rem; margin-right: 0.3rem; border-radius: 50%; border: 1px solid #5a3a33; background: #2a1715; color: #e07a5f; align-items: center; justify-content: center; font-size: 0.72rem; cursor: help; }
@@ -674,10 +675,10 @@ button.descend:hover:not(:disabled) { background: linear-gradient(#3a2c1c, #241a
 
 /* Ahead: a recruit hint shows its god */
 .node-god { display: inline-flex; align-items: center; gap: 0.2rem; margin-left: 0.35rem; font-style: italic; }
-.n-recruit.god-primal .node-god { color: #8fae6a; }
-.n-recruit.god-machina .node-god { color: #c08a4a; }
-.n-recruit.god-devotion .node-god { color: #e0c36a; }
-.n-recruit.god-umbra .node-god { color: #9a7ac0; }
+.node.god-primal .node-god, .follows.god-primal, .stop.event.god-primal h4 .icon, .effect.god-primal .icon { color: #8fae6a; }
+.node.god-machina .node-god, .follows.god-machina, .stop.event.god-machina h4 .icon, .effect.god-machina .icon { color: #c08a4a; }
+.node.god-devotion .node-god, .follows.god-devotion, .stop.event.god-devotion h4 .icon, .effect.god-devotion .icon { color: #e0c36a; }
+.node.god-umbra .node-god, .follows.god-umbra, .stop.event.god-umbra h4 .icon, .effect.god-umbra .icon { color: #9a7ac0; }
 
 /* Merchant and notable-find cards: wares are item rows inside the decision card */
 .wares { display: flex; flex-direction: column; gap: 0.4rem; max-width: 34rem; margin: 0 auto 0.6rem; text-align: left; position: relative; }
@@ -788,3 +789,33 @@ button.reroll:hover:not(:disabled) { border-color: #9db8d4; }
 .form-badge.f-bear { color: #d09a6a; border-color: #6a4a2e; }
 .form-badge.f-wolf { color: #a9b8c9; border-color: #4a5868; }
 .form-badge.f-stag { color: #9fc48a; border-color: #4a6a3a; }
+
+/* ---- 0.5: blessings and curses under the banner, revealed forks, event and shrine cards ---- */
+.effects { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; margin-top: 0.5rem; }
+.effect { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.5rem; border: 1px solid var(--line); border-radius: 4px; background: #181213; font-size: 0.8rem; color: var(--muted); cursor: help; text-align: left; }
+.effect b { font-weight: normal; color: var(--text); }
+.effect .icon, .effect .status-icon { flex: none; }
+.effect.e-blessing, .effect.e-boon { border-color: #4a5a3c; }
+.effect.e-boon .status-icon { color: #7fb08a; }
+.effect.e-curse { border-color: #6a3228; }
+.effect.e-curse .status-icon, .effect.e-curse b { color: #e07a5f; }
+.fork-rooms { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.45rem; }
+.fork-rooms .or { color: var(--muted); font-style: italic; font-size: 0.85em; }
+.stop .path-name { display: inline-flex; flex-direction: column; align-items: center; gap: 0.15rem; }
+.stop .path-name .node { font-size: 0.85rem; }
+.stop .options { display: flex; flex-direction: column; gap: 0.45rem; max-width: 34rem; margin: 0 auto; position: relative; }
+.stop button.option { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; width: 100%; padding: 0.55rem 0.8rem; text-align: left; white-space: normal; }
+.opt-label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 1rem; color: var(--text); }
+.opt-text { font-size: 0.85rem; color: var(--muted); }
+.opt-text::first-letter { text-transform: uppercase; }
+.opt-error { font-size: 0.82rem; color: var(--warn); }
+.opt-lock { font-size: 0.75rem; color: #d8b45a; border: 1px solid #6a5630; border-radius: 3px; padding: 0.05rem 0.35rem; white-space: nowrap; }
+.stop button.option.unlocked { border-color: #d8b45a; }
+.follows { display: inline-flex; align-items: center; gap: 0.25rem; margin-left: 0.6rem; font-size: 0.9rem; font-style: italic; }
+.opt-text, .opt-error, .opt-lock, .stop .path-name .node { text-transform: none; letter-spacing: normal; font-family: inherit; }
+/* An elite's card has room for its modifiers and a second row of effects. */
+.formation .card.unit.enemy.elite:not(.boss) { height: 9.6rem; }
+.stop button.option:disabled { opacity: 0.8; }
+.stop button.option:disabled .opt-label { color: var(--muted); }
+.fork-rooms .node, .node.n-fork { white-space: nowrap; }
+.ahead :has(> .fork-rooms) { flex-wrap: wrap; min-width: 0; max-width: 100%; }

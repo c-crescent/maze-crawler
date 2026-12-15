@@ -36,11 +36,11 @@ function bag(b: Battle, o: Partial<ReturnType<typeof zeroStats>> = {}, row: 'fro
 }
 
 describe('the 0.4 roster and regions', () => {
-  it('has all 12 characters and all 6 themes, with 3 uniques for each new theme', () => {
+  it('has all 12 characters and all 6 themes, with 6 uniques per theme (0.5)', () => {
     expect(CHARACTER_ORDER).toHaveLength(12);
     for (const id of CHARACTER_ORDER) expect(CHARACTERS[id]).toBeDefined();
     expect(THEME_IDS).toHaveLength(6);
-    for (const t of ['wildwood', 'sanctum', 'abyss']) expect(Object.values(UNIQUES).filter((u) => u.theme === t)).toHaveLength(3);
+    for (const t of THEME_IDS) expect(Object.values(UNIQUES).filter((u) => u.theme === t)).toHaveLength(6);
   });
   it('every shrine can be raised to the top: all 12 characters can be recruited', () => {
     const g = new Game(newGame(7));

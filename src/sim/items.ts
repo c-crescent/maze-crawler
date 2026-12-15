@@ -57,7 +57,7 @@ function baseDef(base: string): BaseDef {
 // ---------------- affixes ----------------
 
 /** What each affix adds: an attribute, or a combat stat. `pct` ones show as % and don't grow with tier. */
-export const AFFIXES: Record<AffixKey, { name: string; attr?: Exclude<Attr, never>; stat?: StatKey; pct?: boolean }> = {
+export const AFFIXES: Record<AffixKey, { name: string; attr?: Exclude<Attr, never>; stat?: StatKey; pct?: boolean; /** Only on this slot. */ slot?: Slot; /** Doesn't roll a size. */ fixed?: boolean }> = {
   str: { name: 'Strength', attr: 'str' },
   agi: { name: 'Agility', attr: 'agi' },
   int: { name: 'Intellect', attr: 'int' },
@@ -76,6 +76,8 @@ export const AFFIXES: Record<AffixKey, { name: string; attr?: Exclude<Attr, neve
   evasion: { name: 'Evasion', stat: 'evasion' },
   accuracy: { name: 'Accuracy', stat: 'accuracy' },
   healDone: { name: 'Healing Done', stat: 'healDone', pct: true },
+  // No combat stat: the game reads it at forks (maze.md → Fork hints).
+  foresight: { name: 'Foresight', pct: true, slot: 'trinket', fixed: true },
 };
 export const AFFIX_KEYS = Object.keys(AFFIXES) as AffixKey[];
 
@@ -85,15 +87,16 @@ export function gearFactor(tier: number): number { return 1 + T.scaling.tierStep
 /** An affix's size on an item of this tier. Flat sizes are whole numbers; percentages keep a tenth of a percent. */
 export function affixValue(a: Affix, tier: number): number {
   const I = T.items;
+  if (AFFIXES[a.k].fixed) return I.affixes[a.k];
   const share = I.affixRollMin + a.roll * (I.affixRollMax - I.affixRollMin);
   const size = I.affixes[a.k] * share;
   if (AFFIXES[a.k].pct) return Math.round(size * 1000) / 1000;
   return Math.max(1, Math.round(size * gearFactor(tier)));
 }
 
-/** Roll an affix the item doesn't have yet. */
-export function rollAffix(rng: Rng, have: AffixKey[]): Affix {
-  const free = AFFIX_KEYS.filter((k) => !have.includes(k));
+/** Roll an affix this slot can have and the item doesn't have yet. */
+export function rollAffix(rng: Rng, have: AffixKey[], slot: Slot): Affix {
+  const free = AFFIX_KEYS.filter((k) => !have.includes(k) && (!AFFIXES[k].slot || AFFIXES[k].slot === slot));
   return { k: rng.pick(free), roll: rng.next() };
 }
 
@@ -142,17 +145,19 @@ export function rollItem(rng: Rng, tier: number, minRarity = 0, base?: string): 
   const min = Math.max(minRarity, d.slot === 'trinket' ? T.items.trinketMinRarity : 0);
   const rarity = rollRarity(rng, min);
   const affixes: Affix[] = [];
-  for (let i = 0; i < T.items.affixCount[rarity]; i++) affixes.push(rollAffix(rng, affixes.map((a) => a.k)));
+  for (let i = 0; i < T.items.affixCount[rarity]; i++) affixes.push(rollAffix(rng, affixes.map((a) => a.k), d.slot));
   return makeItem(d.base, tier, rarity, affixes);
 }
 
 /** 0.1 name kept for callers: a random item with the drop rules. */
 export function randomItem(rng: Rng, tier: number): Item { return rollItem(rng, tier); }
 
-/** A unique of this theme's pool, or undefined if the pool is empty. */
-export function rollUnique(rng: Rng, tier: number, theme: string): Item | undefined {
-  const pool = Object.values(UNIQUES).filter((u) => u.theme === theme);
-  if (!pool.length) return undefined;
+/** A unique of this theme's pool, or undefined if the pool is empty. Prefers ones not in `found` (Wardens, Q22 a). */
+export function rollUnique(rng: Rng, tier: number, theme: string, found: string[] = []): Item | undefined {
+  const all = Object.values(UNIQUES).filter((u) => u.theme === theme);
+  if (!all.length) return undefined;
+  const fresh = all.filter((u) => !found.includes(u.id));
+  const pool = fresh.length ? fresh : all;
   return makeUnique(rng.pick(pool).id, tier);
 }
 
@@ -218,6 +223,7 @@ function fmtPct(v: number): string { return `${Math.round(v * 1000) / 10}%`; }
 export function affixText(a: Affix, tier: number): string {
   const d = AFFIXES[a.k];
   const v = affixValue(a, tier);
+  if (a.k === 'foresight') return `${d.name}: ${fmtPct(v)} chance per fork to reveal it`;
   return `+${d.pct ? fmtPct(v) : v} ${d.name}`;
 }
 

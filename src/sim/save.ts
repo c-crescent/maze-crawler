@@ -1,6 +1,9 @@
 // Versioned saves (tech.md: Saving). The save is the GameState as JSON, base64-wrapped for export.
 // A fight in progress isn't saved: on load, the party re-enters that fight from its pre-fight HP.
 import { newGame, SAVE_VERSION, type GameState } from './game';
+import { rollShrineGods } from './maze';
+import { noEffects } from '../content/effects';
+import { GOD_IDS } from '../content/shrines';
 
 export const SAVE_KEY = 'maze-crawler-save';
 
@@ -34,6 +37,24 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   2: (s) => {
     if (s.run) s.run.themeDeck = s.run.themeDeck ?? [];
     s.v = 3;
+    return s;
+  },
+  // 3 → 4 (0.5): region effects, revealed forks, gods on Shrine rooms, events, uniques ever found, event stops.
+  3: (s) => {
+    const found = new Set<string>();
+    for (const it of [...(s.pack ?? []), ...Object.values<any>(s.heroes ?? {}).flatMap((h) => Object.values<any>(h.gear ?? {}))]) if (it?.unique) found.add(it.unique);
+    s.uniquesFound = [...found];
+    s.eventStops = true;
+    const run = s.run;
+    if (run) {
+      let n = (s.rng?.s ?? 0) >>> 0; // any fixed start will do: it only spreads the gods around
+      run.region.shrineGods = rollShrineGods(run.region.steps, () => GOD_IDS[n++ % GOD_IDS.length]);
+      // A fork's paths never start with the same type, so the first room tells which one was taken.
+      const st = run.region.steps[run.stepIdx];
+      run.pathChoice = run.path && st?.t === 'fork' ? Math.max(0, st.paths.findIndex((p: string[]) => p[0] === run.path[0])) : 0;
+      Object.assign(run, { effects: noEffects(), revealed: [], foreseen: [], scoutCarry: 0, eventsSeen: [] });
+    }
+    s.v = 4;
     return s;
   },
 };

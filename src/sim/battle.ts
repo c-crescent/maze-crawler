@@ -6,12 +6,12 @@ import { TUNING as T } from './tuning';
 export type StatKey =
   | 'maxHp' | 'physPower' | 'magicPower' | 'armor' | 'mr' | 'evasion' | 'accuracy'
   | 'crit' | 'critDmg' | 'haste' | 'slow' | 'dmgPct' | 'takenPct' | 'dmgReduce' | 'dealLess'
-  | 'healRecv' | 'healDone' | 'wardMax' | 'regen' | 'mrPierce' | 'buffDuration' | 'critTaken' | 'dotTaken';
+  | 'healRecv' | 'healDone' | 'wardMax' | 'regen' | 'mrPierce' | 'buffDuration' | 'dotDuration' | 'critTaken' | 'dotTaken';
 
 export const STAT_KEYS: StatKey[] = [
   'maxHp', 'physPower', 'magicPower', 'armor', 'mr', 'evasion', 'accuracy', 'crit', 'critDmg', 'haste',
   'slow', 'dmgPct', 'takenPct', 'dmgReduce', 'dealLess', 'healRecv', 'healDone', 'wardMax', 'regen',
-  'mrPierce', 'buffDuration', 'critTaken', 'dotTaken',
+  'mrPierce', 'buffDuration', 'dotDuration', 'critTaken', 'dotTaken',
 ];
 
 export type Stats = Record<StatKey, number>;
@@ -57,6 +57,8 @@ export interface HitOpts {
   noCrit?: boolean;
   tag?: string; // e.g. 'shot', 'basic'
   noHooks?: boolean;
+  /** Share of the target's armor a physical hit ignores (Rivetgun). */
+  armorPierce?: number;
 }
 
 export interface HitResult { dmg: number; crit: 0 | 1 | 2; evaded: boolean; killed: boolean; blocked?: boolean }
@@ -105,6 +107,18 @@ export interface SkillSlot {
   cut?: number;
 }
 
+/** A block: one hit does nothing, then `every` seconds until the next. Each source has its own timer. */
+export interface Block { every: number; cd: number }
+
+/** What damage over time is made of. */
+export interface DotSpec {
+  id: string; total: number; seconds: number; type: DmgType; label: string;
+  /** `total` already includes the source's damage bonuses (it was measured from a hit that landed). */
+  fixed?: boolean;
+  /** `seconds` already includes the source's damage-over-time duration (brands, Rot: they keep their own timers). */
+  exact?: boolean;
+}
+
 export interface Weapon { dmg: number; offDmg: number; interval: number; ranged: boolean; magic: boolean }
 
 export interface Unit {
@@ -140,6 +154,9 @@ export interface Unit {
   lifetime?: number; // summons that expire
   owner?: number;
   canBeHealed: boolean;
+  blocks?: Block[];
+  /** An elite's random modifiers (combat.md → Elite modifiers), shown as chips. */
+  eliteMods?: string[];
   lastHit?: { dmg: number; crit: number; t: number; heal?: boolean; evaded?: boolean };
   /** Heroes carry HP between fights as a share of max HP, so in-fight max HP bonuses (Thick Hide) count. */
   startHpFrac?: number;
@@ -189,6 +206,9 @@ export function makeUnit(p: Partial<Unit> & Pick<Unit, 'name' | 'side' | 'row' |
   } as Unit;
   return u;
 }
+
+/** A basic attack. The Pistoleer's twin guns fire tagged shots; skill shots aren't basic attacks. */
+export const isBasic = (o: HitOpts): boolean => o.tag === 'basic' || (o.tag === 'shot' && !o.isSkill);
 
 export class Battle {
   units: Unit[] = [];
@@ -269,7 +289,8 @@ export class Battle {
         }
       } finally { this.inMods.delete(u.uid); }
     }
-    return flat * (1 + pct);
+    const v = flat * (1 + pct);
+    return k === 'crit' ? Math.max(0, v) : v; // Unlucky can't push crit chance below 0
   }
   private inMods = new Set<number>();
 
@@ -312,6 +333,8 @@ export class Battle {
     if (!foes.length) return undefined;
     const taunted = this.tauntTarget(attacker, foes);
     if (taunted) return taunted;
+    const marked = this.marksmanTarget(attacker, foes);
+    if (marked) return marked;
     return this.rng.weighted(
       foes.map((f) => ({ item: f, w: (this.effectiveRow(f) === 'front' ? T.combat.frontWeight : T.combat.backWeight) * f.targetWeight })),
     );
@@ -326,6 +349,13 @@ export class Battle {
     return taunt ? foes.find((f) => f.uid === taunt.target) : undefined;
   }
 
+  /** Marksman (elite modifier): its basic attacks go for the hero with the lowest HP %. A taunt still comes first. */
+  marksmanTarget(attacker: Unit, foes: Unit[]): Unit | undefined {
+    if (!attacker.flags.has('marksman') || this.acting?.uid !== attacker.uid || this.acting.label !== 'basic') return undefined;
+    const heroes = foes.filter((x) => x.kind === 'hero');
+    return this.lowestHp(heroes.length ? heroes : foes);
+  }
+
   addTaunt(target: Unit, seconds: number, attacker?: Unit): void {
     this.taunts.push({ side: target.side, target: target.uid, t: seconds, seq: ++this.tauntSeq, attacker: attacker?.uid });
   }
@@ -334,9 +364,17 @@ export class Battle {
   /** Immune to control: stun, silence, slow and Stillness (Iron Saint, a Martyr's blessing). */
   controlImmune(u: Unit): boolean { return u.flags.has('controlImmune') || (u.res.ccImmuneT ?? 0) > 0; }
 
+  /** Pilgrim's Charm: the first control effect of the fight does nothing. */
+  private shrugOff(u: Unit): boolean {
+    if (!u.flags.has('firstControl')) return false;
+    u.flags.delete('firstControl');
+    this.log(`${u.name} shrugs off a control effect.`, 'info');
+    return true;
+  }
+
   addBuff(u: Unit, b: Buff, src?: Unit): void {
     if (!u.alive) return;
-    if (b.status === 'slow' && this.controlImmune(u)) return;
+    if (b.status === 'slow' && (this.controlImmune(u) || this.shrugOff(u))) return;
     let t = b.t;
     if (src && Number.isFinite(t)) t *= 1 + this.stat(src, 'buffDuration');
     if (b.status === 'slow' && u.flags.has('controlHalf')) t /= 2;
@@ -362,6 +400,7 @@ export class Battle {
     if (!u.alive) return false;
     if (this.controlImmune(u)) return false;
     if (u.boss && u.stunImmune > 0) return false;
+    if (this.shrugOff(u)) return false;
     let t = seconds;
     if (src) t *= 1 + this.stat(src, 'buffDuration');
     if (u.flags.has('controlHalf')) t /= 2;
@@ -370,7 +409,7 @@ export class Battle {
     return true;
   }
   silenceUnit(u: Unit, seconds: number, src?: Unit): boolean {
-    if (!u.alive || this.controlImmune(u)) return false;
+    if (!u.alive || this.controlImmune(u) || this.shrugOff(u)) return false;
     let t = seconds;
     if (src) t *= 1 + this.stat(src, 'buffDuration');
     if (u.flags.has('controlHalf')) t /= 2;
@@ -379,7 +418,7 @@ export class Battle {
   }
   /** Stops basic attacks for a while (Stillness). Control: cleansable, halved and blocked like a stun. */
   disarmUnit(u: Unit, seconds: number): boolean {
-    if (!u.alive || this.controlImmune(u)) return false;
+    if (!u.alive || this.controlImmune(u) || this.shrugOff(u)) return false;
     u.disarm = Math.max(u.disarm, u.flags.has('controlHalf') ? seconds / 2 : seconds);
     return true;
   }
@@ -397,26 +436,28 @@ export class Battle {
     return u.dots.length > 0 || u.stun > 0 || u.silence > 0 || u.disarm > 0 || (u.res.markT ?? 0) > 0 || u.buffs.some((b) => !!b.status);
   }
 
-  addDot(src: Unit, tgt: Unit, d: { id: string; total: number; seconds: number; type: DmgType; label: string }): void {
+  addDot(src: Unit, tgt: Unit, d: DotSpec): void {
     if (!tgt.alive) return;
     if (tgt.flags.has('dotImmune') || this.hasBuff(tgt, 'purity')) return;
     // Strength is fixed when applied: the attacker's bonuses now, the target's mitigation at each tick.
-    const srcMult = (1 + this.stat(src, 'dmgPct')) * (1 - Math.min(T.combat.dealLessCap, this.stat(src, 'dealLess')));
+    const srcMult = d.fixed ? 1 : (1 + this.stat(src, 'dmgPct')) * (1 - Math.min(T.combat.dealLessCap, this.stat(src, 'dealLess')));
     const perSec = (d.total / d.seconds) * srcMult;
+    // Longer damage over time (Witchbloom Staff) keeps its strength per second, so it deals more in total.
+    const seconds = d.exact ? d.seconds : d.seconds * (1 + this.stat(src, 'dotDuration'));
     const ex = tgt.dots.find((x) => x.id === d.id && x.src === src.uid);
     if (ex) {
       ex.perSec = Math.max(ex.perSec, perSec);
-      ex.t = Math.max(ex.t, d.seconds);
+      ex.t = Math.max(ex.t, seconds);
       return;
     }
-    tgt.dots.push({ id: d.id, src: src.uid, perSec, type: d.type, t: d.seconds, tick: 1, label: d.label });
+    tgt.dots.push({ id: d.id, src: src.uid, perSec, type: d.type, t: seconds, tick: 1, label: d.label });
   }
 
   /**
    * Replace a stacking effect's damage over time (Rot, brands, Toxin) with its new strength.
    * The once-per-second beat carries on, so frequent restacking doesn't put the next tick off.
    */
-  setDot(src: Unit, tgt: Unit, d: { id: string; total: number; seconds: number; type: DmgType; label: string }): void {
+  setDot(src: Unit, tgt: Unit, d: DotSpec): void {
     const old = tgt.dots.find((x) => x.id === d.id && x.src === src.uid);
     this.removeDot(src, tgt, d.id);
     this.addDot(src, tgt, d);
@@ -439,16 +480,18 @@ export class Battle {
       const by = this.units.find((x) => x.uid === tgt.res.coverBy);
       if (by && by.alive) tgt = by;
     }
-    // Blocks (Bone Knight's bone shield, Aegis): the first hit every few seconds does nothing.
-    if (tgt.res.blockEvery && (tgt.res.blockCd ?? 0) <= 0 && src.side !== tgt.side) {
-      tgt.res.blockCd = tgt.res.blockEvery;
+    // Blocks (Bone Knight's bone shield, Aegis, Ironhide Shield): the first hit every few seconds does nothing.
+    // One hit uses up one block; a second source keeps its own.
+    const block = src.side !== tgt.side ? tgt.blocks?.find((x) => x.cd <= EPS) : undefined;
+    if (block) {
+      block.cd = block.every;
       res.blocked = true;
       res.evaded = true; // counts as a miss for "if it lands" effects
       tgt.lastHit = { dmg: 0, crit: 0, t: this.time, evaded: true };
       return res;
     }
-    const type = o.type ?? 'phys';
     if (!o.noHooks) for (const h of src.hooks) h.beforeHit?.(this, src, tgt, o);
+    const type = o.type ?? 'phys'; // after the hooks, so one can change it (Arcane)
     // Darkness: single-target physical attacks miss on their own roll (area attacks and spells aren't affected).
     const dark = this.blind[src.side];
     if (src.side !== tgt.side && dark.t > 0 && type === 'phys' && !o.aoe && this.rng.chance(dark.chance)) {
@@ -482,7 +525,7 @@ export class Battle {
       dmg *= c.mult;
       res.crit = c.level;
     }
-    if (type === 'phys') dmg *= 1 - mitigation(this.armorOf(tgt), this.tier);
+    if (type === 'phys') dmg *= 1 - mitigation(this.armorOf(tgt) * (1 - (o.armorPierce ?? 0)), this.tier);
     else dmg *= 1 - mitigation(this.stat(tgt, 'mr') * (1 - this.stat(src, 'mrPierce')), this.tier);
     dmg *= 1 - T.combat.variance + 2 * T.combat.variance * this.rng.next();
     dmg = Math.max(1, Math.round(dmg));
@@ -539,13 +582,28 @@ export class Battle {
     // A unit on 0 HP is already dying: an effect set off by the killing blow (Mercy) can't save it.
     if (!tgt.alive || !tgt.canBeHealed || tgt.hp <= 0) return 0;
     let a = amount * (1 + (src ? this.stat(src, 'healDone') : 0)) * Math.max(0, 1 + this.stat(tgt, 'healRecv')) * this.healMult;
-    a = Math.min(a, this.maxHp(tgt) - tgt.hp);
+    const room = this.maxHp(tgt) - tgt.hp;
+    if (a > room && src?.flags.has('overhealWard')) this.overhealWard(tgt, a - Math.max(0, room));
+    a = Math.min(a, room);
     if (a <= 0) return 0;
     this.observer?.heal?.(src, tgt, a, this.labelFor(src, 'proc'));
     tgt.hp += a;
     // Per-step trickles (Rejuvenate, Moss Shambler) don't pop a number, or they'd hide every other one.
     if (a >= this.maxHp(tgt) * 0.005) tgt.lastHit = { dmg: Math.round(a), crit: 0, t: this.time, heal: true };
     return a;
+  }
+
+  /**
+   * Thornspeaker's Staff (B11 a): healing past full HP becomes ward on whoever was healed, up to 20% of their
+   * max HP. Not on the Penitent, whose ward turns back into healing.
+   */
+  private overhealWard(tgt: Unit, over: number): void {
+    if (tgt.flags.has('noWard')) return;
+    const have = Math.min(tgt.res.overWard ?? 0, tgt.ward);
+    const add = Math.min(over, this.maxHp(tgt) * 0.2 - have);
+    if (add <= 0) return;
+    this.addWard(tgt, add);
+    tgt.res.overWard = have + add;
   }
 
   addWard(tgt: Unit, amount: number): void {
@@ -573,6 +631,14 @@ export class Battle {
     tgt.hp += a;
     tgt.lastHit = { dmg: Math.round(a), crit: 0, t: this.time, heal: true };
     return a;
+  }
+
+  /** Magic damage from something that may already be dead (Volatile): magic resistance and damage cuts count; no crit, no evasion. */
+  burst(src: Unit, tgt: Unit, amount: number, label: string): boolean {
+    let dmg = amount * (1 + this.stat(tgt, 'takenPct'));
+    dmg *= 1 - Math.min(T.combat.takeLessCap, Math.max(0, this.stat(tgt, 'dmgReduce')));
+    dmg *= 1 - mitigation(this.stat(tgt, 'mr'), this.tier);
+    return this.loseHp(tgt, dmg, src, label);
   }
 
   /** Straight damage (no armor, evasion or crits; ward still absorbs) that resolves a death properly. */
@@ -724,11 +790,11 @@ export class Battle {
     // Regen trickle: a tenth of the regen % per second (heroes only).
     const regen = this.stat(u, 'regen');
     if (regen > 0 && u.hp < this.maxHp(u) && !u.flags.has('noRegen')) {
-      u.hp = Math.min(this.maxHp(u), u.hp + (this.maxHp(u) * regen * T.recovery.inFightRegenShare * dt * this.healMult));
+      u.hp = Math.min(this.maxHp(u), u.hp + (this.maxHp(u) * regen * (u.res.regenMult ?? 1) * T.recovery.inFightRegenShare * dt * this.healMult));
     }
     // Max HP can drop mid-fight (Withering, Blight): HP never sits above it.
     if (u.hp > this.maxHp(u)) u.hp = this.maxHp(u);
-    if (u.res.blockEvery) u.res.blockCd = Math.max(0, (u.res.blockCd ?? 0) - dt);
+    if (u.blocks) for (const bl of u.blocks) bl.cd = Math.max(0, bl.cd - dt);
     if ((u.res.coverT ?? 0) > 0) u.res.coverT -= dt;
     for (const d of u.dots) {
       d.t -= dt;

@@ -1,6 +1,7 @@
 import { TUNING as T } from '../sim/tuning';
 import type { Game } from '../sim/game';
-import { NODE_LABEL, NOT_READY, type NodeType } from '../sim/maze';
+import { NODE_LABEL, type NodeType } from '../sim/maze';
+import { blessingText, effectChips } from '../content/effects';
 import { themeOf } from '../content/regions';
 import type { ComponentChildren } from 'preact';
 import type { Battle, Unit } from '../sim/battle';
@@ -12,11 +13,11 @@ import { useState } from 'preact/hooks';
 import type { Ui } from './App';
 
 function NodeName({ n, god }: { n: NodeType; god?: GodId }) {
-  // A recruit hint shows its god (camp.md → Recruitment).
-  if (n === 'recruit' && god) {
+  // Recruit hints and Shrines show their god.
+  if (god) {
     return <span class={`node n-${n} god-${god}`}><StatusIcon k={`node-${n}`} />{NODE_LABEL[n]}<span class="node-god" title={`${GODS[god].theme} (${GODS[god].name})`}><GodIcon god={god} />{GODS[god].theme}</span></span>;
   }
-  return <span class={`node n-${n}`}><StatusIcon k={`node-${n}`} />{NODE_LABEL[n]}{NOT_READY[n] ? <em class="unready"> (Not ready yet)</em> : null}</span>;
+  return <span class={`node n-${n}`}><StatusIcon k={`node-${n}`} />{NODE_LABEL[n]}</span>;
 }
 
 export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
@@ -32,6 +33,7 @@ export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
         <div class="line">{theme.line}</div>
         <div class="rule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 9-6 9-6-9z" fill="currentColor" /></svg></div>
         <div class="sub" title="Region rule">{theme.rule()}</div>
+        <Effects g={g} />
       </header>
       <div class="ahead">
         <span class="tl">Ahead</span>
@@ -39,9 +41,10 @@ export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
         {ahead.map((a, i) => (
           <span key={i} class="step">
             {i > 0 && <span class="arr">→</span>}
-            {a.node && <NodeName n={a.node} god={run.region.recruitGod} />}
+            {a.node && <NodeName n={a.node} god={a.god} />}
             {!a.node && !a.fork && <span class="node n-unknown"><StatusIcon k="node-unknown" />Unknown</span>}
-            {a.fork && <span class="node n-fork"><StatusIcon k="node-fork" />A fork ({a.fork.length} paths)</span>}
+            {a.fork && <span class="node n-fork"><StatusIcon k="node-fork" />A fork ({a.fork} paths)</span>}
+            {a.revealed && <span class="fork-rooms">{a.revealed.map((r, j) => <>{j > 0 && <span class="or">or</span>}<NodeName n={r.node} god={r.god} /></>)}</span>}
           </span>
         ))}
       </div>
@@ -73,10 +76,13 @@ function StopPrompt({ g, ui }: { g: Game; ui: Ui }) {
     </div>
   );
   if (st.kind === 'fork') {
-    return card('Crossroads', 'Which way?', "The paths are dark; you can't tell what lies down either one.",
+    const rooms = g.forkRooms();
+    return card('Crossroads', 'Which way?', rooms ? "The first room down each path is known." : "The paths are dark; you can't tell what lies down either one.",
       st.options.map((n, i) => (
         <button class="primary" key={n + i} onClick={() => g.chooseFork(i)}>
-          {i === 0 ? <><StatusIcon k="turn-left" />Left path</> : <>Right path<StatusIcon k="turn-right" /></>}
+          {i === 0 && <StatusIcon k="turn-left" />}
+          <span class="path-name">{i === 0 ? 'Left path' : 'Right path'}{rooms && <NodeName n={rooms[i].node} god={rooms[i].god} />}</span>
+          {i > 0 && <StatusIcon k="turn-right" />}
         </button>
       )));
   }
@@ -100,6 +106,38 @@ function StopPrompt({ g, ui }: { g: Game; ui: Ui }) {
       </>);
   }
   if (st.kind === 'merchant') return <Merchant g={g} ui={ui} />;
+  if (st.kind === 'shrine') {
+    const name = GODS[st.god].theme;
+    const cost = g.offeringCost();
+    const poor = g.s.gold < cost;
+    const extra = (g.s.run?.effects.curses.length ?? 0) > 0 ? 'It also lifts your oldest curse and shows the next fork.' : 'It also shows the next fork.';
+    return (
+      <div class={`stop event god-${st.god}`}>
+        <div class="kick">Shrine</div>
+        <h4><GodIcon god={st.god} /> {name} shrine</h4>
+        <p>No one in the party follows this god, but an offering may do.</p>
+        <div class="options">
+          <Option label="Leave an offering" text={`−${cost} Gold, then at half strength until the region ends: ${blessingText(st.god, T.effects.offeringShare)}. ${extra}`}
+            error={poor ? `Needs ${cost} Gold` : undefined} onClick={() => g.answerShrine(true)} />
+          <Option label="Walk on" text="nothing happens" onClick={() => g.answerShrine(false)} />
+        </div>
+      </div>
+    );
+  }
+  if (st.kind === 'event') {
+    const ev = g.eventNow();
+    if (!ev) return null;
+    return (
+      <div class="stop event">
+        <div class="kick">Event</div>
+        <h4>{ev.def.title}{ev.god && <span class={`follows god-${ev.god}`} title={`Follows ${GODS[ev.god].theme}`}><GodIcon god={ev.god} />{GODS[ev.god].theme}</span>}</h4>
+        <p>{ev.def.line}</p>
+        <div class="options">
+          {g.eventChoices().map((c) => <Option key={c.i} label={c.label} text={c.text} lock={c.lock} error={c.error} onClick={() => g.chooseEvent(c.i)} />)}
+        </div>
+      </div>
+    );
+  }
   if (st.kind === 'loot') {
     const items = st.items.map((id) => g.s.pack.find((i) => i.id === id)).filter((i) => !!i);
     return (
@@ -127,6 +165,35 @@ function StopPrompt({ g, ui }: { g: Game; ui: Ui }) {
       <button class="primary" onClick={() => g.acknowledgeFall()}>Back to camp</button>, 'danger');
   }
   return null;
+}
+
+/** One choice on an event or shrine card: what it's called and what it does. */
+function Option({ label, text, lock, error, onClick }: { label: string; text: string; lock?: string; error?: string; onClick: () => void }) {
+  return (
+    <button class={`option ${lock ? 'unlocked' : ''}`} disabled={!!error} onClick={onClick}>
+      <span class="opt-label">{lock && <span class="opt-lock" title={`Open because of a ${lock} party member`}>🔒 {lock}</span>}{label}</span>
+      <span class="opt-text">{text}</span>
+      {error && <span class="opt-error">{error}</span>}
+    </button>
+  );
+}
+
+/** Blessings, boons and curses on the party, under the region banner. They end with the region. */
+function Effects({ g }: { g: Game }) {
+  const run = g.s.run!;
+  const chips = effectChips(run.effects);
+  if (!chips.length && !run.scoutCarry) return null;
+  return (
+    <div class="effects">
+      {chips.map((c) => (
+        <span key={c.key} class={`effect e-${c.kind} ${c.god ? `god-${c.god}` : ''}`} title={`${c.name}: ${c.text}. Until the region ends.`}>
+          {c.god ? <GodIcon god={c.god} /> : <StatusIcon k={c.kind === 'curse' ? 'down' : 'up'} />}
+          <b>{c.name}</b><span class="e-text">{c.text}</span>
+        </span>
+      ))}
+      {run.scoutCarry > 0 && <span class="effect e-info" title="Scouted past this region's last fork"><StatusIcon k="node-fork" /><b>Scouted ahead</b><span class="e-text">shows the next region's first fork{run.scoutCarry > 1 ? 's' : ''}</span></span>}
+    </div>
+  );
 }
 
 /** A merchant's wares: buy with Gold; sell from the Pack pane while the merchant is here. */

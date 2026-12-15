@@ -320,6 +320,8 @@ describe("the designer's answers V3–V6", () => {
       else if (stop === 'loot') g.takeLoot();
       else if (stop === 'fullpack') g.keepGoing();
       else if (stop === 'merchant') g.leaveMerchant();
+      else if (stop === 'shrine') g.answerShrine(false);
+      else if (stop === 'event') g.chooseEvent(g.eventChoices()[0].i);
       else if (g.battle) priv.endFight('won');
       else g.advance(0.1);
       if (g.s.run!.depth < 2) expect(g.s.run!.firstRun).toBe(true);
@@ -328,7 +330,7 @@ describe("the designer's answers V3–V6", () => {
     expect(g.s.run!.firstRun).toBe(false);
     expect(g.s.run!.region.theme).not.toBe('mire');
     const shards = g.s.shards;
-    while (!g.battle) { const k = g.s.stop?.kind; if (k === 'fork') g.chooseFork(0); else if (k === 'levelup') g.spendByPreset(); else if (k === 'loot') g.takeLoot(); else if (k === 'merchant') g.leaveMerchant(); else if (k === 'boss') g.confirmBoss(); else if (k === 'fullpack') g.keepGoing(); else g.advance(0.1); }
+    while (!g.battle) { const k = g.s.stop?.kind; if (k === 'fork') g.chooseFork(0); else if (k === 'levelup') g.spendByPreset(); else if (k === 'loot') g.takeLoot(); else if (k === 'merchant') g.leaveMerchant(); else if (k === 'boss') g.confirmBoss(); else if (k === 'fullpack') g.keepGoing(); else if (k === 'shrine') g.answerShrine(false); else if (k === 'event') g.chooseEvent(g.eventChoices()[0].i); else g.advance(0.1); }
     const before = g.s.shards;
     expect(before).toBeGreaterThanOrEqual(shards);
     priv.endFight('lost');

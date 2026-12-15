@@ -62,7 +62,9 @@ export function flicker(o: EnemyOpts): Unit {
     basicAttack: (b, me) => {
       const t = b.pickTarget(me);
       if (t) b.hit(me, t, { pct: 1, tag: 'basic' });
-      me.untargetable = Math.max(me.untargetable, A().flickerHide);
+      // Attacking faster shortens the hide as much, so it always stays open part of the time: a Hasted and
+      // Frenzied elite would otherwise attack again before its 2 s are up and never be hit.
+      me.untargetable = Math.max(me.untargetable, A().flickerHide / Math.max(1, b.cdRate(me)));
       return true;
     },
   });

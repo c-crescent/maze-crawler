@@ -13,6 +13,8 @@ export interface FightRecord {
   seconds: number;
   result: 'won' | 'lost';
   enemies: number;
+  /** The elite's random modifiers, if there is one. */
+  eliteMods?: string[];
   /** For losses: what dealt the last blow to the last hero, or "time limit". */
   cause?: string;
 }
@@ -40,6 +42,8 @@ export class Recorder {
   takenFrom: Record<string, number> = {};
   /** Hero deaths by what killed them. */
   killers: Record<string, number> = {};
+  /** Maze content met (0.5): "event:gambler", "blessing:primal", "curse:frail" … */
+  notes: Record<string, number> = {};
   caps = {
     haste: { n: 0, over: 0, max: 0 } as CapSamples,
     dealLess: { n: 0, over: 0, max: 0 } as CapSamples,
@@ -52,6 +56,7 @@ export class Recorder {
     g.observer = {
       fightStart: (b) => this.start(b),
       fightEnd: (b, result, info) => this.end(b, result, info),
+      note: (kind, id) => { const k = `${kind}:${id}`; this.notes[k] = (this.notes[k] ?? 0) + 1; },
     };
   }
 
@@ -141,6 +146,7 @@ export class Recorder {
     this.fights.push({
       node: info.node, theme: info.theme, tier: info.tier, level: info.level, firstRun: info.firstRun,
       seconds: b.time, result, enemies: b.units.filter((u) => u.side === 1).length, cause,
+      eliteMods: b.units.find((u) => u.eliteMods)?.eliteMods,
     });
   }
 }
@@ -151,8 +157,8 @@ function sample(c: CapSamples, v: number, cap: number): void {
   if (v > c.max) c.max = v;
 }
 
-/** "Hasted Toxic Bog Brute" → "Bog Brute (elite)". */
+/** "Toxic Bog Brute" → "Bog Brute (elite)": the theme's modifier comes off. */
 export function enemyName(u: Unit): string {
   if (u.side === 0) return u.name;
-  return u.flags.has('elite') ? `${u.name.replace(/^\w+ Toxic /, '')} (elite)` : u.name;
+  return u.flags.has('elite') ? `${u.name.replace(/^\S+ /, '')} (elite)` : u.name;
 }

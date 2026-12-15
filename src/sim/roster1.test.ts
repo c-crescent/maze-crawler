@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { Battle, makeUnit, zeroStats, type Unit } from './battle';
 import { Rng } from './rng';
-import { Game, newGame } from './game';
+import { Game, newGame, SAVE_VERSION } from './game';
 import { applyLevelFixed, buildHeroUnit, newHero, type Hero } from './hero';
 import { TUNING as T } from './tuning';
 import { deserialize } from './save';
@@ -61,7 +61,7 @@ describe('theme order (Q2 a, Q3 a)', () => {
     old.v = 2;
     delete old.run.themeDeck;
     const up = deserialize(JSON.stringify(old));
-    expect(up.v).toBe(3);
+    expect(up.v).toBe(SAVE_VERSION);
     expect(up.run!.themeDeck).toEqual([]);
   });
 });

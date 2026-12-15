@@ -174,6 +174,7 @@ Settled 2026-12-15 (0.5 sheet 1). Numbers are starting values, to adjust in play
   - **2** at tiers 3–4
   - **3** from tier 5 on
 - **No repeats** on one elite. Foundry elites never roll **Hasted** (Overclocked already gives haste). **Vampiric** and **Regenerating** never come together.
+- **Nothing useless (B9 a):** a modifier that would do nothing on an enemy never rolls there: Armored needs armor, Marksman an enemy without its own way of aiming, Arcane one whose attacks aren't magic already, Dreadful one that deals hits.
 - **Name:** the theme modifier stays in the name ("Toxic Bog Brute"). The random ones show as chips on the card.
 - **Loot (Q3 b):** **+1 item drop** for each random modifier past the first (+1 at tiers 3–4, +2 from tier 5).
 - **Enemy damage cuts (Q4 b):** no cap while Commander is the only source.
@@ -182,14 +183,14 @@ The 12 random modifiers (Q2 a):
 
 1. **Hasted:** +25% haste.
 2. **Armored:** ×1.5 armor.
-3. **Vampiric:** heals for 20% of the damage it deals.
+3. **Vampiric:** heals for 20% of the damage it deals, damage over time included.
 4. **Warded:** starts the fight with a ward worth 25% of its max HP.
-5. **Thorned:** sends 15% of the physical damage it takes back at the attacker.
+5. **Thorned:** sends 15% of the physical damage it takes from hits back at the attacker (not from damage over time).
 6. **Frenzied:** below 50% HP, +30% damage and +20% haste.
 7. **Regenerating:** heals 1% of max HP per second. It counts as healing, so Grievous Wounds and the Crypt's cut apply.
 8. **Commander:** while it stands, every other enemy takes 15% less damage.
 9. **Volatile:** when it dies, it deals 3× its attack as magic damage to the whole front row.
-10. **Marksman:** its basic attacks always hit the hero with the lowest HP %.
+10. **Marksman:** its basic attacks always hit the hero with the lowest HP %, unless it is taunted.
 11. **Arcane:** its basic attacks are magic and can't be evaded.
 12. **Dreadful:** each of its hits inflicts Dread (−10% damage dealt, 4 s).
 
