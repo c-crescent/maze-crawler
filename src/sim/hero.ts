@@ -85,7 +85,7 @@ export function heroBaseStats(h: Hero) {
   const s = zeroStats();
   const a = effectiveAttrs(h);
   const pp = T.hero.perPoint;
-  const own: { dmg?: number; hp?: number } = (T.hero.characters as Record<string, object>)[h.id] ?? {};
+  const own: { dmg?: number; hp?: number; power?: number } = (T.hero.characters as Record<string, object>)[h.id] ?? {};
   s.maxHp = pp.vitHp * a.vit;
   s.physPower = pp.strPhysPower * a.str;
   s.armor = pp.strArmor * a.str;
@@ -98,6 +98,8 @@ export function heroBaseStats(h: Hero) {
   s.regen = pp.vitRegen * a.vit;
   for (const m of gearMods(h)) s[m.stat] += m.flat ?? 0;
   s.maxHp *= own.hp ?? 1;
+  s.physPower *= own.power ?? 1;
+  s.magicPower *= own.power ?? 1;
   s.dmgPct = (1 + s.dmgPct) * (own.dmg ?? 1) - 1;
   return s;
 }

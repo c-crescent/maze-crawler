@@ -410,7 +410,7 @@ const zealot: CharacterDef = {
 // 4. Obsidian (Umbra × Str): Black Rot
 // =====================================================================
 const rotMax = (o: Unit) => (hasPassive(o, 'festering') ? 8 : 5);
-const curseStep = (o: Unit) => (hasPassive(o, 'deep-curse') ? 0.04 : 0.03);
+const curseStep = (o: Unit) => (hasPassive(o, 'deep-curse') ? 0.02 : 0.015);
 function syncRot(b: Battle, o: Unit, t: Unit): void {
   const n = t.res.rot ?? 0;
   b.removeBuff(t, 'rot-curse');

@@ -85,24 +85,24 @@ export const TUNING = {
     },
     /**
      * U2 (0.7): evens out what each character adds to a party (characters.md → Balance). `dmg`
-     * multiplies all damage the character deals, `hp` its max HP, `heal` its own heals (Mend and
+     * multiplies all damage the character deals, `hp` its max HP, `power` its physical and magic power, `heal` its own heals (Mend and
      * ignited brands), `summonHp` and `summonDmg` its summons, on top of tuning.summons.
      */
     characters: {
-      ravager: { dmg: 0.85, hp: 1 },
-      pistoleer: { dmg: 1.1, hp: 1 },
+      ravager: { dmg: 1.15, hp: 1, power: 1 },
+      pistoleer: { dmg: 1.1, hp: 1, power: 1 },
       /** `heal`: × the heal of their Mend (and the Zealot's ignited brands). */
-      zealot: { dmg: 1, hp: 1, heal: 0.3 },
-      obsidian: { dmg: 1, hp: 1 },
-      wildwalker: { dmg: 1, hp: 1 },
-      rustmancer: { dmg: 1, hp: 1, heal: 0.3 },
-      justiciar: { dmg: 1, hp: 1 },
-      stalker: { dmg: 1, hp: 1 },
-      augur: { dmg: 1, hp: 1 },
-      ironclad: { dmg: 1.15, hp: 1.35 },
+      zealot: { dmg: 1, hp: 1, power: 0.7, heal: 0.3 },
+      obsidian: { dmg: 1, hp: 1, power: 1 },
+      wildwalker: { dmg: 1.4, hp: 1, power: 1 },
+      rustmancer: { dmg: 1, hp: 1, power: 0.85, heal: 0.3 },
+      justiciar: { dmg: 1, hp: 1, power: 0.8 },
+      stalker: { dmg: 0.75, hp: 1, power: 1 },
+      augur: { dmg: 1, hp: 1, power: 0.65 },
+      ironclad: { dmg: 1, hp: 1.2, power: 1 },
       /** `dmg` is applied with the base stats (hero.ts); `takeLess`: damage he takes is this much lower. */
-      penitent: { dmg: 1.5, hp: 1, takeLess: 0.15 },
-      marrow: { dmg: 1, hp: 1, summonHp: 0.6, summonDmg: 0.85 },
+      penitent: { dmg: 0.7, hp: 1, power: 1, takeLess: 0.05 },
+      marrow: { dmg: 1, hp: 1, power: 0.5, heal: 0.5, summonHp: 0.6, summonDmg: 0.85 },
     },
     /** Each Agility character's own bonus per 20 Agi (0.7), on top of their older one. */
     agiBonus: {
@@ -111,7 +111,7 @@ export const TUNING = {
       /** Wildwalker, per form: damage taken in Bear, share of damage healed in Wolf, magic power in Stag. */
       bearTakeLess: 0.03, wolfHeal: 0.03, stagMagic: 6,
       /** Stalker, Smoke: the party's evasion rating when they enter Blur. */
-      smokeEvasion: 0.4, smokeTime: 3,
+      smokeEvasion: 0.1, smokeTime: 3,
       /** Penitent: damage taken, for each whole 5% of HP missing (up to 40%). */
       penitentTakeLess: 0.0075,
     },

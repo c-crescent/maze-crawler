@@ -619,7 +619,7 @@ function makeSummon(b: Battle, m: Unit, kind: SummonKind, hpOverride?: number): 
   s.res.spots = k.spots;
   s.res.born = b.time + (m.res.bornSeq = (m.res.bornSeq ?? 0) + 1) * 1e-6;
   s.atkTimer = k.interval * 0.5;
-  if (kind === 'zombie') s.targetWeight = 2;
+  if (kind === 'zombie') s.targetWeight = 1;
   if (hasPassive(m, 'grave-ward')) s.ward = b.stat(m, 'wardMax') * summonHp(1.5);
   s.hooks.push({
     basicAttack: (bb, me) => {
