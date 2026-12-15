@@ -17,18 +17,28 @@ export type PolicyName = 'sensible' | 'naive';
  * so the first slots get first call). These are the runner's picks, not GDD decisions; edit freely.
  */
 export const BUILDS: Record<string, { actives: string[]; passives: string[] }> = {
+  ravager: { actives: ['rampage', 'primal-roar', 'cleave', 'crushing-blow'], passives: ['thick-hide', 'insatiable', 'fated-hunt'] },
+  pistoleer: { actives: ['quick-shot', 'hail-of-lead', 'long-shot', 'ricochet'], passives: ['steel-nerves', 'deadly-rhythm', 'keen-edge'] },
+  zealot: { actives: ['brand-of-purity', 'mend', 'brand-of-valor', 'barrier'], passives: ['sheltering-oath', 'arcane-focus', 'everburning'] },
+  obsidian: { actives: ['plague-strike', 'obsidian-shell', 'nightmare-steed', 'cleave'], passives: ['festering', 'deep-curse', 'black-blood'] },
+  wildwalker: { actives: ['wolf-form', 'primal-strike', 'crippling-strike', 'wild-surge'], passives: ['pack-tactics', 'deadly-rhythm', 'instinctive-shift'] },
+  rustmancer: { actives: ['bolt-turret', 'enfeeble', 'barrier', 'mend'], passives: ['arcane-focus', 'extended-coils', 'spare-parts'] },
+  justiciar: { actives: ['shield-bash', 'cleave', 'oath-of-blood', 'hallowed-line'], passives: ['stalwart', 'aegis', 'retribution'] },
+  stalker: { actives: ['backstab', 'crippling-strike', 'quick-shot', 'shade-twin'], passives: ['dread-strikes', 'deadly-rhythm', 'keen-edge'] },
+  augur: { actives: ['mend', 'wild-growth', 'read-the-omens', 'barrier'], passives: ['echoing-omen', 'arcane-focus', 'quickened-wheel'] },
+  ironclad: { actives: ['challenge', 'steam-burst', 'magnet-field', 'overdrive-core'], passives: ['momentum', 'redline', 'iron-skin'] },
+  penitent: { actives: ['lash-of-penance', 'martyrdom', 'crippling-strike', 'quick-shot'], passives: ['sanguine-grace', 'last-rites', 'fervor'] },
+  marrow: { actives: ['raise-zombie', 'mend', 'barrier', 'ossuary-shield'], passives: ['grave-ward', 'corpse-explosion', 'shadow-veil'] },
+};
+
+/**
+ * Until the first fall the starters use these: a new player hasn't found the best builds yet. With BUILDS
+ * the party beats the scripted first Warden in about half the games, and the first fall never comes.
+ */
+const FIRST_RUN_BUILDS: typeof BUILDS = {
   ravager: { actives: ['devour', 'gnash', 'cleave', 'crushing-blow'], passives: ['thick-hide', 'wild-blood', 'fated-hunt'] },
   pistoleer: { actives: ['cooldown-cycle', 'hail-of-lead', 'long-shot', 'ricochet'], passives: ['overpressure', 'quickdraw', 'keen-edge'] },
   zealot: { actives: ['brand-of-wrath', 'mend', 'brand-of-valor', 'barrier'], passives: ['searing-faith', 'arcane-focus', 'everburning'] },
-  obsidian: { actives: ['plague-strike', 'reap', 'wither', 'cleave'], passives: ['festering', 'deep-curse', 'black-blood'] },
-  wildwalker: { actives: ['bear-form', 'primal-strike', 'thorn-bloom', 'wild-surge'], passives: ['regrowth', 'thick-fur', 'instinctive-shift'] },
-  rustmancer: { actives: ['iron-sentinel', 'bolt-turret', 'overload', 'surge-field'], passives: ['reinforced-plating', 'dominion', 'spare-parts'] },
-  justiciar: { actives: ['shield-bash', 'verdict', 'intervene', 'hallowed-line'], passives: ['stalwart', 'vigilance', 'retribution'] },
-  stalker: { actives: ['backstab', 'venom-blade', 'coup-de-grace', 'vanish'], passives: ['cloak-and-dagger', 'assassins-mark', 'keen-edge'] },
-  augur: { actives: ['wrath-of-the-wild', 'wild-growth', 'read-the-omens', 'rejuvenate'], passives: ['echoing-omen', 'quickened-wheel', 'arcane-focus'] },
-  ironclad: { actives: ['piston-slam', 'steam-burst', 'magnet-field', 'overdrive-core'], passives: ['heat-sink', 'redline', 'iron-skin'] },
-  penitent: { actives: ['lash-of-penance', 'bloodletting', 'absolution', 'mark-of-contrition'], passives: ['sanguine-grace', 'last-rites', 'fervor'] },
-  marrow: { actives: ['raise-zombie', 'raise-skeleton-archer', 'summon-wraith', 'ossuary-shield'], passives: ['grave-ward', 'corpse-explosion', 'shadow-veil'] },
 };
 
 const SLOTS = ['main', 'off', 'armor'] as const;
@@ -124,7 +134,7 @@ export class Policy {
   prepare(g: Game): void {
     if (g.battle) return;
     for (const id of g.s.party) {
-      const b = BUILDS[id];
+      const b = (g.s.falls ? undefined : FIRST_RUN_BUILDS[id]) ?? BUILDS[id];
       if (!b) continue;
       for (let i = 0; i < activeSlots(g.s.level) && i < b.actives.length; i++) g.setSkill(id, 'active', i, b.actives[i]);
       for (let i = 0; i < passiveSlots(g.s.level) && i < b.passives.length; i++) g.setSkill(id, 'passive', i, b.passives[i]);

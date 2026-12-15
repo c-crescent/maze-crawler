@@ -140,14 +140,18 @@ describe('Agility bonuses, per 20 Agi (0.7)', () => {
     b.step(0.1);
     expect(b.stat(z, 'evasion') / before).toBeCloseTo(3);
   });
-  it('Penitent: takes less damage for each 10% of HP missing', () => {
+  it('Penitent: takes 15% less damage, and less again for each 5% of HP missing up to 40%', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1) });
     const p = b.add(hero('penitent', 10, agi(100)));
     b.start();
     p.hp = b.maxHp(p);
-    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(0);
-    p.hp = b.maxHp(p) * 0.45;
-    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(0.1875);
+    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(0.15);
+    p.hp = b.maxHp(p) * 0.79;
+    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(0.15 + 0.15);
+    p.hp = b.maxHp(p) * 0.6;
+    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(0.15 + 0.3);
+    p.hp = b.maxHp(p) * 0.2; // nothing more past 40% missing
+    expect(b.stat(p, 'dmgReduce')).toBeCloseTo(0.15 + 0.3);
   });
   it('Wildwalker: Bear takes less damage, Wolf heals from its hits, Stag gets magic power', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1) });
@@ -238,16 +242,24 @@ describe('Penitent', () => {
     b.addWard(p, 50);
     expect(p.ward).toBe(0);
     expect(p.hp).toBeGreaterThan(h0);
-    // Skill damage: at full HP vs at 20% HP (no damage variance for the comparison).
+    // Skill damage: at full HP, at 80%, and at 60% HP, where the bonus is full (no damage variance for the comparison).
     T.combat.variance = 0;
     p.hp = b.maxHp(p);
     const full = b.hit(p, e, { pct: 1, canEvade: false, isSkill: true, critBonus: -9 }).dmg;
-    p.hp = b.maxHp(p) * 0.2;
-    const low = b.hit(p, e, { pct: 1, canEvade: false, isSkill: true, critBonus: -9 }).dmg;
+    const at = (frac: number) => { p.hp = b.maxHp(p) * frac; return b.hit(p, e, { pct: 1, canEvade: false, isSkill: true, critBonus: -9 }).dmg; };
+    expect(at(0.8) / full).toBeCloseTo(1.4, 1);
+    expect(at(0.6) / full).toBeCloseTo(1.8, 1);
+    const low = at(0.2);
     expect(low / full).toBeCloseTo(1.8, 1);
     // R1 a (0.7): the basic attack gets the same bonus.
     const lowBasic = b.hit(p, e, { pct: 1, canEvade: false, tag: 'basic', critBonus: -9 }).dmg;
     expect(lowBasic).toBeCloseTo(low, 0);
+    // His 50% damage bonus comes from the base stats only, so it isn't counted twice.
+    expect(p.base.dmgPct).toBeCloseTo(0.5);
+    const o = { pct: 1 };
+    p.hp = b.maxHp(p);
+    for (const h of p.hooks) h.beforeHit?.(b, p, e, o);
+    expect(o.pct).toBeCloseTo(1);
     p.hp = b.maxHp(p) * 0.8;
     p.skills[0].cd = 0;
     b.step(0.1);

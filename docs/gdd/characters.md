@@ -183,8 +183,9 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
   - **Turrets** act as **back-row units**. **Enemies can target them** like anyone in the back row. Each one lasts **15 seconds** unless it's destroyed first.
   - **Automatons** act as **front-row units**. **Enemies can target them**, and they last until destroyed.
 - No more than **5 constructs** can be out at once (0.7, M1; was 2). All constructs fall apart at the end of a fight. They don't count as party members.
-- **Parts (N1 a, 0.7):** construct skills cost Parts (turrets **1**, the Iron Sentinel **2**). He starts every fight with **3**, gains **1 every 12 s** and holds up to **6**. Build cooldowns were halved, so Parts are the limit.
-- **Salvage:** whenever a construct **falls apart**, it gives back **half its cost**. That includes being destroyed, detonated, and a turret's 15 seconds running out. (Before 0.7: −30% cooldown on the next construct skill.)
+- **Parts (N1 a, 0.7):** construct skills cost Parts (turrets **1**, the Iron Sentinel **2**). He starts every fight with **3**, gains **1 every 24 s** (12 s before step 6) and holds up to **6**. Build cooldowns were halved, so Parts are the limit.
+- **Salvage:** whenever a construct **falls apart**, it gives back **a quarter of its cost** (half before step 6, 0.7). That includes being destroyed, detonated, and a turret's 15 seconds running out. (Before 0.7: −30% cooldown on the next construct skill.)
+- **Weak heals (0.7, step 6 a):** **Mend** heals for **30%** of what it would for another caster (`tuning.hero.characters.rustmancer.heal`).
 - **Saving up:** skills fire in slot order. If an earlier construct skill is ready but too expensive, the later ones wait. The same goes for the Marrow's Souls.
 - **Int tie-in:** construct HP and damage scale from the Rustmancer's **magic power**. Every new construct also starts with a ward equal to **8.8% of the Rustmancer's ward** (0.7; was 50%).
 
@@ -273,13 +274,14 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
   - **Ward from allies** (the Justiciar's Guard, the Augur's *Stars Shelter*, the Zealot's Sheltering Oath) is turned into **healing** for the same amount, 1 to 1.
   - **His own ward from Int** is turned into **max HP** instead, point for point (+3 max HP per Int).
 - **Blood offering:** each **skill** the Penitent uses costs **10% of his current HP**. Because it's a share of *current* HP, the cost alone can never kill him, but it does keep pulling them down.
-- **Strength through suffering:** his **basic attack and skills** deal **+1% damage for every 1% of HP missing**, so +80% at 20% HP. (Before 0.7, only skills; R1 a.)
+- **Strength through suffering:** his **basic attack and skills** deal **+2% damage for every 1% of HP missing**, up to +80% at **40% missing**. (Before 0.7, only skills, R1 a; +1% per 1%, +80% at 80% missing, until step 5 a.) Every effect that counts his missing HP reaches its maximum at 40% missing.
+- **Balance (0.7, step 5 a):** all his damage is **50% higher** and he takes **15% less** (`tuning.hero.characters.penitent`).
 - **The passive itself doesn't heal.** His self-heals come from his skills (Absolution, Sanguine Grace). Other healing works on him normally.
-- **Agi tie-in:** for every **20 Agi**, he gains **+2% evasion rating** and takes **−0.75% damage** (0.7) **for every 10% of HP missing**.
+- **Agi tie-in:** for every **20 Agi**, he gains **+2% evasion rating** and takes **−0.75% damage** (0.7) **for every 5% of HP missing**, up to 40%.
 
-**Role:** a fast, risky damage dealer who bleeds to power his skills. He's strongest and hardest to hit near death, and he pulls himself back up with his own skills.
+**Role:** a fast, risky damage dealer who bleeds to power his skills. He's strongest and hardest to hit once he's missing 40% of his HP, and he pulls himself back up with his own skills.
 
-**Filled in for 0.4 (Claude's, approved R2 a):** the Blood offering is paid **when the skill is used** and isn't damage (no Mercy, no Shared Suffering, no Judgment). The evasion bonus counts **whole** 10% steps and whole 20-Agi steps. Missing HP shows as a chip ("20%"). Given name **Ashur**, pronoun **he**; default row **front**; dagger and leather.
+**Filled in for 0.4 (Claude's, approved R2 a):** the Blood offering is paid **when the skill is used** and isn't damage (no Mercy, no Shared Suffering, no Judgment). The evasion bonus counts **whole** 5% steps (10% before step 5 a) and whole 20-Agi steps. Missing HP shows as a chip ("20%"). Given name **Ashur**, pronoun **he**; default row **front**; dagger and leather.
 
 **God skills** draw on all 3 Devotion strands. See [skills.md](skills.md#god-skills).
 
@@ -346,7 +348,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **The philosophy (designer, 0.7; replaces K5 a):** assume every party has **at least one character of each attribute**. Balance is about **how much a character contributes to a fight**. A character can be weak in one area, such as survivability, and make up for it with **utility or damage**.
 - **So these are not goals:** parties of a single attribute being even, or every character dealing the same share of damage.
 - **How contribution is measured:** how much stronger a Warden the party can beat with the character than without it, over parties that have every attribute. `npm run balance -- --contribution` prints it, split into the character's damage and everything else it brings.
-- **Pass range (U1, proposed by Claude; the U2 set was approved against it):** each character contributes **75–130%** of the average.
+- **Goal (designer, 2026-12-15):** the strongest character contributes at most **1.2 times** the weakest, at level 35, each with the best build found. Not reached yet; see [HANDOFF.md](../HANDOFF.md). It replaces the first pass range (U1), **75–130%** of the average.
 
 ## Levels
 

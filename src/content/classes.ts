@@ -1,7 +1,7 @@
 // Class skills (skills.md: Class skills). 6 actives + 6 passives per class.
 import type { SkillDef } from '../sim/battle';
 import { TUNING as T } from '../sim/tuning';
-import { active, anyEnemy, hasEnemies, passive, pct, strike } from './util';
+import { active, anyEnemy, asPct, hasEnemies, passive, pct, strike } from './util';
 
 export type ClassId = 'str' | 'agi' | 'int';
 
@@ -88,15 +88,15 @@ const agiActives: SkillDef[] = [
     if (!t) return false;
     b.addBuff(t, { id: 'expose', mods: [{ stat: 'critTaken', flat: 0.25 }], t: 6, power: 0.25, debuff: true, label: 'Exposed' }, u);
   }),
-  active('crippling-strike', 'Crippling Strike', 9, 'Hits for 120% and slows the target by 40% for 4 s.', (b, u) => {
+  active('crippling-strike', 'Crippling Strike', 9, 'Hits for 120% and slows the target by 20% for 4 s.', (b, u) => {
     const t = b.pickTarget(u);
     if (!t) return false;
     const r = b.hit(u, t, { pct: 1.2, isSkill: true });
-    if (!r.evaded && t.alive) b.slow(t, 0.4, 4, u);
+    if (!r.evaded && t.alive) b.slow(t, 0.2, 4, u);
   }),
-  active('quick-shot', 'Quick Shot', 5, '3 shots at random enemies in either row, for 50% each. No gun needed.', (b, u) => {
+  active('quick-shot', 'Quick Shot', 5, '3 shots at random enemies in either row, for 45% each. No gun needed.', (b, u) => {
     if (!hasEnemies(b, u)) return false;
-    for (let i = 0; i < 3; i++) { const t = anyEnemy(b, u); if (t) b.hit(u, t, { pct: 0.5, isSkill: true, ranged: true, tag: 'shot' }); }
+    for (let i = 0; i < 3; i++) { const t = anyEnemy(b, u); if (t) b.hit(u, t, { pct: 0.45, isSkill: true, ranged: true, tag: 'shot' }); }
   }),
 ];
 
@@ -106,7 +106,7 @@ const agiPassives: SkillDef[] = [
   passive('opportunist', 'Opportunist', '+25% damage against stunned or slowed enemies.', {
     beforeHit: (b, _u, t, o) => { if (t.stun > 0 || b.stat(t, 'slow') > 0) o.pct *= 1.25; },
   }),
-  passive('deadly-rhythm', 'Deadly Rhythm', 'Each crit gives +3% haste for 4 s, stacking up to 10 times (+30%). Counts toward the haste cap.', {
+  passive('deadly-rhythm', 'Deadly Rhythm', 'Each crit gives +1.5% haste for 4 s, stacking up to 10 times (+15%). Counts toward the haste cap.', {
     onHit: (_b, u, _t, r) => {
       if (!r.crit) return;
       u.res.rhythm = Math.min(10, (u.res.rhythm ?? 0) + 1);
@@ -115,16 +115,18 @@ const agiPassives: SkillDef[] = [
     onTick: (_b, u, dt) => {
       if ((u.res.rhythmT ?? 0) > 0) { u.res.rhythmT -= dt; if (u.res.rhythmT <= 0) u.res.rhythm = 0; }
     },
-    mods: (_b, u) => (u.res.rhythm ? [{ stat: 'haste', flat: 0.03 * u.res.rhythm }] : undefined),
+    mods: (_b, u) => (u.res.rhythm ? [{ stat: 'haste', flat: 0.015 * u.res.rhythm }] : undefined),
   }),
   passive('riposte', 'Riposte', 'After evading an attack, the next attack deals +30% damage.', {
     onEvade: (_b, u) => { u.res.riposte = 1; },
     beforeHit: (_b, u, _t, o) => { if (u.res.riposte) { o.pct *= 1.3; u.res.riposte = 0; } },
   }),
-  passive('swift', 'Swift', '+10% haste.', { mods: () => [{ stat: 'haste', flat: 0.1 }] }),
+  passive('swift', 'Swift', '+6% haste.', { mods: () => [{ stat: 'haste', flat: 0.06 }] }),
 ];
 
 // ---------------- Int ----------------
+/** Mend's heal, as a share of magic power. The Zealot's and the Rustmancer's are weaker still (`heal` in tuning.hero.characters). */
+export const MEND = 0.85;
 const magic = { type: 'magic' as const, isSkill: true, canEvade: false };
 const intActives: SkillDef[] = [
   active('hex-bolt', 'Hex Bolt', 5, 'Hits one enemy for 200% magic damage.', (b, u) => strike(b, u, 2, magic) ? undefined : false),
@@ -133,13 +135,13 @@ const intActives: SkillDef[] = [
     if (!foes.length) return false;
     foes.forEach((t, i) => b.hit(u, t, { ...magic, pct: [1, 0.8, 0.6][i] }));
   }),
-  active('mend', 'Mend', 8, 'Heals the ally with the lowest HP % for 100%.', (b, u) => {
+  active('mend', 'Mend', 8, `Heals the ally with the lowest HP % for ${asPct(MEND)}.`, (b, u) => {
     const t = b.lowestHp(b.partyOf(u));
     if (!t) return false;
-    b.heal(u, t, b.stat(u, 'magicPower') * (u.heroId === 'zealot' ? T.hero.characters.zealot.heal : 1));
+    b.heal(u, t, b.stat(u, 'magicPower') * MEND * ((T.hero.characters as Record<string, { heal?: number }>)[u.heroId ?? '']?.heal ?? 1));
   }, { canUse: (b, u) => b.partyOf(u).some((a) => b.hpFrac(a) < 0.8) }),
-  active('barrier', 'Barrier', 16, 'Every ally gets a ward shield worth 40%.', (b, u) => {
-    for (const a of b.partyOf(u)) b.addWard(a, b.stat(u, 'magicPower') * 0.4);
+  active('barrier', 'Barrier', 16, 'Every ally gets a ward shield worth 20%.', (b, u) => {
+    for (const a of b.partyOf(u)) b.addWard(a, b.stat(u, 'magicPower') * 0.2);
   }, { canUse: hasEnemies }),
   active('hush', 'Hush', 14, 'Silences one enemy for 3 s: no skills, but it still makes basic attacks.', (b, u) => {
     const foes = b.enemies(u).filter((x) => b.targetable(x));
@@ -154,7 +156,7 @@ const intActives: SkillDef[] = [
 ];
 
 const intPassives: SkillDef[] = [
-  passive('arcane-focus', 'Arcane Focus', '+15% magic power.', { mods: () => [{ stat: 'magicPower', pct: 0.15 }] }),
+  passive('arcane-focus', 'Arcane Focus', '+12% magic power.', { mods: () => [{ stat: 'magicPower', pct: 0.12 }] }),
   passive('deep-ward', 'Deep Ward', '+25% ward.', { mods: () => [{ stat: 'wardMax', pct: 0.25 }] }),
   passive('dominion', 'Dominion', 'Rustmancer and Marrow: constructs and summons +15% HP and damage. Zealot and Augur: every enemy −15% armor.', {
     // Checked every step, so enemies that join mid-fight (Leech Swarms, Bloaters) get it too.

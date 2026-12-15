@@ -48,8 +48,8 @@ The Agi class gets its damage from crit, weapons and skills, so "%" here means *
 | 2 | **Fan of Blades** | 10 s | Hits **every enemy in both rows** for **60%** |
 | 3 | **Smoke Bomb** | 14 s | The **whole party** gets **+30% evasion rating** for **4 s** |
 | 4 | **Expose** | 12 s | One enemy takes **+25% crit damage** from the **whole party** for **6 s** |
-| 5 | **Crippling Strike** | 9 s | Hits for **120%** and **slows** the target by **40%** for **4 s** |
-| 6 | **Quick Shot** | 5 s | **3 shots at random enemies** in either row, for **50%** each. No gun needed |
+| 5 | **Crippling Strike** | 9 s | Hits for **120%** and **slows** the target by **20%** for **4 s** (40% before 0.7, step 4b) |
+| 6 | **Quick Shot** | 5 s | **3 shots at random enemies** in either row, for **45%** each (50% before 0.7, step 4b). No gun needed |
 
 **Passives**
 
@@ -58,9 +58,9 @@ The Agi class gets its damage from crit, weapons and skills, so "%" here means *
 | 1 | **Keen Edge** | **+15% crit damage** |
 | 2 | **Fleet-Footed** | **+15% evasion rating** |
 | 3 | **Opportunist** | **+25% damage** against **stunned or slowed** enemies |
-| 4 | **Deadly Rhythm** | Each **crit** gives **+3% haste for 4 s**, stacking up to **10** times (+30%). Counts toward the haste cap |
+| 4 | **Deadly Rhythm** | Each **crit** gives **+1.5% haste for 4 s**, stacking up to **10** times (+15%; 3% and +30% before 0.7, step 4b). Counts toward the haste cap |
 | 5 | **Riposte** | After **evading** an attack, the next attack deals **+30% damage** |
-| 6 | **Swift** | **+10% haste** |
+| 6 | **Swift** | **+6% haste** (10% before 0.7, step 4b) |
 
 The Penitent pays Blood offering on class skills too: it applies to every skill he uses.
 
@@ -74,8 +74,8 @@ Damage is **% of magic power plus wand or staff damage**; healing and ward are *
 |---|---|---|---|
 | 1 | **Hex Bolt** | 5 s | Hits one enemy for **200%** magic damage |
 | 2 | **Arc** | 8 s | Lightning jumps between **up to 3 enemies** in either row, for **100% / 80% / 60%** |
-| 3 | **Mend** | 8 s | Heals the **ally with the lowest HP %** for **100%** (150% before 0.7, U2; the Zealot's heals for **30%**) |
-| 4 | **Barrier** | 16 s | Every ally gets a **ward shield** worth **40%** (60% before 0.7, U2) |
+| 3 | **Mend** | 8 s | Heals the **ally with the lowest HP %** for **85%** (150% before 0.7, 100% after U2; the Zealot's and, since step 6, the Rustmancer's heal for **25.5%**) |
+| 4 | **Barrier** | 16 s | Every ally gets a **ward shield** worth **20%** (60% before 0.7, 40% after U2) |
 | 5 | **Hush** | 14 s | **Silences** one enemy for **3 s**: it can't use skills, but still makes basic attacks |
 | 6 | **Enfeeble** | 15 s | **Every enemy** deals **−15% damage** for **5 s** |
 
@@ -83,7 +83,7 @@ Damage is **% of magic power plus wand or staff damage**; healing and ward are *
 
 | # | Skill | Effect |
 |---|---|---|
-| 1 | **Arcane Focus** | **+15% magic power** |
+| 1 | **Arcane Focus** | **+12% magic power** (15% before 0.7, step 4b) |
 | 2 | **Deep Ward** | **+25% ward** |
 | 3 | **Dominion** | **Rustmancer and Marrow:** constructs and summons get **+15% HP and damage**. **Zealot and Augur:** every enemy gets **−15% armor** |
 | 4 | **Clarity** | Each skill cast restores **10% of the user's max ward**, up to the maximum (V3 a) |
@@ -128,7 +128,7 @@ Spending Hunger also drops its physical-power bonus, so every spend is a trade-o
 |---|---|---|---|---|
 | 1 | **Cooldown Cycle** | Guns | 12 s | **Clears all Heat without jamming**, so **Steady Aim is kept** |
 | 2 | **Hail of Lead** | Guns | 10 s | Fires **6 shots** at random enemies in either row, for **60%** each. Each shot adds Heat and can build Steady Aim |
-| 3 | **Long Shot** | Guns | 12 s | One shot at the enemy with the **highest HP** in either row, for **300%**. This shot counts **Steady Aim double** (+8% crit per stack), and it adds **3 Heat** |
+| 3 | **Long Shot** | Guns | 12 s | One shot at the enemy with the **highest HP** in either row, for **600%** (300% before 0.7, step 4b). This shot counts **Steady Aim double** (+8% crit per stack), and it adds **3 Heat** |
 | 4 | **Hunter's Eye** (enemy map) | Guns | 10 s | The target loses **30% evasion rating** for **5 s**, for the whole party |
 | 5 | **Ricochet** | Guns | 9 s | One shot that **bounces between up to 4 enemies** in either row, for **70%** each. Adds only **1 Heat** |
 | 6 | **Scrap Grenade** | Machines instead of flesh | 12 s | Hits **every enemy in the back row** for **90%**. Adds **no Heat** |
@@ -139,7 +139,7 @@ Spending Hunger also drops its physical-power bonus, so every spend is a trade-o
 |---|---|---|---|
 | 1 | **Hair Trigger** | Guns | Jams last **2 s** instead of 3 |
 | 2 | **Overpressure** | Guns | At **7 Heat or more**, shots deal **+20% damage** |
-| 3 | **Steel Nerves** | Machines instead of flesh | A jam keeps **half** of Steady Aim instead of resetting it |
+| 3 | **Steel Nerves** | Machines instead of flesh | A jam keeps **75%** of Steady Aim instead of resetting it (half before 0.7, step 4b) |
 | 4 | **Tracer Rounds** (enemy map) | Guns | Shots can hit **untargetable** enemies (not the Lightless One's Darkness miss chance) |
 | 5 | **Lockdown** | Machines instead of flesh | During a **jam**, the Pistoleer gets **+40% armor** |
 | 6 | **Quickdraw** | Guns | The **first volley** of each fight is a **guaranteed crit** on both shots |
@@ -221,7 +221,7 @@ Human form (Return) also stays in the current row. The Wildwalker doesn't go bac
 
 | # | Skill | Strand | Cooldown | Human | Bear | Wolf | Stag |
 |---|---|---|---|---|---|---|---|
-| 4 | **Primal Strike** | Beasts | 9 s | Hits for **210%** | Hits for **280%** and **taunts** the target for 2 s | Hits an enemy **in either row** for **170%**, plus a **bleed** of 100% over 4 s | **Heals** the lowest-HP ally for **100%** magic |
+| 4 | **Primal Strike** | Beasts | 6 s (9 s before 0.7, step 4b) | Hits for **210%** | Hits for **280%** and **taunts** the target for 2 s | Hits an enemy **in either row** for **170%**, plus a **bleed** of 100% over 4 s | **Heals** the lowest-HP ally for **100%** magic |
 | 5 | **Wild Surge** | Hunger | 16 s | For 6 s: **+3% damage** per hit (up to 10) | For 6 s: **+3% armor** per hit **taken** (up to 10) | For 6 s: **+3% haste** per hit (up to 10) | For 6 s: **+3% magic power** per spell (up to 10) |
 | 6 | **Thorn Bloom** | Wild regen | 16 s | Party regenerates **1.5% of max HP per second** for 5 s | The **front row reflects 15%** of damage taken for 5 s | The party gets **+15% evasion rating** for 5 s | Party regenerates **2.5% of max HP per second** for 5 s |
 
@@ -239,7 +239,7 @@ Each skill uses the version for the form the Wildwalker is in when it triggers.
 
 | # | Skill | Strand | Human | Bear | Wolf | Stag |
 |---|---|---|---|---|---|---|
-| 4 | **Pack Tactics** (enemy map) | Beasts | **+5% damage** per ally in the same row | **+5% armor** per ally in the same row | **+5% crit chance** per ally in the same row | **+5% healing done** per ally in the same row |
+| 4 | **Pack Tactics** (enemy map) | Beasts | **+5% damage** per ally | **+5% armor** per ally | **+20% crit chance** per ally (5% before 0.7, step 4b; all forms counted only the same row) | **+5% healing done** per ally |
 | 5 | **Thick Fur** (enemy map) | Beasts | Crits against it do **−25%** of their extra damage | Crits against it do **half** their extra damage | After being crit: **+20% evasion rating** for 3 s | After being crit: heals **5% of max HP** |
 | 6 | **Instinctive Shift** | Fate | **Once per fight**, below **30% HP**: it **shifts into Bear**, and Bear Form's cooldown resets | Once per fight, below 30%: heal **20% of max HP** | Once per fight, below 30%: they **can't be targeted** for **2 s** | Once per fight, below 30%: the **whole party** heals **15%** |
 
@@ -251,7 +251,7 @@ The first-set passives (1–3) don't change with forms. **Filled out to 6 + 6.**
 
 | # | Skill | Strand | Cooldown | Effect |
 |---|---|---|---|---|
-| 1 | **Bolt Turret** | Constructs (turret) | 6 s, **1 Part** | Builds a turret that fires once per second at a random enemy in either row, for **40%** magic damage |
+| 1 | **Bolt Turret** | Constructs (turret) | 6 s, **1 Part** | Builds a turret that fires once per second at a random enemy in either row, for **80%** magic damage (40% before 0.7, step 4b) |
 | 2 | **Iron Sentinel** | Constructs (automaton) | 9 s, **2 Parts** | Builds an automaton with HP worth **26.2% of the Rustmancer's max HP**. It hits for **30%** magic damage, and **enemies target it more often** than the party's front row |
 | 3 | **Overload** | Constructs | 14 s | **Detonates one construct** (the turret closest to running out first, then the automaton with the lowest HP). It deals **150%** magic damage (200% before R3 b) to **every enemy in the front row**, and **Salvage** triggers. Can't be used with no construct out |
 | 4 | **Flame Turret** | Constructs (turret) | 7 s, **1 Part** | Builds a turret that sprays **every enemy in the front row** for **20%** magic damage every 2 s, and sets them **burning** (damage over time) |
@@ -377,28 +377,28 @@ Magnet Field overlaps with the Str class's Challenge on purpose: Challenge adds 
 
 ### 11. Penitent (Devotion × Agi)
 
-Every skill interacts with **missing HP** (always a % of max HP). The gimmick's +1% damage per 1% missing applies on top.
+Every skill interacts with **missing HP** (always a % of max HP). The gimmick's +2% damage per 1% missing applies on top. Since 0.7 (step 5 a) every effect counts missing HP **double** and reaches its maximum at **40%** missing; before, at 80%.
 
 **Actives**
 
 | # | Skill | Strand | Cooldown | Effect |
 |---|---|---|---|---|
 | 1 | **Lash of Penance** | Sacrifice | 6 s | Hits one enemy for **150%** (120% before 0.7, R1 a). **Below 50% HP**, it strikes a **second time** |
-| 2 | **Absolution** | Protection (self-heal) | 14 s | Heals him for **10% of max HP, plus 0.5% for every 1% of HP missing** (50% at 80% missing) |
-| 3 | **Martyrdom** | Sacrifice (control) | 14 s | Costs **an extra 20% of current HP**, then **stuns every enemy in the front row** for **0.5 s, plus 0.025 s for every 1% of HP missing** (2.5 s at 80% missing). No damage. A boss or Warden stunned by it is **immune to Martyrdom's stun for 8 s** |
-| 4 | **Bloodletting** | Sacrifice | 8 s | Hits for **125%** (100% before 0.7, R1 a). The target **bleeds** for **50%, plus 2% for every 1% of his HP missing**, over **5 s** (210% at 80% missing) |
-| 5 | **Shared Suffering** | Sacrifice | 14 s | **Links him to one enemy** for **6 s**: a share of the damage **he** takes (not his Blood offering costs) is also dealt to that enemy, equal to **half his missing HP %** (40% at 80% missing) |
-| 6 | **Mark of Contrition** | Brands | 12 s | **Marks one enemy** for **6 s**: it takes **+0.25% damage from every source for every 1% of his HP missing** (+20% at 80%). Not a Zealot Brand: no stacks, no ignition |
+| 2 | **Absolution** | Protection (self-heal) | 14 s | Heals him for **10% of max HP, plus 1% for every 1% of HP missing** (50% at 40% missing) |
+| 3 | **Martyrdom** | Sacrifice (control) | 14 s | Costs **an extra 20% of current HP**, then **stuns every enemy in the front row** for **0.5 s, plus 0.05 s for every 1% of HP missing** (2.5 s at 40% missing). No damage. A boss or Warden stunned by it is **immune to Martyrdom's stun for 8 s** |
+| 4 | **Bloodletting** | Sacrifice | 8 s | Hits for **125%** (100% before 0.7, R1 a). The target **bleeds** for **50%, plus 4% for every 1% of his HP missing**, over **5 s** (210% at 40% missing) |
+| 5 | **Shared Suffering** | Sacrifice | 14 s | **Links him to one enemy** for **6 s**: a share of the damage **he** takes (not his Blood offering costs) is also dealt to that enemy, equal to **his missing HP %**, up to 40% |
+| 6 | **Mark of Contrition** | Brands | 12 s | **Marks one enemy** for **6 s**: it takes **+0.5% damage from every source for every 1% of his HP missing** (+20% at 40%). Not a Zealot Brand: no stacks, no ignition |
 
 **Passives**
 
 | # | Skill | Strand | Effect |
 |---|---|---|---|
-| 1 | **Sanguine Grace** | Sacrifice | Skill hits **heal** him for a share of the damage dealt **equal to a quarter of his missing HP %** (20% lifesteal at 80% missing) |
-| 2 | **Last Rites** | Protection | He takes **−0.4% damage for every 1% of HP missing** (−32% at 80% missing) |
-| 3 | **Fervor** | Sacrifice | Skill cooldowns get **0.25% shorter for every 1% of HP missing** (−20% at 80% missing) |
-| 4 | **Defiance** (enemy map) | Sacrifice | After being **controlled**, he gets **+10% damage, plus 0.25% for every 1% of HP missing**, for **4 s** (+30% at 80%) |
-| 5 | **Undying Faith** | Protection | **+0.5% healing received for every 1% of HP missing** (+40% at 80%) |
+| 1 | **Sanguine Grace** | Sacrifice | Skill hits **heal** him for a share of the damage dealt **equal to half his missing HP %** (20% lifesteal at 40% missing) |
+| 2 | **Last Rites** | Protection | He takes **−0.8% damage for every 1% of HP missing** (−32% at 40% missing) |
+| 3 | **Fervor** | Sacrifice | Skill cooldowns get **0.5% shorter for every 1% of HP missing** (−20% at 40% missing) |
+| 4 | **Defiance** (enemy map) | Sacrifice | After being **controlled**, he gets **+10% damage, plus 0.5% for every 1% of HP missing**, for **4 s** (+30% at 40%) |
+| 5 | **Undying Faith** | Protection | **+1% healing received for every 1% of HP missing** (+40% at 40%) |
 | 6 | **Resurrection** | Sacrifice | When he **falls**, a chance to **rise again** at **20% HP**, **once per fight**. The chance is **5%, plus 1% for every 10% of max HP paid in Blood offering** this fight (Martyrdom's extra cost counts), up to **25%** |
 
 There's no hard safety net (no "survive at 1 HP"); Resurrection is a chance, not a guarantee. **Filled out to 6 + 6.**
@@ -419,7 +419,7 @@ There's no hard safety net (no "survive at 1 HP"); Resurrection is a chance, not
 |---|---|---|---|---|
 | 4 | **Raise Abomination** | Summons | 15 s, **2 Souls** | A huge summon in the **front row** that **takes up 2 summon spots**. It has **21% of her max HP**, and its slam hits **every enemy in the front row** for **25.5%** magic damage. It's an area attack, so it **can't be evaded** (V5 a) |
 | 5 | **Dark Pact** | Summons | 16 s | **Sacrifices the weakest summon**: **every ally** heals for **30% of its remaining HP**. Counts as **destroyed** (Corpse Explosion triggers) |
-| 6 | **Ossuary Shield** | Summons | 15 s | For **6 s**, **all her summons** take **−25% damage** and each gets a **ward** worth **60% of her magic power** |
+| 6 | **Ossuary Shield** | Summons | 15 s | For **6 s**, **all her summons** take **−25% damage** and each gets a **ward** worth **90% of her magic power** (60% before 0.7, step 4b) |
 
 - At the cap she **waits** for a summon to fall, so Souls aren't spent on replacing healthy ones (0.7; before, the oldest was replaced). A crumbling summon doesn't trigger Corpse Explosion.
 - At the cap, the Abomination replaces the 2 oldest summons.
@@ -428,7 +428,7 @@ There's no hard safety net (no "survive at 1 HP"); Resurrection is a chance, not
 
 | # | Skill | Strand | Effect |
 |---|---|---|---|
-| 1 | **Grave Ward** | Summons | Each new summon starts with a **ward** worth **8.8% of the Marrow's ward** |
+| 1 | **Grave Ward** | Summons | Each new summon starts with a **ward** worth **26.3% of the Marrow's ward** (8.8% before 0.7, step 4b) |
 | 2 | **Corpse Explosion** | Summons | When a summon is **destroyed**, it bursts for **100%** magic damage on **every enemy in the front row**. These kills count as the Marrow's, not as summon kills, so they don't feed Harvest |
 | 3 | **Reaper's Due** | Summons | The Harvest maximum goes up by **5** (10 → 15 kills, +75%) |
 | 4 | **Bone Splinter** (enemy map) | Summons | When a **Zombie** takes a **crit**, it **splits off a small copy** (**30% of its HP**, once per Zombie). The copy ignores the cap |
@@ -451,7 +451,7 @@ There's no hard safety net (no "survive at 1 HP"); Resurrection is a chance, not
 | Zealot | **Toll of Silence:** adds **+2 s** to enemy skills on cooldown | Active | Bell-Ringer |
 | Obsidian | **Final Rot:** enemies that die with Rot **can't be raised or reassemble** | Passive | Scrap Golem, Gravedigger, Hollow King |
 | Obsidian | **Blight:** Rot also lowers max HP by **1% per stack** | Passive | Withering |
-| Wildwalker | **Pack Tactics:** **+5% damage** for each ally in the same row | Passive | Dire Wolf |
+| Wildwalker | **Pack Tactics:** **+5% damage** for each ally | Passive | Dire Wolf |
 | Wildwalker | **Thick Fur** (Bear): crits against the Wildwalker do **half their extra damage** | Passive | Veil Hulk |
 | Rustmancer | **Bulwark Protocol:** while an automaton stands, the front row gets **+10% armor** | Passive | Bulwark Engine |
 | Rustmancer | **Self-Assembly:** an automaton **reassembles once** at **30% HP** | Passive | Scrap Golem |

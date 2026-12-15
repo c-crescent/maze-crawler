@@ -5,7 +5,7 @@ import { activeSlots, def, findSkill, heroBaseStats, maxHpOf } from '../sim/hero
 import { BossIcon, StatusIcon, WardenIcon } from './Icons';
 import { itemLines, RARITY_NAME, type Item } from '../sim/items';
 import { FORM_NAME, formOf } from '../content/roster1';
-import { missing, omen } from '../content/roster2';
+import { missing, omen, suffering } from '../content/roster2';
 import { poolOf } from '../content/util';
 import { TUNING } from '../sim/tuning';
 import { ELITE_MODS, type EliteModId } from '../content/eliteMods';
@@ -206,7 +206,7 @@ function statusChips(u: Unit, b: Battle): Chip[] {
   }
   if (u.heroId === 'penitent' && u.alive) {
     const miss = Math.round(missing(b, u) * 100);
-    if (miss > 0) out.push({ icon: 'missing', kind: 'res', title: `${miss}% HP missing: he deals +${miss}% damage`, n: `${miss}%` });
+    if (miss > 0) out.push({ icon: 'missing', kind: 'res', title: `${miss}% HP missing: he deals +${Math.round(suffering(b, u) * 100)}% damage`, n: `${miss}%` });
     if ((u.res.linkT ?? 0) > 0) out.push({ icon: 'link', kind: 'good', title: `Shared Suffering (${u.res.linkT.toFixed(1)} s)`, n: u.res.linkT.toFixed(1) });
   }
   if (u.heroId === 'marrow' && u.res.harvest) out.push({ icon: 'harvest', kind: 'res', title: `Harvest ${u.res.harvest}: summons +${u.res.harvest * 5}% damage and max HP`, n: u.res.harvest });

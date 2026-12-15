@@ -7,17 +7,20 @@
 //   npm run balance -- --policy naive              the 0.1 runner's old way of playing
 //   npm run balance -- --party justiciar,wildwalker,rustmancer,zealot   always send these 4
 //   npm run balance -- --parties                  also play two more parties, so every character is in one
-//   npm run balance -- --contribution             only measure what each character adds to a party (about 3 min)
+//   npm run balance -- --contribution             only measure what each character adds to a party (about 1 min)
+//   npm run balance -- --builds ravager           look for a better test build for one character
 //   npm run balance -- --json out.json             also write every number as JSON
 //   npm run balance -- --list                      list every tunable value and its path
 import { writeFileSync } from 'node:fs';
 import { listTuning, setTuning } from '../src/sim/tuning';
 import { printReport, runBalance, type Options } from './balance/report';
 import { contributionLab, printContribution } from './balance/contribution';
+import { Pool } from './balance/pool';
+import { printSearch, searchBuild } from './balance/builds';
 import { CHARACTERS } from '../src/content/characters';
 
-function parse(argv: string[]): Options & { json?: string; list: boolean; contribution: boolean } {
-  const o: Options & { json?: string; list: boolean; contribution: boolean } = { contribution: false, games: 8, runs: 3, seed: 1, minutes: 60, policy: 'sensible', overrides: {}, list: false };
+function parse(argv: string[]): Options & { json?: string; list: boolean; contribution: boolean; builds?: string } {
+  const o: Options & { json?: string; list: boolean; contribution: boolean; builds?: string } = { contribution: false, games: 8, runs: 3, seed: 1, minutes: 60, policy: 'sensible', overrides: {}, list: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const next = () => {
@@ -40,6 +43,7 @@ function parse(argv: string[]): Options & { json?: string; list: boolean; contri
     } else if (a === '--party') o.party = next().split(',').map((x) => x.trim()).filter(Boolean);
     else if (a === '--parties') o.parties = true;
     else if (a === '--contribution') o.contribution = true;
+    else if (a === '--builds') o.builds = next();
     else if (a === '--lab') o.labFights = Number(next());
     else if (a === '--json') o.json = next();
     else if (a === '--list') o.list = true;
@@ -47,6 +51,7 @@ function parse(argv: string[]): Options & { json?: string; list: boolean; contri
   }
   for (const id of o.party ?? []) if (!CHARACTERS[id]) throw new Error(`--party: no character "${id}"`);
   if (o.party && (o.party.length < 1 || o.party.length > 4)) throw new Error('--party takes 1 to 4 characters');
+  if (o.builds && !CHARACTERS[o.builds]) throw new Error(`--builds: no character "${o.builds}"`);
   for (const k of ['games', 'runs', 'seed', 'minutes'] as const) if (!Number.isFinite(o[k]) || o[k] < (k === 'seed' ? 0 : 1)) throw new Error(`--${k} needs a positive number`);
   return o;
 }
@@ -55,10 +60,23 @@ try {
   const o = parse(process.argv.slice(2));
   if (o.list) {
     for (const t of listTuning()) console.log(`${t.path} = ${t.value}`);
-  } else if (o.contribution) {
-    const rows = contributionLab();
-    console.log(printContribution(rows));
-    if (o.json) writeFileSync(o.json, JSON.stringify(rows, null, 1));
+  } else if (o.contribution || o.builds) {
+    const started = Date.now();
+    const pool = new Pool(o.overrides);
+    try {
+      let out: unknown;
+      if (o.builds) {
+        const found = await searchBuild(o.builds, pool.run, (line) => console.log(line));
+        console.log(printSearch(found));
+        out = found;
+      } else {
+        const rows = await contributionLab(pool.run);
+        console.log(printContribution(rows));
+        out = rows;
+      }
+      console.log(`\n(${((Date.now() - started) / 1000).toFixed(0)} s)`);
+      if (o.json) writeFileSync(o.json, JSON.stringify(out, null, 1));
+    } finally { pool.close(); }
   } else {
     const started = Date.now();
     const report = runBalance(o);

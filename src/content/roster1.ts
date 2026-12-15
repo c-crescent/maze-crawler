@@ -5,7 +5,8 @@ import { makeUnit, zeroStats } from '../sim/battle';
 import { depthFactor } from '../sim/formulas';
 import { TUNING as T } from '../sim/tuning';
 import type { CharacterDef } from './characters';
-import { active, agiOf, agiSteps, anyEnemy, hasEnemies, hasPassive, passive, dmgText, hpText, summonDmg, summonHp, gainPool, summonSkill, tickPool } from './util';
+import { MEND } from './classes';
+import { active, agiOf, agiSteps, anyEnemy, asPct, hasEnemies, hasPassive, passive, dmgText, hpText, summonDmg, summonHp, gainPool, summonSkill, tickPool } from './util';
 
 const foesOf = (u: Unit): Side => (1 - u.side) as Side;
 const mp = (b: Battle, u: Unit) => b.stat(u, 'magicPower');
@@ -48,7 +49,7 @@ function formSkill(id: string, name: string, cd: number, to: Form, desc: string)
   });
 }
 
-const sameRowAllies = (b: Battle, u: Unit) => b.partyOf(u).filter((a) => a !== u && a.row === u.row).length;
+const allyCount = (b: Battle, u: Unit) => b.partyOf(u).filter((a) => a !== u).length;
 
 const wwReturn: SkillDef = {
   id: 'return', name: 'Return', kind: 'active', cd: 8,
@@ -102,8 +103,8 @@ const wildwalker: CharacterDef = {
         }
         const f = formOf(u);
         if (hasPassive(u, 'pack-tactics')) {
-          const n = sameRowAllies(b, u);
-          if (n) out.push(f === 'human' ? { stat: 'dmgPct', flat: 0.05 * n } : f === 'bear' ? { stat: 'armor', pct: 0.05 * n } : f === 'wolf' ? { stat: 'crit', flat: 0.05 * n } : { stat: 'healDone', flat: 0.05 * n });
+          const n = allyCount(b, u);
+          if (n) out.push(f === 'human' ? { stat: 'dmgPct', flat: 0.05 * n } : f === 'bear' ? { stat: 'armor', pct: 0.05 * n } : f === 'wolf' ? { stat: 'crit', flat: 0.2 * n } : { stat: 'healDone', flat: 0.05 * n });
         }
         if (hasPassive(u, 'thick-fur')) {
           if (f === 'human') out.push({ stat: 'critResist', flat: 0.25 });
@@ -180,7 +181,7 @@ const wildwalker: CharacterDef = {
     formSkill('bear-form', 'Bear Form', 12, 'bear', 'Shifts into Bear. Maul: 210% physical, melee. +30% armor and +20% max HP. Moves it to the front row.'),
     formSkill('wolf-form', 'Wolf Form', 10, 'wolf', 'Shifts into Wolf. Bite: 140% physical, 30% faster, reaches the back row. +15% evasion rating, and Pounce.'),
     formSkill('stag-form', 'Stag Form', 12, 'stag', "Shifts into Stag. Antler Bolt: 140% magic (Int), can't be evaded; every 3rd also heals the lowest-HP ally for 40%. Moves it to the back row."),
-    active('primal-strike', 'Primal Strike', 9, 'Human: hits for 210%. Bear: 280% and taunts the target for 2 s. Wolf: an enemy in either row for 170% plus a bleed of 100% over 4 s. Stag: heals the lowest-HP ally for 100% magic.', (b, u) => {
+    active('primal-strike', 'Primal Strike', 6, 'Human: hits for 210%. Bear: 280% and taunts the target for 2 s. Wolf: an enemy in either row for 170% plus a bleed of 100% over 4 s. Stag: heals the lowest-HP ally for 100% magic.', (b, u) => {
       const f = formOf(u);
       if (f === 'stag') { const a = b.lowestHp(b.partyOf(u)); if (!a) return false; b.heal(u, a, mp(b, u)); return; }
       const t = f === 'wolf' ? anyEnemy(b, u) : b.pickTarget(u);
@@ -212,7 +213,7 @@ const wildwalker: CharacterDef = {
     passive('regrowth', 'Regrowth', 'Each shift (Return included) heals 8% of max HP.', {}, { strand: 'Wild regen' }),
     passive('savage-pounce', 'Savage Pounce', 'Pounce deals +50% crit damage.', {}, { strand: 'Beasts' }),
     passive('lingering-instinct', 'Lingering Instinct', "After a shift, the previous form's bonuses stay for 3 s.", {}, { strand: 'Beasts' }),
-    passive('pack-tactics', 'Pack Tactics', 'Per ally in the same row: Human +5% damage; Bear +5% armor; Wolf +5% crit chance; Stag +5% healing done.', {}, { strand: 'Beasts', map: true }),
+    passive('pack-tactics', 'Pack Tactics', 'Per ally: Human +5% damage; Bear +5% armor; Wolf +20% crit chance; Stag +5% healing done.', {}, { strand: 'Beasts', map: true }),
     passive('thick-fur', 'Thick Fur', 'Human: crits against it do −25% of their extra damage. Bear: half. Wolf: after being crit, +20% evasion rating for 3 s. Stag: after being crit, heals 5% of max HP.', {}, { strand: 'Beasts', map: true }),
     passive('instinctive-shift', 'Instinctive Shift', 'Once per fight, below 30% HP. Human: shifts into Bear and Bear Form is ready again. Bear: heals 20% of max HP. Wolf: can\'t be targeted for 2 s. Stag: the whole party heals 15%.', {}, { strand: 'Fate' }),
   ],
@@ -301,6 +302,7 @@ const rustmancer: CharacterDef = {
       `At most ${T.summons.cap} constructs at once. They fall apart at the end of a fight and don't count as party members.`,
       `Parts pay for constructs: he starts each fight with ${T.summons.parts.start}, gains 1 every ${T.summons.parts.every} s, and holds up to ${T.summons.parts.max}. If an earlier construct skill is ready but too expensive, later ones wait for it.`,
       `Salvage: whenever a construct falls apart (destroyed, timed out or detonated), it gives back ${Math.round(T.summons.parts.refund * 100)}% of its cost.`,
+      `Machines instead of flesh: Mend heals for only ${asPct(MEND * T.hero.characters.rustmancer.heal)} when he casts it.`,
       `Construct HP and damage scale from his magic power; each starts with a ward worth ${hpText(CON.wardShare)} of his ward.`,
     ],
     hooks: {
@@ -320,8 +322,8 @@ const rustmancer: CharacterDef = {
   },
   builtIns: [],
   actives: [
-    summonSkill('parts', 'bolt-turret', 'Bolt Turret', 6, 1, `Builds a turret that fires once per second at a random enemy in either row, for ${dmgText(0.8)} magic damage.`, canBuild, (b, r) => {
-      build(b, r, 'turret', 'Bolt Turret', 1, (bb, c) => { const t = anyEnemy(bb, c); if (t) magicHit(bb, c, t, 0.8); });
+    summonSkill('parts', 'bolt-turret', 'Bolt Turret', 6, 1, `Builds a turret that fires once per second at a random enemy in either row, for ${dmgText(1.6)} magic damage.`, canBuild, (b, r) => {
+      build(b, r, 'turret', 'Bolt Turret', 1, (bb, c) => { const t = anyEnemy(bb, c); if (t) magicHit(bb, c, t, 1.6); });
     }, { strand: 'Constructs' }),
     summonSkill('parts', 'iron-sentinel', 'Iron Sentinel', 9, 2, `Builds an automaton with HP worth ${hpText(CON.automatonHp)} of his max HP. It hits for ${dmgText(0.6)} magic damage, and enemies target it more often than the party's front row.`, canBuild, (b, r) => {
       build(b, r, 'automaton', 'Iron Sentinel', 2, (bb, c) => { const t = bb.pickTarget(c); if (t) magicHit(bb, c, t, 0.6); });

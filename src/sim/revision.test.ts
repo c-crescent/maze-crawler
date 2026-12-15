@@ -311,7 +311,7 @@ describe('contribution numbers (U2, 0.7)', () => {
     expect(curse([])).toBeCloseTo(0.15);
     expect(curse(['deep-curse'])).toBeCloseTo(0.2);
   });
-  it("the Zealot's own heals are weaker; the same Mend from another caster isn't", () => {
+  it("the Zealot's and the Rustmancer's Mend are weaker; the same Mend from another caster isn't", () => {
     const heal = (id: string) => {
       const b = battle();
       const u = hero(b, id, ['mend']), ally = b.add(unit(0));
@@ -319,8 +319,89 @@ describe('contribution numbers (U2, 0.7)', () => {
       slot(u, 'mend').def.use!(b, u);
       return (ally.hp - 1000) / b.stat(u, 'magicPower');
     };
-    expect(heal('augur')).toBeCloseTo(1);
-    expect(heal('zealot')).toBeCloseTo(0.3);
+    expect(heal('augur')).toBeCloseTo(0.85);
+    expect(heal('zealot')).toBeCloseTo(0.255);
+    expect(heal('rustmancer')).toBeCloseTo(0.255);
+  });
+  it('the shared class skills nerfed in step 4b: numbers and texts agree', () => {
+    const b = battle();
+    const z = hero(b, 'augur', ['barrier'], ['arcane-focus']), foe = b.add(unit(1));
+    const ward = z.ward;
+    slot(z, 'barrier').def.use!(b, z);
+    expect((z.ward - ward) / b.stat(z, 'magicPower')).toBeCloseTo(0.2);
+    expect(slot(z, 'barrier').def.desc).toContain('20%');
+    expect(b.stat(z, 'magicPower') / b.stat(hero(battle(), 'augur'), 'magicPower')).toBeCloseTo(1.12);
+
+    const s = hero(b, 'stalker', ['crippling-strike', 'quick-shot'], ['deadly-rhythm']);
+    const before = b.stat(s, 'haste');
+    s.res.rhythm = 10;
+    expect(b.stat(s, 'haste') - before).toBeCloseTo(0.15);
+    const pcts: number[] = [];
+    const hit = b.hit.bind(b);
+    b.hit = (a, t, o) => { pcts.push(o.pct); return hit(a, t, { ...o, canEvade: false }); };
+    slot(s, 'quick-shot').def.use!(b, s);
+    expect(pcts).toEqual([0.45, 0.45, 0.45]);
+    slot(s, 'crippling-strike').def.use!(b, s);
+    expect(b.stat(foe, 'slow')).toBeCloseTo(0.2);
+    expect(slot(s, 'quick-shot').def.desc).toContain('45%');
+    expect(slot(s, 'crippling-strike').def.desc).toContain('by 20%');
+  });
+  it('Swift gives 6% haste; Pack Tactics counts allies in both rows, 20% crit chance each in Wolf', () => {
+    const b = battle();
+    const w = hero(b, 'wildwalker', ['wolf-form'], ['pack-tactics']), plain = hero(battle(), 'wildwalker');
+    b.add(unit(1)); b.add(unit(0));
+    const back = unit(0); back.row = 'back'; b.add(back);
+    expect(b.stat(w, 'dmgPct') - b.stat(plain, 'dmgPct')).toBeCloseTo(0.1);
+    slot(w, 'wolf-form').def.use!(b, w);
+    expect(b.stat(w, 'crit') - b.stat(plain, 'crit')).toBeCloseTo(0.4);
+    expect(b.stat(hero(battle(), 'stalker', [], ['swift']), 'haste')).toBeCloseTo(0.06);
+  });
+  it('Long Shot hits for 600%; a jam keeps 75% of Steady Aim with Steel Nerves', () => {
+    const jamAt8 = (passives: string[]) => {
+      const b = battle();
+      const p = hero(b, 'pistoleer', ['long-shot'], passives);
+      b.add(unit(1));
+      p.res.heat = 9; p.res.steady = 7;
+      let pct = 0;
+      const hit = b.hit.bind(b);
+      b.hit = (x, t, o) => { pct = o.pct; return hit(x, t, { ...o, canEvade: false }); };
+      slot(p, 'long-shot').def.use!(b, p);
+      expect(pct).toBe(6);
+      expect(slot(p, 'long-shot').def.desc).toContain('600%');
+      expect(p.res.jam).toBeGreaterThan(0);
+      return p.res.steady;
+    };
+    expect(jamAt8([])).toBe(0);
+    expect(jamAt8(['steel-nerves'])).toBe(6);
+  });
+  it('a Bolt Turret shot deals 80% magic damage, and the text says so', () => {
+    const b = battle();
+    const r = hero(b, 'rustmancer', ['bolt-turret']);
+    b.add(unit(1));
+    r.res.parts = 3;
+    const pcts: number[] = [];
+    const hit = b.hit.bind(b);
+    b.hit = (a, t, o) => { if (a.name === 'Bolt Turret') pcts.push(o.pct); return hit(a, t, o); };
+    slot(r, 'bolt-turret').def.use!(b, r);
+    run(b, 2.5);
+    expect(pcts.length).toBeGreaterThan(0);
+    for (const p of pcts) expect(p).toBeCloseTo(0.8);
+    expect(slot(r, 'bolt-turret').def.desc).toContain('80% magic damage');
+  });
+  it("the Marrow's ward skills: Grave Ward 26.3% of her ward, Ossuary Shield 90% of her magic power", () => {
+    const wards = (passives: string[]) => {
+      const b = battle();
+      const m = hero(b, 'marrow', ['raise-zombie', 'ossuary-shield'], passives);
+      b.add(unit(1));
+      slot(m, 'raise-zombie').def.use!(b, m);
+      const z = summonsOf(b, m)[0], start = z.ward;
+      slot(m, 'ossuary-shield').def.use!(b, m);
+      expect((z.ward - start) / b.stat(m, 'magicPower')).toBeCloseTo(0.9);
+      expect(slot(m, 'ossuary-shield').def.desc).toContain('90%');
+      return start / b.stat(m, 'wardMax');
+    };
+    expect(wards([])).toBe(0);
+    expect(wards(['grave-ward'])).toBeCloseTo(0.2625);
   });
   it("the Marrow's summons have 60% of the shared summon HP, and the text says so", () => {
     const b = battle();

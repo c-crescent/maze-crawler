@@ -440,6 +440,8 @@ const ironclad: CharacterDef = {
 // =====================================================================
 /** Missing HP as a share of max HP (0–1). */
 export const missing = (b: Battle, u: Unit) => Math.max(0, Math.min(1, 1 - b.hpFrac(u)));
+/** What his skills count: missing HP twice over, up to 80% (so the full effect comes at 40% missing). */
+export const suffering = (b: Battle, u: Unit) => Math.min(0.8, 2 * missing(b, u));
 /** Blood offering and Martyrdom's extra cost: spent, not taken (no hooks, never kills). */
 function bleedFor(b: Battle, u: Unit, share: number): void {
   const spent = u.hp * share;
@@ -461,9 +463,10 @@ const penitent: CharacterDef = {
     desc: [
       'No ward: ward from allies becomes healing, 1 to 1; his own ward from Int becomes max HP (+3 per Int).',
       'Blood offering: each skill costs 10% of his current HP. It can never kill him.',
-      'His attacks and skills deal +1% damage for every 1% of HP missing (+80% at 20% HP).',
+      'His attacks and skills deal +2% damage for every 1% of HP missing, up to +80% at 40% missing. All his effects from missing HP reach their maximum there.',
+      `On top of that, all his damage is ${asPct(T.hero.characters.penitent.dmg - 1)} higher, and he takes ${asPct(T.hero.characters.penitent.takeLess)} less.`,
       'The passive doesn\'t heal; his skills do (Absolution, Sanguine Grace).',
-      'For every 20 Agi, +2% evasion rating and −0.75% damage taken for every 10% of HP missing.',
+      'For every 20 Agi, +2% evasion rating and −0.75% damage taken for every 5% of HP missing, up to 40%.',
     ],
     hooks: {
       onFightStart: (_b, u) => { u.ward = 0; u.res.paid = 0; u.res.rose = 0; u.res.linkT = 0; u.res.wasCtl = 0; },
@@ -471,27 +474,27 @@ const penitent: CharacterDef = {
         if ((u.res.linkT ?? 0) > 0) u.res.linkT -= dt;
         const ctl = isControlled(u);
         if (u.res.wasCtl && !ctl && hasPassive(u, 'defiance')) {
-          const v = 0.1 + 0.25 * missing(b, u);
+          const v = 0.1 + 0.25 * suffering(b, u);
           b.addBuff(u, { id: 'defiance', mods: [{ stat: 'dmgPct', flat: v }], t: 4, power: v, label: 'Defiance' });
         }
         u.res.wasCtl = ctl ? 1 : 0;
       },
-      beforeHit: (b, u, t, o) => { if (t.side !== u.side) o.pct *= 1 + missing(b, u); },
+      beforeHit: (b, u, t, o) => { if (t.side !== u.side) o.pct *= 1 + suffering(b, u); },
       onHit: (b, u, t, r, o) => {
-        if (o.isSkill && r.dmg > 0 && t.side !== u.side && hasPassive(u, 'sanguine-grace')) b.heal(u, u, r.dmg * missing(b, u) / 4);
+        if (o.isSkill && r.dmg > 0 && t.side !== u.side && hasPassive(u, 'sanguine-grace')) b.heal(u, u, r.dmg * suffering(b, u) / 4);
       },
       onSkill: (b, u, s) => {
         bleedFor(b, u, 0.1);
         if (hasPassive(u, 'fervor')) {
           const slot = u.skills.find((x) => x.def.id === s.id);
-          if (slot) slot.cut = 0.25 * missing(b, u);
+          if (slot) slot.cut = 0.25 * suffering(b, u);
         }
       },
       onDamageTaken: (b, u, dmg, src) => {
         // Shared Suffering: a share of the damage he takes is dealt to the linked enemy.
         if (!((u.res.linkT ?? 0) > 0) || !src || dmg <= 0) return;
         const t = b.units.find((x) => x.uid === u.res.linkTo && x.alive);
-        if (t) b.loseHp(t, dmg * missing(b, u) / 2, u, 'shared-suffering');
+        if (t) b.loseHp(t, dmg * suffering(b, u) / 2, u, 'shared-suffering');
       },
       onDeath: (b, u) => {
         // Resurrection: a chance to rise again at 20% HP, once per fight.
@@ -503,8 +506,9 @@ const penitent: CharacterDef = {
         b.log(`${u.name} rises again.`, 'skill');
       },
       mods: (b, u) => {
-        const miss = missing(b, u);
+        const miss = suffering(b, u);
         const out: Mod[] = [{ stat: 'evasion', pct: 0.02 * Math.floor(agiOf(u) / 20) * Math.floor(miss * 10) }];
+        out.push({ stat: 'dmgReduce', flat: T.hero.characters.penitent.takeLess });
         out.push({ stat: 'dmgReduce', flat: T.hero.agiBonus.penitentTakeLess * agiSteps(u) * Math.floor(miss * 10) });
         if (hasPassive(u, 'last-rites')) out.push({ stat: 'dmgReduce', flat: 0.4 * miss });
         if (hasPassive(u, 'undying-faith')) out.push({ stat: 'healRecv', flat: 0.5 * miss });
@@ -520,45 +524,45 @@ const penitent: CharacterDef = {
       b.hit(u, t, { pct: 1.5, isSkill: true });
       if (b.hpFrac(u) < 0.5 && t.alive) b.hit(u, t, { pct: 1.5, isSkill: true });
     }, { strand: 'Sacrifice' }),
-    active('absolution', 'Absolution', 14, 'Heals him for 10% of max HP, plus 0.5% for every 1% of HP missing (50% at 80% missing).', (b, u) => {
-      b.heal(u, u, b.maxHp(u) * (0.1 + 0.5 * missing(b, u)));
+    active('absolution', 'Absolution', 14, 'Heals him for 10% of max HP, plus 1% for every 1% of HP missing (50% at 40% missing).', (b, u) => {
+      b.heal(u, u, b.maxHp(u) * (0.1 + 0.5 * suffering(b, u)));
     }, { canUse: (b, u) => hasEnemies(b, u) && b.hpFrac(u) < 0.6, strand: 'Protection' }),
-    active('martyrdom', 'Martyrdom', 14, "Costs an extra 20% of current HP, then stuns every enemy in the front row for 0.5 s, plus 0.025 s for every 1% of HP missing (2.5 s at 80% missing). No damage. A boss or Warden it stuns is immune to Martyrdom's stun for 8 s.", (b, u) => {
+    active('martyrdom', 'Martyrdom', 14, "Costs an extra 20% of current HP, then stuns every enemy in the front row for 0.5 s, plus 0.05 s for every 1% of HP missing (2.5 s at 40% missing). No damage. A boss or Warden it stuns is immune to Martyrdom's stun for 8 s.", (b, u) => {
       const row = b.frontRow(foesOf(u)).filter((x) => b.targetable(x, u));
       if (!row.length) return false;
       bleedFor(b, u, 0.2);
-      const secs = 0.5 + 2.5 * missing(b, u);
+      const secs = 0.5 + 2.5 * suffering(b, u);
       for (const t of row) {
         if (t.boss && (t.res.martyrImmune ?? -1) > b.time) continue;
         if (b.stunUnit(t, secs, u) && t.boss) t.res.martyrImmune = b.time + 8;
       }
     }, { canUse: (b, u) => hasEnemies(b, u) && b.hpFrac(u) > 0.2, strand: 'Sacrifice' }),
-    active('bloodletting', 'Bloodletting', 8, 'Hits for 125%. The target bleeds for 50%, plus 2% for every 1% of his HP missing, over 5 s (210% at 80% missing).', (b, u) => {
+    active('bloodletting', 'Bloodletting', 8, 'Hits for 125%. The target bleeds for 50%, plus 4% for every 1% of his HP missing, over 5 s (210% at 40% missing).', (b, u) => {
       const t = b.pickTarget(u);
       if (!t) return false;
       const r = b.hit(u, t, { pct: 1.25, isSkill: true });
-      if (!r.evaded && t.alive) b.addDot(u, t, { id: 'bloodletting', total: b.baseFor(u, 'phys') * (0.5 + 2 * missing(b, u)), seconds: 5, type: 'phys', label: 'Bleed' });
+      if (!r.evaded && t.alive) b.addDot(u, t, { id: 'bloodletting', total: b.baseFor(u, 'phys') * (0.5 + 2 * suffering(b, u)), seconds: 5, type: 'phys', label: 'Bleed' });
     }, { strand: 'Sacrifice' }),
-    active('shared-suffering', 'Shared Suffering', 14, 'Links him to one enemy for 6 s: a share of the damage he takes (not his Blood offering) is also dealt to it, equal to half his missing HP % (40% at 80% missing).', (b, u) => {
+    active('shared-suffering', 'Shared Suffering', 14, 'Links him to one enemy for 6 s: a share of the damage he takes (not his Blood offering) is also dealt to it, equal to his missing HP %, up to 40%.', (b, u) => {
       const t = b.pickTarget(u);
       if (!t) return false;
       u.res.linkT = 6;
       u.res.linkTo = t.uid;
       b.addBuff(t, { id: 'shared-suffering', mods: [], t: 6, power: 1, debuff: true, label: `Shared Suffering with ${u.name}` });
     }, { canUse: (b, u) => hasEnemies(b, u) && b.hpFrac(u) < 0.8, strand: 'Sacrifice' }),
-    active('mark-of-contrition', 'Mark of Contrition', 12, 'Marks one enemy for 6 s: it takes +0.25% damage from every source for every 1% of his HP missing (+20% at 80%).', (b, u) => {
+    active('mark-of-contrition', 'Mark of Contrition', 12, 'Marks one enemy for 6 s: it takes +0.5% damage from every source for every 1% of his HP missing (+20% at 40%).', (b, u) => {
       const t = b.highestHp(targetableFoes(b, u));
       if (!t) return false;
-      const v = 0.25 * missing(b, u);
+      const v = 0.25 * suffering(b, u);
       b.addBuff(t, { id: 'contrition', mods: [{ stat: 'takenPct', flat: v }], t: 6, power: v, debuff: true, label: 'Mark of Contrition' }, u);
     }, { canUse: (b, u) => hasEnemies(b, u) && b.hpFrac(u) < 0.8, strand: 'Brands' }),
   ],
   passives: [
-    passive('sanguine-grace', 'Sanguine Grace', 'Skill hits heal him for a share of the damage dealt equal to a quarter of his missing HP % (20% at 80% missing).', {}, { strand: 'Sacrifice' }),
-    passive('last-rites', 'Last Rites', 'He takes −0.4% damage for every 1% of HP missing (−32% at 80% missing).', {}, { strand: 'Protection' }),
-    passive('fervor', 'Fervor', 'Skill cooldowns get 0.25% shorter for every 1% of HP missing (−20% at 80% missing).', {}, { strand: 'Sacrifice' }),
-    passive('defiance', 'Defiance', 'After being controlled, +10% damage, plus 0.25% for every 1% of HP missing, for 4 s.', {}, { strand: 'Sacrifice', map: true }),
-    passive('undying-faith', 'Undying Faith', '+0.5% healing received for every 1% of HP missing (+40% at 80%).', {}, { strand: 'Protection' }),
+    passive('sanguine-grace', 'Sanguine Grace', 'Skill hits heal him for a share of the damage dealt equal to half his missing HP % (20% at 40% missing).', {}, { strand: 'Sacrifice' }),
+    passive('last-rites', 'Last Rites', 'He takes −0.8% damage for every 1% of HP missing (−32% at 40% missing).', {}, { strand: 'Protection' }),
+    passive('fervor', 'Fervor', 'Skill cooldowns get 0.5% shorter for every 1% of HP missing (−20% at 40% missing).', {}, { strand: 'Sacrifice' }),
+    passive('defiance', 'Defiance', 'After being controlled, +10% damage, plus 0.5% for every 1% of HP missing (+30% at 40%), for 4 s.', {}, { strand: 'Sacrifice', map: true }),
+    passive('undying-faith', 'Undying Faith', '+1% healing received for every 1% of HP missing (+40% at 40%).', {}, { strand: 'Protection' }),
     passive('resurrection', 'Resurrection', 'When he falls, a chance to rise again at 20% HP, once per fight: 5%, plus 1% for every 10% of max HP paid in Blood offering this fight, up to 25%.', {}, { strand: 'Sacrifice' }),
   ],
   startGear: { main: 'dagger', armor: 'leather' },
@@ -616,7 +620,7 @@ function makeSummon(b: Battle, m: Unit, kind: SummonKind, hpOverride?: number): 
   s.res.born = b.time + (m.res.bornSeq = (m.res.bornSeq ?? 0) + 1) * 1e-6;
   s.atkTimer = k.interval * 0.5;
   if (kind === 'zombie') s.targetWeight = 2;
-  if (hasPassive(m, 'grave-ward')) s.ward = b.stat(m, 'wardMax') * summonHp(0.5);
+  if (hasPassive(m, 'grave-ward')) s.ward = b.stat(m, 'wardMax') * summonHp(1.5);
   s.hooks.push({
     basicAttack: (bb, me) => {
       // The Wraith's bolt and the Abomination's slam (an area attack) can't be evaded.
@@ -721,17 +725,17 @@ const marrow: CharacterDef = {
       b.log(`${m.name} sacrifices the ${s.name}.`, 'skill');
       b.loseHp(s, s.hp + s.ward + 1, undefined, 'dark-pact');
     }, { canUse: (b, m) => summonsOf(b, m).length > 0 && b.partyOf(m).some((a) => b.hpFrac(a) < 0.7), strand: 'Summons' }),
-    active('ossuary-shield', 'Ossuary Shield', 15, 'For 6 s, all her summons take −25% damage, and each gets a ward worth 60% of her magic power.', (b, m) => {
+    active('ossuary-shield', 'Ossuary Shield', 15, 'For 6 s, all her summons take −25% damage, and each gets a ward worth 90% of her magic power.', (b, m) => {
       const ss = summonsOf(b, m);
       if (!ss.length) return false;
       for (const s of ss) {
         b.addBuff(s, { id: 'ossuary', mods: [{ stat: 'dmgReduce', flat: 0.25 }], t: 6, power: 0.25, label: 'Ossuary Shield' }, m);
-        b.addWard(s, mp(b, m) * 0.6);
+        b.addWard(s, mp(b, m) * 0.9);
       }
     }, { canUse: (b, m) => hasEnemies(b, m) && summonsOf(b, m).length > 0, strand: 'Summons' }),
   ],
   passives: [
-    passive('grave-ward', 'Grave Ward', `Each new summon starts with a ward worth ${hpText(0.5)} of the Marrow's ward.`, {}, { strand: 'Summons' }),
+    passive('grave-ward', 'Grave Ward', `Each new summon starts with a ward worth ${hpText(1.5)} of the Marrow's ward.`, {}, { strand: 'Summons' }),
     passive('corpse-explosion', 'Corpse Explosion', "When a summon is destroyed, it bursts for 100% magic damage on every enemy in the front row. These kills are the Marrow's, so they don't feed Harvest.", {}, { strand: 'Summons' }),
     passive('reapers-due', "Reaper's Due", 'The Harvest maximum goes up by 5 (10 → 15 kills, +75%).', {}, { strand: 'Summons' }),
     passive('bone-splinter', 'Bone Splinter', 'When a Zombie takes a crit, it splits off a small copy (30% of its HP, once per Zombie). The copy ignores the cap.', {}, { strand: 'Summons', map: true }),

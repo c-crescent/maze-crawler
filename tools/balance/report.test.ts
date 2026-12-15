@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { BALANCED_PARTIES, playGames, printReport, runBalance, type Options, type Report } from './report';
+import { BUILDS } from './policy';
 import { CHARACTERS } from '../../src/content/characters';
 
 describe('balance runner', () => {
@@ -34,6 +35,6 @@ describe('balance runner', () => {
     for (const x of ['PARTIES', 'LAB · by level', 'NORMAL FIGHTS around each Warden', 'Second run: time']) expect(text).toContain(x);
   });
   it('fills skill slots and upgrades gear with the sensible policy', () => {
-    expect(Object.keys(r.heroes.ravager.bySource)).toContain('gnash'); // the build's second active, from level 5
+    expect(Object.keys(r.heroes.ravager.bySource)).toContain(BUILDS.ravager.actives[1]); // from level 5
   });
 });

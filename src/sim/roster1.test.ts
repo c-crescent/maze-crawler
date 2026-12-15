@@ -161,25 +161,25 @@ describe('Rustmancer', () => {
     for (const s of r.skills) s.cd = 0;
     return { b, r };
   };
-  it('pays Parts for constructs, and gains 1 every 12 s', () => {
+  it('pays Parts for constructs, and gains 1 every 24 s', () => {
     const { b, r } = lab(['iron-sentinel', null, null, null]);
     expect(r.res.parts).toBe(3);
     b.step(0.1);
     expect(constructsOf(b, r)).toHaveLength(1);
     expect(r.res.parts).toBeCloseTo(1, 1);
     r.skills[0].cd = 0;
-    for (let i = 0; i < 110; i++) b.step(0.1); // 11 s: 1 Part left over, not enough yet
+    for (let i = 0; i < 230; i++) b.step(0.1); // 23 s: 1 Part left over, not enough yet
     expect(constructsOf(b, r)).toHaveLength(1);
     for (let i = 0; i < 12; i++) b.step(0.1);
     expect(constructsOf(b, r)).toHaveLength(2);
   });
-  it('Salvage gives back half the cost when a construct falls apart', () => {
+  it('Salvage gives back a quarter of the cost when a construct falls apart', () => {
     const { b, r } = lab(['bolt-turret', null, null, null]);
     b.step(0.1);
     r.skills[0].cd = 99;
     const before = r.res.parts;
     b.dissolve(constructsOf(b, r)[0]);
-    expect(r.res.parts - before).toBeCloseTo(0.5);
+    expect(r.res.parts - before).toBeCloseTo(0.25);
   });
   it('saves for an earlier, costlier skill; a later cheap one waits', () => {
     const run = (order: string[]) => {

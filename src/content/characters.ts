@@ -2,7 +2,7 @@
 // Ravager, Pistoleer and Zealot are the starters; the Obsidian is the Umbra shrine's first follower.
 import type { Battle, Hooks, Mod, SkillDef, Unit, Side } from '../sim/battle';
 import { EPS, makeUnit, zeroStats } from '../sim/battle';
-import type { ClassId } from './classes';
+import { MEND, type ClassId } from './classes';
 import { active, agiSteps, anyEnemy, hasEnemies, hasPassive, intOf, passive, strOf, asPct } from './util';
 import { TUNING as T } from '../sim/tuning';
 import { ROSTER1 } from './roster1';
@@ -130,7 +130,7 @@ ravager.gimmick.hooks.onAnyDeath = (_b, u, victim) => {
 function jam(b: Battle, u: Unit): void {
   u.res.jam = hasPassive(u, 'hair-trigger') ? 2 : 3;
   u.res.heat = 0;
-  u.res.steady = hasPassive(u, 'steel-nerves') ? Math.floor((u.res.steady ?? 0) / 2) : 0;
+  u.res.steady = hasPassive(u, 'steel-nerves') ? Math.round((u.res.steady ?? 0) * 0.75) : 0;
   b.log(`${u.name}'s guns jam.`, 'info');
 }
 function fireShot(b: Battle, u: Unit, t: Unit, p: number, o: { heat?: number; steadyDouble?: boolean; forceCrit?: boolean; isSkill?: boolean } = {}): void {
@@ -196,10 +196,10 @@ const pistoleer: CharacterDef = {
       if (!hasEnemies(b, u)) return false;
       for (let i = 0; i < 6; i++) { const t = anyEnemy(b, u); if (t) fireShot(b, u, t, 0.6, { isSkill: true }); }
     }, { strand: 'Guns' }),
-    active('long-shot', 'Long Shot', 12, 'One shot at the enemy with the highest HP for 300%. Counts Steady Aim double; adds 3 Heat.', (b, u) => {
+    active('long-shot', 'Long Shot', 12, 'One shot at the enemy with the highest HP for 600%. Counts Steady Aim double; adds 3 Heat.', (b, u) => {
       const t = b.highestHp(b.enemies(u).filter((x) => b.targetable(x)));
       if (!t) return false;
-      fireShot(b, u, t, 3, { heat: 3, steadyDouble: true, isSkill: true });
+      fireShot(b, u, t, 6, { heat: 3, steadyDouble: true, isSkill: true });
     }, { strand: 'Guns' }),
     active('hunters-eye', "Hunter's Eye", 10, 'The target loses 30% evasion rating for 5 s, for the whole party.', (b, u) => {
       const foes = b.enemies(u).filter((x) => b.targetable(x));
@@ -226,7 +226,7 @@ const pistoleer: CharacterDef = {
   passives: [
     passive('hair-trigger', 'Hair Trigger', 'Jams last 2 s instead of 3.', {}, { strand: 'Guns' }),
     passive('overpressure', 'Overpressure', 'At 7 Heat or more, shots deal +20% damage.', {}, { strand: 'Guns' }),
-    passive('steel-nerves', 'Steel Nerves', 'A jam keeps half of Steady Aim instead of resetting it.', {}, { strand: 'Machines instead of flesh' }),
+    passive('steel-nerves', 'Steel Nerves', 'A jam keeps 75% of Steady Aim instead of resetting it.', {}, { strand: 'Machines instead of flesh' }),
     passive('tracer-rounds', 'Tracer Rounds', "Shots can hit untargetable enemies, such as a faded Wailing Spirit (not the Lightless One's Darkness).", {}, { strand: 'Guns', map: true }),
     passive('lockdown', 'Lockdown', 'During a jam, +40% armor.', {}, { strand: 'Machines instead of flesh' }),
     passive('quickdraw', 'Quickdraw', 'The first volley of each fight is a guaranteed crit on both shots.', {}, { strand: 'Guns' }),
@@ -337,7 +337,7 @@ const zealot: CharacterDef = {
       'Brands have an ongoing effect and last 10 s. They never ignite on their own.',
       'Built-in Ignite (6 s): spends the brands on the enemy with the most stacks, or on an ally below 50% HP with a support brand.',
       'Every 20 Int makes brand effects +10% stronger.',
-      `His own heals are weak: Mend heals for only ${asPct(ZHEAL)} when he casts it.`,
+      `His own heals are weak: Mend heals for only ${asPct(MEND * ZHEAL)} when he casts it.`,
     ],
     hooks: {
       onTick: (b, z, dt) => {

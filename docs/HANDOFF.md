@@ -9,16 +9,45 @@ Last updated 2026-12-15. Read this first when picking the work back up.
 - **Design docs:** `docs/gdd/` (one file per system) and `docs/ROADMAP.md`. Where an old entry in this file disagrees with them, they win.
 - **Checks:** `npx vitest run`, `npx tsc --noEmit`, `npm run build`, `npm run balance` (options in `docs/gdd/tech.md`). Standard full run: `--games 8 --runs 3 --minutes 240 --parties` at seeds 1, 101 and 201.
 
-### 0.7: the goal
+### 0.7: the 20% goal, where it stands (start here)
 
-Every party has at least one character of each attribute. Balance is how much each character **contributes** to a fight, with **75–130%** of the average as the pass range (`characters.md` → Balance). Even damage shares and single-attribute parties are **no longer goals**, so ignore those targets in older entries.
+**Designer's goal:** "Every class is within 20% contribution value to another's." The strongest of the 12 contributes at most **1.2 times** the weakest, at **level 35** (tier 5), each with the **best build found**. This replaces the older 75–130% range. Every party has at least one character of each attribute.
 
-- **Latest (`fb6ff54`):** Zealot 128, Marrow 128, Justiciar 122, Obsidian 122, Augur 118, Rustmancer 95, Ironclad 88, Pistoleer 85, Wildwalker 80, Penitent 80, Stalker 80, Ravager 74. Runs move by about 3 points.
-- **Full runs:** second run 55–72 min, depth 40–50 (target 45–75 min). Off target: Gold 96–102 per region (75–90), and the first fall at 3.9 min on one of three seeds (4–6).
+**The standard (designer, 2026-12-15):** the **Penitent at +32%**, so everyone should land between about **+29% and +35%**. Lower the strong ones rather than raising the weak, to contain power creep.
+
+**Now** ("Adds": how much stronger the enemies can be thanks to the character; `npm run balance -- --contribution`; runs move by a point or two): Marrow 41, Obsidian 40, Justiciar 40, Penitent 40, Stalker 36, Augur 35, Ironclad 34, Zealot 33, Rustmancer 31, Pistoleer 30, Ravager 27, Wildwalker 23. **FAIL, 1.74 times** (2.95 at its worst).
+
+**Next, one character at a time** (measured lettered options, the designer picks, then it's built with texts and tests, then everyone is measured again):
+
+1. **Penitent, trim from +40% to about +32%.** Measured with his new build: +10% damage instead of +50% gives +35%, +25% gives +37%, so it needs a bit more, such as a smaller cut to damage taken (now 15%). Values in `tuning.hero.characters.penitent` (`dmg`, `takeLess`); they work with `--set`.
+2. **Obsidian, Justiciar, Marrow:** down by about 5 to 6 points each. Nothing measured yet.
+3. **Stalker and Ironclad:** a point or two, if they're still above +35%.
+4. **Wildwalker:** the one clear raise, to about +29%. Options are already measured (in the log). **Ravager:** about two points. Both may rise a little by themselves as the others drop.
+5. **Step 7, final check:** all 12 again, builds searched again, god skills counted, then full runs (second run 45–75 min, first fall 4–6 min) and tests.
+6. **Step 8:** skill texts, GDD and this file, then ask about a commit.
+
+**God skills against class skills:** the designer wants 66/33 over all 12 characters together. Now **44 of 72** (61%); 64% was accepted as close enough. The last three build changes (Justiciar, Penitent, Rustmancer) each cost a god skill, so watch it.
+
+**Committed up to here** (2026-12-15, "0.7 in progress: the 20% goal"), not pushed by Claude. 249 tests, `tsc` and the build pass.
+
+**Built so far** (details in the log under History):
+- **Tools:** `--contribution` on several cores with pass or fail, `--builds <character>`, new files `builds.ts`, `pool.ts`, `poolWorker.ts`; new `BUILDS` for all 12.
+- **Class skills down:** Crippling Strike, Barrier, Deadly Rhythm, Quick Shot, Mend, Arcane Focus, Swift.
+- **God skills up:** Primal Strike, Pack Tactics, Long Shot, Steel Nerves, Bolt Turret, Ossuary Shield, Grave Ward.
+- **Penitent up:** suffering counts double, +50% damage, takes 15% less. **Rustmancer down:** slower Parts, smaller Salvage, weak Mend.
+
+**Good to know**
+- "Adds" is only comparable within one measurement: every change to a character moves their partners too. Predictions from single tests were off by up to 8 points.
+- A nerf to one skill often just moves the best build. Always measure a few builds next to the nerf, and run `--builds` after building it. `--builds` only swaps for a gain of 2 points, so try equal god skills as a starting build.
+- Class skills alone already gave the Rustmancer +28%. Mend and Barrier carry much of the Intellect characters.
+- `characters.<id>.dmg` and `.hp` in the tuning are applied by `hero.ts`; don't apply them again in a character's hooks.
+- To try code changes, copy `src` and `tools` to a scratch folder and link `node_modules`. The earlier scratch scripts are temporary.
+
+**Claude's choices, to confirm:** the starters play their old builds until the first fall in full runs (`FIRST_RUN_BUILDS`), because the new ones beat the scripted first Warden in about half the games. That can happen to a real player too; look at it in step 7.
 
 ### 0.7: what's left, in order
 
-1. **Test several builds per character.** Every number above comes from one fixed build each (`BUILDS` in `tools/balance/policy.ts`), and Reap showed how much that hides. Start with the Ravager. The script used for single characters and builds was temporary and isn't in the repo; `contributionLab(points, parties)` in `tools/balance/contribution.ts` is the starting point, with `BUILDS` changed before the call.
+1. **The 20% goal** (above).
 2. **Regions, bosses and elite modifiers.**
 3. **Economy:** K7 a is approved but **not applied** (Gold per Fight 5 → 4, `rewards.gold.fight`); then Shards and building costs.
 4. **The designer's playtest**, plus feedback from GitHub Issues.
@@ -40,6 +69,79 @@ Built and committed, but the choices were Claude's: the four Agility bonuses, ea
 ## History
 
 Everything below is a log, oldest design work first. "Uncommitted", "not built" and "next" in it describe that moment, not today.
+
+### Log: the 20% goal (2026-12-15)
+
+The current state is at the top of this file; "waiting", "next" and "not built" below describe that moment.
+
+**Designer's goal:** "Every class is within 20% contribution value to another's." It replaces the 75–130% range. Step 1 answers (2026-12-15):
+
+- **1a:** the strongest of the 12 characters contributes at most 1.2 times the weakest (about 91–109% of the average).
+- **2a:** measured with the best build found for each character.
+- **3, level 35 only** (tier 5). Levels 20 and 45 are shown for information, without a pass or fail.
+
+**Rule:** one step at a time. Each step ends with a result shown to the designer, and the next one starts only after their OK. No commits without approval.
+
+1. **Agree on the goal.** Confirm what "within 20%" means and which builds count. No code, no simulations.
+2. **Test tool.** Add a faster contribution test and a build tester to `tools/balance/`. No game changes.
+3. **Test builds.** Find a good build for each character, a few characters at a time. Show old → new builds; the designer picks. Only the runner's `BUILDS` change.
+4. **New baseline.** Measure all 12 with the approved builds and list who is too strong or too weak. No changes.
+4b. **Shared class skills first (designer, 2026-12-15):** "First address the commonalities. God-specific skills (active or passive) should be preferred over generic class ones 66/33 ratio. We can start the pass by nerfing the most commonly used ones." Options with measured results, the designer picks, then it's built, the builds are searched again and the ratio is counted.
+5. **Raise the weakest,** one character at a time: lettered options with measured results, the designer picks, then it's built.
+6. **Lower the strongest,** the same way.
+7. **Final check.** Measure all 12 again, then full runs (second run 45–75 min, first fall 4–6 min) and tests. Repeat 5 or 6 if someone is still outside.
+8. **Write it up.** Skill texts, GDD and this file, then ask about a commit.
+
+**Measured so far** (all 288 valid parties, two seeds, current test builds, no changes made): Augur 127, Marrow 124, Zealot 123, Justiciar 123, Obsidian 115, Rustmancer 99, Penitent 91, Pistoleer 87, Ironclad 84, Wildwalker 78, Stalker 78, Ravager 71. Strongest to weakest: about 1.8 times. That is the average of levels 20, 35 and 45; at level 35 alone: Zealot 135, Marrow 127, Justiciar 126, Augur 122, Obsidian 114, Rustmancer 93, Ironclad 88, Penitent 87, Pistoleer 84, Wildwalker 78, Stalker 77, Ravager 72 (about 1.9 times).
+
+**Step 2, built (2026-12-15, not committed):** `--contribution` now measures all 288 parties on two seeds, on several cores (about 1 min), with pass or fail at level 35; `--builds <character>` looks for a better test build and checks it on fresh seeds (about 1.5 min for the Ravager). Files: `contribution.ts`, `builds.ts`, `pool.ts`, `poolWorker.ts` in `tools/balance/`. Level 35 has only 2 passive slots, so the third passive isn't tested. First find: the Ravager goes from +25% to +39% with Rampage, Primal Roar, Cleave, Crushing Blow and Thick Hide, Insatiable; `BUILDS` is unchanged until the designer picks (step 3).
+
+**Step 3, test builds** (level 35; how much stronger the enemies can be thanks to the character, old → new build; not committed). The builds are in `BUILDS`.
+- **Group 1, picked by the designer (a, all new):** Ravager 25 → 39%, Stalker 27 → 64%, Wildwalker 26 → 61%.
+- **Group 2, picked (a, all new):** Pistoleer 25 → 39% (Quick Shot, Hail of Lead, Crippling Strike, Ricochet | Swift, Deadly Rhythm); Penitent 25 → 28% (Lash of Penance, Bloodletting, Crippling Strike, Mark of Contrition | Sanguine Grace, Last Rites); Ironclad 25 → 37% (Challenge, Steam Burst, Magnet Field, Overdrive Core | Momentum, Redline).
+- **Group 3, picked (a, all new):** Rustmancer 26 → 58% (Iron Sentinel, Enfeeble, Barrier, Mend | Self-Assembly, Dominion); Obsidian 32 → 43% (Plague Strike, Obsidian Shell, Nightmare Steed, Cleave | Festering, Deep Curse); Augur 37 → 53% (Mend, Wild Growth, Read the Omens, Barrier | Echoing Omen, Arcane Focus, then Quickened Wheel third).
+- **Group 4, picked (a, all new):** Justiciar 28 → 40% (Shield Bash, Verdict, Oath of Blood, Hallowed Line | Stalwart, Aegis); Marrow 30 → 47% (Raise Zombie, Mend, Barrier, Hex Bolt | Arcane Focus, Corpse Explosion); Zealot 33 → 43% (Brand of Purity, Mend, Brand of Valor, Barrier | Sheltering Oath, Arcane Focus).
+- **Not comparable between groups:** each group was measured with the partners' builds of that moment. Step 4 measures all 12 together.
+- **Shared Intellect skills:** Mend and Barrier are in all four Intellect characters' new builds. Look at them in step 6.
+- **Seen so far:** all four Agility builds use Crippling Strike, three use Quick Shot and Deadly Rhythm. Look at these shared skills in step 6.
+- **For step 7:** the full runs use these builds from level 1, in slot order, so the first fall may move.
+
+**Step 4, new baseline (2026-12-15, level 35, all new builds, % of the average):** Stalker 119, Rustmancer 117, Marrow 114, Obsidian 113, Zealot 109, Augur 108, Justiciar 104, Ironclad 98, Pistoleer 98, Wildwalker 96, Ravager 79, Penitent 46. Strongest to weakest 2.58 times (goal 1.2).
+- Without the Ravager and the Penitent it's about 1.24 times, so those two are most of the gap.
+- The test's highest enemy strength was raised (2^2.5 → 2^4 times): the stronger parties were getting close to it. The order of the characters barely changed. The build searches ran before this.
+
+**Step 4b, measured (2026-12-15), nothing built.** Picked: Q1 a (strong nerf for Deadly Rhythm, Barrier and Crippling Strike, light for the other three, then raise god skills nobody picks, one character at a time) and Q2 a (66/33 over all 12 characters together, not each one). God skills fill 40 of the 72 slots open at level 35 (56%; goal 66% = 48).
+- **Most used:** Crippling Strike, Mend and Barrier (4 characters each); Quick Shot, Deadly Rhythm and Arcane Focus (3 each).
+- **Nerfs tried on all six at once** (Crippling Strike's slow 40%, Quick Shot 50%, Mend 100%, Barrier 40%, Deadly Rhythm 3%, Arcane Focus 15%), estimated god share and the strongest enemies parties beat:
+  - light (30, 45, 85, 32, 2.5, 12): 61%, −5%
+  - medium (25, 40, 70, 25, 2, 10): 58%, −10%
+  - strong (20, 35, 55, 20, 1.5, 8): 64%, −14%
+- The share is an estimate (one swap at a time from today's builds), off by about 2 slots either way. Nerfs alone barely move it: the god skills that would come in are too weak for several characters.
+
+**Step 4b, the six nerfs: approved and built (2026-12-15, not committed).** Crippling Strike's slow 40 → 20%, Barrier 40 → 20%, Deadly Rhythm 3 → 1.5% per crit, Quick Shot 50 → 45%, Mend 100 → 85%, Arcane Focus 15 → 12%. Contribution after: Obsidian 130, Rustmancer 122, Marrow 116, Justiciar 115, Augur 111, Zealot 109, Ironclad 109, Stalker 102, Ravager 84, Pistoleer 83, Wildwalker 74, Penitent 46 (2.82 times).
+- **For step 7:** with the new builds the starters beat the scripted first Warden in about half the games, nerf or not (never with the old builds). The runner now keeps the old builds until the first fall (`FIRST_RUN_BUILDS`, Claude's choice).
+- **Next:** god skills nobody picks, one character at a time, Wildwalker first. With one form equipped it shifts once per fight, so passives that trigger on shifts do almost nothing.
+
+- **Wildwalker:** Primal Strike's cooldown 9 → 6 s, picked and built (about equal to Quick Shot now). Picked to measure: Swift nerfed with Pack Tactics raised. Built (a): Swift 10 → 6% haste; Pack Tactics counts every ally instead of the same row, Wolf 5 → 20% crit chance per ally, the other forms stay at 5%. The two come out equal (−0.1).
+
+- **Pistoleer:** picked 1a 2b and built: a jam keeps 75% of Steady Aim with Steel Nerves (was half; +0.1 against Swift), Long Shot 300 → 600% (+0.3 against Crippling Strike).
+- **Rustmancer:** picked c and built: Bolt Turret 40 → 80% per shot (+0.2 against Enfeeble, was −2.2). Reinforced Plating (+0.2) and Bulwark Protocol (+0.1) already equal Dominion, so nothing changed there.
+- **Marrow:** picked 1a 2a and built: Ossuary Shield's ward 60 → 90% of her magic power (−0.8 against Hex Bolt, was −2.4), Grave Ward 8.8 → 26.3% of her ward (0.0 against Arcane Focus, was −2.5). Both swapped in: +1.1. Didn't catch up: Wraith with double damage, Bone Splinter ×3, Shadow Veil 60%, Necrotic Bond ×3.
+- **Builds searched again (all 12), picked and in `BUILDS`. Step 4b is done: 64% is close enough to 66/33 (designer); count again in step 7. Now step 5, the Penitent first.** Seven stay. New: Wildwalker Primal Strike and Pack Tactics for Quick Shot and Swift (−0.5, equal); Pistoleer Long Shot and Steel Nerves for Crippling Strike and Swift (+2.0); Marrow Ossuary Shield and Grave Ward for Hex Bolt and Arcane Focus (+1.4); Justiciar Cleave for Verdict (+2.9); Rustmancer Bolt Turret, Mender Drone, Barrier, Mend | Arcane Focus, Extended Coils (+7.2, without Iron Sentinel).
+- **God share with them: 46/72 (64%).** The search only swaps for a gain of 2 points, so god skills that are merely equal have to be tried as a starting point.
+- **Contribution with them:** Rustmancer 134, Obsidian 127, Justiciar 122, Marrow 122, Ironclad 111, Augur 105, Stalker 102, Zealot 100, Ravager 85, Pistoleer 82, Wildwalker 65, Penitent 46 (2.95 times). Bolt Turret at 60% instead of 80%: Rustmancer 131; the turret build is +4.7 at 60%, +3.9 at 50%.
+
+**Step 5, the Penitent: picked a and built** (`suffering()` in roster2.ts, `tuning.hero.characters.penitent`). Every effect counts missing HP double, full at 40% missing; all his damage +50%; takes 15% less. Adds 16 → 32% (91% of the average). Three other starting builds hadn't helped, so it wasn't the build. `characters.<id>.dmg` in the tuning is applied by hero.ts for everyone: don't apply it again in a character's hooks (done once by mistake, fixed, tested).
+- **His best build changed, picked and in `BUILDS`:** Martyrdom and Quick Shot for Bloodletting and Mark of Contrition. One god skill fewer: 45/72. Contribution then: Rustmancer 128, Obsidian 117, Marrow 115, Justiciar 114, Penitent 107, Stalker 102, Ironclad 100, Augur 98, Zealot 92, Pistoleer 85, Ravager 78, Wildwalker 65 (1.97 times).
+- **Contribution after it (old build for him):** Rustmancer 127, Obsidian 119, Justiciar 117, Marrow 116, Ironclad 105, Stalker 103, Augur 99, Zealot 93, Penitent 91, Pistoleer 84, Ravager 80, Wildwalker 66 (1.93 times).
+
+**New direction (designer, 2026-12-15): lower the strongest instead of raising the weak, to contain power creep.** The Wildwalker raises below are turned down for now; the Rustmancer is nerfed first.
+
+**Step 6, the Rustmancer: picked a and built.** 1 Part every 24 s (was 12), Salvage gives back 25% (was 50%), his Mend heals for 30% (`tuning.hero.characters.rustmancer.heal`; the Mend code reads `heal` for any character). With class skills alone he was at +28%, so constructs weren't the only cause. His best build is now Bolt Turret, Enfeeble, Barrier, Mend | Arcane Focus, Extended Coils (+32.0 against +30.6; picked, in `BUILDS`; 44/72 god skills).
+- **Contribution after it (Adds):** Obsidian 41, Justiciar 41, Marrow 40, Penitent 40, Stalker 36, Ironclad 35, Augur 35, Zealot 33, Pistoleer 30, Rustmancer 29, Ravager 28, Wildwalker 23 (1.76 times).
+- **"Penitent should be the new standard" (designer).** He was level with the top, so the designer then picked which Penitent: the +32% one (1a). See the top of this file.
+
+**Step 5, the Wildwalker: measured in a copy, not picked.** Builds starting from Bear and Stag ended no better (−2.6, −0.3). Adds in Wolf / Bear (today +21.8 / +20.6, goal about +32): +50% damage +26.4 / +24.8; −15% damage taken +26.0 / +26.2; +30% HP +25.9 / +25.2; a form bonus for the other party members (Human and Wolf +10% damage, Bear −10% damage taken, Stag +10% healing received) +23.2 / +25.0. Together: form bonus, +25% damage, −15% taken +30.1 / +32.8 (Stag +25.5); +50% damage, −20% taken +32.8 / +32.3 (Stag +26.7); +50% damage, +30% HP +32.2 / +29.7 (Stag +26.4).
 
 ## Open questions (GDD phase, all resolved)
 

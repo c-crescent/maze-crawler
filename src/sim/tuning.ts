@@ -37,7 +37,7 @@ export const TUNING = {
     /** N1 (0.7): what summon skills cost. `every`: seconds for 1 more (0 = never). `max`: the most held. */
     souls: { start: 3, max: 6, perKill: 1, every: 0 },
     /** `refund`: the share of its cost a construct gives back when it falls apart (Salvage). */
-    parts: { start: 3, max: 6, every: 12, refund: 0.5 },
+    parts: { start: 3, max: 6, every: 24, refund: 0.25 },
   },
 
   combat: {
@@ -91,8 +91,12 @@ export const TUNING = {
     characters: {
       ravager: { dmg: 0.85 },
       pistoleer: { dmg: 1.1 },
+      /** `heal`: × the heal of their Mend (and the Zealot's ignited brands). */
       zealot: { heal: 0.3 },
+      rustmancer: { heal: 0.3 },
       ironclad: { dmg: 1.15, hp: 1.35 },
+      /** `dmg` is applied with the base stats (hero.ts); `takeLess`: damage he takes is this much lower. */
+      penitent: { dmg: 1.5, takeLess: 0.15 },
       marrow: { summonHp: 0.6, summonDmg: 0.85 },
     },
     /** Each Agility character's own bonus per 20 Agi (0.7), on top of their older one. */
@@ -103,7 +107,7 @@ export const TUNING = {
       bearTakeLess: 0.03, wolfHeal: 0.03, stagMagic: 6,
       /** Stalker, Smoke: the party's evasion rating when they enter Blur. */
       smokeEvasion: 0.4, smokeTime: 3,
-      /** Penitent: damage taken, for each whole 10% of HP missing. */
+      /** Penitent: damage taken, for each whole 5% of HP missing (up to 40%). */
       penitentTakeLess: 0.0075,
     },
     /** Points per level: fixed main attribute, fixed Vit, free. */
