@@ -218,7 +218,7 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 ### Framework
 
 - **Subclass names (H1, designer):** only **Zealot** is renamed (on the Zealot's card). The other 11 stay.
-- **Each character gets a card (H2 a):** where they're from (one glimpse), what they lost, their reason (W2), their belief about the maze (W1), how they carry dying (W7), and their 4 beats in one line each. Possible bonds are noted for sheet 7.
+- **Each character gets a card (H2 a):** where they're from (one glimpse), what they lost, their reason (W2), their belief about the maze (W1), how they carry dying (W7), and their 4 beats in one line each. Bonds and conflicts are left for 0.9 (designer).
 - **Each from a different world (H3 a),** glimpsed through their name and what they lost. Their god doesn't have to be from the same world: the god found them.
 - **Beats at the Wardens of tiers 1, 2, 4 and 6 (H4 a),** the same for everyone. Any start depth can reach those Wardens again, so late recruits can catch up.
 - **One character at a time (H5 a),** in the design order: Ravager, Pistoleer, Zealot, Obsidian, Wildwalker, Rustmancer, Justiciar, Stalker, Augur, Ironclad, Penitent, Marrow.
@@ -231,9 +231,9 @@ Vanguard of Primal · god: **Artio** · he/him · Hunger.
 - **Reason (V2 a):** he's still hungry. The maze is the only thing that fills him, for a while.
 - **Belief (V3 b):** a hunting ground the gods built.
 - **Dying (V4 a):** he counts. A notch on his belt for each death, and he wakes up from each remaking a little hungrier.
-- **Beats** (Claude's draft, to approve):
+- **Beats** (Claude's draft, approved):
   1. **Tier 1:** after the first Warden he eats, and for the first time since the winter he isn't hungry for an hour. It frightens him.
   2. **Tier 2:** he tells the camp about the winter: he ate while his clan starved. The gods built this ground, he says, to hunt men like him.
   3. **Tier 4:** his belt runs out of room for notches, so he starts a second one. He wonders aloud whether the hunger is his or the hunting ground's.
   4. **Tier 6:** he splits his food with the others, the first time he has given instead of taken. The hunger doesn't leave. He decides it's his to carry, not theirs, and goes down again.
-- **Bonds to look at (sheet 7):** the Penitent (Ashur gives himself up; Batu took) and the Justiciar (Nanshe protects the starving; Batu let them starve).
+- **Bond seeds for 0.9:** the Penitent (Ashur gives himself up; Batu took) and the Justiciar (Nanshe protects the starving; Batu let them starve).

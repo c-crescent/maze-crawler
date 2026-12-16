@@ -413,3 +413,4 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **0.8 sheet 5 approved (2026-12-16),** including Claude's three Warden hooks. Sheet 6 framework asked as H1–H5.
 - **0.8 sheet 6 framework (2026-12-16):** H1 designer (rename only Zealot), H2–H5 a (cards; each from a different world; beats at tiers 1, 2, 4, 6; one at a time in design order). In narrative.md. Now the Ravager (V1–V4).
 - **Ravager answered (2026-12-16):** V1 a, V2 a, V3 b, V4 a. Beats and bond notes are Claude's draft. In narrative.md. Awaiting approval of his card.
+- **Ravager card approved (2026-12-16).** Designer: save all bonds for 0.9; sheet 7 moved to ROADMAP 0.9, cards no longer note bonds (the Ravager's notes kept as seeds for 0.9). Now the Pistoleer.

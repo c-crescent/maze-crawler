@@ -68,7 +68,7 @@ The GDD's narrative pass: the maze's goal and ending, the gods, final names, bac
   4. **Class names** for the Str, Agi and Int classes.
   5. **Regions:** final names and their place in the world; enemy names.
   6. **The 12 characters:** final subclass names and backstories.
-  7. **Bonds and conflicts** between the characters.
+  7. ~~Bonds and conflicts~~ **moved to 0.9** (designer, 2026-12-16).
   8. **Final naming pass** across the GDD and the game.
 - **Mechanics (P3):** the story may ask only for small mechanics it needs (an ending trigger, Codex lore entries, camp lines), listed as build items for 0.9. Nothing that changes balance. No bonus for party makeup.
 - **Tone (P4):** grim but humane. Dark fantasy in short, dry lines, in the *A Dark Room* style; the horror is in the maze, the warmth in the camp and between the characters.
@@ -82,6 +82,7 @@ The GDD's narrative pass: the maze's goal and ending, the gods, final names, bac
 ## 0.9: Narrative writing
 
 - Event and shrine text, region flavor, Codex lore, the ending.
+- **Bonds and conflicts** between the characters (moved from 0.8, designer, 2026-12-16).
 - **Content freeze.**
 
 ## 1.0: Release
