@@ -94,12 +94,11 @@ describe('rarity and affixes', () => {
     expect(itemLines(it).map((l) => l.kind)).toEqual(['affix', 'affix', 'req']);
   });
 
-  it('shows each stat of a hybrid affix on its own line', () => {
+  it('shows a hybrid affix on one line, both stats comma-joined', () => {
     const it = makeItem('charm', 1, 'uncommon', [{ k: 'armorEvasion', roll: 0.5 }]);
     const lines = itemLines(it).filter((l) => l.kind === 'affix').map((l) => l.text);
-    expect(lines).toHaveLength(2);
-    expect(lines[0]).toMatch(/^\+\d+ Armor$/);
-    expect(lines[1]).toMatch(/^\+\d+ Evasion$/);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/^\+\d+ Armor, \+\d+ Evasion$/);
   });
 
   it('tags each affix line with its roll tier, T1 at the top of the range; fixed-size affixes have none', () => {
@@ -108,7 +107,7 @@ describe('rarity and affixes', () => {
     expect(affixRollTier({ k: 'str', roll: 0 })).toBe(5);
     expect(affixRollTier({ k: 'foresight', roll: 0.9 })).toBeUndefined();
     const it = makeItem('charm', 1, 'rare', [{ k: 'armorEvasion', roll: 0.85 }, { k: 'str', roll: 0.1 }]);
-    expect(itemLines(it).filter((l) => l.kind === 'affix').map((l) => l.rollTier)).toEqual([1, 1, 5]);
+    expect(itemLines(it).filter((l) => l.kind === 'affix').map((l) => l.rollTier)).toEqual([1, 5]);
   });
 
   it('multiplies a stat by % affixes, gear and attributes included', () => {
