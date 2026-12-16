@@ -47,7 +47,7 @@ Approved 2026-12-14. Each version is playable and builds on the one before. Ever
 - **Settings:** 2× speed, turning decision stops on and off.
 - **A layout that works on phones.**
 
-## 0.7: Balance
+## 0.7: Balance (done, 0.7.0, 2026-12-16)
 
 - The balance runner across all 12 characters and 6 regions.
 - Playtests (including the 5-minute first fall), plus public feedback.

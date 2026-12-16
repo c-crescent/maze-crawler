@@ -34,7 +34,7 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 - **Leans:** cleanses, area damage against the Bloaters, and fast single-target damage to beat the Rising Water.
 - **Skills vs triggers:** Leech Call and Engulf are **skills**: stun and silence hold them, slow stretches them, and Toll of Silence delays them. Flood, Bloat and Rising Water are **triggers** (HP thresholds and the fight clock) and can't be stopped.
 
-**Numbers (0.1, retune in 0.7):**
+**Numbers (0.1; kept in the 0.7 balance pass):**
 - **Leech Swarm:** 120 HP, 4 damage every 1.5 s, 0 armor, 15 evasion. Each hit adds a bleed (its attack over 4 s). Spawns in pairs.
 - **Bloater:** 250 HP, 6 damage every 2 s, 5 armor. Its burst poisons the front row for 3 × its attack over 6 s.
 - **Fen Witch:** the poison cloud replaces her basic attack: her attack as magic damage over 4 s on the whole front row, every 3 s.
@@ -77,7 +77,7 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 - **Leans:** magic and crits (the Plating), area damage for the Golems, and steady healing or ward for the front row against Piston Slam.
 - **Skills vs triggers:** Piston Slam is a **skill** (stun, silence and slow work on it). Assembly Line and Overheat are **triggers**.
 
-**Numbers (0.3 placeholders, Q4 a; retune in 0.7):**
+**Numbers (0.3 placeholders, Q4 a; kept in the 0.7 balance pass):**
 - **Hammer Drone:** the Mire's Bruiser stats; the slam is ×1.5 damage.
 - **Bulwark Engine:** the Mire's Tank stats; +20% armor to its back row while it stands.
 - **Arc Coil:** the Caster's stats; each jump deals 80% of the one before.
@@ -118,7 +118,7 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 - **Leans:** ward and damage reduction over healing; cleanses don't help (Encroaching Dark isn't a debuff). Area damage for the Ghouls.
 - **Skills vs triggers:** Death Grip is a **skill**. Grave Tide and Encroaching Dark are **triggers**.
 
-**Numbers (0.3 placeholders, Q4 a; retune in 0.7):**
+**Numbers (0.3 placeholders, Q4 a; kept in the 0.7 balance pass):**
 - **Ghoul, Bone Knight, Lich Acolyte, Grave Archer:** the Mire's Bruiser, Tank, Caster and Archer stats. A block counts as a miss.
 - **Wailing Spirit:** 150 HP, 6 magic damage every 3 s (ranged), 5 armor, 20 resistance, 15 evasion. The wail is its basic attack.
 - **Gravedigger:** 200 HP, 5 damage every 2.5 s, 10 armor, 5 evasion. With no corpse to raise, it waits.
@@ -158,7 +158,7 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 - **Leans:** a sturdy back row or ward for it against the Pounce, area damage for the wolves, and healing cuts (Grievous Wounds) against the Overgrowth.
 - **Skills vs triggers:** Rending Pounce is a **skill**. The Pack Answers and Overgrowth are **triggers**.
 
-**Numbers (0.4 placeholders, Q3 a; retune in 0.7):**
+**Numbers (0.4 placeholders, Q3 a; kept in the 0.7 balance pass):**
 - **Dire Wolf, Ironhide Boar, Thornspeaker, Hunt-Marker:** the Mire's Bruiser, Tank, Caster and Archer stats. The Boar's charge is 1.2 × its attack; the Brambles are 100% of the Thornspeaker's attack over 4 s, and the beasts heal for 50% of the damage.
 - **Shadow Panther:** the generic Special's stats (250 HP, 7 damage every 2 s, 15 armor) with 40 evasion.
 - **Moss Shambler:** the generic Special's stats with 350 HP and 10 armor. Regenerates 3% of max HP per second (it counts as healing).
@@ -199,7 +199,7 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 - **Leans:** spread-out damage (both Sentence and Judgment punish one big hitter), single-target focus to keep the Martyrs from dying at the wrong time, and cleanses for the stun.
 - **Skills vs triggers:** Sentence is a **skill**. The Choir and the Inquisition are **triggers**.
 
-**Numbers (0.4 placeholders, Q3 a; retune in 0.7):**
+**Numbers (0.4 placeholders, Q3 a; kept in the 0.7 balance pass):**
 - **Temple Guard, Iron Saint, Silencer, Chainbow:** the Mire's Bruiser, Tank, Caster and Archer stats. Wrath (+30%) lasts 4 s after the control ends. The Iron Saint's Rebuke is a taunt on each front-row party member for 3 s.
 - **Bell-Ringer, Martyr:** the generic Special's stats (250 HP, 7 damage every 2 s, 15 armor, 10 evasion). The toll adds 2 s to party skills that are on cooldown. The Martyr's immunity covers stun, silence, slow and disarm.
 - **Stillness** stops basic attacks with a new status, **disarm**. Control immunity and "control lasts half as long" apply to it.
@@ -237,7 +237,7 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 - **Leans:** healing and ward on whoever is lowest (the Lash chases low HP), crit damage reduction, and area damage for the Shades. Crit builds split the Shades faster: a trade-off.
 - **Skills vs triggers:** Umbral Lash is a **skill**. Shatter and Eclipse are **triggers**.
 
-**Numbers (0.4 placeholders, Q3 a; retune in 0.7):**
+**Numbers (0.4 placeholders, Q3 a; kept in the 0.7 balance pass):**
 - **Gloomfang, Veil Hulk, Void Seer:** the Mire's Bruiser, Tank and Caster stats. The Veil Hulk takes half the extra damage of a crit (×1.25 instead of ×1.5).
 - **Shade Archer:** the Archer's stats with 40 evasion.
 - **Flicker:** 150 HP, 9 damage every **3.5 s**, 5 armor, 20 evasion. It hides for 2 s after each attack, so it can be hit for 1.5 s between attacks. (At first it attacked every 1.5 s and so was never in reach: fights hit the time limit. Claude slowed it.) Since 0.5, haste shortens the hide as much as the attack, so a Hasted or Frenzied elite can still be hit.

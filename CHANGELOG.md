@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.0 — Balance (2026-12-16, test build)
+
+The balance pass is finished. The designer playtested the 0.6.1 build and approved it, so its balance numbers are now final for this version (the full list is in the 0.6.1 section below). This version adds a merchant rework. Saves carry over.
+
+### Merchants
+
+- **Merchants sell Rare or better only:** two Rares for every Epic (they used to sell any rarity, at the drop odds).
+- **10% off:** buying costs 90% of an item's value (Rare 108, Epic 270 Gold, × tier; were 120 and 300). Selling still gives 20% of the full value.
+- **A rare unique:** each ware has a 1% chance to be a unique of the region's theme instead, at the Epic price. Buying one counts as finding it.
+
+### Approved
+
+- Approved with the playtest: each Agility character's own bonus, each Warden's own HP and damage, the second run's pass range in the balance runner (75–105 minutes), tempering being the only Forge action that costs Shards, and the other small gaps filled during the pass.
+- The tester note in the Save panel no longer says the numbers are placeholders.
+
 ## 0.6.1 — The balance pass so far, and pack and gear UI (2026-12-16, test build)
 
 A test build of the balance pass (0.7, still in progress), with a few pack and gear changes. Every character is retuned so each one adds about the same to a party, Agility characters hit and dodge harder, summoners field fewer and weaker summons, and the maze gets harder region by region. Saves carry over and get the new numbers at once.

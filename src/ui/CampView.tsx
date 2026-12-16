@@ -130,7 +130,7 @@ export function Feedback({ g }: { g: Game }) {
   return (
     <div class="feedback">
       <h3>This is a test build</h3>
-      <p class="small">All 12 characters and all 6 regions are in. New in this version: the Codex, switches for what stops the game, and card details on a tap. Many texts are placeholders until 0.9, and all numbers until the balance pass in 0.7.</p>
+      <p class="small">All 12 characters and all 6 regions are in. New in this version: the balance pass, so every character adds about the same to a party and the maze gets harder region by region. Many texts are placeholders until 0.9.</p>
       <p class="small">Tell us what felt too strong, too weak or confusing. Copy the report first, so we know your party and how far you got.</p>
       <div class="feedback-actions">
         <button onClick={copy}>Copy report</button>

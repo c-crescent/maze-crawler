@@ -1,15 +1,15 @@
 # Handoff: Maze Crawler GDD
 
-Last updated 2026-12-15. Read this first when picking the work back up.
+Last updated 2026-12-16. Read this first when picking the work back up.
 
 ## Where things stand
 
-- **The game is built and playable** (TypeScript, Vite, Preact): 12 characters, 6 regions, the camp, the Codex. Latest version **0.6.1** (2026-12-16: a test build of the balance pass so far, plus pack and gear UI changes).
-- **0.7 (balance) is in progress** on `main` (the balance pass is on `main` too; work branch `claude/nice-rubin-qmwcqn`), in commits marked "0.7 in progress". The 0.7 changes so far (items 1–3) shipped in the 0.6.1 test build, listed in its CHANGELOG section; 0.7.0 comes in the last step. **Next: item 4, the designer's playtest.** The designer does the pushing, and a push to `main` deploys to GitHub Pages.
+- **The game is built and playable** (TypeScript, Vite, Preact): 12 characters, 6 regions, the camp, the Codex. Latest version **0.7.0** (2026-12-16: the balance pass, finished and approved, plus the merchant rework).
+- **0.7 (balance) is done:** the designer playtested 0.6.1 ("Play test is fine") and approved all of Claude's 0.7 choices on 2026-12-16; GDD, CHANGELOG and version 0.7.0 are updated. **Next: 0.8, narrative design** (ROADMAP.md). The designer does the pushing, and a push to `main` deploys to GitHub Pages.
 - **Design docs:** `docs/gdd/` (one file per system) and `docs/ROADMAP.md`. Where an old entry in this file disagrees with them, they win.
 - **Checks:** `npx vitest run`, `npx tsc --noEmit`, `npm run build`, `npm run balance` (options in `docs/gdd/tech.md`). Standard full run: `--games 8 --runs 3 --minutes 240 --parties` at seeds 1, 101 and 201.
 
-### 0.7: the 20% goal, where it stands (start here)
+### 0.7: the 20% goal (done)
 
 **Done and approved (balance pass, 2026-12-15; designer: "I approve the entire balance pass").** The designer asked Claude to work alone: get everyone into the band, numbers before mechanics, re-search builds after each change, god-skill share 60–70%.
 
@@ -33,17 +33,17 @@ Last updated 2026-12-15. Read this first when picking the work back up.
 2. ~~Regions, bosses and elite modifiers~~ done and approved (8 games × 3 runs, seeds 1, 101, 201).
    - Normal fights and elites are even across the 6 regions (5.5–6.6 s and 6.5–7.8 s, 99–100% won); the 12 elite modifiers too (6.6–8.9 s, 99–100% won). No change.
    - **Q1 a:** the Great Furnace and the Arbiter (tanks, 17.6–19.6 s against 9.3–11.8 s for the other bosses, all 100% won) are left as they are. Their Wardens are also the longest (34–36 s against 20–25 s), but Warden win rates are even (79–94%), so they stay too.
-   - **Q2 d:** the second run's target is now **about 90 minutes** (was about 60; it measures 89–96). maze.md → Scaling and the runner's check changed. **Gap Claude filled (to approve):** the pass range is 75–105, the same ±15 minutes as before.
+   - **Q2 d:** the second run's target is now **about 90 minutes** (was about 60; it measures 89–96). maze.md → Scaling and the runner's check changed. **Gap Claude filled (approved 2026-12-16):** the pass range is 75–105, the same ±15 minutes as before.
 3. ~~Economy~~ done and approved. K7 a applied (Gold per Fight 5 → 4 per tier): Gold per tier-1 region 89–90 (75–90). Measured camp state between runs (6 games × 4 runs): all 9 shrine levels are bought at the camp after run 2 (about 83 min); Scrap piles up (about 3,300 left after run 2, 8,600 after run 3); Gold later goes almost all into buildings. Answers, all approved and built:
    - **Q1 a:** Gold stays as it is after K7 a.
    - **Q2 a:** recruits stay as they are (the whole roster after run 2).
-   - **Q3 c:** Forge costs doubled: temper 6/12/24/48/48, reroll 10/20/40 Scrap × tier (were 3/6/12/24/24 and 5/10/20). Scrap left at camp is now about 2,800 after run 2 and 7,500 after run 3, so it still piles up. **Tempering Shards (designer):** Epic 1 flat, Unique 1 × the current tier (was 1 flat, Unique only); not cut by Forge levels. **Gaps Claude filled (to approve):** only tempering costs Shards (Epic rerolls don't); the Forge building's own Scrap cost (20 × level) is unchanged.
-4. **The designer's playtest**, plus feedback from GitHub Issues.
-5. **Finish:** GDD and tuning comments, CHANGELOG, version 0.7.0.
+   - **Q3 c:** Forge costs doubled: temper 6/12/24/48/48, reroll 10/20/40 Scrap × tier (were 3/6/12/24/24 and 5/10/20). Scrap left at camp is now about 2,800 after run 2 and 7,500 after run 3, so it still piles up. **Tempering Shards (designer):** Epic 1 flat, Unique 1 × the current tier (was 1 flat, Unique only); not cut by Forge levels. **Gaps Claude filled (approved 2026-12-16):** only tempering costs Shards (Epic rerolls don't); the Forge building's own Scrap cost (20 × level) is unchanged.
+4. ~~The designer's playtest~~ done (2026-12-16): "Play test is fine", no changes.
+5. ~~Finish~~ done (2026-12-16): GDD and tuning comments, CHANGELOG, version 0.7.0. The merchant rework (Rare or better only, Rare : Epic 2 : 1, 10% off buying, 1% unique chance per ware) went into 0.7.0 too.
 
-### Waiting for the designer's approval
+### Approved (2026-12-16)
 
-Built and committed, but the choices were Claude's: the four Agility bonuses, each Warden's numbers, and the small gaps marked "to approve" in the 0.7 entries below.
+The designer approved Claude's 0.7 choices with the playtest: the four Agility bonuses, each Warden's numbers, and every gap marked "to approve" in the 0.7 entries (now marked approved).
 
 ## How the designer works
 
@@ -310,10 +310,10 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
   - **Full runs, seeds 1/101/201, second run depth:** mixed 50/50/40 → 50/60/50 (64/68/54 → 69/79/69 min, one seed over the 75 limit); 4 Agi 35/30/30 → 40/30/30, so set A doesn't fix all-Agi parties.
   - **Win rate is a different picture:** Justiciar, Zealot and Marrow parties win 10–18 points more than average; all four Agi characters, and the Ironclad, 5–12 less, with or without set A.
   - **Built (R1 a):** `tuning.hero.characters` (Ravager and Ironclad `dmg` 0.85, Pistoleer `dmg` 1.1, Stalker `agiCritDmg` 0.5); Wildwalker Maul 150 → 210%, Bite 100 → 140%, Antler Bolt 100 → 140%, human basic 100 → 140%, Primal Strike 150/200/120 → 210/280/170%; Penitent's missing-HP bonus on basic attacks, Lash 120 → 150%, Bloodletting's hit 100 → 125%; the Pistoleer's +10% crit damage per 20 Agi removed.
-  - **Gaps Claude filled (to approve):** the Wildwalker's and Penitent's raises cover their own skills and basic attacks, not the Agi class skills; Wildwalker heals and bleed and the Penitent's bleed keep their numbers; each ×-number is written in the character's passive text.
+  - **Gaps Claude filled (approved 2026-12-16):** the Wildwalker's and Penitent's raises cover their own skills and basic attacks, not the Agi class skills; Wildwalker heals and bleed and the Penitent's bleed keep their numbers; each ×-number is written in the character's passive text.
   - **Result as built (levels 20/35/45):** Ravager 29/30/28, Pistoleer 23/27/31, Zealot 29/26/26, Obsidian 24/30/27, Wildwalker 21/23/25, Rustmancer 31/28/26, Justiciar 16/14/13, Stalker 24/25/30, Augur 25/21/22, Ironclad 27/29/24, Penitent 22/22/24, Marrow 30/26/24. Second run, seeds 1/101/201: mixed 50/60/50 · 69/79/69 min, 4 Agi 30/30/30 (60/50/60% of mixed, target 67%).
   - **R3, the Pistoleer's new Agi tie-in (prototyped, not built):** her parties' win rate against average, levels 20/35/45: none −12/−9/−12; herself +8% evasion rating per 20 Agi −11/−8/−10; party +3% −11/−8/−10; enemies she hits deal −2% damage per 20 Agi for 3 s −9/−4/−3 (recommended).
-- **0.7 step 5, a bespoke Agility bonus for each Agility character (2026-12-15, designer's request: "Add & test bespoke agility scaling to all agility characters"). Built and committed; the choices are Claude's, to approve.**
+- **0.7 step 5, a bespoke Agility bonus for each Agility character (2026-12-15, designer's request: "Add & test bespoke agility scaling to all agility characters"). Built and committed; the choices are Claude's, approved 2026-12-16.**
   - **Built, per 20 Agi (`tuning.hero.agiBonus`):** Pistoleer, Covering Fire: enemies she hits deal −2% damage for 3 s. Wildwalker, by form: Bear −3% damage taken, Wolf heals 3% of its hits' damage, Stag +6 magic power. Stalker, Smoke: entering Blur gives the party +20% evasion rating for 3 s (not while already in Blur). Penitent: −0.75% damage taken per 10% of HP missing. The older bonuses stay.
   - **Party win % alone, levels 20/35/45 (average before: 59/70/46):** Pistoleer 48/61/35 → 51/68/48; Wildwalker Bear 52/63/40 → about 53/66/44, Wolf 49/61/37 → 55/69/46, Stag 49/57/33 → 57/66/43; Stalker 50/60/36 → 52/64/43; Penitent 54/64/40 → 57/70/49.
   - **Tested, not chosen:** Pistoleer 3% (53/70/53), her own or party evasion (+1–2); Wildwalker form bonuses +10–30% stronger (53/66/44, Wolf barely moves), Stag +20 magic power (70/81/58, too strong); Stalker Blur chance 4% (50/60/38), self-heal 1–4% (53/66/40), out of Blur target deals −3% (52/67/52, too close to Covering Fire); Penitent evasion 5% (56/66/42), self-heal 1–3% (57/70/44), −1% (58/74/52).
@@ -321,7 +321,7 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
   - **4 Agi against Wardens:** level 27 tier 3 57 → 76%, tier 4 11 → 23%, level 35 tier 5 18 → 49%, level 45 tier 6 44 → 84%.
   - **Full runs, seeds 1/101/201:** 4 Agi run 2 depth 30/30/30 → 30/30/34.5 (51/55/57% of mixed, target 67%), run 3 40/49.5/40 → 45/45/45. Mixed run 2 50/60/50 → 59/55/60, 83/73/85 min: two seeds over the 75 limit.
   - **Found, Wardens are very uneven:** win % at level 27, tier 3 (starting gear at the tier, 60 fights each), 4 Agi / 4 Str / mixed: Mire 2/0/7, Wildwood 63/100/97, Abyss 92/88/90, Foundry, Crypt and Sanctum 98–100. At level 21: Wildwood 0/97/38, Foundry 0/100/100. So the Mire's Warden stops nearly every party, and the Wildwood's and Foundry's stop 4 Agi in particular.
-- **0.7 step 5, Wardens evened out (2026-12-15, designer: "Yes, Wardens next"). Built and committed; the numbers are Claude's, to approve.**
+- **0.7 step 5, Wardens evened out (2026-12-15, designer: "Yes, Wardens next"). Built and committed; the numbers are Claude's, approved 2026-12-16.**
   - **Before, all 495 parties, win % at levels 21/27/35/45 (tiers 3/4/5/8):** Mire 6/2/17/3, Abyss 57/43/71/32, Wildwood 69/55/83/55, Foundry 82/77/93/82, Crypt 90/82/94/80, Sanctum 98/97/99/95. The Titan dealt 108 damage per second (53% of it Toxin), the Inquisitor 35.
   - **Built:** `tuning.enemies.wardens` (own HP and damage share per Warden). Total multipliers (was ×15 HP, ×2.5 damage for all): Mire 12/2.5, Foundry 9/5, Crypt 15/3, Wildwood 12/3.25, Sanctum 15/4, Abyss 15/2.5. Toxin 1.5 → 0.4, Piston Slam 150 → 60%, Rending Pounce 180 → 100% and its bleed 100 → 50%, Umbral Lash 150 → 110%.
   - **After:** Mire 71/63/83/60, Foundry 76/65/87/63, Crypt 76/65/86/58, Wildwood 79/64/86/64, Sanctum 76/64/83/55, Abyss 75/64/85/53. Tier 1 100% everywhere, tier 2 92–99%.
@@ -356,7 +356,7 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
     - **Ironclad:** +35% max HP, Vent 3% → 4.5% per Pressure, damage −15% → +15%. **Stalker:** the normal crit damage from Agi (was half), Smoke 20% → 40% evasion per 20 Agi (the designer turned down a new "target takes more damage" effect: no new mechanic). **Pistoleer:** Covering Fire 2% → 3% per 20 Agi. **Ravager:** tried −10%, put back to −15%: the level-1 fight fell just under 15 s, and it cost only about 2 points.
     - **What drives the top:** healing for the Zealot (105% with none); Guard and Mercy for the Justiciar (138% with no skills at all).
     - **Result (real build):** Zealot 133%, Marrow 130%, Justiciar 123%, Augur 122%, Rustmancer 105%, Pistoleer 89%, Obsidian 88%, Stalker 85%, Penitent 85%, Wildwalker 85%, Ravager 80%, Ironclad 76%. Runs move by about 3 points. Second run 56–65 min for the starting four; the other two parties reach depth 40 in 61–72 min. Level-1 fight 15.1 s. The first fall is on the edge: 3.9–4.1 min (target 4–6).
-    - **Filled in by Claude (to approve):** a point of Vit gives the Ironclad its ×1.35 HP right away; the Zealot's 70% cut covers Mend and ignited Valor and Purity, not his wards.
+    - **Filled in by Claude (approved 2026-12-16):** a point of Vit gives the Ironclad its ×1.35 HP right away; the Zealot's 70% cut covers Mend and ignited Valor and Purity, not his wards.
     - **Checked:** 236 tests; the Zealot, Justiciar, Stalker, Marrow and Ironclad sheets in the app.
 - **0.7, R2 taunts and Reap: built (2026-12-15). Designer: "Maybe make their taunt give them a buff to survivability or debuff to opposing damage".**
   - **Contribution with the taunt in the build, by strength (while the taunt lasts, 4 s):** Ironclad with Magnet Field: no bonus 49%; takes −20/−30/−40/−45/−50% damage 63/67/76/81/89%; enemies deal −15/−25/−35% 60/66/74%. Without the taunt 75%.
@@ -377,3 +377,5 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
   - **V7 b, built (2026-12-15):** Lingering Magic also extends the Zealot's brands (10 → 12.5 s, 17.5 s with Everburning) and the Rustmancer's Corrosive Rounds (5 → 6.25 s). Tests 122/122.
   - **V8 a, built (2026-12-15):** it also extends the Marrow's Wraith slow (3 → 3.75 s) and the stun from igniting Brand of Chains. Same rule applied by Claude to three uniques that missed it (Overclock Coil, Penitent's Chain, Voidglass; approved). Tests 125/125.
   - **Approved, committed and pushed as 0.4.1 (2026-12-15, `a4ee43b`).** Then 0.5 and 0.6 were built (above). Next: 0.7 (balance pass).
+- **0.7 merchants (2026-12-16), built and committed:** merchants sell Rare or better only (`merchant.rarityWeights` Rare : Epic 2 : 1), buying costs 90% of value (`merchant.buyShare` 0.9; selling still 20% of full value), and each ware has a 1% chance to be a theme unique at the Epic price (`merchant.uniqueChance` 0.01; buying marks it found). In items-economy.md → Merchant.
+- **0.7.0 (2026-12-16):** designer: "Play test is fine, approve your changes. Update GDD, change log, and bump version." All 0.7 "to approve" items approved; regions' placeholder numbers kept; CHANGELOG 0.7.0, ROADMAP, GDD status line, tuning comments and the Save panel's tester note updated; version 0.7.0.

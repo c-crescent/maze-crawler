@@ -1,4 +1,4 @@
-// Every system starting value in one place (GDD: Tuning 1–6, open questions 12–15, placeholders DT–EK).
+// Every system value in one place (GDD: Tuning 1–6, open questions 12–15, placeholders DT–EK; tuned in the 0.7 balance pass).
 // The game reads these when it needs them, so the balance runner can override any value
 // with `--set path=value` and play again without editing code.
 //
@@ -399,7 +399,7 @@ export const TUNING = {
     risingWaterStep: 0.1,
   },
 
-  /** 0.3 placeholders (Q4 a): Claude's starting numbers, listed in regions.md, to be set in play. */
+  /** 0.3 placeholders (Q4 a): Claude's starting numbers, listed in regions.md; kept after the 0.7 balance pass and playtest. */
   foundry: {
     /** Region rule: armor × this, for both sides. */
     armorMult: 1.2,
@@ -480,7 +480,7 @@ export const TUNING = {
     sovereignDarkStep: 0.1,
   },
 
-  /** 0.4 placeholders (Q3 a): Claude's starting numbers, listed in regions.md, to be set in play. */
+  /** 0.4 placeholders (Q3 a): Claude's starting numbers, listed in regions.md; kept after the 0.7 balance pass and playtest. */
   wildwood: {
     /** Region rule: haste added for both sides. */
     hasteAdd: 0.15,

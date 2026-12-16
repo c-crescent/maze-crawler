@@ -1,6 +1,6 @@
 # Maze Crawler — Game Design Document
 
-Status: draft v0.2 (2026-12-14). Mechanics, tuning (starting values) and tech are settled; narrative is deliberately left for last. The build plan is in [ROADMAP.md](../ROADMAP.md).
+Status: draft v0.2 (2026-12-14; tuning revised in the 0.7 balance pass, 2026-12-16). Mechanics, tuning and tech are settled; narrative is deliberately left for last. The build plan is in [ROADMAP.md](../ROADMAP.md).
 
 ## Pitch
 
