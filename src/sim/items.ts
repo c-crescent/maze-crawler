@@ -307,6 +307,9 @@ const STAT_LABEL: Record<string, string> = { magicPower: 'magic power', armor: '
 
 function fmtPct(v: number): string { return `${Math.round(v * 1000) / 10}%`; }
 
+/** A weapon's base damage per second (damage ÷ attack interval), to one decimal. */
+function weaponDps(it: Item): string { return (Math.round(((it.dmg ?? 0) / (it.interval ?? 2)) * 10) / 10).toFixed(1); }
+
 /** An affix as one line of text: a hybrid like Armor + Evasion gives both stats, comma-joined. */
 export function affixText(a: Affix, tier: number): string {
   const d = AFFIXES[a.k];
@@ -326,7 +329,7 @@ export function sortedAffixes(it: Item): { a: Affix; i: number }[] {
 export function describeItem(it: Item): string {
   const parts: string[] = [];
   if (it.rarity !== 'common') parts.push(RARITY_NAME[it.rarity]);
-  if (it.dmg !== undefined) parts.push(`${it.dmg} ${it.magic ? 'magic' : ''} dmg / ${it.interval}s`.replace('  ', ' '));
+  if (it.dmg !== undefined) parts.push(`${weaponDps(it)} ${it.magic ? 'magic ' : ''}DPS`);
   if (it.hands === 2) parts.push('two-handed');
   if (it.ranged && !it.magic) parts.push('ranged');
   for (const m of it.mods) {
@@ -345,7 +348,7 @@ export type LineKind = 'stat' | 'affix' | 'special' | 'unique' | 'trait' | 'req'
 /** An item's lines for display: base stats, affixes, a unique's effect, traits, then the requirement. */
 export function itemLines(it: Item): { text: string; kind: LineKind; rollTier?: number }[] {
   const out: { text: string; kind: LineKind; rollTier?: number }[] = [];
-  if (it.dmg !== undefined) out.push({ kind: 'stat', text: `${it.dmg} ${it.magic ? 'Magic Damage' : 'Damage'} every ${it.interval} s` });
+  if (it.dmg !== undefined) out.push({ kind: 'stat', text: `${weaponDps(it)} ${it.magic ? 'Magic ' : ''}DPS` });
   for (const m of it.mods) {
     if (m.stat === 'crit') out.push({ kind: 'stat', text: `+${Math.round((m.flat ?? 0) * 100)}% Crit Chance` });
     else out.push({ kind: 'stat', text: `+${m.flat} ${STAT_FULL[m.stat] ?? m.stat}` });
