@@ -50,6 +50,6 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 
 ### Build items for 0.9 (P3)
 
-- **Wardens beaten per character:** the save tracks which Wardens each character was in the party for (today it only tracks them for the whole save). Old saves start with none, so beats begin with the next Warden. This is a save format change.
+- **Wardens beaten per character:** the save tracks which Wardens each character was in the party for (today it only tracks them for the whole save). No old saves need carrying over (designer, 2026-12-16). This is a save format change.
 - **Beat lines at camp** when a beat unlocks, and the beats so far in the character's Codex entry.
 - **The last line (E5)** in the Codex once all 12 stories have closed.

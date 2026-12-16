@@ -5,7 +5,7 @@ Last updated 2026-12-16. Read this first when picking the work back up.
 ## Where things stand
 
 - **The game is built and playable** (TypeScript, Vite, Preact): 12 characters, 6 regions, the camp, the Codex. Latest version **0.7.0** (2026-12-16: the balance pass, finished and approved, plus the merchant rework).
-- **0.7 (balance) is done:** the designer playtested 0.6.1 ("Play test is fine") and approved all of Claude's 0.7 choices on 2026-12-16; GDD, CHANGELOG and version 0.7.0 are updated. **Now: 0.8, narrative design.** Plan **approved** 2026-12-16 (P1–P8 a, P9 c, P10 a; ROADMAP.md → 0.8). Sheet 1 (world and premise) **approved** 2026-12-16 (in `docs/gdd/narrative.md`). Now: sheet 2 (goal and ending), asked as E1–E5. The designer does the pushing, and a push to `main` deploys to GitHub Pages.
+- **0.7 (balance) is done:** the designer playtested 0.6.1 ("Play test is fine") and approved all of Claude's 0.7 choices on 2026-12-16; GDD, CHANGELOG and version 0.7.0 are updated. **Now: 0.8, narrative design.** Plan **approved** 2026-12-16 (P1–P8 a, P9 c, P10 a; ROADMAP.md → 0.8). Sheet 1 (world and premise) **approved** 2026-12-16 (in `docs/gdd/narrative.md`). Sheet 2 (goal and ending) **approved** 2026-12-16. Now: sheet 3 (domains and their gods). The designer does the pushing, and a push to `main` deploys to GitHub Pages.
 - **Design docs:** `docs/gdd/` (one file per system) and `docs/ROADMAP.md`. Where an old entry in this file disagrees with them, they win.
 - **Checks:** `npx vitest run`, `npx tsc --noEmit`, `npm run build`, `npm run balance` (options in `docs/gdd/tech.md`). Standard full run: `--games 8 --runs 3 --minutes 240 --parties` at seeds 1, 101 and 201.
 
@@ -387,3 +387,4 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **0.8 sheet 1 approved (2026-12-16).** Sheet 2 (goal and ending) asked as E1–E5.
 - **0.8 sheet 2, partly answered (2026-12-16):** E4 designer's own (the maze is bored; hinted only, per W8 a), E5 a (one second-person line once every story has closed, in the Codex). In narrative.md. E1–E3 asked again.
 - **0.8 sheet 2 answered (2026-12-16):** E1–E3 all a (no single ending; 3–4 beats per character at tier walls they break, last at about tier 5–6; bittersweet and open). Build items for 0.9 listed in narrative.md. Awaiting approval of sheet 2.
+- **0.8 sheet 2 approved (2026-12-16).** Designer: no old saves to worry about (old-save note dropped from the build item). Next: sheet 3.
