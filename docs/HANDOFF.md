@@ -403,3 +403,4 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **0.8 sheet 3 approved (2026-12-16).** Sheet 4 (class names) asked as C1–C4.
 - **0.8 sheet 4 answered (2026-12-16):** C1 a (plain one-word roles; implied by the picks), Str = Vanguard, Agi = Skirmisher, Int = Adept. In narrative.md. Awaiting approval.
 - **0.8 sheet 4 approved (2026-12-16).** Next: sheet 5.
+- **0.8 sheet 5 framework (2026-12-16):** R1 a (regions never explained; hinted the maze builds them), R2 c (invented proper names), R3 a (rename enemies only where needed), R4 a (bosses keep titles; Wardens get title + story hook), R5 a (one region at a time). In narrative.md. Now the Mire (M1–M5).

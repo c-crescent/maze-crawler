@@ -99,3 +99,13 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 | Int class | **Adept** (C4 b) | Zealot, Rustmancer, Augur, Marrow |
 
 - They replace "Str class", "Agi class" and "Int class" in the GDD and the game in the 0.8.0 naming pass (step 8). Internal ids (`str`, `agi`, `int`) stay.
+
+## Regions and enemies (sheet 5, in progress)
+
+### Framework
+
+- **What the regions are is never explained (R1 a).** Each looks like a real place but slightly wrong, as if built from memory by something that has never been there. That hints the bored maze builds them to amuse itself, without saying so (W8 a).
+- **Region names are invented proper names (R2 c)**, for example "Harrowmere".
+- **Enemy renames only where needed (R3 a):** names that are generic, clash with other terms or don't fit the tone. Good ones stay. Every boss and Warden gets a look.
+- **Bosses keep titles; Wardens get a title and a story hook (R4 a)** for their Codex entry, and may draw on the same mythologies as the gods.
+- **One region at a time (R5 a),** in the order Mire, Foundry, Crypt, Wildwood, Sanctum, Abyss. Elite modifiers (Toxic, Overclocked and so on) are rules terms and stay as they are.
