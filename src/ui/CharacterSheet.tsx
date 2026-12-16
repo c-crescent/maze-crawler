@@ -5,7 +5,7 @@ import { TUNING as T } from '../sim/tuning';
 import { aim, baseAccuracy, depthFactor, evadeChance, mitigation, tierOf } from '../sim/formulas';
 import { ArmorIcon, AimIcon, CritIcon, Emblem, GodIcon, ItemIcon, PronounIcon, EvadeIcon, HpIcon, MagicIcon, PhysIcon, ResistIcon, WardIcon } from './Icons';
 import { activePool, activeSlots, canEquip, def, effectiveAttrs, heroBaseStats, maxHpOf, passivePool, passiveSlots } from '../sim/hero';
-import { describeItem } from '../sim/items';
+import { describeItem, itemLabel } from '../sim/items';
 import { ItemLines, ItemName } from './Cards';
 import { GoldIcon } from './Icons';
 import { CLASSES } from '../content/classes';
@@ -181,7 +181,7 @@ function SkillsTab({ g, id, ro, say }: { g: Game; id: string; ro: boolean; say: 
   );
 }
 
-/** One fixed-height row per slot: icon, slot and item name, its stats, and the actions. */
+/** One row per slot: icon, slot and item name, its stats, and the actions. */
 function GearTab({ g, id, say }: { g: Game; id: string; say: (m: string | null) => void }) {
   const h = g.s.heroes[id];
   const twoHanded = h.gear.main?.hands === 2;
@@ -210,7 +210,7 @@ function GearTab({ g, id, say }: { g: Game; id: string; say: (m: string | null) 
               {options.length > 0 && (
                 <select value="" title="Equip an item from the pack" onChange={(e) => say(g.equip(id, Number((e.target as HTMLSelectElement).value), slot))}>
                   <option value="">{it ? 'Swap…' : 'Equip…'}</option>
-                  {options.map((p) => <option key={p.id} value={String(p.id)}>{p.name} · {describeItem(p)}</option>)}
+                  {options.map((p) => <option key={p.id} value={String(p.id)}>{itemLabel(p)} · {describeItem(p)}</option>)}
                 </select>
               )}
               {it && <button class="quiet" onClick={() => say(g.unequip(id, slot))}>Unequip</button>}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.1 — Item names (2026-12-16, test build)
+
+### Item names
+
+- **Items are named after their affixes:** "Stout Plate of the Ox" instead of "Plate". Every affix has its own name, 276 in all, and most have five that follow the roll from weakest to strongest (Hale, Stout, Burly, Hulking, Towering). Epics use their best prefix and suffix; uniques keep their own names.
+- **The tier is a small tag** beside the name instead of part of it.
+- The Gear tab's rows grow to fit, so long items are no longer cut off.
+- No balance numbers change. Saves carry over, and the items in them get their new names.
+
 ## 0.8.0 — Names (2026-12-16, test build)
 
 The narrative design is finished: the world, the gods and all 12 characters' stories are in `docs/gdd/narrative.md`. This version puts the final names into the game. The story text itself comes in 0.9, and no balance numbers change. Saves carry over, including what the Codex has seen.

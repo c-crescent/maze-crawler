@@ -320,7 +320,7 @@ function ForgeBench({ g, onMsg }: { g: Game; onMsg: (m: string | null) => void }
         <div class={`gear-icon rar-${it.rarity}`}><ItemIcon base={it.base} /></div>
         <div class="bench-info">
           <div class="gear-slotname">{who} · {RARITY_NAME[it.rarity]} · tier {it.tier}</div>
-          <div class="gear-name"><ItemName it={it} /></div>
+          <div class="gear-name"><ItemName it={it} tag={false} /></div>
           <ItemLines it={it} />
           {canReroll && (
             <div class="rerolls">

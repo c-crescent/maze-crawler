@@ -6,6 +6,7 @@ import type { Rng } from './rng';
 import { TUNING as T } from './tuning';
 import { UNIQUES, type UniqueDef } from '../content/uniques';
 import { AFFIXES as AFFIX_TABLE, STAT_PARTS, type AffixDef, type AffixSide, type Fit, type StatPartKey } from '../content/affixes';
+import { AFFIX_NAMES } from '../content/affixNames';
 
 export type Attr = 'str' | 'agi' | 'int' | 'vit';
 export type Slot = 'main' | 'off' | 'armor' | 'trinket';
@@ -195,14 +196,34 @@ function scaledBase(d: BaseDef, tier: number): Pick<Item, 'dmg' | 'mods'> {
   };
 }
 
-function nameFor(name: string, tier: number): string { return tier > 1 ? `${name} (tier ${tier})` : name; }
+/** An affix's name on an item: by its roll tier, or its only one. */
+export function affixName(a: Affix): string {
+  const names = AFFIX_NAMES[a.k];
+  return names.length === 1 ? names[0] : names[names.length - (affixRollTier(a) ?? 1)];
+}
+
+/** The affix that names an item on one side: a special one, else the best roll tier, else the first on the item. */
+function namingAffix(affixes: Affix[], side: AffixSide): Affix | undefined {
+  const rank = (a: Affix) => (AFFIXES[a.k].special ? 0 : affixRollTier(a) ?? 1);
+  return affixes.filter((a) => affixSide(a.k) === side).reduce<Affix | undefined>((best, a) => (best && rank(best) <= rank(a) ? best : a), undefined);
+}
+
+/** What an item is called: a unique's own name, or its base with its best prefix and suffix ("Stout Plate of the Ox"). */
+export function itemName(it: Pick<Item, 'base' | 'affixes' | 'unique'>): string {
+  if (it.unique) return UNIQUES[it.unique].name;
+  const p = namingAffix(it.affixes, 'prefix'), s = namingAffix(it.affixes, 'suffix');
+  return [p && affixName(p), baseDef(it.base).name, s && affixName(s)].filter(Boolean).join(' ');
+}
+
+/** An item's name with its tier, for plain text. On screen the tier is a separate tag. */
+export function itemLabel(it: Item): string { return it.tier > 1 ? `${it.name} (tier ${it.tier})` : it.name; }
 
 /** A plain item of a base. Affixes are added by `rollItem`. */
 export function makeItem(base: string, tier: number, rarity: Rarity = 'common', affixes: Affix[] = []): Item {
   const d = baseDef(base);
   return {
     id: itemSeq++,
-    name: nameFor(d.name, tier),
+    name: itemName({ base: d.base, affixes }),
     base: d.base, slot: d.slot, attr: d.attr, tier, hands: d.hands,
     ...scaledBase(d, tier),
     interval: d.interval, ranged: d.ranged, magic: d.magic,
@@ -243,7 +264,7 @@ export function makeUnique(id: string, tier: number): Item {
   const u = UNIQUES[id];
   const it = makeItem(u.base, tier, 'unique', u.affixes.map(([k, roll]) => ({ k, roll })));
   it.unique = id;
-  it.name = u.name;
+  it.name = itemName(it);
   return it;
 }
 
@@ -254,7 +275,6 @@ export function retier(it: Item, tier: number): void {
   const d = baseDef(it.base);
   Object.assign(it, scaledBase(d, tier));
   it.tier = tier;
-  it.name = it.unique ? UNIQUES[it.unique].name : nameFor(d.name, tier);
 }
 
 // ---------------- what an item gives ----------------

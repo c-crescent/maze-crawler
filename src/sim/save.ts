@@ -6,7 +6,7 @@ import { noEffects } from '../content/effects';
 import { GOD_IDS } from '../content/shrines';
 import { THEMES, type ThemeId } from '../content/regions';
 import { UNIQUES } from '../content/uniques';
-import { AFFIXES } from './items';
+import { AFFIXES, bases, itemName } from './items';
 
 export const SAVE_KEY = 'maze-crawler-save';
 
@@ -138,7 +138,7 @@ export function deserialize(json: string): GameState {
 /**
  * Item ids must be unique, and new ones must start past the highest in use. Up to 0.4, a follower's
  * starting gear wasn't counted, so after a reload later finds could share its ids.
- * Uniques also take their current name, in case it changed since they were found (0.8: Vesper).
+ * Items also take their current name: uniques can be renamed (0.8: Vesper), and since 0.9 others are named after their affixes.
  */
 function fixItems(s: GameState): void {
   const items = [
@@ -150,7 +150,8 @@ function fixItems(s: GameState): void {
   for (const it of items) {
     if (!Number.isFinite(it.id) || seen.has(it.id)) it.id = next++;
     seen.add(it.id);
-    if (it.unique && UNIQUES[it.unique]) it.name = UNIQUES[it.unique].name;
+    const known = it.unique ? it.unique in UNIQUES : bases().some((b) => b.base === it.base) && it.affixes.every((a) => a.k in AFFIXES);
+    if (known) it.name = itemName(it);
   }
   s.itemSeq = next;
 }

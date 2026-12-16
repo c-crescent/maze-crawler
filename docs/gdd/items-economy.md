@@ -63,6 +63,15 @@ The end-game goal is several Epics and a unique per character; rarity weights ca
 - **Item level** comes from the depth where the item dropped (or the tier it was tempered to) and scales base stats and affix sizes.
 - Trinket bases are **Ring (Str), Talisman (Agi), Amulet (Int)**; a trinket never drops as Common. A unique salvages and sells like an Epic.
 
+### Item names
+
+Since 0.9 (designer, 2026-12-16). A random item is called by its affixes: the **prefix's name, the base, the suffix's name** ("Stout Plate of the Ox"). A Common is just its base, and a unique keeps its own name.
+
+- **Generic affixes** have **five names each, one per roll tier** (T5 to T1), hybrids included; **special** ones have one. 276 names in all, listed in [affix-names.md](../drafts/affix-names.md) and `src/content/affixNames.ts`.
+- **Epics** have two affixes a side and use the better one: a special always wins, then the best roll tier, then the first on the item.
+- The name shows how good the **roll** is, not the item's tier, which is shown beside it. Rerolling can change the name; tempering doesn't.
+- Affix names appear only in item names. Item cards, the Codex and the Forge use the plain stat names.
+
 ## Drops
 
 | Source | Items |

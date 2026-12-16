@@ -12,7 +12,7 @@ import { Game, newGame, packSize } from '../sim/game';
 import { CardDetails, ItemLines, ItemName } from './Cards';
 import { canEquip, type Hero } from '../sim/hero';
 import { VERSION } from '../version';
-import { rarityRank, RARITY_NAME, sellPrice, type GearSlot, type Item, type Rarity } from '../sim/items';
+import { itemLabel, rarityRank, RARITY_NAME, sellPrice, type GearSlot, type Item, type Rarity } from '../sim/items';
 
 /** What the UI can open, besides the Camp or Maze view in the middle. */
 export type CardOf = { uid: number } | { hero: string };
@@ -293,11 +293,11 @@ function PackPane({ g }: { g: Game }) {
                 <ItemLines it={p} />
               </div>
               {merchant && (
-                <button class="sellbtn" title={`Sell to the merchant for ${sellPrice(p)} Gold`} aria-label={`Sell ${p.name} for ${sellPrice(p)} Gold`} onClick={() => setMsg(g.sell(p.id))}>
+                <button class="sellbtn" title={`Sell to the merchant for ${sellPrice(p)} Gold`} aria-label={`Sell ${itemLabel(p)} for ${sellPrice(p)} Gold`} onClick={() => setMsg(g.sell(p.id))}>
                   <GoldIcon />{sellPrice(p)}
                 </button>
               )}
-              <button class="iconbtn salvagebtn" title={`Salvage: +${g.scrapFor(p)} Scrap`} aria-label={`Salvage ${p.name} for ${g.scrapFor(p)} Scrap`}
+              <button class="iconbtn salvagebtn" title={`Salvage: +${g.scrapFor(p)} Scrap`} aria-label={`Salvage ${itemLabel(p)} for ${g.scrapFor(p)} Scrap`}
                 onClick={() => { if (p.rarity !== 'unique' || confirm(`Salvage the unique ${p.name}? It can't be found again easily.`)) g.discard(p.id); }}>
                 <SalvageIcon />
               </button>
@@ -315,7 +315,7 @@ function PackPane({ g }: { g: Game }) {
                     <button class={`em-row ${why ? 'unmet' : ''}`} disabled={!!why} title={why ?? undefined}
                       onClick={() => { const r = g.equip(hid, p.id, slot); if (r) setMsg(r); else { setOpen(null); setMsg(null); } }}>
                       <span class="em-name">{g.heroName(hid)}{!g.s.party.includes(hid) && <small> · bench</small>}</span>
-                      <span class="em-info">{why ? why.replace(/Requires (\d+) (STR|AGI|INT)/, (_m, n, a) => `Requires ${n} ${({ STR: 'Strength', AGI: 'Agility', INT: 'Intellect' } as Record<string, string>)[a]}`) : (cur ? `Replaces ${cur.name}` : 'Empty slot') + (g.gearPending(hid) ? ' · after this fight' : '')}</span>
+                      <span class="em-info">{why ? why.replace(/Requires (\d+) (STR|AGI|INT)/, (_m, n, a) => `Requires ${n} ${({ STR: 'Strength', AGI: 'Agility', INT: 'Intellect' } as Record<string, string>)[a]}`) : (cur ? `Replaces ${itemLabel(cur)}` : 'Empty slot') + (g.gearPending(hid) ? ' · after this fight' : '')}</span>
                     </button>
                   );
                 })}

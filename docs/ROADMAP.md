@@ -86,7 +86,7 @@ The GDD's narrative pass: the maze's goal and ending, the gods, final names, bac
 - Event and shrine text, region flavor, Codex lore, the ending.
 - **Bonds and conflicts** between the characters (moved from 0.8, designer, 2026-12-16).
 - **Better skill management.**
-- **Item names.**
+- ~~**Item names.**~~ Done in 0.8.1: items are named after their affixes.
 - **Changing skills in combat.**
 - **Content freeze.**
 

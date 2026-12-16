@@ -5,7 +5,7 @@ import { depthFactor, STEP, tierOf, xpToNext } from './formulas';
 import { Rng, type RngState } from './rng';
 import { generateRegion, NODE_LABEL, roomGod, roomKey, SCRIPTED_WARDEN_DEPTH, type NodeType, type Region } from './maze';
 import { activePool, activeSlots, applyLevelFixed, buildHeroUnit, canEquip, def, heroBaseStats, mainAttr, maxHpOf, hpPerVit, newHero, passivePool, passiveSlots, syncHeroFromUnit, type Hero } from './hero';
-import { AFFIXES, buyPrice, currentItemSeq, itemReqs, rarityRank, RARITY_NAME, reqText, retier, rollAffix, rollItem, rollMerchantItem, affixValue, rollUnique, scrapValue, sellPrice, setItemSeq, type AffixKey, type GearSlot, type Item } from './items';
+import { AFFIXES, buyPrice, currentItemSeq, itemLabel, itemName, itemReqs, rarityRank, RARITY_NAME, reqText, retier, rollAffix, rollItem, rollMerchantItem, affixValue, rollUnique, scrapValue, sellPrice, setItemSeq, type AffixKey, type GearSlot, type Item } from './items';
 import type { EncounterKind } from '../content/enemies';
 import { drawTheme, themeOf, type ThemeId } from '../content/regions';
 import { CHARACTERS, GODS, type GodId } from '../content/characters';
@@ -903,7 +903,7 @@ export class Game {
       return;
     }
     this.s.pack.push(it);
-    this.log(`Found: ${it.rarity === 'common' ? '' : `${RARITY_NAME[it.rarity]} `}${it.name}.`);
+    this.log(`Found: ${it.rarity === 'common' ? '' : `${RARITY_NAME[it.rarity]} `}${itemLabel(it)}.`);
     if (this.s.pack.length >= size) this.packStop();
   }
 
@@ -1161,7 +1161,9 @@ export class Game {
     const old = AFFIXES[it.affixes[idx].k];
     const others = it.affixes.filter((_, i) => i !== idx).map((a) => a.k);
     it.affixes[idx] = rollAffix(this.rng, it, old.side, others, !!old.special, it.affixes[idx].k);
-    this.log(`Rerolled an affix on ${it.name}.`, 'info');
+    const was = it.name;
+    it.name = itemName(it);
+    this.log(`Rerolled an affix on ${was}${it.name === was ? '' : `: now ${it.name}`}.`, 'info');
     for (const h of Object.values(this.s.heroes)) h.hp = Math.min(h.hp, maxHpOf(h));
     this.rev++;
     return null;
@@ -1216,7 +1218,7 @@ export class Game {
     run.merchant = run.merchant.filter((i) => i.id !== itemId);
     this.s.pack.push(it);
     if (it.unique && !this.s.uniquesFound.includes(it.unique)) this.s.uniquesFound.push(it.unique);
-    this.log(`Bought ${it.name} for ${price} Gold.`, 'info');
+    this.log(`Bought ${itemLabel(it)} for ${price} Gold.`, 'info');
     this.rev++;
     return null;
   }
@@ -1227,7 +1229,7 @@ export class Game {
     if (!it) return 'No such item';
     this.s.pack = this.s.pack.filter((i) => i.id !== itemId);
     const got = this.gainGold(sellPrice(it));
-    this.log(`Sold ${it.name} for ${got} Gold.`, 'info');
+    this.log(`Sold ${itemLabel(it)} for ${got} Gold.`, 'info');
     this.rev++;
     return null;
   }
@@ -1346,7 +1348,7 @@ export class Game {
   private salvageItem(it: Item, why?: string): void {
     const n = this.scrapFor(it);
     this.s.scrap += n;
-    this.log(`${it.name} is salvaged${why ? ` (${why})` : ''}: +${n} Scrap.`);
+    this.log(`${itemLabel(it)} is salvaged${why ? ` (${why})` : ''}: +${n} Scrap.`);
   }
 
   setSkill(heroId: string, kind: 'active' | 'passive', idx: number, skillId: string | null): string | null {

@@ -354,9 +354,10 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
  * An item's stats, one row each, then its traits and its requirement in their own colors.
  * Given `have` (the wearer's attributes), an unmet requirement shows in red.
  */
-/** An item's name in its rarity's color; the rarity is in the tooltip. */
-export function ItemName({ it, class: cls = '' }: { it: Item; class?: string }) {
-  return <span class={`iname rar-${it.rarity} ${cls}`} title={`${RARITY_NAME[it.rarity]}${it.tier > 1 ? ` · tier ${it.tier}` : ''}`}>{it.name}</span>;
+/** An item's name in its rarity's color, then its tier as a small tag from tier 2 (`tag={false}` where the row already says it). */
+export function ItemName({ it, class: cls = '', tag = true }: { it: Item; class?: string; tag?: boolean }) {
+  const name = <span class={`iname rar-${it.rarity} ${cls}`} title={`${RARITY_NAME[it.rarity]}${it.tier > 1 ? ` · tier ${it.tier}` : ''}`}>{it.name}</span>;
+  return <>{name}{tag && it.tier > 1 && <> <span class="tier-tag">Tier {it.tier}</span></>}</>;
 }
 
 /** What a roll tier means, for its tooltip. */

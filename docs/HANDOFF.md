@@ -4,7 +4,7 @@ Last updated 2026-12-16. Read this first when picking the work back up.
 
 ## Where things stand
 
-- **The game is built and playable** (TypeScript, Vite, Preact): 12 characters, 6 regions, the camp, the Codex. Latest version **0.8.0** (2026-12-16: the final names from the narrative pass).
+- **The game is built and playable** (TypeScript, Vite, Preact): 12 characters, 6 regions, the camp, the Codex. Latest version **0.8.1** (2026-12-16: item names from affixes).
 - **0.7 (balance) is done** (0.7.0, 2026-12-16). **0.8 (narrative design) is done and approved.** Next: a plan for 0.9. See **0.8** below. The designer does the pushing, and a push to `main` deploys to GitHub Pages.
 - **Design docs:** `docs/gdd/` (one file per system) and `docs/ROADMAP.md`. Where an old entry in this file disagrees with them, they win.
 - **Checks:** `npx vitest run`, `npx tsc --noEmit`, `npm run build`, `npm run balance` (options in `docs/gdd/tech.md`). Standard full run: `--games 8 --runs 3 --minutes 240 --parties` at seeds 1, 101 and 201.
@@ -26,6 +26,10 @@ All sheets are approved (in `docs/gdd/narrative.md`) and the final naming pass (
 - Ambiguous answer lists (for example numbers that could match two question sets): ask, don't guess.
 - Always list the gaps Claude filled; mark Claude's own text "to approve" until approved.
 - A Stop hook in this environment asks for a commit and push after each change; the session did so on the working branch. The "never commit without approval" rule above predates it; check with the designer which they want.
+
+### 0.9 started: affix and item names, done as 0.8.1 (2026-12-16)
+
+In `docs/drafts/affix-names.md`: the rules and the four names sheets, all approved. **Built** (`src/content/affixNames.ts`, `itemName` in `items.ts`, tests in `item-names.test.ts`), balance runs unchanged. **Claude's choices (approved):** Gear tab rows grow instead of a fixed height; the tag shows from tier 2; logs and dropdowns write the tier as "(tier 2)".
 
 ### 0.7: the 20% goal (done)
 
