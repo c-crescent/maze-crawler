@@ -45,6 +45,8 @@ Last updated 2026-12-15. Read this first when picking the work back up.
 
 Built and committed, but the choices were Claude's: the four Agility bonuses, each Warden's numbers, and the small gaps marked "to approve" in the 0.7 entries below.
 
+**Subclass icons (planning, 2026-12-16):** redraw the 12 class emblems so each shows its strand, and use them everywhere a subclass is named except the combat log (sheet, Party pane, battle cards, Codex, camp party picker). One design for all sizes (64 px down to 14 px). Concepts chosen: Ravager fanged jaws on an axe head; Ironclad a piston-jointed iron fist; Justiciar a tower shield with a halo and scales; Obsidian a black blade with spreading veins; Wildwalker a wolf head with stag antlers and claw marks; Pistoleer twin guns with heat; Penitent a heart pierced by a thorn ring; Stalker a dagger fading into shadow; Augur a bird trailing a thread of fate; Rustmancer a boxy automaton with a spark and rust; Zealot a branding iron with a sigil and three brand marks; Marrow a skeletal hand holding a soul flame. Shape grammar: Str heavy and upright, Agi diagonal, Int radial; no god symbols inside the icons. Draft 2 shown in two styles (line only, two-tone with a god-coloured detail); the style is the designer's pick, then the icons are approved one at a time. `ui.md`'s "no portrait art" line reworded: a current limitation, not a rule.
+
 ## How the designer works
 
 - Ask design questions as **lettered options**, with the full text being reviewed pasted above them. Free answers are welcome.

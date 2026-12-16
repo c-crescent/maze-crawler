@@ -35,7 +35,7 @@ Text and icons, like *A Dark Room* or *Kittens Game*. The dark fantasy mood come
 
 ## Character sheet
 
-Opens from a name in the Party pane. A panel about 480 px wide, sliding out beside the Party pane over the middle, so part of the Maze view stays visible (full width on phones). Laid out like an action-RPG character panel, in the game's own text-and-icons style (no portrait art or ornaments).
+Opens from a name in the Party pane. A panel about 480 px wide, sliding out beside the Party pane over the middle, so part of the Maze view stays visible (full width on phones). Laid out like an action-RPG character panel, in the game's own text-and-icons style. There's no portrait art or ornament yet: that's a current limitation (all art is drawn in code), not a design rule.
 
 - **Title bar:** name, ✕ (← Party on phones).
 - **Buttons in capitals, sans-serif:** text inside every button is set in capitals, in the system sans-serif font (SAVE, NEW GAME, RETURN TO CAMP), including the name buttons in the Party pane, the sheet tabs and the attribute rows. Only buttons are sans-serif, so what can be clicked reads at a glance (BF a).
