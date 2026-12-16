@@ -397,3 +397,4 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **N4 a:** the Stalker's god is Chhaya (Indian). The Asian-gods request is taken as overriding G1's "no longer widely worshipped" preference for those cultures (told the designer).
 - **N5 b:** the Augur's god is Siming (Chinese).
 - **N6 b:** the Ironclad's god is Tvashtar (Indian, Vedic).
+- **N7 a:** the Penitent's god is Pangu (Chinese).
