@@ -20,6 +20,7 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 ### Death
 
 - **They do die (W4 d).** A party that "falls" has died. Each character's own god remakes them at the camp, every time.
+- **They know, and it haunts them (W7 d).** Every character knows they have died and been remade, and it's a big part of who they are. How each one carries it comes in sheet 6.
 
 ### The world beyond the camp
 
@@ -28,3 +29,5 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 ### The player
 
 - **The player is the maze itself (W6 d).** The player chooses who goes down, where they stand and which way they turn.
+- **Only hinted, never stated (W8 a).** The game never says it. Lines that read as harmless at first look sinister in hindsight.
+- **How the text speaks to the player (W9 a):** rarely, in the second person, in lines that work both ways, for example "They always come back to you."
