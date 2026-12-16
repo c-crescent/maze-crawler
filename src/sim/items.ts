@@ -96,6 +96,16 @@ export function affixValue(a: Affix, tier: number): number {
   return Math.round(T.items.affixes[a.k as keyof typeof T.items.affixes] * rollShare(a) * 1000) / 1000;
 }
 
+/**
+ * Which tier an affix's roll falls in: 1 is the top of the 75–125% range, `affixRollTiers` the bottom.
+ * Undefined for affixes that don't roll a size (Glass Edge, First Blood, Foresight).
+ */
+export function affixRollTier(a: Affix): number | undefined {
+  if (AFFIXES[a.k].fixed) return undefined;
+  const n = T.items.affixRollTiers;
+  return Math.max(1, n - Math.min(n - 1, Math.floor(a.roll * n)));
+}
+
 export function affixSide(k: AffixKey): AffixSide { return AFFIXES[k].side; }
 
 /** Who can roll on an item: its slot and its base attribute. */
@@ -335,15 +345,16 @@ export function describeItem(it: Item): string {
 export type LineKind = 'stat' | 'affix' | 'special' | 'unique' | 'trait' | 'req';
 
 /** An item's lines for display: base stats, affixes, a unique's effect, traits, then the requirement. */
-export function itemLines(it: Item): { text: string; kind: LineKind }[] {
-  const out: { text: string; kind: LineKind }[] = [];
+export function itemLines(it: Item): { text: string; kind: LineKind; rollTier?: number }[] {
+  const out: { text: string; kind: LineKind; rollTier?: number }[] = [];
   if (it.dmg !== undefined) out.push({ kind: 'stat', text: `${it.dmg} ${it.magic ? 'Magic Damage' : 'Damage'} every ${it.interval} s` });
   for (const m of it.mods) {
     if (m.stat === 'crit') out.push({ kind: 'stat', text: `+${Math.round((m.flat ?? 0) * 100)}% Crit Chance` });
     else out.push({ kind: 'stat', text: `+${m.flat} ${STAT_FULL[m.stat] ?? m.stat}` });
   }
   for (const { a } of sortedAffixes(it)) {
-    for (const text of affixRows(a, it.tier)) out.push({ kind: AFFIXES[a.k].special ? 'special' : 'affix', text });
+    const rollTier = affixRollTier(a);
+    for (const text of affixRows(a, it.tier)) out.push({ kind: AFFIXES[a.k].special ? 'special' : 'affix', text, rollTier });
   }
   const u = uniqueDef(it);
   if (u) out.push({ kind: 'unique', text: u.effect });

@@ -2,7 +2,7 @@
 // Waygate shortcuts, Wardens and the v1 → v2 save upgrade.
 import { describe, expect, it } from 'vitest';
 import { Game, newGame, packSize, SAVE_VERSION } from './game';
-import { AFFIX_KEYS, AFFIXES, affixParts, affixValue, itemAttrs, itemLines, itemMods, itemReqs, makeItem, makeUnique, rollAffix, rollItem, sellPrice, buyPrice, type Affix, type Item } from './items';
+import { AFFIX_KEYS, AFFIXES, affixParts, affixRollTier, affixValue, itemAttrs, itemLines, itemMods, itemReqs, makeItem, makeUnique, rollAffix, rollItem, sellPrice, buyPrice, type Affix, type Item } from './items';
 import { buildHeroUnit, canEquip, heroBaseStats, maxHpOf } from './hero';
 import { Battle } from './battle';
 import { deserialize } from './save';
@@ -100,6 +100,15 @@ describe('rarity and affixes', () => {
     expect(lines).toHaveLength(2);
     expect(lines[0]).toMatch(/^\+\d+ Armor$/);
     expect(lines[1]).toMatch(/^\+\d+ Evasion$/);
+  });
+
+  it('tags each affix line with its roll tier, T1 at the top of the range; fixed-size affixes have none', () => {
+    expect(affixRollTier({ k: 'str', roll: 0.99 })).toBe(1);
+    expect(affixRollTier({ k: 'str', roll: 0.5 })).toBe(3);
+    expect(affixRollTier({ k: 'str', roll: 0 })).toBe(5);
+    expect(affixRollTier({ k: 'foresight', roll: 0.9 })).toBeUndefined();
+    const it = makeItem('charm', 1, 'rare', [{ k: 'armorEvasion', roll: 0.85 }, { k: 'str', roll: 0.1 }]);
+    expect(itemLines(it).filter((l) => l.kind === 'affix').map((l) => l.rollTier)).toEqual([1, 1, 5]);
   });
 
   it('multiplies a stat by % affixes, gear and attributes included', () => {

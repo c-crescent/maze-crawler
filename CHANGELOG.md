@@ -41,6 +41,7 @@ The balance pass (0.7, in progress). Every character is retuned so each one adds
 - **Uniques** have 4 affixes too: their effect counts as one, plus 3 fixed ones (six uniques swapped one for a better fit).
 - **Requirements grow with tier and affixes:** 10 of the item's attribute plus 2.5 per affix, all +30% a tier. An affix that suits another attribute asks for that one too, so a Plate with Magic Power needs some Intellect. Tempering warns if the wearer would fall short.
 - **The Forge rerolls within a side:** a prefix becomes another prefix, a trinket's special affix another special.
+- **Affixes show their roll tier:** a small tag before each affix, from **T1** (the top fifth of its 75–125% roll range) to **T5** (the bottom fifth). Hover it for the range. Affixes with a fixed size have none.
 - **Item cards show one stat per line:** a hybrid like Armor + Evasion takes two lines instead of one comma-joined line.
 - Saves carry over: uniques get their new affixes, and requirements are worked out from each item.
 

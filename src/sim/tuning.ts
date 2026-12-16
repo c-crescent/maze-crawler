@@ -226,6 +226,8 @@ export const TUNING = {
     /** Each affix rolls between these shares of its tier-1 size. */
     affixRollMin: 0.75,
     affixRollMax: 1.25,
+    /** Item cards show that range as this many equal roll tiers, T1 the best. */
+    affixRollTiers: 5,
     /** A slot weight of 1 in the affix tables is worth this much; an affix that doesn't fit the base's attribute × offFit. */
     slotWeight: 100,
     offFit: 0.5,

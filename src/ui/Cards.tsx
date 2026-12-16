@@ -359,12 +359,23 @@ export function ItemName({ it, class: cls = '' }: { it: Item; class?: string }) 
   return <span class={`iname rar-${it.rarity} ${cls}`} title={`${RARITY_NAME[it.rarity]}${it.tier > 1 ? ` · tier ${it.tier}` : ''}`}>{it.name}</span>;
 }
 
+/** What a roll tier means, for its tooltip. */
+function rollTierTitle(t: number): string {
+  const { affixRollMin: lo, affixRollMax: hi, affixRollTiers: n } = TUNING.items;
+  const step = (hi - lo) / n;
+  const top = hi - (t - 1) * step, bottom = top - step;
+  return `Roll tier ${t} of ${n}${t === 1 ? ' (the best)' : t === n ? ' (the worst)' : ''}: ${Math.round(bottom * 100)}–${Math.round(top * 100)}% of the affix's size`;
+}
+
 export function ItemLines({ it, have }: { it: Item; have?: Record<'str' | 'agi' | 'int', number> }) {
   const unmet = have ? unmetReqs(it, have).length > 0 : false;
   return (
     <div class="item-lines">
       {itemLines(it).map((l) => (
-        <div class={`il ${l.kind} ${l.kind === 'req' && unmet ? 'unmet' : ''}`}>{l.text}</div>
+        <div class={`il ${l.kind} ${l.kind === 'req' && unmet ? 'unmet' : ''}`}>
+          {l.rollTier !== undefined && <span class={`atier at${l.rollTier}`} title={rollTierTitle(l.rollTier)}>T{l.rollTier}</span>}
+          {l.text}
+        </div>
       ))}
     </div>
   );
