@@ -155,7 +155,6 @@ function StopPrompt({ g, ui }: { g: Game; ui: Ui }) {
         </div>
         <div class="choices">
           <button class="primary" onClick={() => g.takeLoot()}>Take {items.length > 1 ? 'them' : 'it'}</button>
-          <button onClick={() => ui.pack()}>Open the pack</button>
         </div>
       </div>
     );
