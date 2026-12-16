@@ -1,0 +1,30 @@
+# Narrative
+
+The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time; the plan is in [ROADMAP.md](../ROADMAP.md) → 0.8. Text written for players comes in 0.9. Until then, all in-game text is placeholder.
+
+**Tone (P4 a):** grim but humane. Dark fantasy in short, dry lines, in the *A Dark Room* style; the horror is in the maze, the warmth in the camp and between the characters.
+
+**What players meet (P7 a):** light and in the world: Codex entries, region intros, event text and short camp lines. No cutscenes.
+
+## World and premise (sheet 1)
+
+### The maze
+
+- **What it is is never confirmed (W1, designer).** Each character believes it is something different, for their own reasons. The game never says who is right. The beliefs are chosen with each character in sheet 6.
+- **Why it shifts is never explained (W3 e).** It reshapes after every run, and nobody knows why.
+
+### Why they go down
+
+- **Personal reasons only (W2 e).** There's no shared cause: each character has their own reason, and their god's wishes may or may not be part of it. The reasons come in sheet 6.
+
+### Death
+
+- **They do die (W4 d).** A party that "falls" has died. Each character's own god remakes them at the camp, every time.
+
+### The world beyond the camp
+
+- **Almost none of it is shown (W5 a).** The camp at the maze's entrance is the whole stage. The outside world is only glimpsed through what the characters have lost.
+
+### The player
+
+- **The player is the maze itself (W6 d).** The player chooses who goes down, where they stand and which way they turn.

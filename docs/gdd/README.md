@@ -60,4 +60,5 @@ Camp ──▶ choose 4, gear, formation, start depth ──▶ Maze run
 | [camp.md](camp.md) | Buildings, recruitment, shortcuts |
 | [ui.md](ui.md) | Layout, combat view, speed, saving |
 | [tech.md](tech.md) | Stack, architecture, testing, first playable build, hosting |
+| [narrative.md](narrative.md) | World, premise and story (0.8, in progress) |
 | [open-questions.md](open-questions.md) | Unresolved items and the narrative backlog |
