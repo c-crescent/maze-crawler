@@ -160,3 +160,21 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 | Warden | The Pale Sovereign | **the First Dead** (K4 a) |
 
 - **The First Dead** echoes **Yama** (Indian), the first mortal who ever died, who found the road down and now keeps it. In a cast that keeps dying and coming back, he is the one who never came back. Hook: *"He died first. He has been waiting for the rest of you."*
+
+### Greenmaw (was the Wildwood)
+
+- **Region: Greenmaw (D1 a).** The wood that eats.
+
+| Role | Working name | Name |
+|---|---|---|
+| Bruiser | Dire Wolf | **Packwolf** (D2 a) |
+| Tank | Ironhide Boar | **Ironhide Boar** (kept) |
+| Caster | Thornspeaker | **Thornspeaker** (kept) |
+| Archer | Hunt-Marker | **Hunt-Marker** (kept) |
+| Special | Shadow Panther | **Leaper** (D3 d) |
+| Special | Moss Shambler | **Moss Shambler** (kept) |
+| Boss | The Hunt-Lord | **the Hunt-Lord** (kept) |
+| Warden | The Thorn Matriarch | **the Tiger King** (D4 b) |
+
+- **The Tiger King** echoes **Dakshin Rai** (Bengali, Indian), the tiger lord of the mangrove forests, who claims the people who come for his wood. Hook (Claude's, to approve): *"Everyone who takes from his wood pays. He has never been short."*
+

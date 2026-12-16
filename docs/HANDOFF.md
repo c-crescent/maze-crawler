@@ -407,3 +407,4 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **Mire answered (2026-12-16):** M1 e Lowmere, M2 a Drowner, M3 b Quillspitter, M4 a the Leech Mother, M5 a the Drowned Suitor (Thủy Tinh). Mudback, Fen Witch, Leech Swarm, Bloater kept. In narrative.md. Now the Foundry.
 - **Foundry answered (2026-12-16):** F1 a Cinderhall, F2 d Mauler, F3 d Wallwright, F4 b Patcher, F5 a Slag Golem; Arc Coil, Rivet Gunner, the Great Furnace kept. F6 (Warden) asked again; Crypt asked (K1–K5).
 - **F6 a** the Iron Brow (Chiyou). **Crypt answered:** K1 d Hollowmarch, K2 a Cantor, K3 a Culler, K4 a the First Dead (Yama); Ghoul, Bone Knight, Wailing Spirit, Gravedigger, the Hollow King kept. Now the Wildwood.
+- **Wildwood answered (2026-12-16):** D1 a Greenmaw, D2 a Packwolf, D3 d Leaper, D4 b the Tiger King (Dakshin Rai; hook is Claude's, to approve); Ironhide Boar, Thornspeaker, Hunt-Marker, Moss Shambler, the Hunt-Lord kept. Now the Sanctum.
