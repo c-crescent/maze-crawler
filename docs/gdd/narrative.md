@@ -100,7 +100,7 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 
 - They replace "Str class", "Agi class" and "Int class" in the GDD and the game in the 0.8.0 naming pass (step 8). Internal ids (`str`, `agi`, `int`) stay.
 
-## Regions and enemies (sheet 5, in progress)
+## Regions and enemies (sheet 5)
 
 ### Framework
 
@@ -194,4 +194,21 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 | Warden | The High Inquisitor | **the Scribe** (S4 c) |
 
 - **The Scribe** echoes **Chitragupta** (Indian), the keeper of every deed, who reads them out to Yama; a thread to the First Dead in Hollowmarch. Sentence is him reading out what you've done. Hook (Claude's, to approve): *"He has written down every time you died. He reads it back slowly."*
+
+### Nightwell (was the Abyss)
+
+- **Region: Nightwell (A1 a).** A well with no bottom.
+
+| Role | Working name | Name |
+|---|---|---|
+| Bruiser | Gloomfang | **Gloomfang** (kept) |
+| Tank | Veil Hulk | **Veil Hulk** (kept) |
+| Caster | Void Seer | **Gazer** (A2 a) |
+| Archer | Shade Archer | **Nightbow** (A3 a) |
+| Special | Flicker | **Flicker** (kept) |
+| Special | Mirror Shade | **Mirror Shade** (kept) |
+| Boss | The Lightless One | **the Lightless One** (kept) |
+| Warden | The Void Maw | **the Destroyer** (A4 c) |
+
+- **The Destroyer** echoes **Ahriman** (Persian), the spirit of darkness and enemy of all light. Eclipse is his dark spreading. Hook (Claude's, to approve): *"He doesn't want to win. He wants there to be nothing left to win."*
 
