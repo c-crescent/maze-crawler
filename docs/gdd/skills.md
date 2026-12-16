@@ -12,7 +12,7 @@ The skill pools (structure, slots and design order) are in [combat.md](combat.md
 
 Each class has **6 actives and 6 passives**, shared by its 4 followers.
 
-### Str class (Ravager, Obsidian, Justiciar, Ironclad)
+### Vanguard (Ravager, Obsidian, Justiciar, Ironclad)
 
 **Actives**
 
@@ -36,9 +36,9 @@ Each class has **6 actives and 6 passives**, shared by its 4 followers.
 | 5 | **Momentum** | Each hit gives **+2% haste** for 4 s, stacking up to **5** times |
 | 6 | **Second Wind** | **Once per fight**, when the user drops below **30% HP**, they heal **25% of max HP** |
 
-### Agi class (Pistoleer, Wildwalker, Stalker, Penitent)
+### Skirmisher (Pistoleer, Wildwalker, Stalker, Penitent)
 
-The Agi class gets its damage from crit, weapons and skills, so "%" here means **% of the attack's damage** (weapon plus physical power).
+Skirmishers get their damage from crit, weapons and skills, so "%" here means **% of the attack's damage** (weapon plus physical power).
 
 **Actives**
 
@@ -64,7 +64,7 @@ The Agi class gets its damage from crit, weapons and skills, so "%" here means *
 
 The Penitent pays Blood offering on class skills too: it applies to every skill he uses.
 
-### Int class (Zealot, Rustmancer, Augur, Marrow)
+### Adept (Inquisitor, Rustmancer, Augur, Marrow)
 
 Damage is **% of magic power plus wand or staff damage**; healing and ward are **% of magic power** (see [combat.md](combat.md#damage-formula)). Spells **can't be evaded**.
 
@@ -74,7 +74,7 @@ Damage is **% of magic power plus wand or staff damage**; healing and ward are *
 |---|---|---|---|
 | 1 | **Hex Bolt** | 5 s | Hits one enemy for **200%** magic damage |
 | 2 | **Arc** | 8 s | Lightning jumps between **up to 3 enemies** in either row, for **100% / 80% / 60%** |
-| 3 | **Mend** | 8 s | Heals the **ally with the lowest HP %** for **85%** (150% before 0.7, 100% after U2; the Zealot's and, since step 6, the Rustmancer's heal for **25.5%**, the Marrow's for **42.5%**; all × their `power`) |
+| 3 | **Mend** | 8 s | Heals the **ally with the lowest HP %** for **85%** (150% before 0.7, 100% after U2; the Inquisitor's and, since step 6, the Rustmancer's heal for **25.5%**, the Marrow's for **42.5%**; all × their `power`) |
 | 4 | **Barrier** | 16 s | Every ally gets a **ward shield** worth **20%** (60% before 0.7, 40% after U2) |
 | 5 | **Hush** | 14 s | **Silences** one enemy for **3 s**: it can't use skills, but still makes basic attacks |
 | 6 | **Enfeeble** | 15 s | **Every enemy** deals **−15% damage** for **5 s** |
@@ -85,14 +85,14 @@ Damage is **% of magic power plus wand or staff damage**; healing and ward are *
 |---|---|---|
 | 1 | **Arcane Focus** | **+12% magic power** (15% before 0.7, step 4b) |
 | 2 | **Deep Ward** | **+25% ward** |
-| 3 | **Dominion** | **Rustmancer and Marrow:** constructs and summons get **+15% HP and damage**. **Zealot and Augur:** every enemy gets **−15% armor** |
+| 3 | **Dominion** | **Rustmancer and Marrow:** constructs and summons get **+15% HP and damage**. **Inquisitor and Augur:** every enemy gets **−15% armor** |
 | 4 | **Clarity** | Each skill cast restores **10% of the user's max ward**, up to the maximum (V3 a) |
-| 5 | **Lingering Magic** | The user's buffs and debuffs last **+25% longer**, the Augur's timed wheel results, Rejuvenate and Fateweave (V4 a), the Zealot's brands and the Rustmancer's Corrosive Rounds (V7 b), the Wraith's slow and the stun from igniting Brand of Chains (V8 a), and timed buffs from uniques included. Damage over time isn't extended, except a brand's own fire |
+| 5 | **Lingering Magic** | The user's buffs and debuffs last **+25% longer**, the Augur's timed wheel results, Rejuvenate and Fateweave (V4 a), the Inquisitor's brands and the Rustmancer's Corrosive Rounds (V7 b), the Wraith's slow and the stun from igniting Brand of Chains (V8 a), and timed buffs from uniques included. Damage over time isn't extended, except a brand's own fire |
 | 6 | **Spellpierce** | The user's spells ignore **20% of magic resistance** |
 
-## God skills
+## Domain skills
 
-Each character's own skills: **6 actives and 6 passives** (designed as a first set of 3 + 3, then filled out). Each skill is tagged with the god strand it draws on.
+Each character's own skills: **6 actives and 6 passives** (designed as a first set of 3 + 3, then filled out). Each skill is tagged with the domain strand it draws on.
 
 ### 1. Ravager (Primal × Str)
 
@@ -146,7 +146,7 @@ Spending Hunger also drops its physical-power bonus, so every spend is a trade-o
 
 Hail of Lead at high Heat forces a jam; pairing it with Cooldown Cycle is the intended combo. **Filled out to 6 + 6.**
 
-### 3. Zealot (Devotion × Int)
+### 3. Inquisitor (Devotion × Int)
 
 **Actives** (all three are Brand skills)
 
@@ -173,7 +173,7 @@ Hail of Lead at high Heat forces a jam; pairing it with Cooldown Cycle is the in
 | # | Skill | Strand | Cooldown | Effect |
 |---|---|---|---|---|
 | 5 | **Toll of Silence** (enemy map) | Devotion | 14 s | A bell toll adds **+2 s** to every **enemy skill on cooldown** |
-| 6 | **Zealous Offering** | Sacrifice | 14 s | The Zealot **spends 15% of current HP**. Every enemy brand on the field **gains 1 stack**, and every Brand **resets its timer** |
+| 6 | **Zealous Offering** | Sacrifice | 14 s | The Inquisitor **spends 15% of current HP**. Every enemy brand on the field **gains 1 stack**, and every Brand **resets its timer** |
 
 - **Targeting:** enemy brands go on the enemy that already has the most stacks of that type. Valor goes on the ally dealing the most damage.
 - **Built-in ignite:** see the gimmick in [characters.md](characters.md#3-devotion--int-zealot-brands) (6 s cooldown, the top enemy target, or an ally below 50% HP).
@@ -295,7 +295,7 @@ Constructs can be healed (unlike the Marrow's undead). **Filled out to 6 + 6.**
 | 5 | **Blessed Vigor** (enemy map) | Protection | **+20% healing received** |
 | 6 | **Retribution** | Protection | When a **Guard shield breaks**, the attacker takes **50% of physical power** as damage |
 
-Brands is left to the Zealot. **Filled out to 6 + 6.**
+Brands is left to the Inquisitor. **Filled out to 6 + 6.**
 
 ### 8. Stalker (Umbra × Agi)
 
@@ -373,7 +373,7 @@ With Cloak and Dagger, Venom Blade → Backstab is a guaranteed out-of-Blur Back
 | 5 | **Unshakable** (enemy map) | Machines instead of flesh | **Control** on the Ironclad lasts **half as long** |
 | 6 | **Heat Sink** | Machines instead of flesh | **Overclock** also gives **+20% armor** while it lasts |
 
-Magnet Field overlaps with the Str class's Challenge on purpose: Challenge adds armor and some damage reduction, Magnet Field more damage reduction, and the hits build Pressure. Constructs is left to the Rustmancer. **Filled out to 6 + 6.**
+Magnet Field overlaps with the Vanguards' Challenge on purpose: Challenge adds armor and some damage reduction, Magnet Field more damage reduction, and the hits build Pressure. Constructs is left to the Rustmancer. **Filled out to 6 + 6.**
 
 ### 11. Penitent (Devotion × Agi)
 
@@ -388,7 +388,7 @@ Every skill interacts with **missing HP** (always a % of max HP). The gimmick's 
 | 3 | **Martyrdom** | Sacrifice (control) | 14 s | Costs **an extra 20% of current HP**, then **stuns every enemy in the front row** for **0.5 s, plus 0.05 s for every 1% of HP missing** (2.5 s at 40% missing). No damage. A boss or Warden stunned by it is **immune to Martyrdom's stun for 8 s** |
 | 4 | **Bloodletting** | Sacrifice | 8 s | Hits for **125%** (100% before 0.7, R1 a). The target **bleeds** for **50%, plus 4% for every 1% of his HP missing**, over **5 s** (210% at 40% missing) |
 | 5 | **Shared Suffering** | Sacrifice | 14 s | **Links him to one enemy** for **6 s**: a share of the damage **he** takes (not his Blood offering costs) is also dealt to that enemy, equal to **his missing HP %**, up to 40% |
-| 6 | **Mark of Contrition** | Brands | 12 s | **Marks one enemy** for **6 s**: it takes **+0.5% damage from every source for every 1% of his HP missing** (+20% at 40%). Not a Zealot Brand: no stacks, no ignition |
+| 6 | **Mark of Contrition** | Brands | 12 s | **Marks one enemy** for **6 s**: it takes **+0.5% damage from every source for every 1% of his HP missing** (+20% at 40%). Not an Inquisitor Brand: no stacks, no ignition |
 
 **Passives**
 
@@ -439,28 +439,28 @@ There's no hard safety net (no "survive at 1 HP"); Resurrection is a chance, not
 
 ## Later
 
-- ~~Fill each character's god skills out to 6 actives and 6 passives.~~ Done 2026-12-14 (180 skills in total).
+- ~~Fill each character's domain skills out to 6 actives and 6 passives.~~ Done 2026-12-14 (180 skills in total).
 - **Enemy map:** the fill-out gives each enemy mechanic from [regions.md](regions.md) a **player version** or a **soft counter**. These 20 skills are placed first (1–2 per character); the remaining slots are filled the normal way.
 
 | Character | Map skills | Kind | Answers |
 |---|---|---|---|
 | Ravager | **Alpha:** allies get **+5% damage** while the Ravager is above 50% HP | Passive | Alpha elites |
 | Pistoleer | **Tracer Rounds:** shots can hit **untargetable** enemies | Passive | Wailing Spirit, Flicker |
-| Pistoleer | **Hunter's Eye:** the target loses **30% evasion rating** for 5 s | Active | Void Seer, Umbral, Shade Archer |
-| Zealot | **Brand of Purity:** removes damage over time and control from one ally, and heals them (the cleanse) | Active | the Mire, Mark of the Grave, silences and stuns |
-| Zealot | **Toll of Silence:** adds **+2 s** to enemy skills on cooldown | Active | Bell-Ringer |
-| Obsidian | **Final Rot:** enemies that die with Rot **can't be raised or reassemble** | Passive | Scrap Golem, Gravedigger, Hollow King |
+| Pistoleer | **Hunter's Eye:** the target loses **30% evasion rating** for 5 s | Active | Gazer, Umbral, Nightbow |
+| Inquisitor | **Brand of Purity:** removes damage over time and control from one ally, and heals them (the cleanse) | Active | Lowmere, Mark of the Grave, silences and stuns |
+| Inquisitor | **Toll of Silence:** adds **+2 s** to enemy skills on cooldown | Active | Bell-Ringer |
+| Obsidian | **Final Rot:** enemies that die with Rot **can't be raised or reassemble** | Passive | Slag Golem, Gravedigger, Hollow King |
 | Obsidian | **Blight:** Rot also lowers max HP by **1% per stack** | Passive | Withering |
-| Wildwalker | **Pack Tactics:** **+5% damage** for each ally | Passive | Dire Wolf |
+| Wildwalker | **Pack Tactics:** **+5% damage** for each ally | Passive | Packwolf |
 | Wildwalker | **Thick Fur** (Bear): crits against the Wildwalker do **half their extra damage** | Passive | Veil Hulk |
-| Rustmancer | **Bulwark Protocol:** while an automaton stands, the front row gets **+10% armor** | Passive | Bulwark Engine |
-| Rustmancer | **Self-Assembly:** an automaton **reassembles once** at **30% HP** | Passive | Scrap Golem |
+| Rustmancer | **Bulwark Protocol:** while an automaton stands, the front row gets **+10% armor** | Passive | Wallwright |
+| Rustmancer | **Self-Assembly:** an automaton **reassembles once** at **30% HP** | Passive | Slag Golem |
 | Justiciar | **Aegis:** blocks **one hit every 6 s** | Passive | Bone Knight |
-| Justiciar | **Blessed Vigor:** **+20% healing received** | Passive | the Crypt, Ghoul |
+| Justiciar | **Blessed Vigor:** **+20% healing received** | Passive | Hollowmarch, Ghoul |
 | Stalker | **Grievous Wounds:** hits give the target **−30% healing** | Passive | Ghoul, Moss Shambler, Lich Drain |
 | Stalker | **Dread Strikes:** crits inflict **Dread** (−10%) | Passive | Gloomfang |
 | Augur | **Last Oath:** when an ally falls, the rest heal **15%** | Passive | Martyr |
-| Ironclad | **Piston Rhythm:** every 4th basic attack **can't be evaded** and deals **+50%** | Passive | Hammer Drone |
+| Ironclad | **Piston Rhythm:** every 4th basic attack **can't be evaded** and deals **+50%** | Passive | Mauler |
 | Ironclad | **Unshakable:** control on the Ironclad lasts **half as long** | Passive | Boar, Judgment, Unyielding |
-| Penitent | **Defiance:** after being controlled, **+10% damage, plus 0.25% for every 1% of HP missing**, for 4 s | Passive | Temple Guard |
+| Penitent | **Defiance:** after being controlled, **+10% damage, plus 0.25% for every 1% of HP missing**, for 4 s | Passive | Wrathguard |
 | Marrow | **Bone Splinter:** when a Zombie takes a **crit**, it splits off a small copy | Passive | Mirror Shade |

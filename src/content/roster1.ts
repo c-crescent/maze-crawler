@@ -1,5 +1,5 @@
 // The 0.3 characters (Roster I): the shrine-level-1 followers of Primal, Machina and Devotion.
-// Gimmicks: characters.md → Gimmicks 5–7. Skills: skills.md → God skills 5–7.
+// Gimmicks: characters.md → Gimmicks 5–7. Skills: skills.md → Domain skills 5–7.
 import type { Battle, Mod, SkillDef, Unit, Side } from '../sim/battle';
 import { makeUnit, zeroStats } from '../sim/battle';
 import { depthFactor } from '../sim/formulas';
@@ -59,7 +59,7 @@ const wwReturn: SkillDef = {
 };
 
 const wildwalker: CharacterDef = {
-  id: 'wildwalker', name: 'Wildwalker', given: 'Hamr', cls: 'agi', god: 'primal', pronoun: 'it', defaultRow: 'front',
+  id: 'wildwalker', name: 'Wildwalker', given: 'Hamr', cls: 'agi', god: 'primal', patron: 'Veles', pronoun: 'it', defaultRow: 'front',
   gimmick: {
     name: 'Wild Shape',
     desc: [
@@ -294,7 +294,7 @@ const canBuild = (b: Battle, r: Unit) => hasEnemies(b, r) && constructsOf(b, r).
 const magicHit = (b: Battle, c: Unit, t: Unit, p: number) => b.hit(c, t, { pct: summonDmg(p), type: 'magic', canEvade: false, tag: 'basic' });
 
 const rustmancer: CharacterDef = {
-  id: 'rustmancer', name: 'Rustmancer', given: 'Hephaion', cls: 'int', god: 'machina', pronoun: 'he', defaultRow: 'back',
+  id: 'rustmancer', name: 'Rustmancer', given: 'Hephaion', cls: 'int', god: 'machina', patron: 'Kothar-wa-Khasis', pronoun: 'he', defaultRow: 'back',
   gimmick: {
     name: 'Scrapcraft',
     desc: [
@@ -387,7 +387,7 @@ function giveGuard(b: Battle, j: Unit): void {
 }
 
 const justiciar: CharacterDef = {
-  id: 'justiciar', name: 'Justiciar', given: 'Mei-Lan', cls: 'str', god: 'devotion', pronoun: 'she', defaultRow: 'front',
+  id: 'justiciar', name: 'Justiciar', given: 'Mei-Lan', cls: 'str', god: 'devotion', patron: 'Nanshe', pronoun: 'she', defaultRow: 'front',
   gimmick: {
     name: 'Oath of Guard',
     desc: [

@@ -186,7 +186,7 @@ describe('characters', () => {
 
 describe('timed enemy abilities are skills', () => {
   const o = { tier: 1 };
-  it('silence stops the Repair Bot, the Gravedigger and the Wailing Spirit', () => {
+  it('silence stops the Patcher, the Gravedigger and the Wailing Spirit', () => {
     const b = battle();
     b.add(unit(0));
     const bot = b.add(repairBot(o)), digger = b.add(gravedigger(o)), spirit = b.add(wailingSpirit(o));
@@ -311,7 +311,7 @@ describe('contribution numbers (U2, 0.7)', () => {
     expect(curse([])).toBeCloseTo(0.075);
     expect(curse(['deep-curse'])).toBeCloseTo(0.1);
   });
-  it("the Zealot's and the Rustmancer's Mend are weaker; the same Mend from another caster isn't", () => {
+  it("the Inquisitor's and the Rustmancer's Mend are weaker; the same Mend from another caster isn't", () => {
     const heal = (id: string) => {
       const b = battle();
       const u = hero(b, id, ['mend']), ally = b.add(unit(0));
@@ -489,7 +489,7 @@ describe("the designer's answers V3–V6", () => {
   });
 });
 
-describe('V7: Lingering Magic on the Zealot and the Rustmancer', () => {
+describe('V7: Lingering Magic on the Inquisitor and the Rustmancer', () => {
   it.each([[[], 10], [['lingering-magic'], 12.5], [['lingering-magic', 'everburning'], 17.5]] as const)('brands with %j last %d s', (passives, seconds) => {
     const b = battle();
     const z = hero(b, 'zealot', ['brand-of-wrath', 'brand-of-chains', 'brand-of-valor'], [...passives]);

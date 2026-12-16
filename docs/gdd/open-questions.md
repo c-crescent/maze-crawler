@@ -30,7 +30,7 @@
 
 ## Narrative (last, after all mechanics)
 
-- Whether the maze has a goal or ending, and what it is.
-- Names and lore for the gods, classes and characters. The 12 subclass names were chosen early (Ravager, Pistoleer, Zealot, Obsidian, Wildwalker, Rustmancer, Justiciar, Stalker, Augur, Ironclad, Penitent, Marrow) and can still change here.
-- Character backstories, bonds and conflicts.
+- ~~Whether the maze has a goal or ending, and what it is.~~ Resolved 2026-12-16 (0.8): see [narrative.md](narrative.md).
+- ~~Names and lore for the gods, classes and characters.~~ Resolved 2026-12-16 (0.8). Only the Zealot's subclass name changed, to Inquisitor.
+- ~~Character backstories.~~ Resolved 2026-12-16 (0.8). Bonds and conflicts come in 0.9.
 - Event and shrine writing, region flavor.

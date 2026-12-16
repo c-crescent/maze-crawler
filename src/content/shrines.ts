@@ -18,7 +18,7 @@ export const SHRINES: ShrineDef[] = [
     { id: 'ironclad', name: 'Ironclad', attr: 'Str' },
   ] },
   { god: 'devotion', start: true, followers: [
-    { id: 'zealot', name: 'Zealot', attr: 'Int' },
+    { id: 'zealot', name: 'Inquisitor', attr: 'Int' },
     { id: 'justiciar', name: 'Justiciar', attr: 'Str' },
     { id: 'penitent', name: 'Penitent', attr: 'Agi' },
   ] },

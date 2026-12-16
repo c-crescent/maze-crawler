@@ -125,7 +125,7 @@ const agiPassives: SkillDef[] = [
 ];
 
 // ---------------- Int ----------------
-/** Mend's heal, as a share of magic power. The Zealot's and the Rustmancer's are weaker still (`heal` in tuning.hero.characters). */
+/** Mend's heal, as a share of magic power. The Inquisitor's and the Rustmancer's are weaker still (`heal` in tuning.hero.characters). */
 export const MEND = 0.85;
 const magic = { type: 'magic' as const, isSkill: true, canEvade: false };
 const intActives: SkillDef[] = [
@@ -158,7 +158,7 @@ const intActives: SkillDef[] = [
 const intPassives: SkillDef[] = [
   passive('arcane-focus', 'Arcane Focus', '+12% magic power.', { mods: () => [{ stat: 'magicPower', pct: 0.12 }] }),
   passive('deep-ward', 'Deep Ward', '+25% ward.', { mods: () => [{ stat: 'wardMax', pct: 0.25 }] }),
-  passive('dominion', 'Dominion', 'Rustmancer and Marrow: constructs and summons +15% HP and damage. Zealot and Augur: every enemy −15% armor.', {
+  passive('dominion', 'Dominion', 'Rustmancer and Marrow: constructs and summons +15% HP and damage. Inquisitor and Augur: every enemy −15% armor.', {
     // Checked every step, so enemies that join mid-fight (Leech Swarms, Bloaters) get it too.
     // The Rustmancer (and later the Marrow) reads it when building constructs instead.
     onTick: (b, u) => {
@@ -174,9 +174,9 @@ const intPassives: SkillDef[] = [
 ];
 
 export const CLASSES: Record<ClassId, { id: ClassId; name: string; main: 'str' | 'agi' | 'int'; actives: SkillDef[]; passives: SkillDef[] }> = {
-  str: { id: 'str', name: 'Str class', main: 'str', actives: strActives, passives: strPassives },
-  agi: { id: 'agi', name: 'Agi class', main: 'agi', actives: agiActives, passives: agiPassives },
-  int: { id: 'int', name: 'Int class', main: 'int', actives: intActives, passives: intPassives },
+  str: { id: 'str', name: 'Vanguard', main: 'str', actives: strActives, passives: strPassives },
+  agi: { id: 'agi', name: 'Skirmisher', main: 'agi', actives: agiActives, passives: agiPassives },
+  int: { id: 'int', name: 'Adept', main: 'int', actives: intActives, passives: intPassives },
 };
 
 export { pct };

@@ -1,4 +1,4 @@
-// The Crypt (regions.md: 3. Crypt). Numbers are 0.3 placeholders in tuning.ts (T.crypt).
+// Hollowmarch (regions.md: 3. Hollowmarch). Numbers are 0.3 placeholders in tuning.ts (T.crypt).
 import type { Battle, Unit } from '../sim/battle';
 import { makeUnit, zeroStats } from '../sim/battle';
 import type { Rng } from '../sim/rng';
@@ -50,13 +50,13 @@ export function boneKnight(o: EnemyOpts): Unit {
 }
 
 export function lichAcolyte(o: EnemyOpts): Unit {
-  const u = enemy('Lich Acolyte', 'caster', 'back', o);
+  const u = enemy('Cantor', 'caster', 'back', o);
   u.hooks.push({ onHit: (b, me, _t, r) => { if (r.dmg) b.heal(me, me, r.dmg * C().drain); } });
   return u;
 }
 
 export function graveArcher(o: EnemyOpts): Unit {
-  const u = enemy('Grave Archer', 'archer', 'back', o);
+  const u = enemy('Culler', 'archer', 'back', o);
   u.flags.add('ownAim');
   u.hooks.push({
     basicAttack: (b, me) => {
@@ -119,7 +119,7 @@ const FAMILY = (): FamilyEntry[] => {
   ];
 };
 
-// Withering: the Crypt's elite modifier. Each hit takes 2% of the target's max HP until the fight ends (up to 10).
+// Withering: Hollowmarch's elite modifier. Each hit takes 2% of the target's max HP until the fight ends (up to 10).
 const withering = (u: Unit) => {
   u.hooks.push({
     onHit: (b, _me, t, r) => {
@@ -175,12 +175,12 @@ export function hollowKing(o: EnemyOpts): Unit {
 }
 
 /**
- * The Pale Sovereign (Warden; Claude's draft, Q1 b): front row, with 2 Ghouls.
+ * The First Dead (Warden; Claude's draft, Q1 b): front row, with 2 Ghouls.
  * Death Grip (a skill: silences and drains the lowest-HP member), Grave Tide (2 Ghouls at 66% and 33%),
  * Encroaching Dark (the soft time limit: the party's healing received −10% more every 30 s).
  */
 export function paleSovereign(o: EnemyOpts & { firstRun?: boolean }): Unit {
-  const u = enemy('The Pale Sovereign', 'caster', 'front', { ...o, ...wardenMult('crypt', o.firstRun) });
+  const u = enemy('The First Dead', 'caster', 'front', { ...o, ...wardenMult('crypt', o.firstRun) });
   u.boss = true;
   u.flags.add('warden');
   u.res.darkT = o.firstRun ? 0 : C().sovereignDarkEvery;
@@ -195,7 +195,7 @@ export function paleSovereign(o: EnemyOpts & { firstRun?: boolean }): Unit {
         b.silenceUnit(t, C().sovereignGripSilence);
         const r = b.hit(me, t, { pct: C().sovereignGrip, type: 'magic', isSkill: true });
         if (r.dmg) b.heal(me, me, r.dmg * C().sovereignGripDrain);
-        b.log(`The Sovereign grips ${t.name}.`, 'warn');
+        b.log(`The First Dead grips ${t.name}.`, 'warn');
       },
     },
   });

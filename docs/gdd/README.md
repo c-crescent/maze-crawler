@@ -9,7 +9,7 @@ A browser idle RPG in dark fantasy. A party of four descends into a maze that re
 ## Pillars
 
 1. **Discovery.** The maze is never the same twice. Every run reveals new layouts, regions, events and secrets.
-2. **Builds.** 12 characters (3 classes × 4 gods), attribute points, growing skill slots, random-affix gear and formation.
+2. **Builds.** 12 characters (3 classes × 4 domains), attribute points, growing skill slots, random-affix gear and formation.
 3. **Big numbers.** Uncapped levels, stepped difficulty walls, camp growth and a depth record.
 4. **Attachment.** A fixed cast of 12 you keep for the whole game. Nobody dies permanently.
 
@@ -51,9 +51,9 @@ Camp ──▶ choose 4, gear, formation, start depth ──▶ Maze run
 
 | File | Covers |
 |---|---|
-| [characters.md](characters.md) | Cast, classes, gods, gimmicks, attributes, levels |
+| [characters.md](characters.md) | Cast, classes, domains, gimmicks, attributes, levels |
 | [combat.md](combat.md) | Real-time cooldown combat, formation, skills, HP |
-| [skills.md](skills.md) | Class and god skills |
+| [skills.md](skills.md) | Class and domain skills |
 | [maze.md](maze.md) | Node map, regions, nodes, decision stops, scaling |
 | [regions.md](regions.md) | The 6 region themes in detail |
 | [items-economy.md](items-economy.md) | Gear, rarity, salvage, currencies, pack |

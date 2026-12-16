@@ -87,7 +87,7 @@ describe('statuses', () => {
 });
 
 describe('the four characters', () => {
-  it('each wins a level-1 Mire fight with their first god skill and no errors', () => {
+  it('each wins a level-1 Lowmere fight with their first domain skill and no errors', () => {
     for (const id of ['ravager', 'pistoleer', 'zealot', 'obsidian']) {
       const rng = Rng.seed(3);
       const b = new Battle({ tier: 1, rng, dotMult: TUNING.mire.dotMult });
@@ -118,7 +118,7 @@ describe('the four characters', () => {
       }
     }
   });
-  it('the Drowned Titan and Mire Mother run their mechanics', () => {
+  it('the Drowned Suitor and the Leech Mother run their mechanics', () => {
     for (const kind of ['boss', 'warden'] as const) {
       const rng = Rng.seed(5);
       const lines: string[] = [];
@@ -184,7 +184,7 @@ describe('passive stat bonuses at fight start', () => {
 });
 
 describe('revision answers (EM, EN)', () => {
-  it("silence pauses the Mire Mother's Leech Call, and Toll of Silence delays it (EM a)", async () => {
+  it("silence pauses the Leech Mother's Leech Call, and Toll of Silence delays it (EM a)", async () => {
     const { mireMother } = await import('../content/mire');
     const b = battle();
     b.add(dummy(0, { maxHp: 1e6 }));

@@ -1,4 +1,4 @@
-// The Wildwood (regions.md: 4. Wildwood). Numbers are 0.4 placeholders in tuning.ts (T.wildwood).
+// Greenmaw (regions.md: 4. Greenmaw). Numbers are 0.4 placeholders in tuning.ts (T.wildwood).
 import type { Unit } from '../sim/battle';
 import type { Rng } from '../sim/rng';
 import { TUNING as T } from '../sim/tuning';
@@ -6,14 +6,14 @@ import { AURA_T, atk, enemy, makeElite, normalFight, pickFamily, type EncounterK
 
 const W = () => T.wildwood;
 
-/** Every Wildwood enemy is a beast (the Hunt-Marker's mark and the Thornspeaker's heal read it). */
+/** Every Greenmaw enemy is a beast (the Hunt-Marker's mark and the Thornspeaker's heal read it). */
 const beast = (u: Unit) => { u.flags.add('beast'); return u; };
 
 // ---------------- the family ----------------
 export function direWolf(o: EnemyOpts): Unit {
-  const u = beast(enemy('Dire Wolf', 'bruiser', 'front', o));
+  const u = beast(enemy('Packwolf', 'bruiser', 'front', o));
   u.flags.add('dire-wolf');
-  // Pack: +10% damage for each other Dire Wolf still standing.
+  // Pack: +10% damage for each other Packwolf still standing.
   u.hooks.push({
     mods: (b, me) => {
       const n = b.side(me.side).filter((x) => x !== me && x.flags.has('dire-wolf')).length;
@@ -78,7 +78,7 @@ export function huntMarker(o: EnemyOpts): Unit {
 }
 
 export function shadowPanther(o: EnemyOpts): Unit {
-  const u = beast(enemy('Shadow Panther', 'special', 'front', o, { ...W().shadowPanther }));
+  const u = beast(enemy('Leaper', 'special', 'front', o, { ...W().shadowPanther }));
   // Its attacks reach the party's back row.
   u.hooks.push({
     basicAttack: (b, me) => {
@@ -106,7 +106,7 @@ const FAMILY = (): FamilyEntry[] => {
   ];
 };
 
-// Alpha: the Wildwood's elite modifier. While it stands, every other enemy deals +10% damage.
+// Alpha: Greenmaw's elite modifier. While it stands, every other enemy deals +10% damage.
 const alpha = (u: Unit) => {
   u.hooks.push({
     onTick: (b, me) => {
@@ -146,12 +146,12 @@ export function huntLord(o: EnemyOpts): Unit {
 }
 
 /**
- * The Thorn Matriarch (Warden; Claude's draft, Q1 a): front row, with 2 Dire Wolves.
- * Rending Pounce (a skill: leaps on the back row), Call of the Pack (2 Dire Wolves at 66% and 33%),
+ * The Tiger King (Warden; Claude's draft, Q1 a): front row, with 2 Packwolves.
+ * Rending Pounce (a skill: leaps on the back row), Call of the Pack (2 Packwolves at 66% and 33%),
  * Overgrowth (the soft time limit: she regenerates a little more every 30 s).
  */
 export function thornMatriarch(o: EnemyOpts & { firstRun?: boolean }): Unit {
-  const u = beast(enemy('The Thorn Matriarch', 'bruiser', 'front', { ...o, ...wardenMult('wildwood', o.firstRun) }));
+  const u = beast(enemy('The Tiger King', 'bruiser', 'front', { ...o, ...wardenMult('wildwood', o.firstRun) }));
   u.boss = true;
   u.flags.add('warden');
   u.res.growT = o.firstRun ? 0 : W().overgrowthEvery;
@@ -167,7 +167,7 @@ export function thornMatriarch(o: EnemyOpts & { firstRun?: boolean }): Unit {
         if (!t) return false;
         const r = b.hit(me, t, { pct: W().matriarchPounce, canEvade: false, isSkill: true });
         if (r.dmg && t.alive) b.addDot(me, t, { id: 'rending', total: atk(me) * W().matriarchBleed, seconds: 4, type: 'phys', label: 'Bleed' });
-        b.log(`The Matriarch pounces on ${t.name}.`, 'warn');
+        b.log(`The Tiger King pounces on ${t.name}.`, 'warn');
       },
     },
   });
@@ -178,7 +178,7 @@ export function thornMatriarch(o: EnemyOpts & { firstRun?: boolean }): Unit {
         if (!me.res[key] && b.hpFrac(me) < thr) {
           me.res[key] = 1;
           for (let i = 0; i < W().matriarchWolves; i++) b.add(direWolf({ tier: o.tier, step: o.step }));
-          b.log('The Matriarch calls the pack: Dire Wolves join the fight.', 'warn');
+          b.log('The Tiger King calls the pack: Packwolves join the fight.', 'warn');
         }
       }
       if (me.res.growT > 0) {
@@ -186,7 +186,7 @@ export function thornMatriarch(o: EnemyOpts & { firstRun?: boolean }): Unit {
         if (me.res.growT <= 0) {
           me.res.growT = W().overgrowthEvery;
           me.res.grow = (me.res.grow ?? 0) + 1;
-          b.log('The Matriarch is overgrown with new thorns.', 'warn');
+          b.log('The Tiger King is overgrown with new thorns.', 'warn');
         }
       }
       if (me.res.grow > 0 && me.hp < b.maxHp(me)) b.heal(me, me, b.maxHp(me) * W().overgrowthStep * me.res.grow * dt);
@@ -199,7 +199,7 @@ export function thornMatriarch(o: EnemyOpts & { firstRun?: boolean }): Unit {
 export function wildwoodEncounter(rng: Rng, kind: EncounterKind, tier: number, firstRun = false, step = 0): Unit[] {
   const o: EnemyOpts = { tier, step };
   const pickNormal = () => pickFamily(rng, FAMILY())(o);
-  // Dire Wolves hunt in pairs, so Pack has something to count.
+  // Packwolves hunt in pairs, so Pack has something to count.
   if (kind === 'fight') return normalFight(rng, o, FAMILY(), direWolf, (u) => (u.flags.has('dire-wolf') && rng.chance(0.5) ? direWolf : undefined));
   if (kind === 'elite') return [makeElite(rng, o, FAMILY(), 'Alpha', (u) => { beast(u); alpha(u); }), pickNormal(), pickNormal()];
   if (kind === 'boss') return [huntLord(o), pickNormal(), pickNormal()];

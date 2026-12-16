@@ -8,14 +8,14 @@ import type { Battle, Unit } from '../sim/battle';
 import { HeroCard, ItemLines, ItemName, UnitCard } from './Cards';
 import { CampIcon, GodIcon, GoldIcon, ItemIcon, StatusIcon } from './Icons';
 import { buyPrice } from '../sim/items';
-import { GODS, type GodId } from '../content/characters';
+import { domainGods, GODS, type GodId } from '../content/characters';
 import { useState } from 'preact/hooks';
 import type { Ui } from './App';
 
 function NodeName({ n, god }: { n: NodeType; god?: GodId }) {
   // Recruit hints and Shrines show their god.
   if (god) {
-    return <span class={`node n-${n} god-${god}`}><StatusIcon k={`node-${n}`} />{NODE_LABEL[n]}<span class="node-god" title={`${GODS[god].theme} (${GODS[god].name})`}><GodIcon god={god} />{GODS[god].theme}</span></span>;
+    return <span class={`node n-${n} god-${god}`}><StatusIcon k={`node-${n}`} />{NODE_LABEL[n]}<span class="node-god" title={`${GODS[god].theme} (${domainGods(god).join(', ')})`}><GodIcon god={god} />{GODS[god].theme}</span></span>;
   }
   return <span class={`node n-${n}`}><StatusIcon k={`node-${n}`} />{NODE_LABEL[n]}</span>;
 }
@@ -29,7 +29,7 @@ export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
     <div class="maze">
       <header class="region">
         <div class="kick">Depth {run.depth + 1}</div>
-        <h2>The {theme.name}</h2>
+        <h2>{theme.name}</h2>
         <div class="line">{theme.line}</div>
         <div class="rule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 9-6 9-6-9z" fill="currentColor" /></svg></div>
         <div class="sub" title="Region rule">{theme.rule()}</div>
@@ -115,7 +115,7 @@ function StopPrompt({ g, ui }: { g: Game; ui: Ui }) {
       <div class={`stop event god-${st.god}`}>
         <div class="kick">Shrine</div>
         <h4><GodIcon god={st.god} /> {name} shrine</h4>
-        <p>No one in the party follows this god, but an offering may do.</p>
+        <p>No one in the party follows its gods, but an offering may do.</p>
         <div class="options">
           <Option label="Leave an offering" text={`−${cost} Gold, then at half strength until the region ends: ${blessingText(st.god, T.effects.offeringShare)}. ${extra}`}
             error={poor ? `Needs ${cost} Gold` : undefined} onClick={() => g.answerShrine(true)} />
@@ -170,7 +170,7 @@ function StopPrompt({ g, ui }: { g: Game; ui: Ui }) {
 function Option({ label, text, lock, error, onClick }: { label: string; text: string; lock?: string; error?: string; onClick: () => void }) {
   return (
     <button class={`option ${lock ? 'unlocked' : ''}`} disabled={!!error} onClick={onClick}>
-      <span class="opt-label">{lock && <span class="opt-lock" title={`Open because of a ${lock} party member`}>🔒 {lock}</span>}{label}</span>
+      <span class="opt-label">{lock && <span class="opt-lock" title={`Open because the party has this: ${lock}`}>🔒 {lock}</span>}{label}</span>
       <span class="opt-text">{text}</span>
       {error && <span class="opt-error">{error}</span>}
     </button>

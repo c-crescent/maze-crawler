@@ -10,10 +10,10 @@ export const ROOM_TEXT: Record<NodeType, () => string> = {
   elite: () => 'A tougher enemy with random modifiers, and two others. More XP, Gold and loot.',
   treasure: () => 'A loot cache.',
   rest: () => `The party heals ${p(T.recovery.rest)} of max HP.`,
-  shrine: () => "With a follower of its god in the party: that god's blessing until the region ends. Without one, an offering of Gold gives half of it. Either lifts the oldest curse and shows the next fork.",
-  event: () => "Something happens, and you choose what to do. Some choices open only with a certain god's follower or class.",
+  shrine: () => "With a follower of one of its gods in the party: its domain's blessing until the region ends. Without one, an offering of Gold gives half of it. Either lifts the oldest curse and shows the next fork.",
+  event: () => "Something happens, and you choose what to do. Some choices open only with a certain domain's follower or class.",
   merchant: () => 'Buys and sells for Gold.',
-  recruit: () => "A hint of a god's follower: that shrine's next level costs less. If the shrine is complete, a few Relic Shards instead.",
+  recruit: () => "A hint of a domain's next follower: its shrine's next level costs less. If the shrine is complete, a few Relic Shards instead.",
   boss: () => 'Ends the region.',
   warden: () => `Ends every ${T.scaling.regionsPerTier}th region. Far tougher than a boss. Beyond it, a new tier begins and enemies grow stronger.`,
 };

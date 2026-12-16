@@ -36,7 +36,7 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     s.v = 2;
     return s;
   },
-  // 2 → 3 (0.3): runs carry a theme deck (Q2 a). A run in progress keeps its Mire region and draws from a new deck.
+  // 2 → 3 (0.3): runs carry a theme deck (Q2 a). A run in progress keeps its Lowmere region and draws from a new deck.
   2: (s) => {
     if (s.run) s.run.themeDeck = s.run.themeDeck ?? [];
     s.v = 3;
@@ -61,7 +61,7 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     return s;
   },
   // 4 → 5 (0.6): a switch per decision stop, and what the Codex has seen. An old save starts the
-  // Codex with what it can prove: Wardens beaten, the first run's Mire, and the run in progress.
+  // Codex with what it can prove: Wardens beaten, the first run's Lowmere, and the run in progress.
   4: (s) => {
     s.stops = { ...allStops(), event: s.eventStops ?? true };
     delete s.eventStops;
@@ -102,6 +102,16 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   },
 };
 
+/** The Codex remembers enemies by name, and 0.8 renamed some: an older save's entries move to the new names. */
+const RENAMED_ENEMIES: Record<string, string> = {
+  'Bog Brute': 'Drowner', 'Thorn Archer': 'Quillspitter', 'Mire Mother': 'The Leech Mother', 'The Drowned Titan': 'The Drowned Suitor',
+  'Hammer Drone': 'Mauler', 'Bulwark Engine': 'Wallwright', 'Repair Bot': 'Patcher', 'Scrap Golem': 'Slag Golem', 'The Iron Colossus': 'The Iron Brow',
+  'Lich Acolyte': 'Cantor', 'Grave Archer': 'Culler', 'The Pale Sovereign': 'The First Dead',
+  'Dire Wolf': 'Packwolf', 'Shadow Panther': 'Leaper', 'The Thorn Matriarch': 'The Tiger King',
+  'Temple Guard': 'Wrathguard', 'Iron Saint': 'Graven Saint', 'The High Inquisitor': 'The Scribe',
+  'Void Seer': 'Gazer', 'Shade Archer': 'Nightbow', 'The Void Maw': 'The Destroyer',
+};
+
 export function serialize(s: GameState): string {
   return JSON.stringify({ ...s, savedAt: Date.now() });
 }
@@ -120,15 +130,17 @@ export function deserialize(json: string): GameState {
   for (const k of Object.keys(fresh) as (keyof GameState)[]) if (s[k] === undefined) s[k] = fresh[k];
   s.stops = { ...fresh.stops, ...s.stops };
   s.seen = { ...fresh.seen, ...s.seen };
-  fixItemIds(s as GameState);
+  s.seen.enemy = [...new Set<string>(s.seen.enemy.map((n: string) => RENAMED_ENEMIES[n] ?? n))];
+  fixItems(s as GameState);
   return s as GameState;
 }
 
 /**
  * Item ids must be unique, and new ones must start past the highest in use. Up to 0.4, a follower's
  * starting gear wasn't counted, so after a reload later finds could share its ids.
+ * Uniques also take their current name, in case it changed since they were found (0.8: Vesper).
  */
-function fixItemIds(s: GameState): void {
+function fixItems(s: GameState): void {
   const items = [
     ...s.pack, ...(s.run?.merchant ?? []),
     ...Object.values(s.heroes).flatMap((h) => Object.values(h.gear)),
@@ -138,6 +150,7 @@ function fixItemIds(s: GameState): void {
   for (const it of items) {
     if (!Number.isFinite(it.id) || seen.has(it.id)) it.id = next++;
     seen.add(it.id);
+    if (it.unique && UNIQUES[it.unique]) it.name = UNIQUES[it.unique].name;
   }
   s.itemSeq = next;
 }

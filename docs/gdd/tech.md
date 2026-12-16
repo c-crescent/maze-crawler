@@ -22,7 +22,7 @@ Decided 2026-12-14 (open question 10). In use since 0.1.
 
 ### Balance tooling (ET a, built in 0.1)
 
-- **One tuning file**, `src/sim/tuning.ts`, holds every system starting value: scaling, combat, attributes, levels, recovery, rewards, economy, item bases, node chances, enemy stats and every Mire number. Skill and gimmick numbers stay next to their text in `src/content`, so the two can't drift apart.
+- **One tuning file**, `src/sim/tuning.ts`, holds every system starting value: scaling, combat, attributes, levels, recovery, rewards, economy, item bases, node chances, enemy stats and every Lowmere number. Skill and gimmick numbers stay next to their text in `src/content`, so the two can't drift apart.
 - **`npm run balance`** plays whole games headless and prints a report:
   - **Targets:** the GDD's numbers checked as pass or fail (first fall at about 5 minutes and level 9, a level-1 fight of 15–20 s, Gold and Shards per region, rooms per region, the 300 s limit; from 0.7 also the second run's length and, with `--parties`, how two more mixed parties compare). The pass ranges around "about" values are the runner's tolerance.
   - **Runs:** depth, level, minutes, and where the party fell.
@@ -38,8 +38,8 @@ Decided 2026-12-14 (open question 10). In use since 0.1.
 ## First playable build (vertical slice)
 
 - A **simple camp**.
-- The **3 starting characters** (Ravager, Pistoleer, Zealot) **plus the 4th** (the Obsidian, from the Umbra shrine's first level), each with full class and god skills.
-- **One region theme** (the Mire), plus a **Warden**.
+- The **3 starting characters** (Ravager, Pistoleer, Inquisitor) **plus the 4th** (the Obsidian, from the Umbra shrine's first level), each with full class and domain skills.
+- **One region theme** (Lowmere), plus a **Warden**.
 - Forks, nodes, decision stops and level-ups.
 - Basic gear drops.
 - Saving, with text export and import.

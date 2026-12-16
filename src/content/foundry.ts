@@ -1,4 +1,4 @@
-// The Foundry (regions.md: 2. Foundry). Numbers are 0.3 placeholders in tuning.ts (T.foundry).
+// Cinderhall (regions.md: 2. Cinderhall). Numbers are 0.3 placeholders in tuning.ts (T.foundry).
 import type { Battle, Unit } from '../sim/battle';
 import type { Rng } from '../sim/rng';
 import { TUNING as T } from '../sim/tuning';
@@ -6,12 +6,12 @@ import { AURA_T, enemy, makeElite, normalFight, pickFamily, type EncounterKind, 
 
 const F = () => T.foundry;
 
-/** Every Foundry enemy is a machine, so Repair Bots can fix it. */
+/** Every Cinderhall enemy is a machine, so Patchers can fix it. */
 const machine = (u: Unit) => { u.flags.add('machine'); return u; };
 
 // ---------------- the family ----------------
 export function hammerDrone(o: EnemyOpts): Unit {
-  const u = machine(enemy('Hammer Drone', 'bruiser', 'front', o));
+  const u = machine(enemy('Mauler', 'bruiser', 'front', o));
   u.hooks.push({
     basicAttack: (b, me) => {
       const t = b.pickTarget(me);
@@ -19,7 +19,7 @@ export function hammerDrone(o: EnemyOpts): Unit {
       me.res.hammer = (me.res.hammer ?? 0) + 1;
       const slam = me.res.hammer % F().hammerEvery === 0;
       b.hit(me, t, { pct: slam ? F().hammerSlam : 1, canEvade: !slam, tag: 'basic' });
-      if (slam) b.log(`The Hammer Drone slams ${t.name}.`);
+      if (slam) b.log(`The Mauler slams ${t.name}.`);
       return true;
     },
   });
@@ -27,7 +27,7 @@ export function hammerDrone(o: EnemyOpts): Unit {
 }
 
 export function bulwarkEngine(o: EnemyOpts): Unit {
-  const u = machine(enemy('Bulwark Engine', 'tank', 'front', o));
+  const u = machine(enemy('Wallwright', 'tank', 'front', o));
   u.hooks.push({
     onTick: (b, me) => {
       for (const a of b.backRow(me.side)) b.addBuff(a, { id: 'bulwark', mods: [{ stat: 'armor', pct: F().bulwarkArmor }], t: AURA_T, power: F().bulwarkArmor, label: 'Bulwark' });
@@ -68,7 +68,7 @@ export function rivetGunner(o: EnemyOpts): Unit {
 }
 
 export function repairBot(o: EnemyOpts): Unit {
-  const u = machine(enemy('Repair Bot', 'special', 'back', o, { ...F().repairBot, ranged: true }));
+  const u = machine(enemy('Patcher', 'special', 'back', o, { ...F().repairBot, ranged: true }));
   const mostDamaged = (b: Battle, me: Unit) => b.lowestHp(b.side(me.side).filter((x) => x.flags.has('machine') && x.hp < b.maxHp(x)));
   u.skills.push({
     cd: F().repairEvery,
@@ -87,14 +87,14 @@ export function repairBot(o: EnemyOpts): Unit {
 }
 
 export function scrapGolem(o: EnemyOpts): Unit {
-  const u = machine(enemy('Scrap Golem', 'special', 'front', o, { ...F().scrapGolem }));
+  const u = machine(enemy('Slag Golem', 'special', 'front', o, { ...F().scrapGolem }));
   u.hooks.push({
     onDeath: (b, me) => {
       // The first time it's killed, it pulls itself back together (not after Final Rot).
       if (me.res.reassembled || me.flags.has('noRaise') || me.flags.has('dissolved')) return;
       me.res.reassembled = 1;
       b.revive(me, F().golemReassemble);
-      b.log('The Scrap Golem pulls itself back together.', 'warn');
+      b.log('The Slag Golem pulls itself back together.', 'warn');
     },
   });
   return u;
@@ -108,7 +108,7 @@ const FAMILY = (): FamilyEntry[] => {
   ];
 };
 
-// Overclocked: the Foundry's elite modifier.
+// Overclocked: Cinderhall's elite modifier.
 const overclocked = (u: Unit) => { u.base.haste += F().overclockedHaste; };
 
 // ---------------- boss and Warden ----------------
@@ -133,7 +133,7 @@ export function greatFurnace(o: EnemyOpts): Unit {
       if (!me.res.bots && b.hpFrac(me) < F().furnaceBotsAt) {
         me.res.bots = 1;
         for (let i = 0; i < 2; i++) b.add(repairBot({ tier: o.tier, step: o.step }));
-        b.log('The Furnace calls in Repair Bots.', 'warn');
+        b.log('The Furnace calls in Patchers.', 'warn');
       }
     },
   });
@@ -141,12 +141,12 @@ export function greatFurnace(o: EnemyOpts): Unit {
 }
 
 /**
- * The Iron Colossus (Warden; Claude's draft, Q1 b): front row, with 2 Hammer Drones.
+ * The Iron Brow (Warden; Claude's draft, Q1 b): front row, with 2 Maulers.
  * Plating (+60% armor, stripped 5% per crit taken), Piston Slam (a skill on the front row),
- * Assembly Line (2 Scrap Golems at 66% and 33%), Overheat (the soft time limit: +15% haste every 30 s).
+ * Assembly Line (2 Slag Golems at 66% and 33%), Overheat (the soft time limit: +15% haste every 30 s).
  */
 export function ironColossus(o: EnemyOpts & { firstRun?: boolean }): Unit {
-  const u = machine(enemy('The Iron Colossus', 'tank', 'front', { ...o, ...wardenMult('foundry', o.firstRun) }));
+  const u = machine(enemy('The Iron Brow', 'tank', 'front', { ...o, ...wardenMult('foundry', o.firstRun) }));
   u.boss = true;
   u.flags.add('warden');
   u.res.plating = F().colossusPlating;
@@ -160,7 +160,7 @@ export function ironColossus(o: EnemyOpts & { firstRun?: boolean }): Unit {
         const row = b.frontRow(0);
         if (!row.length) return false;
         for (const t of row) b.hit(me, t, { pct: F().colossusSlam, aoe: true, canEvade: false, isSkill: true });
-        b.log('The Colossus slams the front row.', 'warn');
+        b.log('The Iron Brow slams the front row.', 'warn');
       },
     },
   });
@@ -173,7 +173,7 @@ export function ironColossus(o: EnemyOpts & { firstRun?: boolean }): Unit {
         if (!me.res[key] && b.hpFrac(me) < thr) {
           me.res[key] = 1;
           for (let i = 0; i < 2; i++) b.add(scrapGolem({ tier: o.tier, step: o.step }));
-          b.log('The Colossus assembles Scrap Golems.', 'warn');
+          b.log('The Iron Brow assembles Slag Golems.', 'warn');
         }
       }
       me.res.heatT -= dt;
@@ -182,7 +182,7 @@ export function ironColossus(o: EnemyOpts & { firstRun?: boolean }): Unit {
         me.res.heat = (me.res.heat ?? 0) + 1;
         b.removeBuff(me, 'overheat');
         b.addBuff(me, { id: 'overheat', mods: [{ stat: 'haste', flat: F().colossusOverheatHaste * me.res.heat }], t: Infinity, power: me.res.heat, label: `Overheat ×${me.res.heat}` });
-        b.log('The Colossus runs hotter.', 'warn');
+        b.log('The Iron Brow runs hotter.', 'warn');
       }
     },
   });

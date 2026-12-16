@@ -1,4 +1,4 @@
-// The Sanctum (regions.md: 5. Sanctum). Numbers are 0.4 placeholders in tuning.ts (T.sanctum).
+// Vesperhold (regions.md: 5. Vesperhold). Numbers are 0.4 placeholders in tuning.ts (T.sanctum).
 // The region rule, Judgment, runs inside the battle (BattleOptions.judgmentEvery).
 import type { Unit } from '../sim/battle';
 import type { Rng } from '../sim/rng';
@@ -11,7 +11,7 @@ const controlled = (u: Unit) => u.stun > 0 || u.silence > 0 || u.disarm > 0 || u
 
 // ---------------- the family ----------------
 export function templeGuard(o: EnemyOpts): Unit {
-  const u = enemy('Temple Guard', 'bruiser', 'front', o);
+  const u = enemy('Wrathguard', 'bruiser', 'front', o);
   // Wrath: while stunned, slowed or silenced, and for 4 s afterwards, +30% damage.
   u.hooks.push({
     onTick: (b, me) => {
@@ -22,7 +22,7 @@ export function templeGuard(o: EnemyOpts): Unit {
 }
 
 export function ironSaint(o: EnemyOpts): Unit {
-  const u = enemy('Iron Saint', 'tank', 'front', o);
+  const u = enemy('Graven Saint', 'tank', 'front', o);
   u.flags.add('controlImmune');
   u.skills.push({
     cd: S().rebukeCd,
@@ -33,7 +33,7 @@ export function ironSaint(o: EnemyOpts): Unit {
         const row = b.frontRow(0);
         if (!row.length) return false;
         for (const a of row) b.addTaunt(me, S().rebukeSeconds, a);
-        b.log('The Iron Saint rebukes the front row.');
+        b.log('The Graven Saint rebukes the front row.');
       },
     },
   });
@@ -124,7 +124,7 @@ const FAMILY = (): FamilyEntry[] => {
   ];
 };
 
-// Unyielding: the Sanctum's elite modifier. Control on it lasts half as long.
+// Unyielding: Vesperhold's elite modifier. Control on it lasts half as long.
 const unyielding = (u: Unit) => { u.flags.add('controlHalf'); };
 
 // ---------------- boss and Warden ----------------
@@ -173,12 +173,12 @@ export function arbiter(o: EnemyOpts): Unit {
 }
 
 /**
- * The High Inquisitor (Warden; Claude's draft, Q1 a): front row, with 2 Temple Guards.
+ * The Scribe (Warden; Claude's draft, Q1 a): front row, with 2 Wrathguards.
  * Sentence (a skill: stuns the top damage dealer, who then takes more damage), Choir (2 Martyrs at
- * 66% and 33%), Inquisition (the soft time limit: Judgment stuns 0.5 s longer every 30 s).
+ * 66% and 33%), The Full Account (the soft time limit: Judgment stuns 0.5 s longer every 30 s).
  */
 export function highInquisitor(o: EnemyOpts & { firstRun?: boolean }): Unit {
-  const u = enemy('The High Inquisitor', 'bruiser', 'front', { ...o, ...wardenMult('sanctum', o.firstRun) });
+  const u = enemy('The Scribe', 'bruiser', 'front', { ...o, ...wardenMult('sanctum', o.firstRun) });
   u.boss = true;
   u.flags.add('warden');
   u.res.inqT = o.firstRun ? 0 : S().inquisitionEvery;
@@ -192,7 +192,7 @@ export function highInquisitor(o: EnemyOpts & { firstRun?: boolean }): Unit {
         if (!t) return false;
         b.stunUnit(t, S().inquisitorSentenceStun);
         b.addBuff(t, { id: 'sentenced', mods: [{ stat: 'takenPct', flat: S().inquisitorSentenceTaken }], t: S().inquisitorSentenceStun + S().inquisitorSentenceSeconds, power: 1, debuff: true, label: 'Sentenced' });
-        b.log(`The Inquisitor sentences ${t.name}.`, 'warn');
+        b.log(`The Scribe sentences ${t.name}.`, 'warn');
       },
     },
   });
@@ -211,7 +211,7 @@ export function highInquisitor(o: EnemyOpts & { firstRun?: boolean }): Unit {
         if (me.res.inqT <= 0) {
           me.res.inqT = S().inquisitionEvery;
           b.judgmentStun += S().inquisitionStep;
-          b.log(`The Inquisition tightens: Judgment now stuns for ${b.judgmentStun.toFixed(1)} s.`, 'warn');
+          b.log(`The Scribe reads on: Judgment now stuns for ${b.judgmentStun.toFixed(1)} s.`, 'warn');
         }
       }
     },

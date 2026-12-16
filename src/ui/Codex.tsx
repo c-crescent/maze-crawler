@@ -20,7 +20,6 @@ import { ItemLines } from './Cards';
 
 type Tab = 'characters' | 'regions' | 'items' | 'maze' | 'terms';
 const TABS: [Tab, string][] = [['characters', 'Characters'], ['regions', 'Regions'], ['items', 'Items'], ['maze', 'Maze'], ['terms', 'Combat']];
-const ATTR_FULL = { str: 'Strength', agi: 'Agility', int: 'Intellect' } as const;
 const SLOT_NAME: Record<Slot, string> = { main: 'Main hand', off: 'Offhand', armor: 'Armor', trinket: 'Trinkets' };
 
 /** Everything the party has met, and the rules (ui.md → Codex). What it hasn't met shows as Unknown, with a count (C2 a). */
@@ -88,14 +87,14 @@ function Characters({ g }: { g: Game }) {
         const cls = CLASSES[d.cls];
         const own = new Set([...d.actives, ...d.passives].map((s) => s.id));
         return (
-          <Fold key={id} head={<><b>{d.name}</b><span class={`cx-tag god-${d.god}`}><GodIcon god={d.god} /> {GODS[d.god].theme} · {ATTR_FULL[cls.main]}</span></>}>
+          <Fold key={id} head={<><b>{d.name}</b><span class={`cx-tag god-${d.god}`}><GodIcon god={d.god} /> {cls.name} of {GODS[d.god].theme}</span></>}>
             <h4>{d.gimmick.name}</h4>
             <ul class="desc">{d.gimmick.desc.map((t) => <li key={t}>{t}</li>)}</ul>
             {d.builtIns.length > 0 && skills('Built in', d.builtIns)}
             {skills(`${GODS[d.god].theme} skills`, activePool(id).filter((s) => own.has(s.id)))}
             {skills(`${GODS[d.god].theme} passives`, passivePool(id).filter((s) => own.has(s.id)))}
-            {skills(`${ATTR_FULL[cls.main]} skills`, activePool(id).filter((s) => !own.has(s.id)))}
-            {skills(`${ATTR_FULL[cls.main]} passives`, passivePool(id).filter((s) => !own.has(s.id)))}
+            {skills(`${cls.name} skills`, activePool(id).filter((s) => !own.has(s.id)))}
+            {skills(`${cls.name} passives`, passivePool(id).filter((s) => !own.has(s.id)))}
           </Fold>
         );
       })}
@@ -117,7 +116,7 @@ function Regions({ g }: { g: Game }) {
           const big = [z.boss, z.warden].filter((e) => met('enemy', e.name));
           const total = z.family.length + 2;
           return (
-            <Fold key={t} head={<><b>The {d.name}</b><span class="cx-tag">{fam.length + big.length} of {total} enemies</span></>}>
+            <Fold key={t} head={<><b>{d.name}</b><span class="cx-tag">{fam.length + big.length} of {total} enemies</span></>}>
               <div class="cx-text"><i>{d.line}</i></div>
               <Entry name="Region rule">{d.rule()}</Entry>
               <Entry name={`Elites: ${z.elite.name}`}>{z.elite.text}</Entry>
@@ -169,7 +168,7 @@ function Items({ g }: { g: Game }) {
           const pool = all.filter((u) => u.theme === t), have = pool.filter((u) => found.includes(u));
           if (!g.s.seen.theme.includes(t) && !have.length) return null;
           return (
-            <Fold key={t} head={<><b>The {THEMES[t].name}</b><span class="cx-tag">{have.length} of {pool.length}</span></>}>
+            <Fold key={t} head={<><b>{THEMES[t].name}</b><span class="cx-tag">{have.length} of {pool.length}</span></>}>
               {have.map((u) => row(sample(u.base, u), u.id))}
               <Unknown n={pool.length - have.length} />
             </Fold>
@@ -215,7 +214,7 @@ function Maze({ g }: { g: Game }) {
       {list('Boons', BOON_IDS.map((id) => ({ id, icon: <StatusIcon k="up" />, name: BOONS[id].name, text: BOONS[id].text() })))}
       {list('Curses', CURSE_IDS.map((id) => ({ id, icon: <StatusIcon k="down" />, name: CURSES[id].name, text: CURSES[id].text() })))}
       <Group title="Events" have={events.length} of={EVENTS.length}>
-        {events.map((e) => <Entry key={e.id} name={e.title} tag={e.theme ? `The ${THEMES[e.theme].name}` : 'Anywhere'}><i>{e.line}</i></Entry>)}
+        {events.map((e) => <Entry key={e.id} name={e.title} tag={e.theme ? THEMES[e.theme].name : 'Anywhere'}><i>{e.line}</i></Entry>)}
         <Unknown n={EVENTS.length - events.length} />
       </Group>
     </>

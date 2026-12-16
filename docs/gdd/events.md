@@ -17,7 +17,7 @@ Settled 2026-12-15 (0.5 sheets 3–4). Working titles only: all event text comes
 
 ## Structure
 
-- Each event has **2 open choices** and **1 locked choice** that needs a god's follower or a class in the party, so the party sees **2–3 choices** (Q11 a: a locked choice the party can't take is **hidden**). The locked choice is usually the best.
+- Each event has **2 open choices** and **1 locked choice** that needs a domain's follower or a class in the party, so the party sees **2–3 choices** (Q11 a: a locked choice the party can't take is **hidden**). The locked choice is usually the best.
 - A choice the party **can't pay for** is shown **greyed out with the reason** (B5 a).
 - A fight inside an event pays its follow-up **after the win**, also if the page was closed in between.
 - With Event stops off, a choice is **picked at random** among those the party can take.
@@ -35,55 +35,55 @@ Settled 2026-12-15 (0.5 sheets 3–4). Working titles only: all event text comes
    - Refuse: a Fight, then Scout ahead.
    - 🔒 Umbra: slip past unseen: Scout ahead + small Gold.
 3. **The Bleeding Altar**
-   - Offer blood: −20% HP, then a random god blessing at full strength.
+   - Offer blood: −20% HP, then a random domain blessing at full strength.
    - Walk past: nothing.
    - 🔒 Devotion: consecrate it: the Devotion blessing + heal 20%.
 4. **The Sealed Vault**
    - Pry it open: an item + the Weary curse.
    - Leave it: nothing.
-   - 🔒 Str class: break it down: a good item.
+   - 🔒 Vanguard: break it down: a good item.
 5. **The Gambler**
    - Bet: −small Gold; 50% chance to win large Gold.
    - Decline: nothing.
-   - 🔒 Agi class: cheat: large Gold, no risk.
+   - 🔒 Skirmisher: cheat: large Gold, no risk.
 6. **The Whispering Tome**
    - Read it: Bounty + the Unlucky curse.
    - Burn it: lifts one curse.
-   - 🔒 Int class: decipher it: Bounty + Keen Eye.
+   - 🔒 Adept: decipher it: Bounty + Keen Eye.
 7. **The Broken Automaton**
    - Salvage it: an item.
    - Leave it: nothing.
    - 🔒 Machina: wake it: the Machina blessing + Scout ahead.
-8. **The Wounded Pilgrim** (follows a god, rolled at random and shown)
+8. **The Wounded Pilgrim** (follows a domain, rolled at random and shown)
    - Share your supplies: −small Gold, then Vigor.
    - Ignore them: nothing.
-   - 🔒 That god's follower: pray together: heal 30% + 1 Shard.
+   - 🔒 That domain's follower: pray together: heal 30% + 1 Shard.
 
 ## Theme events (12)
 
-### Mire
+### Lowmere
 
 9. **The Sunken Chest**
    - Wade in: −15% HP, then an item.
    - Leave it: nothing.
-   - 🔒 Int class: draw it out with a spell: a good item.
+   - 🔒 Adept: draw it out with a spell: a good item.
 10. **The Witch's Hut**
     - Buy a draught: −small Gold, then heal 40%.
     - Raid the hut: a Fight, then a good item.
     - 🔒 Primal: trade herbs: the Primal blessing + heal 20%.
 
-### Foundry
+### Cinderhall
 
 11. **The Furnace Valve**
     - Open it: −15% HP (steam), then Boss weakened.
     - Leave it: nothing.
-    - 🔒 Str class: wrench it shut: Boss weakened, no cost.
+    - 🔒 Vanguard: wrench it shut: Boss weakened, no cost.
 12. **The Scrap Heap**
     - Dig through it: an item + the Exposed curse.
     - Leave it: nothing.
     - 🔒 Machina: sort it properly: 2 items.
 
-### Crypt
+### Hollowmarch
 
 13. **The Open Grave**
     - Rob it: large Gold + the Haunted curse.
@@ -94,7 +94,7 @@ Settled 2026-12-15 (0.5 sheets 3–4). Working titles only: all event text comes
     - Leave it: nothing.
     - 🔒 Umbra: speak with the dead: Scout ahead + Bounty.
 
-### Wildwood
+### Greenmaw
 
 15. **The Hunter's Snare**
     - Free the beast: Vigor.
@@ -103,9 +103,9 @@ Settled 2026-12-15 (0.5 sheets 3–4). Working titles only: all event text comes
 16. **The Old Tree**
     - Climb it: −10% HP, then Scout ahead.
     - Rest in its roots: heal 30% + the Sluggish curse.
-    - 🔒 Agi class: climb to the crown: Keen Eye.
+    - 🔒 Skirmisher: climb to the crown: Keen Eye.
 
-### Sanctum
+### Vesperhold
 
 17. **The Reliquary**
     - Take the relic: a good item + the Unlucky curse.
@@ -113,21 +113,21 @@ Settled 2026-12-15 (0.5 sheets 3–4). Working titles only: all event text comes
     - 🔒 Devotion: receive it: a good item, no curse.
 18. **The Trial**
     - Stand trial: an Elite fight, then Boss weakened.
-    - Pay the indulgence: −large Gold, then a random god blessing.
+    - Pay the indulgence: −large Gold, then a random domain blessing.
     - 🔒 Machina: fix the judging wheel: Boss weakened + small Gold.
 
-### Abyss
+### Nightwell
 
 19. **The Mirror Pool**
-    - Look in: 50/50, a random god blessing or a random curse.
+    - Look in: 50/50, a random domain blessing or a random curse.
     - Walk on: nothing.
     - 🔒 Umbra: step through: the Umbra blessing + a good item.
 20. **The Voice in the Dark**
     - Follow it: Bounty + the Frail curse.
     - Light a torch: −small Gold, then lifts one curse.
-    - 🔒 Agi class: stalk it: a good item.
+    - 🔒 Skirmisher: stalk it: a good item.
 
 ## Coverage
 
-- **Locked choices by god:** Primal 3, Machina 3, Devotion 3, Umbra 3 (the Pilgrim can be any).
+- **Locked choices by domain:** Primal 3, Machina 3, Devotion 3, Umbra 3 (the Pilgrim can be any).
 - **Locked choices by class:** Str 2, Agi 3 (the extra one because Agi characters trail, R5 a), Int 2.

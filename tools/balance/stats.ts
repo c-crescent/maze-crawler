@@ -159,7 +159,7 @@ function sample(c: CapSamples, v: number, cap: number): void {
   if (v > c.max) c.max = v;
 }
 
-/** "Toxic Bog Brute" → "Bog Brute (elite)": the theme's modifier comes off. */
+/** "Toxic Drowner" → "Drowner (elite)": the theme's modifier comes off. */
 export function enemyName(u: Unit): string {
   if (u.side === 0) return u.name;
   return u.flags.has('elite') ? `${u.name.replace(/^\S+ /, '')} (elite)` : u.name;

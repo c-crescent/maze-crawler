@@ -1,4 +1,4 @@
-// 0.4: the Wildwood, the Sanctum, the Abyss, and the Stalker, Augur, Ironclad, Penitent and Marrow.
+// 0.4: Greenmaw, Vesperhold, Nightwell, and the Stalker, Augur, Ironclad, Penitent and Marrow.
 import { afterEach, describe, expect, it } from 'vitest';
 import { Battle, zeroStats, type Unit } from './battle';
 import { Rng } from './rng';
@@ -39,7 +39,7 @@ describe('the 0.4 roster and regions', () => {
 });
 
 describe('region rules', () => {
-  it('Wildwood haste +15% and Abyss crit +15%, for both sides', () => {
+  it('Greenmaw haste +15% and Nightwell crit +15%, for both sides', () => {
     const plain = new Battle({ tier: 1, rng: Rng.seed(1) });
     const wood = new Battle({ tier: 1, rng: Rng.seed(1), ...THEMES.wildwood.battle() });
     const abyss = new Battle({ tier: 1, rng: Rng.seed(1), ...THEMES.abyss.battle() });
@@ -47,7 +47,7 @@ describe('region rules', () => {
     expect(wood.stat(w, 'haste') - plain.stat(a, 'haste')).toBeCloseTo(T.wildwood.hasteAdd);
     expect(abyss.stat(x, 'crit') - plain.stat(a, 'crit')).toBeCloseTo(T.abyss.critAdd);
   });
-  it('Sanctum Judgment stuns the top damage dealer on each side every 10 s', () => {
+  it('Vesperhold Judgment stuns the top damage dealer on each side every 10 s', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1), ...THEMES.sanctum.battle() });
     const big = b.add(dummy(0)), small = b.add(dummy(0));
     const e = bag(b);
@@ -75,7 +75,7 @@ describe('region mechanics', () => {
     expect(hidden).toBeGreaterThan(0);
     expect(open).toBeGreaterThan(0);
   });
-  it('an Iron Saint cannot be stunned, and disarm stops basic attacks', () => {
+  it('a Graven Saint cannot be stunned, and disarm stops basic attacks', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1) });
     const s = b.add(ironSaint({ tier: 1 }));
     expect(b.stunUnit(s, 2)).toBe(false);

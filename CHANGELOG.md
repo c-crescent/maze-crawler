@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.8.0 — Names (2026-12-16, test build)
+
+The narrative design is finished: the world, the gods and all 12 characters' stories are in `docs/gdd/narrative.md`. This version puts the final names into the game. The story text itself comes in 0.9, and no balance numbers change. Saves carry over, including what the Codex has seen.
+
+### Names
+
+- **Regions:** Lowmere (was the Mire), Cinderhall (the Foundry), Hollowmarch (the Crypt), Greenmaw (the Wildwood), Vesperhold (the Sanctum) and Nightwell (the Abyss).
+- **Wardens:** the Drowned Suitor, the Iron Brow, the First Dead, the Tiger King, the Scribe and the Destroyer. The first boss is now the Leech Mother.
+- **Enemies:** 14 new names: Drowner, Quillspitter, Mauler, Wallwright, Patcher, Slag Golem, Cantor, Culler, Packwolf, Leaper, Wrathguard, Graven Saint, Gazer and Nightbow.
+- **Classes:** Vanguard (Strength), Skirmisher (Agility) and Adept (Intellect).
+- **Characters:** the Zealot is now the **Inquisitor**. The Marrow's personal name is now **Arang** (was Izanami).
+- **Also renamed:** the unique gun Inquisitor's Pistol is now **Vesper**, and the Scribe's The Inquisition is now **The Full Account**.
+
+### Gods and domains
+
+- Primal, Machina, Devotion and Umbra are now called **domains**, and each is shared by 3 gods. Every character has their own god, shown on the character sheet; each shrine lists its 3 gods.
+- The character sheet shows the class with the main attribute ("Adept · Intellect"), and the Codex lists each follower as, for example, "Adept of Devotion".
+
 ## 0.7.0 — Balance (2026-12-16, test build)
 
 The balance pass is finished. The designer playtested the 0.6.1 build and approved it, so its balance numbers are now final for this version (the full list is in the 0.6.1 section below). This version adds a merchant rework. Saves carry over.

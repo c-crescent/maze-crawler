@@ -260,7 +260,7 @@ export class Game {
     this.s.run = this.newRegionRun(depth, firstRun);
     this.foresee();
     if (tier > 1) this.log(`The Waygate opens onto tier ${tier}${cost ? ` (−${cost} Relic Shards)` : ''}.`, 'info');
-    this.log(`The party descends into the maze. Depth ${depth + 1}: the ${themeOf(this.s.run.region.theme).name}.`, 'info');
+    this.log(`The party descends into the maze. Depth ${depth + 1}: ${themeOf(this.s.run.region.theme).name}.`, 'info');
     this.rev++;
   }
 
@@ -288,7 +288,7 @@ export class Game {
   }
 
   private newRegionRun(depth: number, firstRun: boolean, prev?: RunState): RunState {
-    // Q3 a: the scripted first run stays in the Mire (onboarding is tuned for it). Later runs draw from the deck.
+    // Q3 a: the scripted first run stays in Lowmere (onboarding is tuned for it). Later runs draw from the deck.
     const themeDeck = prev ? [...prev.themeDeck] : [];
     const theme: ThemeId = firstRun ? 'mire' : drawTheme(this.rng, themeDeck, prev?.region.theme);
     this.markSeen('theme', theme);
@@ -500,7 +500,7 @@ export class Game {
       this.shrineVisit(god, 1);
       this.advanceCursor();
     } else if (this.s.stops.event) {
-      this.log(`A ${godTheme(god)} shrine. No one here follows its god.`, 'info');
+      this.log(`A ${godTheme(god)} shrine. No one here follows its gods.`, 'info');
       this.setStop({ kind: 'shrine', god });
     } else this.resolveShrine(god, this.s.gold >= this.offeringCost()); // Q9 a: pay if you have the Gold
   }
@@ -669,7 +669,7 @@ export class Game {
       // V6 a: if the party beats the scripted Warden, the script is over and the run goes on as a normal one.
       this.s.run = this.newRegionRun(depth, run.firstRun && depth <= SCRIPTED_WARDEN_DEPTH, run);
       if (depth % T.scaling.regionsPerTier === 0) this.log(`The party breaks through to tier ${tierOf(depth)}. Enemies grow stronger.`, 'warn');
-      this.log(`Depth ${depth + 1}: the ${themeOf(this.s.run.region.theme).name}.`, 'info');
+      this.log(`Depth ${depth + 1}: ${themeOf(this.s.run.region.theme).name}.`, 'info');
       const carry = this.s.run.scoutCarry;
       this.s.run.scoutCarry = 0;
       if (carry > 0) this.reveal(carry);

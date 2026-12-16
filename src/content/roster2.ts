@@ -1,5 +1,5 @@
 // The 0.4 characters (Roster II): the shrine-level-2 followers of Primal, Machina and Devotion, and
-// Umbra's levels 2 and 3. Gimmicks: characters.md → Gimmicks 8–12. Skills: skills.md → God skills 8–12.
+// Umbra's levels 2 and 3. Gimmicks: characters.md → Gimmicks 8–12. Skills: skills.md → Domain skills 8–12.
 import type { Battle, Mod, SkillDef, Unit, Side } from '../sim/battle';
 import { makeUnit, zeroStats } from '../sim/battle';
 import { depthFactor } from '../sim/formulas';
@@ -32,7 +32,7 @@ function blurTarget(b: Battle, u: Unit): Unit | undefined {
 }
 
 const stalker: CharacterDef = {
-  id: 'stalker', name: 'Stalker', given: 'Nyx', cls: 'agi', god: 'umbra', pronoun: 'they', defaultRow: 'front',
+  id: 'stalker', name: 'Stalker', given: 'Nyx', cls: 'agi', god: 'umbra', patron: 'Chhaya', pronoun: 'they', defaultRow: 'front',
   gimmick: {
     name: 'Blur',
     desc: [
@@ -221,7 +221,7 @@ function spin(b: Battle, u: Unit): void {
 const lastKind = (u: Unit): OmenKind | undefined => (u.res.last ? omen(u.res.last).kind : undefined);
 
 const augur: CharacterDef = {
-  id: 'augur', name: 'Augur', given: 'Bhagya', cls: 'int', god: 'primal', pronoun: 'they', defaultRow: 'back',
+  id: 'augur', name: 'Augur', given: 'Bhagya', cls: 'int', god: 'primal', patron: 'Vayu', pronoun: 'they', defaultRow: 'back',
   gimmick: {
     name: 'Wheel of Fate',
     desc: [
@@ -347,7 +347,7 @@ const coolantPurge: SkillDef = active('coolant-purge', 'Coolant Purge', 14, 'Rem
 }, { canUse: (b, u) => hasEnemies(b, u) && (u.dots.length > 0 || isControlled(u)), strand: 'Machines instead of flesh' });
 
 const ironclad: CharacterDef = {
-  id: 'ironclad', name: 'Ironclad', given: '6-0L3M-9', cls: 'str', god: 'machina', pronoun: 'it', defaultRow: 'front',
+  id: 'ironclad', name: 'Ironclad', given: '6-0L3M-9', cls: 'str', god: 'machina', patron: 'Tvashtar', pronoun: 'it', defaultRow: 'front',
   flags: ['noRegen'],
   gimmick: {
     name: 'Iron Body',
@@ -450,7 +450,7 @@ function bleedFor(b: Battle, u: Unit, share: number): void {
 }
 
 const penitent: CharacterDef = {
-  id: 'penitent', name: 'Penitent', given: 'Ashur', cls: 'agi', god: 'devotion', pronoun: 'he', defaultRow: 'front',
+  id: 'penitent', name: 'Penitent', given: 'Ashur', cls: 'agi', god: 'devotion', patron: 'Pangu', pronoun: 'he', defaultRow: 'front',
   flags: ['noWard'],
   onBuild: (u) => {
     // His own ward from Int becomes max HP instead, point for point.
@@ -689,7 +689,7 @@ function raise(b: Battle, m: Unit, kind: SummonKind): boolean {
 const roomFor = (kind: SummonKind) => (b: Battle, m: Unit) => hasEnemies(b, m) && (kind === 'abomination' || spotsUsed(b, m) < T.summons.cap);
 
 const marrow: CharacterDef = {
-  id: 'marrow', name: 'Marrow', given: 'Izanami', cls: 'int', god: 'umbra', pronoun: 'she', defaultRow: 'back',
+  id: 'marrow', name: 'Marrow', given: 'Arang', cls: 'int', god: 'umbra', patron: 'Mictecacihuatl', pronoun: 'she', defaultRow: 'back',
   gimmick: {
     name: 'Bone Harvest',
     desc: [

@@ -97,7 +97,7 @@ export const EVENTS: EventDef[] = [
     { label: 'Ignore them', parts: [] },
     { label: 'Pray together', needs: { god: 'shown' }, parts: [heal(0.3), { k: 'shard' }] },
   ] },
-  // ---------------- Mire ----------------
+  // ---------------- Lowmere ----------------
   { id: 'sunken-chest', title: 'The Sunken Chest', theme: 'mire', line: 'A lid, just under the black water.', choices: [
     { label: 'Wade in', parts: [hurt(0.15), item] },
     { label: 'Leave it', parts: [] },
@@ -108,7 +108,7 @@ export const EVENTS: EventDef[] = [
     { label: 'Raid the hut', parts: [fight, good] },
     { label: 'Trade herbs', needs: { god: 'primal' }, parts: [bless('primal'), heal(0.2)] },
   ] },
-  // ---------------- Foundry ----------------
+  // ---------------- Cinderhall ----------------
   { id: 'furnace-valve', title: 'The Furnace Valve', theme: 'foundry', line: 'The pipe shakes. The needle is in the red.', choices: [
     { label: 'Open it', parts: [hurt(0.15), weak] },
     { label: 'Leave it', parts: [] },
@@ -119,7 +119,7 @@ export const EVENTS: EventDef[] = [
     { label: 'Leave it', parts: [] },
     { label: 'Sort it properly', needs: { god: 'machina' }, parts: [{ k: 'item', n: 2 }] },
   ] },
-  // ---------------- Crypt ----------------
+  // ---------------- Hollowmarch ----------------
   { id: 'open-grave', title: 'The Open Grave', theme: 'crypt', line: 'The earth is fresh. The coffin is not.', choices: [
     { label: 'Rob it', parts: [gold('large'), curse('haunted')] },
     { label: 'Rebury it', parts: [heal(0.2)] },
@@ -130,7 +130,7 @@ export const EVENTS: EventDef[] = [
     { label: 'Leave it', parts: [] },
     { label: 'Speak with the dead', needs: { god: 'umbra' }, parts: [scout, boon('bounty')] },
   ] },
-  // ---------------- Wildwood ----------------
+  // ---------------- Greenmaw ----------------
   { id: 'hunters-snare', title: "The Hunter's Snare", theme: 'wildwood', line: 'A beast hangs in the rope, watching.', choices: [
     { label: 'Free the beast', parts: [boon('vigor')] },
     { label: 'Take the bait', parts: [gold('small'), fight] },
@@ -141,7 +141,7 @@ export const EVENTS: EventDef[] = [
     { label: 'Rest in its roots', parts: [heal(0.3), curse('sluggish')] },
     { label: 'Climb to the crown', needs: { cls: 'agi' }, parts: [boon('keenEye')] },
   ] },
-  // ---------------- Sanctum ----------------
+  // ---------------- Vesperhold ----------------
   { id: 'reliquary', title: 'The Reliquary', theme: 'sanctum', line: 'Gold and glass, and no guard in sight.', choices: [
     { label: 'Take the relic', parts: [good, curse('unlucky')] },
     { label: 'Pray', parts: [heal(0.2)] },
@@ -152,7 +152,7 @@ export const EVENTS: EventDef[] = [
     { label: 'Pay the indulgence', parts: [pay('large'), bless('random')] },
     { label: 'Fix the judging wheel', needs: { god: 'machina' }, parts: [weak, gold('small')] },
   ] },
-  // ---------------- Abyss ----------------
+  // ---------------- Nightwell ----------------
   { id: 'mirror-pool', title: 'The Mirror Pool', theme: 'abyss', line: 'The reflections move a moment too late.', choices: [
     { label: 'Look in', parts: [{ k: 'gamble', chance: 0.5, win: [bless('random')], lose: [curse('random')] }] },
     { label: 'Walk on', parts: [] },
@@ -198,7 +198,7 @@ export function drawEvent(rng: Rng, theme: ThemeId, warden: boolean, seen: strin
   return e;
 }
 
-export const CLASS_NAME = { str: 'Str', agi: 'Agi', int: 'Int' } as const;
+export const CLASS_NAME = { str: 'Vanguard', agi: 'Skirmisher', int: 'Adept' } as const;
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 

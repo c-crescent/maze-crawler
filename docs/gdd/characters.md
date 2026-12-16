@@ -2,20 +2,20 @@
 
 ## Cast
 
-- **12 characters** = 3 classes × 4 gods. Each pairing of a class and a god exists exactly once.
-- Each character's god is **fixed**: their blessing is part of who they are.
+- **12 characters** = 3 classes × 4 domains. Each pairing of a class and a domain exists exactly once.
+- Each character's domain is **fixed**: their blessing is part of who they are.
 - **4 go into the maze per run.** The party is locked at camp when the run starts. Gear can change at any time.
 - Nobody dies permanently. A fall sends the party back to camp, and characters keep levels, skills and gear.
 
 |            | Primal | Machina | Devotion | Umbra |
 |------------|-------|-------|-------|-------|
-| **Str class** | Ravager | Ironclad | Justiciar | Obsidian |
-| **Agi class** | Wildwalker | Pistoleer | Penitent | Stalker |
-| **Int class** | Augur | Rustmancer | Zealot | Marrow |
+| **Vanguard** | Ravager | Ironclad | Justiciar | Obsidian |
+| **Skirmisher** | Wildwalker | Pistoleer | Penitent | Stalker |
+| **Adept** | Augur | Rustmancer | Inquisitor | Marrow |
 
 **Pronouns** (designer, 2026-12-14):
 
-- **He/him:** Ravager, Zealot, Penitent, Rustmancer.
+- **He/him:** Ravager, Inquisitor, Penitent, Rustmancer.
 - **She/her:** Marrow, Obsidian, Justiciar, Pistoleer.
 - **They/them:** Augur, Stalker.
 - **It:** Ironclad, Wildwalker.
@@ -24,7 +24,7 @@
 
 - **Ravager:** Batu (FV b).
 - **Pistoleer:** Kiriko (FW b).
-- **Zealot:** Tarnished (FX, designer's own).
+- **Inquisitor:** Tarnished (FX, designer's own).
 - **Obsidian:** Morrigan (FY a).
 - **Wildwalker:** Hamr (FZ a).
 - **Rustmancer:** Hephaion (GA a).
@@ -33,51 +33,51 @@
 - **Augur:** Bhagya (GD b).
 - **Ironclad:** 6-0L3M-9 (GE b, spelled per GE d).
 - **Penitent:** Ashur (GF c).
-- **Marrow:** Izanami (GG b).
+- **Marrow:** Arang (X6 a, 2026-12-16; was Izanami, GG b).
 
-**God names** (shown as "Theme (name)" on the character sheet; chosen 2026-12-14):
+**Gods** (shown on the character sheet under the domain; chosen 2026-12-16, 0.8): each character has their own god within their domain. Who they are: [narrative.md](narrative.md#the-gods).
 
-- **Primal:** Artio (GI g).
-- **Machina:** Ptah (GJ c).
-- **Devotion:** Amaterasu (GK f).
-- **Umbra:** Chernobog (GL f).
+- **Primal:** Artio (Ravager), Veles (Wildwalker), Vayu (Augur).
+- **Machina:** Ptah (Pistoleer), Kothar-wa-Khasis (Rustmancer), Tvashtar (Ironclad).
+- **Devotion:** Amaterasu (Inquisitor), Nanshe (Justiciar), Pangu (Penitent).
+- **Umbra:** Chernobog (Obsidian), Chhaya (Stalker), Mictecacihuatl (Marrow).
 
-The 12 subclass names were chosen early and can still change. Class names, gods' names and all lore come in the narrative pass.
+Backstories and story beats are in [narrative.md](narrative.md#the-12-characters-sheet-6).
 
 ## Classes (base)
 
 | Class | Main attribute | Role sketch |
 |---|---|---|
-| Str class | Str | Heavy melee, natural front-liner |
-| Agi class | Agi | Fast hits, ranged or light melee, works from either row |
-| Int class | Int | Casters and support, natural back-liner |
+| Vanguard | Str | Heavy melee, natural front-liner |
+| Skirmisher | Agi | Fast hits, ranged or light melee, works from either row |
+| Adept | Int | Casters and support, natural back-liner |
 
 **Vit** is shared by all classes and is the survival stat.
 
-## Gods (subclass layer)
+## Domains (subclass layer)
 
-- The 4 gods' themes are **Devotion, Umbra, Machina and Primal**. Gods' names and lore come in the narrative pass.
-- A god's blessing gives a **playstyle twist** in two ways:
-  - **A passive gimmick** that combines the god's theme with the class's attribute. Each of the 12 characters has its own unique gimmick (for example, Devotion × Str is different from Devotion × Int).
-  - **God skills.** Each character has their own **6 active and 6 passive** god skills, on top of the class skills (see [skills.md](skills.md#god-skills)).
-- Each god twists all 3 classes in its own direction, so the 4 followers of one class feel different from each other.
+- The 4 domains are **Devotion, Umbra, Machina and Primal**. A domain is a kind of power that **3 gods share** (see [narrative.md](narrative.md#the-domains-and-their-gods-sheet-3)).
+- A domain's blessing gives a **playstyle twist** in two ways:
+  - **A passive gimmick** that combines the domain with the class's attribute. Each of the 12 characters has its own unique gimmick (for example, Devotion × Str is different from Devotion × Int).
+  - **Domain skills.** Each character has their own **6 active and 6 passive** domain skills, on top of the class skills (see [skills.md](skills.md#domain-skills)).
+- Each domain twists all 3 classes in its own direction, so the 4 followers of one class feel different from each other.
 - A twist is **fixed**: it doesn't grow over the game. Growth comes from levels, skill slots and gear.
-- There's **no bonus for party makeup**: no reward for stacking one god or for mixing all four.
-- **Gods matter in the maze too.** Shrines and events check which gods' followers are in the party (see [maze.md](maze.md)).
+- There's **no bonus for party makeup**: no reward for stacking one domain or for mixing all four.
+- **Domains matter in the maze too.** Shrines and events check which domains' followers are in the party (see [maze.md](maze.md)).
 
-### Theme cores
+### Domain cores
 
-Each theme has several **strands**: sub-themes that its passives and skills draw on. **Each follower's passive gimmick is built on one strand**. A god's themed skills can draw on all its strands. Primal has 4 strands, so one of them appears only in its themed skills.
+Each domain has several **strands**: sub-themes that its passives and skills draw on. **Each follower's passive gimmick is built on one strand**. A domain's skills can draw on all its strands. Primal has 4 strands, so one of them appears only in its skills.
 
-| Theme | Strands |
+| Domain | Strands |
 |---|---|
 | **Devotion** | **Protection:** ward for allies, guarding, heals · **Sacrifice:** spends its own HP or ward for power · **Brands:** stacking damage and control brands on enemies, and support brands on allies, ignited for a burst |
 | **Umbra** | **Shadow:** evasion feeds crits · **Rot:** curses and damage over time that spread · **Summons:** ghosts and ghouls |
 | **Machina** | **Constructs:** turrets and automatons · **Dual-wielded guns** · **Machines instead of flesh** |
 | **Primal** | **Hunger:** stacks that build up during a fight · **Beasts:** companions and shapeshifting · **Wild regen:** heavy regeneration, stronger at low HP · **Fate:** manipulating fate |
 
-- **Starter gods:** Str = Primal, Agi = Machina, Int = Devotion.
-- **Umbra is the late god.** Its Str follower is the cheap 4th party member after run 1.
+- **Starter domains:** Str = Primal, Agi = Machina, Int = Devotion.
+- **Umbra is the late domain.** Its Str follower is the cheap 4th party member after run 1.
 
 ### Strand per follower
 
@@ -87,7 +87,7 @@ Each theme has several **strands**: sub-themes that its passives and skills draw
 | **Agi** | Beasts | Guns | Sacrifice | Shadow |
 | **Int** | Fate | Constructs | Brands | Summons |
 
-- Primal's **Wild regen** appears only in its themed skills.
+- Primal's **Wild regen** appears only in its skills.
 
 ## Gimmicks
 
@@ -105,7 +105,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** an attacker who starts slow in every fight and builds up by hitting. He picks when to spend the built-up Hunger on a Primal skill.
 
-**God skills** draw on all 4 Primal strands, including Wild regen. Some of them spend Hunger.
+**Domain skills** draw on all 4 Primal strands, including Wild regen. Some of them spend Hunger.
 
 ### 2. Machina × Agi: Pistoleer (Guns)
 
@@ -121,12 +121,12 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** ranged damage from either row that rises and falls in short, sharp waves. It builds quickly, peaks just before a jam, and then drops back to zero.
 
-**God skills** draw on all 3 Machina strands. **Cooldown Cycle** clears Heat without a jam.
+**Domain skills** draw on all 3 Machina strands. **Cooldown Cycle** clears Heat without a jam.
 
-### 3. Devotion × Int: Zealot (Brands)
+### 3. Devotion × Int: Inquisitor (Brands)
 
 **Passive: Sacred Brand**
-- **Brands are skills.** The Brands strand adds **Brand skills** to the Zealot's skill pool.
+- **Brands are skills.** The Brands strand adds **Brand skills** to the Inquisitor's skill pool.
 - Only Brand skills put Brands on targets. The basic attack doesn't.
 - **Each Brand skill has its own brand type:**
   - **Damage brands** go on **enemies** (for example, holy fire). They **stack up to 3 times** per type, and each stack makes the effect stronger.
@@ -134,14 +134,14 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
   - **Support brands** go on **allies** (for example, haste or ward). They **don't stack**: each ally carries at most one of each type.
 - **Brands have an ongoing effect** for as long as they stay on the target. One target can carry several types at once.
 - Brands last **10 seconds**, and each new cast resets the timer.
-- **Ignition:** Brands never ignite on their own. The Zealot has a **built-in ignite skill** (cooldown **6 s**) that's always available and **doesn't use a skill slot**. It spends the Brands on **the enemy with the most stacks**, for a burst based on the type and the number of stacks. **If an ally with a support brand is below 50% HP**, it ignites that ally's brand instead.
+- **Ignition:** Brands never ignite on their own. The Inquisitor has a **built-in ignite skill** (cooldown **6 s**) that's always available and **doesn't use a skill slot**. It spends the Brands on **the enemy with the most stacks**, for a burst based on the type and the number of stacks. **If an ally with a support brand is below 50% HP**, it ignites that ally's brand instead.
 - **Bosses and Wardens** take control effects for the **full duration**. After a control brand ignites on them, they're **immune to that type for 8 seconds** (the general rule, immunity to stuns for 8 s after any stun, is in [combat.md](combat.md#stacking-limits)).
 - **Int tie-in:** every **20 Int** makes brand effects **+10% stronger** (or longer, for timed effects).
 - **His own heals are weak (U2, 0.7):** Mend and ignited support brands heal for **30%** of what they otherwise would. Healing was what put him far above everyone else.
 
 **Role:** a back-row caster who lays down Brands on both sides of the fight and then picks the moment to ignite them. The equipped Brand skills decide the mix of damage, control and support.
 
-**The Brand skills** are in [skills.md](skills.md#3-zealot-devotion--int).
+**The Brand skills** are in [skills.md](skills.md#3-inquisitor-devotion--int).
 
 ### 4. Umbra × Str: Obsidian (Rot)
 
@@ -155,7 +155,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a front-liner who wears down whole groups. The more enemies are rotting, the tougher the knight gets, both from the armor bonus and because cursed enemies hit softer.
 
-**God skills** draw on all 3 Umbra strands. See [skills.md](skills.md#god-skills).
+**Domain skills** draw on all 3 Umbra strands. See [skills.md](skills.md#domain-skills).
 
 ### 5. Primal × Agi: Wildwalker (Beasts)
 
@@ -174,7 +174,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Filled in for 0.3 (Claude's, approved R4 a):** the Wildwalker's default row is the **front**. Bear moves it to the front row and Stag to the back; Wolf and Return keep its row. **Return** has an **8 s** cooldown, and the AI only uses it when Regrowth is equipped and it's below **50% HP**. The Wolf's bite **prefers the back row**. Its preset is Agi, which leaves the Stag weak until points go into Int (the gap noted in the 0.3 plan).
 
-**God skills** draw on all 4 Primal strands. The form skills come from the Beasts strand.
+**Domain skills** draw on all 4 Primal strands. The form skills come from the Beasts strand.
 
 ### 6. Machina × Int: Rustmancer (Constructs)
 
@@ -195,7 +195,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a back-row engineer who fills the field. Automatons hold the front, turrets add damage from behind, and both soak up attacks that would otherwise hit the party.
 
-**God skills** draw on all 3 Machina strands. See [skills.md](skills.md#god-skills).
+**Domain skills** draw on all 3 Machina strands. See [skills.md](skills.md#domain-skills).
 
 ### 7. Devotion × Str: Justiciar (Protection)
 
@@ -208,7 +208,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a front-line protector. She takes the hits herself and turns that damage into healing and shields for whoever is worst off.
 
-**God skills** draw on all 3 Devotion strands. See [skills.md](skills.md#god-skills).
+**Domain skills** draw on all 3 Devotion strands. See [skills.md](skills.md#domain-skills).
 
 ### 8. Umbra × Agi: Stalker (Shadow)
 
@@ -220,9 +220,9 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a **melee assassin** in the front row. They slip out of reach, then strike from Blur, often at enemy casters and archers, with a likely crit. Past 100% crit chance, the bonus turns into overcrits.
 
-**Filled in for 0.4 (Claude's, approved R2 a):** Blur is rolled **once per attack**, after it lands (a multi-hit skill rolls once). Every hit of an attack made from Blur counts as out of Blur. Area attacks that **pick their targets** skip a Stalker in Blur; ones that **sweep a whole row** still hit. Enemy marks and debuffs that pick a party member (the Hunt-Marker, Void Seer, Silencer, Sentence) also can't pick them. Blur shows as a chip with its time left. Given name **Nyx**, pronoun **they**; default row **front**; starting gear two daggers and leather.
+**Filled in for 0.4 (Claude's, approved R2 a):** Blur is rolled **once per attack**, after it lands (a multi-hit skill rolls once). Every hit of an attack made from Blur counts as out of Blur. Area attacks that **pick their targets** skip a Stalker in Blur; ones that **sweep a whole row** still hit. Enemy marks and debuffs that pick a party member (the Hunt-Marker, Gazer, Silencer, Sentence) also can't pick them. Blur shows as a chip with its time left. Given name **Nyx**, pronoun **they**; default row **front**; starting gear two daggers and leather.
 
-**God skills** draw on all 3 Umbra strands. See [skills.md](skills.md#god-skills).
+**Domain skills** draw on all 3 Umbra strands. See [skills.md](skills.md#domain-skills).
 
 ### 9. Primal × Int: Augur (Fate)
 
@@ -247,7 +247,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Filled in for 0.4 (Claude's, approved R2 a):** the first spin comes **8 s** into a fight. The next result is rolled in advance (that's what Read the Omens shows). The Blood Price **can't kill**: it stops at 1 HP. The last result shows as a wheel chip on the Augur's card, and a foreseen next result as an eye chip. Given name **Bhagya**, pronoun **they**; default row **back**; staff and robes.
 
-**God skills** draw on all 4 Primal strands. See [skills.md](skills.md#god-skills).
+**Domain skills** draw on all 4 Primal strands. See [skills.md](skills.md#domain-skills).
 
 ### 10. Machina × Str: Ironclad (Machines instead of flesh)
 
@@ -263,15 +263,15 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Role:** a front-line brute who welcomes hits. Every blow builds Pressure, which automatically becomes either repair or a burst of power, depending on how hurt it is.
 
-**Filled in for 0.4 (Claude's, approved R2 a):** Pressure counts **hits that land** (not evaded or blocked) from enemies. Vent's repair **also ignores the Crypt's −30%** (it's not healing). Pressure shows as a chip, with the Overclock time when it's on. Given name **6-0L3M-9**, pronoun **it**; default row **front**; greataxe and plate.
+**Filled in for 0.4 (Claude's, approved R2 a):** Pressure counts **hits that land** (not evaded or blocked) from enemies. Vent's repair **also ignores Hollowmarch's −30%** (it's not healing). Pressure shows as a chip, with the Overclock time when it's on. Given name **6-0L3M-9**, pronoun **it**; default row **front**; greataxe and plate.
 
-**God skills** draw on all 3 Machina strands. See [skills.md](skills.md#god-skills).
+**Domain skills** draw on all 3 Machina strands. See [skills.md](skills.md#domain-skills).
 
 ### 11. Devotion × Agi: Penitent (Sacrifice)
 
 **Passive: Mortification**
 - **No ward:** the Penitent **can never have ward**.
-  - **Ward from allies** (the Justiciar's Guard, the Augur's *Stars Shelter*, the Zealot's Sheltering Oath) is turned into **healing** for the same amount, 1 to 1.
+  - **Ward from allies** (the Justiciar's Guard, the Augur's *Stars Shelter*, the Inquisitor's Sheltering Oath) is turned into **healing** for the same amount, 1 to 1.
   - **His own ward from Int** is turned into **max HP** instead, point for point (+3 max HP per Int).
 - **Blood offering:** each **skill** the Penitent uses costs **10% of his current HP**. Because it's a share of *current* HP, the cost alone can never kill him, but it does keep pulling them down.
 - **Strength through suffering:** his **basic attack and skills** deal **+2% damage for every 1% of HP missing**, up to +80% at **40% missing**. (Before 0.7, only skills, R1 a; +1% per 1%, +80% at 80% missing, until step 5 a.) Every effect that counts his missing HP reaches its maximum at 40% missing.
@@ -283,7 +283,7 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **Filled in for 0.4 (Claude's, approved R2 a):** the Blood offering is paid **when the skill is used** and isn't damage (no Mercy, no Shared Suffering, no Judgment). The evasion bonus counts **whole** 5% steps (10% before step 5 a) and whole 20-Agi steps. Missing HP shows as a chip ("20%"). Given name **Ashur**, pronoun **he**; default row **front**; dagger and leather.
 
-**God skills** draw on all 3 Devotion strands. See [skills.md](skills.md#god-skills).
+**Domain skills** draw on all 3 Devotion strands. See [skills.md](skills.md#domain-skills).
 
 ### 12. Umbra × Int: Marrow (Summons)
 
@@ -303,9 +303,9 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 
 **0.7 (M1):** many at once, each one weak. The HP and ward numbers below are × **0.175** (× 0.25 until T1) and the attack numbers × **0.5** (`tuning.summons`). Hers are lower again: HP × **0.6** and damage × **0.85** (U2; the Rustmancer's aren't); [skills.md](skills.md) has the results.
 
-**Filled in for 0.4 (Claude's, approved R2 a):** like the Rustmancer's constructs, a summon's HP is a share of the Marrow's max HP **plus 2 × her magic power**, and their hits are magic. Zombie **80%** HP, slam 40%, and enemies target it twice as often; Wraith **40%**, bolt 70% and a 10% slow; Skeleton Archer **30%**, 60% on the lowest-HP enemy in either row; Abomination **200%**, 60% on the enemy front row, and it takes **2 spots**. At the cap, the **oldest** summon crumbles to make room (no Corpse Explosion). Harvest shows as a chip on the Marrow. Given name **Izanami**, pronoun **she**; default row **back**; staff and robes.
+**Filled in for 0.4 (Claude's, approved R2 a):** like the Rustmancer's constructs, a summon's HP is a share of the Marrow's max HP **plus 2 × her magic power**, and their hits are magic. Zombie **80%** HP, slam 40%, and enemies target it twice as often; Wraith **40%**, bolt 70% and a 10% slow; Skeleton Archer **30%**, 60% on the lowest-HP enemy in either row; Abomination **200%**, 60% on the enemy front row, and it takes **2 spots**. At the cap, the **oldest** summon crumbles to make room (no Corpse Explosion). Harvest shows as a chip on the Marrow. Given name **Arang**, pronoun **she**; default row **back**; staff and robes.
 
-**God skills** draw on all 3 Umbra strands. See [skills.md](skills.md#god-skills).
+**Domain skills** draw on all 3 Umbra strands. See [skills.md](skills.md#domain-skills).
 
 ## Attributes
 
@@ -350,14 +350,14 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 - **How contribution is measured:** how much stronger a Warden the party can beat with the character than without it, over parties that have every attribute. `npm run balance -- --contribution` prints it, split into the character's damage and everything else it brings.
 - **Goal (designer, 2026-12-15):** the strongest character contributes at most **1.2 times** the weakest, at level 35, each with the best build found. It replaces the first pass range (U1), **75–130%** of the average.
 - **Band (designer, 2026-12-15, option a):** every character adds **about +33% to +39%** at level 35. With roughly equal characters each one adds about +36%, so that's where the band is centred (the first target, +29% to +35%, can't be reached by lowering the strong ones: each cut makes the partners worth more).
-- **Reached (0.7 balance pass):** +34% to +38% on the lab's seeds and on fresh ones, **1.09–1.10 times** strongest to weakest. God skills fill **44 of 72** slots in the best builds (61%; goal 60–70%).
+- **Reached (0.7 balance pass):** +34% to +38% on the lab's seeds and on fresh ones, **1.09–1.10 times** strongest to weakest. Domain skills fill **44 of 72** slots in the best builds (61%; goal 60–70%).
 - **Per-character numbers** (`tuning.hero.characters`): `dmg` × all damage dealt, `hp` × max HP, `power` × physical and magic power (so everything that scales from them: heals, wards, shields, summons), `heal` × their own Mend.
 
 | Character | dmg | hp | power | Other |
 |---|---|---|---|---|
 | Ravager | ×1.15 | | | |
 | Pistoleer | ×1.1 | | | |
-| Zealot | | | ×0.6 | Mend and ignited support brands ×0.3 |
+| Inquisitor | | | ×0.6 | Mend and ignited support brands ×0.3 |
 | Obsidian | | | | Rot curse −1.5% per stack (Deep Curse −2%) |
 | Wildwalker | ×1.3 | | | |
 | Rustmancer | | | ×0.75 | Mend ×0.3 |
@@ -385,5 +385,5 @@ Each character's passive gimmick, added one at a time as each is approved (8b). 
 ## Starting roster
 
 - You start with **3 characters**: Str/Primal, Agi/Machina, Int/Devotion.
-- The **4th** is Umbra's Str follower. The Umbra shrine's first level is cheap enough to buy after run 1, so the first full party has all 4 gods.
+- The **4th** is Umbra's Str follower. The Umbra shrine's first level is cheap enough to buy after run 1, so the first full party has all 4 domains.
 - The other 8 unlock in a fixed order per shrine (see [camp.md](camp.md#unlock-order)).

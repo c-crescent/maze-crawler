@@ -22,8 +22,8 @@
 
 - Each character's pool has **two halves**:
   - **Class skills**, shared by the class's 4 followers: **6 active and 6 passive**.
-  - **God skills**, belonging to that character only: **6 active and 6 passive**.
-- **Built-in skills** granted by a gimmick (the Zealot's ignite, the Wildwalker's Return) come on top and don't use slots (see [characters.md](characters.md#gimmicks)).
+  - **Domain skills**, belonging to that character only: **6 active and 6 passive**.
+- **Built-in skills** granted by a gimmick (the Inquisitor's ignite, the Wildwalker's Return) come on top and don't use slots (see [characters.md](characters.md#gimmicks)).
 - **Every skill in the pool is available from the start.** Only the slots limit what's equipped.
 - Skills are **fixed**: they have no ranks. They grow only through attributes and gear.
 
@@ -42,7 +42,7 @@ Starting values (ES a, from the 0.1 build), to adjust in play. Fights are automa
 - A skill with no valid target or nothing to do waits, and doesn't spend its cooldown.
 - **Skills that wait for a condition:**
   - **Devour, Thrash and Rampage** wait for **80%** of maximum Hunger.
-  - **Ignite** (Zealot) waits for an enemy with **2 or more** brand stacks, or an ally below 50% HP with a support brand.
+  - **Ignite** (Inquisitor) waits for an enemy with **2 or more** brand stacks, or an ally below 50% HP with a support brand.
   - **Mend** waits for an ally below **80%** HP.
   - **Brand of Purity** waits for an ally with damage over time or control on them, or below **70%** HP.
   - **Cooldown Cycle** waits for **6 Heat**.
@@ -51,7 +51,7 @@ Starting values (ES a, from the 0.1 build), to adjust in play. Fights are automa
 ### Design order
 
 - **Class skills** are designed at the full **6 + 6** from the start (36 in total).
-- **God skills** were designed as a first set of **3 + 3** per character, then filled out to **6 + 6** (180 skills in total), with part of the fill-out answering enemy mechanics (see [skills.md](skills.md#later)).
+- **Domain skills** were designed as a first set of **3 + 3** per character, then filled out to **6 + 6** (180 skills in total), with part of the fill-out answering enemy mechanics (see [skills.md](skills.md#later)).
 - The skills themselves are in [skills.md](skills.md).
 - Equipped skills can be changed at camp, and during a run outside fights (see [Changes during a run](#changes-during-a-run)).
 
@@ -110,7 +110,7 @@ Starting values (Tuning 2), to adjust in play.
   - "+X% evasion rating" effects (Smoke Bomb, Shadow Veil, Hunter's Eye) **multiply the rating**.
   - **Accuracy past a sure hit (Q1 a, 0.7):** extra accuracy counts as a share of 100 × depth factor. It first cancels the target's evade chance, and every **1%** left over gives **+3% crit damage**. Example: 60 extra accuracy in tier 2 is 30%; against 9% evade, 21% is left, so +63% crit damage. Because it's measured against the depth, it fades unless Agi and gear keep up.
   - Example in tier 1: 15 evasion gives 13% evade, 60 gives 38%, and 60 with Smoke Bomb gives 44%.
-- Attacks that **can't be evaded** (spells, area attacks, boss slams) skip the evasion roll. **Exception (Q2 a, 0.7):** the party evades enemies' **magic and area hits at half** its evade chance. Attacks whose text says they can't be evaded (Piston Slam, Rending Pounce, the Hammer Drone's slam, Arcane) always land, and so does damage over time.
+- Attacks that **can't be evaded** (spells, area attacks, boss slams) skip the evasion roll. **Exception (Q2 a, 0.7):** the party evades enemies' **magic and area hits at half** its evade chance. Attacks whose text says they can't be evaded (Piston Slam, Rending Pounce, the Mauler's slam, Arcane) always land, and so does damage over time.
 - **Wand and staff basic attacks** deal magic damage (against magic resistance) but **can be evaded**: only skills count as spells. Enemy Casters' attacks count as magic hits, so the party evades them at half chance (0.7).
 
 ## Targeting
@@ -149,7 +149,7 @@ Settled 2026-12-14 (open question 11).
 | **Taunt** | Forces the target; the newest taunt wins |
 
 - **Cooldowns keep ticking** while a unit is stunned or silenced. A skill whose cooldown is up waits until the unit can act again.
-- **Boss and enemy abilities on a timer are skills** (for example, the Mire Mother's Leech Call), so stun, silence, slow and Toll of Silence work on them. Abilities set off by HP thresholds or the fight clock are triggers and can't be stopped.
+- **Boss and enemy abilities on a timer are skills** (for example, the Leech Mother's Leech Call), so stun, silence, slow and Toll of Silence work on them. Abilities set off by HP thresholds or the fight clock are triggers and can't be stopped.
 - **Reapplying** a status refreshes its duration, and the **stronger version wins**. Statuses don't stack unless the skill says so (Brands, Rot, the Chainbow's slow).
 - **Damage over time** ticks **once per second**. Its strength is **fixed when applied** (from the attacker's power then), and it **doesn't crit**.
 - **Mitigation:** armor reduces bleeds; magic resistance reduces magic damage over time.
@@ -175,9 +175,9 @@ Settled 2026-12-15 (0.5 sheet 1). Numbers are starting values, to adjust in play
   - **1** at tiers 1–2
   - **2** at tiers 3–4
   - **3** from tier 5 on
-- **No repeats** on one elite. Foundry elites never roll **Hasted** (Overclocked already gives haste). **Vampiric** and **Regenerating** never come together.
+- **No repeats** on one elite. Cinderhall elites never roll **Hasted** (Overclocked already gives haste). **Vampiric** and **Regenerating** never come together.
 - **Nothing useless (B9 a):** a modifier that would do nothing on an enemy never rolls there: Armored needs armor, Marksman an enemy without its own way of aiming, Arcane one whose attacks aren't magic already, Dreadful one that deals hits.
-- **Name:** the theme modifier stays in the name ("Toxic Bog Brute"). The random ones show as chips on the card.
+- **Name:** the theme modifier stays in the name ("Toxic Drowner"). The random ones show as chips on the card.
 - **Loot (Q3 b):** **+1 item drop** for each random modifier past the first (+1 at tiers 3–4, +2 from tier 5).
 - **Enemy damage cuts (Q4 b):** no cap while Commander is the only source.
 
@@ -189,7 +189,7 @@ The 12 random modifiers (Q2 a):
 4. **Warded:** starts the fight with a ward worth 25% of its max HP.
 5. **Thorned:** sends 15% of the physical damage it takes from hits back at the attacker (not from damage over time).
 6. **Frenzied:** below 50% HP, +30% damage and +20% haste.
-7. **Regenerating:** heals 1% of max HP per second. It counts as healing, so Grievous Wounds and the Crypt's cut apply.
+7. **Regenerating:** heals 1% of max HP per second. It counts as healing, so Grievous Wounds and Hollowmarch's cut apply.
 8. **Commander:** while it stands, every other enemy takes 15% less damage.
 9. **Volatile:** when it dies, it deals 3× its attack as magic damage to the whole front row.
 10. **Marksman:** its basic attacks always hit the hero with the lowest HP %, unless it is taunted.

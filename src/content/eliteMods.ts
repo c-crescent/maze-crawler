@@ -82,7 +82,7 @@ export const ELITE_MODS: Record<EliteModId, EliteMod> = {
     apply: (u) => {
       u.hooks.push({
         onDeath: (b, me) => {
-          // Not when it pulled itself back together (Scrap Golem) or just faded.
+          // Not when it pulled itself back together (Slag Golem) or just faded.
           if (me.alive || me.flags.has('dissolved')) return;
           b.log(`The ${me.name} explodes!`, 'warn');
           for (const t of b.frontRow(me.side === 1 ? 0 : 1)) b.burst(me, t, me.weapon.dmg * E().volatile, 'volatile');

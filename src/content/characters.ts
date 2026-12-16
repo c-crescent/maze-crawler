@@ -1,5 +1,5 @@
-// The 0.1 characters: gimmicks (characters.md: Gimmicks) and god skills (skills.md: God skills).
-// Ravager, Pistoleer and Zealot are the starters; the Obsidian is the Umbra shrine's first follower.
+// The 0.1 characters: gimmicks (characters.md: Gimmicks) and domain skills (skills.md: Domain skills).
+// Ravager, Pistoleer and Inquisitor are the starters; the Obsidian is the Umbra shrine's first follower.
 import type { Battle, Hooks, Mod, SkillDef, Unit, Side } from '../sim/battle';
 import { EPS, makeUnit, zeroStats } from '../sim/battle';
 import { MEND, type ClassId } from './classes';
@@ -14,7 +14,10 @@ export interface CharacterDef {
   id: string;
   name: string;
   cls: ClassId;
+  /** The domain (P9 c); the id keeps its old name. */
   god: GodId;
+  /** The character's own god within the domain (narrative.md → The gods). */
+  patron: string;
   /** characters.md → Personal names: shown in the sheet's title. */
   given?: string;
   /** characters.md → Pronouns. Not read by the game yet; for text written about the character. */
@@ -47,7 +50,7 @@ function spendHunger(b: Battle, u: Unit): { n: number; crit: boolean } {
 const gainHunger = (u: Unit, n: number) => { u.res.hunger = Math.min(hungerMax(u), (u.res.hunger ?? 0) + n); };
 
 const ravager: CharacterDef = {
-  id: 'ravager', name: 'Ravager', given: 'Batu', cls: 'str', god: 'primal', pronoun: 'he', defaultRow: 'front',
+  id: 'ravager', name: 'Ravager', given: 'Batu', cls: 'str', god: 'primal', patron: 'Artio', pronoun: 'he', defaultRow: 'front',
   gimmick: {
     name: 'Hunger',
     desc: [
@@ -147,7 +150,7 @@ function gunBase(b: Battle, u: Unit, second: boolean): number {
 }
 
 const pistoleer: CharacterDef = {
-  id: 'pistoleer', name: 'Pistoleer', given: 'Kiriko', cls: 'agi', god: 'machina', pronoun: 'she', defaultRow: 'back',
+  id: 'pistoleer', name: 'Pistoleer', given: 'Kiriko', cls: 'agi', god: 'machina', patron: 'Ptah', pronoun: 'she', defaultRow: 'back',
   gimmick: {
     name: 'Twin Barrels',
     desc: [
@@ -235,7 +238,7 @@ const pistoleer: CharacterDef = {
 };
 
 // =====================================================================
-// 3. Zealot (Devotion × Int): Brands
+// 3. Inquisitor (Devotion × Int): Brands
 // =====================================================================
 type EnemyBrand = 'wrath' | 'chains';
 type AllyBrand = 'valor' | 'purity';
@@ -291,7 +294,7 @@ function clearAllyBrand(b: Battle, a: Unit, type: AllyBrand): void {
 }
 const ignitePow = (z: Unit) => (hasPassive(z, 'searing-faith') ? 1.2 : 1) * brandPow(z);
 
-/** The Zealot's own heals: the share of magic power an ignited Valor gives back; Purity gives 80% of that. */
+/** The Inquisitor's own heals: the share of magic power an ignited Valor gives back; Purity gives 80% of that. */
 const ZHEAL = T.hero.characters.zealot.heal;
 
 function ignite(b: Battle, z: Unit): boolean {
@@ -329,7 +332,7 @@ const zealotIgnite: SkillDef = {
 };
 
 const zealot: CharacterDef = {
-  id: 'zealot', name: 'Zealot', given: 'Tarnished', cls: 'int', god: 'devotion', pronoun: 'he', defaultRow: 'back',
+  id: 'zealot', name: 'Inquisitor', given: 'Tarnished', cls: 'int', god: 'devotion', patron: 'Amaterasu', pronoun: 'he', defaultRow: 'back',
   gimmick: {
     name: 'Sacred Brand',
     desc: [
@@ -432,7 +435,7 @@ export function addRot(b: Battle, o: Unit, t: Unit, n: number): void {
 function rotting(b: Battle, o: Unit): number { return b.enemies(o).filter((x) => (x.res.rot ?? 0) > 0).length; }
 
 const obsidian: CharacterDef = {
-  id: 'obsidian', name: 'Obsidian', given: 'Morrigan', cls: 'str', god: 'umbra', pronoun: 'she', defaultRow: 'front',
+  id: 'obsidian', name: 'Obsidian', given: 'Morrigan', cls: 'str', god: 'umbra', patron: 'Chernobog', pronoun: 'she', defaultRow: 'front',
   gimmick: {
     name: 'Black Rot',
     desc: [
@@ -539,7 +542,7 @@ const obsidian: CharacterDef = {
     passive('festering', 'Festering', 'Maximum Rot +3 (5 → 8).', {}, { strand: 'Rot' }),
     passive('black-blood', 'Black Blood', 'Heals for 15% of the Rot damage she deals.', {}, { strand: 'Rot' }),
     passive('deep-curse', 'Deep Curse', `The curse becomes −${asPct(DEEP_CURSE)} enemy damage per stack (instead of −${asPct(CURSE)}).`, {}, { strand: 'Rot' }),
-    passive('final-rot', 'Final Rot', "Enemies that die with Rot on them can't be raised or reassemble (Gravediggers, the Hollow King, Scrap Golems).", {}, { strand: 'Rot', map: true }),
+    passive('final-rot', 'Final Rot', "Enemies that die with Rot on them can't be raised or reassemble (Gravediggers, the Hollow King, Slag Golems).", {}, { strand: 'Rot', map: true }),
     passive('blight', 'Blight', "Rot also lowers the enemy's max HP by 1% per stack while it lasts.", {}, { strand: 'Rot', map: true }),
     passive('carrion-aegis', 'Carrion Aegis', 'Each Rot spread (every 5th hit) also gives her a ward worth 20% of physical power.', {}, { strand: 'Rot' }),
   ],
@@ -554,11 +557,15 @@ export const CHARACTERS: Record<string, CharacterDef> = {
 export const CHARACTER_ORDER = ['ravager', 'pistoleer', 'zealot', 'obsidian', 'wildwalker', 'rustmancer', 'justiciar', 'stalker', 'augur', 'ironclad', 'penitent', 'marrow'];
 
 /** The four gods: theme and name (characters.md → God names). */
-export const GODS: Record<string, { theme: string; name?: string }> = {
-  primal: { theme: 'Primal', name: 'Artio' },
-  machina: { theme: 'Machina', name: 'Ptah' },
-  devotion: { theme: 'Devotion', name: 'Amaterasu' },
-  umbra: { theme: 'Umbra', name: 'Chernobog' },
+/** The 4 domains. `theme` is the domain's name; its gods are each follower's `patron`. */
+export const GODS: Record<string, { theme: string }> = {
+  primal: { theme: 'Primal' },
+  machina: { theme: 'Machina' },
+  devotion: { theme: 'Devotion' },
+  umbra: { theme: 'Umbra' },
 };
+
+/** The 3 gods who share a domain, in the order their followers join. */
+export const domainGods = (god: string): string[] => CHARACTER_ORDER.map((id) => CHARACTERS[id]).filter((d) => d.god === god).map((d) => d.patron);
 
 export const PRONOUNS = { he: 'he/him', she: 'she/her', they: 'they/them', it: 'it/its' } as const;

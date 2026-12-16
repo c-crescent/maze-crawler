@@ -153,7 +153,7 @@ export interface Unit {
   res: Record<string, number>;
   flags: Set<string>;
   dmgDealt: number;
-  recentDmg: number; // damage dealt in the current Judgment-style window (unused in the Mire)
+  recentDmg: number; // damage dealt in the current Judgment-style window (unused in Lowmere)
   lifetime?: number; // summons that expire
   owner?: number;
   canBeHealed: boolean;
@@ -186,12 +186,12 @@ interface Taunt { side: Side; target: number; t: number; seq: number; attacker?:
 export interface BattleOptions {
   tier: number;
   rng: Rng;
-  dotMult?: number; // region rule (Mire: +25% damage over time)
-  armorMult?: number; // region rule (Foundry: +20% armor)
-  healMult?: number; // region rule (Crypt: −30% healing)
-  hasteAdd?: number; // region rule (Wildwood: +15% haste)
-  critAdd?: number; // region rule (Abyss: +15% crit chance)
-  judgmentEvery?: number; // region rule (Sanctum: Judgment every 10 s)
+  dotMult?: number; // region rule (Lowmere: +25% damage over time)
+  armorMult?: number; // region rule (Cinderhall: +20% armor)
+  healMult?: number; // region rule (Hollowmarch: −30% healing)
+  hasteAdd?: number; // region rule (Greenmaw: +15% haste)
+  critAdd?: number; // region rule (Nightwell: +15% crit chance)
+  judgmentEvery?: number; // region rule (Vesperhold: Judgment every 10 s)
   judgmentStun?: number; // and the stun it gives
   log?: (l: LogLine) => void;
 }
@@ -225,7 +225,7 @@ export class Battle {
   healMult: number;
   hasteAdd: number;
   critAdd: number;
-  /** Sanctum's Judgment: seconds between judgments (0 = off), time to the next one, and the stun it gives. */
+  /** Vesperhold's Judgment: seconds between judgments (0 = off), time to the next one, and the stun it gives. */
   judgmentEvery: number;
   judgmentT: number;
   judgmentStun = 1;
@@ -271,7 +271,7 @@ export class Battle {
   // ---------- stats ----------
   stat(u: Unit, k: StatKey): number {
     let flat = u.base[k];
-    // Region rules that add to a stat for both sides (Wildwood haste, Abyss crit).
+    // Region rules that add to a stat for both sides (Greenmaw haste, Nightwell crit).
     if (k === 'haste') flat += this.hasteAdd;
     else if (k === 'crit') flat += this.critAdd;
     let pct = 0;
@@ -366,7 +366,7 @@ export class Battle {
   }
 
   // ---------- buffs and statuses ----------
-  /** Immune to control: stun, silence, slow and Stillness (Iron Saint, a Martyr's blessing). */
+  /** Immune to control: stun, silence, slow and Stillness (Graven Saint, a Martyr's blessing). */
   controlImmune(u: Unit): boolean { return u.flags.has('controlImmune') || (u.res.ccImmuneT ?? 0) > 0; }
 
   /** Pilgrim's Charm: the first control effect of the fight does nothing. */
@@ -669,7 +669,7 @@ export class Battle {
     for (const x of this.units) if (x.alive || x === u) for (const h of x.hooks) h.onAnyDeath?.(this, x, u);
   }
 
-  /** Bring a fallen unit back at a share of its max HP (Scrap Golem, Self-Assembly). */
+  /** Bring a fallen unit back at a share of its max HP (Slag Golem, Self-Assembly). */
   revive(u: Unit, frac: number): void {
     u.alive = true;
     u.dots = [];
@@ -765,7 +765,7 @@ export class Battle {
   }
 
   /**
-   * Judgment (Sanctum): the unit on each side that dealt the most damage since the last judgment is
+   * Judgment (Vesperhold): the unit on each side that dealt the most damage since the last judgment is
    * stunned. Then every unit's count starts again.
    */
   judge(): void {

@@ -1,4 +1,4 @@
-// The Abyss (regions.md: 6. Abyss). Numbers are 0.4 placeholders in tuning.ts (T.abyss).
+// Nightwell (regions.md: 6. Nightwell). Numbers are 0.4 placeholders in tuning.ts (T.abyss).
 import type { Unit } from '../sim/battle';
 import type { Rng } from '../sim/rng';
 import { TUNING as T } from '../sim/tuning';
@@ -22,7 +22,7 @@ export function veilHulk(o: EnemyOpts): Unit {
 }
 
 export function voidSeer(o: EnemyOpts): Unit {
-  const u = enemy('Void Seer', 'caster', 'back', o);
+  const u = enemy('Gazer', 'caster', 'back', o);
   u.skills.push({
     cd: A().gazeCd * 0.5,
     def: {
@@ -33,7 +33,7 @@ export function voidSeer(o: EnemyOpts): Unit {
         const t = foes.reduce<Unit | undefined>((a, x) => (!a || b.stat(x, 'evasion') > b.stat(a, 'evasion') ? x : a), undefined);
         if (!t) return false;
         b.addBuff(t, { id: 'void-gaze', mods: [{ stat: 'evasion', pct: -A().gazeCut }], t: A().gazeSeconds, power: A().gazeCut, debuff: true, label: 'Void Gaze' });
-        b.log(`The Void Seer fixes its gaze on ${t.name}.`);
+        b.log(`The Gazer fixes its gaze on ${t.name}.`);
       },
     },
   });
@@ -41,7 +41,7 @@ export function voidSeer(o: EnemyOpts): Unit {
 }
 
 export function shadeArcher(o: EnemyOpts): Unit {
-  const u = enemy('Shade Archer', 'archer', 'back', o, { ...A().shadeArcher });
+  const u = enemy('Nightbow', 'archer', 'back', o, { ...A().shadeArcher });
   // Its first shot each fight is a guaranteed crit.
   u.hooks.push({
     basicAttack: (b, me) => {
@@ -99,7 +99,7 @@ const FAMILY = (): FamilyEntry[] => {
   ];
 };
 
-// Umbral: the Abyss's elite modifier. +25% evasion rating.
+// Umbral: Nightwell's elite modifier. +25% evasion rating.
 const umbral = (u: Unit) => { u.base.evasion *= 1 + A().umbral; };
 
 // ---------------- boss and Warden ----------------
@@ -131,12 +131,12 @@ export function lightlessOne(o: EnemyOpts): Unit {
 }
 
 /**
- * The Void Maw (Warden; Claude's draft, Q1 a): front row, with 2 Gloomfangs.
+ * The Destroyer (Warden; Claude's draft, Q1 a): front row, with 2 Gloomfangs.
  * Umbral Lash (a skill: magic on the 2 lowest-HP members; crits inflict Dread), Shatter (2 Mirror
  * Shades at 66% and 33%), Eclipse (the soft time limit: enemies +10% crit chance every 30 s).
  */
 export function voidMaw(o: EnemyOpts & { firstRun?: boolean }): Unit {
-  const u = enemy('The Void Maw', 'caster', 'front', { ...o, ...wardenMult('abyss', o.firstRun) });
+  const u = enemy('The Destroyer', 'caster', 'front', { ...o, ...wardenMult('abyss', o.firstRun) });
   u.boss = true;
   u.flags.add('warden');
   u.res.eclipseT = o.firstRun ? 0 : A().eclipseEvery;
@@ -152,7 +152,7 @@ export function voidMaw(o: EnemyOpts & { firstRun?: boolean }): Unit {
           const r = b.hit(me, t, { pct: A().mawLash, type: 'magic', isSkill: true });
           if (r.crit && t.alive) b.dread(t, A().dread, A().dreadSeconds);
         }
-        b.log('The Void Maw lashes out.', 'warn');
+        b.log('The Destroyer lashes out.', 'warn');
       },
     },
   });
@@ -163,7 +163,7 @@ export function voidMaw(o: EnemyOpts & { firstRun?: boolean }): Unit {
         if (!me.res[key] && b.hpFrac(me) < thr) {
           me.res[key] = 1;
           for (let i = 0; i < A().mawShades; i++) b.add(mirrorShade({ tier: o.tier, step: o.step }));
-          b.log('The Void Maw shatters: Mirror Shades step out.', 'warn');
+          b.log('The Destroyer shatters: Mirror Shades step out.', 'warn');
         }
       }
       if (me.res.eclipseT > 0) {

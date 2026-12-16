@@ -119,7 +119,7 @@ export function playGames(o: Options) {
   return { rec, runs, regions, totalTime };
 }
 
-/** The 3 starters at level 1 (first god skill, starting gear) against exactly 4 Mire enemies. */
+/** The 3 starters at level 1 (first god skill, starting gear) against exactly 4 Lowmere enemies. */
 function level1FightLab(n: number): Report['lab']['level1Fight'] {
   const E = TUNING.enemies;
   const keep = [E.fightSizeMin, E.fightSizeMax];
@@ -361,7 +361,7 @@ export function printReport(r: Report): string {
   ]));
 
   const lab = r.lab.level1Fight;
-  out.push(`\nLAB · level-1 fight (3 starters vs 4 Mire enemies, ${lab.n} fights): median ${f1(lab.medianSeconds)} s, 90th percentile ${f1(lab.p90Seconds)} s, ${(lab.winRate * 100).toFixed(0)}% won`);
+  out.push(`\nLAB · level-1 fight (3 starters vs 4 Lowmere enemies, ${lab.n} fights): median ${f1(lab.medianSeconds)} s, 90th percentile ${f1(lab.p90Seconds)} s, ${(lab.winRate * 100).toFixed(0)}% won`);
   out.push(`\nLAB · roster (each character + ${LAB_PARTNERS.join('/')} at level ${LAB_LEVEL}, builds and starting gear, tier 1; won % · median s · its damage share)`);
   const labThemes = [...new Set(r.lab.roster.map((x) => x.theme))];
   out.push(table(['', ...labThemes.flatMap((th) => LAB_NODES.map((n) => `${th} ${n}`))], Object.keys(CHARACTERS).map((id) => [

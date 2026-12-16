@@ -91,7 +91,7 @@ export const TUNING = {
     characters: {
       ravager: { dmg: 1.15, hp: 1, power: 1 },
       pistoleer: { dmg: 1.1, hp: 1, power: 1 },
-      /** `heal`: × the heal of their Mend (and the Zealot's ignited brands). */
+      /** `heal`: × the heal of their Mend (and the Inquisitor's ignited brands). */
       zealot: { dmg: 1, hp: 1, power: 0.6, heal: 0.3 },
       obsidian: { dmg: 1, hp: 1, power: 1 },
       wildwalker: { dmg: 1.3, hp: 1, power: 1 },
@@ -370,13 +370,13 @@ export const TUNING = {
     /** Region rule: damage over time × this, for both sides. */
     dotMult: 1.25,
     familyWeights: { bogBrute: 3, mudback: 2, fenWitch: 2, thornArcher: 2, leechSwarm: 1, bloater: 1 },
-    /** Length of the family's bleeds and poisons (Bog Brute, Fen Witch, Thorn Archer, Leech Swarm, Toxic). */
+    /** Length of the family's bleeds and poisons (Drowner, Fen Witch, Quillspitter, Leech Swarm, Toxic). */
     dotSeconds: 4,
     bruteBleed: 0.2,
     mudChance: 0.2,
     mudArmor: 0.3,
     mudSeconds: 3,
-    /** Thorn Archer and Toxic poison: share of the attack over 4 s. */
+    /** Quillspitter and Toxic poison: share of the attack over 4 s. */
     poison: 0.3,
     leech: { hp: 120, atk: 4, interval: 1.5, armor: 0, evasion: 15 },
     bloater: { hp: 250, atk: 6, armor: 5, evasion: 0 },
@@ -404,10 +404,10 @@ export const TUNING = {
     /** Region rule: armor × this, for both sides. */
     armorMult: 1.2,
     familyWeights: { hammerDrone: 3, bulwarkEngine: 2, arcCoil: 2, rivetGunner: 2, repairBot: 1, scrapGolem: 1 },
-    /** Hammer Drone: every nth hit is a slam that can't be evaded, × this damage. */
+    /** Mauler: every nth hit is a slam that can't be evaded, × this damage. */
     hammerEvery: 4,
     hammerSlam: 1.5,
-    /** Bulwark Engine: its back row's armor bonus while it stands. */
+    /** Wallwright: its back row's armor bonus while it stands. */
     bulwarkArmor: 0.2,
     /** Arc Coil: party members hit, and each jump's share of the one before. */
     arcTargets: 3,
@@ -417,7 +417,7 @@ export const TUNING = {
     rivetShred: 0.05,
     rivetStacks: 3,
     rivetSeconds: 5,
-    /** Repair Bot: heals the most damaged machine for this share of its max HP. */
+    /** Patcher: heals the most damaged machine for this share of its max HP. */
     repairBot: { hp: 160, atk: 4, interval: 2.5, armor: 15, evasion: 5 },
     repairEvery: 4,
     repairShare: 0.1,
@@ -431,7 +431,7 @@ export const TUNING = {
     furnaceVentSeconds: 3,
     furnaceVentTaken: 0.5,
     furnaceBotsAt: 0.5,
-    /** The Iron Colossus (Warden, Q1 b draft). Plating: extra armor, minus this per crit taken. */
+    /** The Iron Brow (Warden, Q1 b draft). Plating: extra armor, minus this per crit taken. */
     colossusPlating: 0.6,
     colossusPlatingPerCrit: 0.05,
     colossusSlamCd: 10,
@@ -449,7 +449,7 @@ export const TUNING = {
     gnawSeconds: 4,
     /** Bone Knight's bone shield: blocks one hit every this many seconds. */
     boneShieldEvery: 5,
-    /** Lich Acolyte: heals for this share of its Drain damage. */
+    /** Cantor: heals for this share of its Drain damage. */
     drain: 0.5,
     wailingSpirit: { hp: 150, atk: 6, interval: 3, armor: 5, evasion: 15, mr: 20, magic: true, ranged: true },
     fadeEvery: 6,
@@ -468,7 +468,7 @@ export const TUNING = {
     kingMarkPerSec: 0.05,
     kingMarkSeconds: 5,
     kingRaiseAt: 0.5,
-    /** The Pale Sovereign (Warden, Q1 b draft). Death Grip: × its attack as magic damage, a share healed back. */
+    /** The First Dead (Warden, Q1 b draft). Death Grip: × its attack as magic damage, a share healed back. */
     sovereignGripCd: 12,
     sovereignGrip: 1.0,
     sovereignGripSilence: 3,
@@ -485,7 +485,7 @@ export const TUNING = {
     /** Region rule: haste added for both sides. */
     hasteAdd: 0.15,
     familyWeights: { direWolf: 3, ironhideBoar: 2, thornspeaker: 2, huntMarker: 2, shadowPanther: 1, mossShambler: 1 },
-    /** Dire Wolf's Pack: damage per other Dire Wolf standing. */
+    /** Packwolf's Pack: damage per other Packwolf standing. */
     pack: 0.1,
     /** Ironhide Boar's charge: a skill; × its attack, and the stun. */
     boarChargeCd: 8,
@@ -511,7 +511,7 @@ export const TUNING = {
     huntSeconds: 4,
     frenzyAt: 0.5,
     frenzyHaste: 0.3,
-    /** The Thorn Matriarch (Warden, Q1 a draft). Rending Pounce: × its attack on a back-row member, plus a bleed. */
+    /** The Tiger King (Warden, Q1 a draft). Rending Pounce: × its attack on a back-row member, plus a bleed. */
     matriarchPounceCd: 10,
     matriarchPounce: 1,
     matriarchBleed: 0.5,
@@ -526,10 +526,10 @@ export const TUNING = {
     judgmentEvery: 10,
     judgmentStun: 1,
     familyWeights: { templeGuard: 3, ironSaint: 2, silencer: 2, chainbow: 2, bellRinger: 1, martyr: 1 },
-    /** Temple Guard's Wrath: damage after being controlled, and for how long. */
+    /** Wrathguard's Wrath: damage after being controlled, and for how long. */
     wrath: 0.3,
     wrathSeconds: 4,
-    /** Iron Saint's Rebuke: a skill; the party's front row must target it. */
+    /** Graven Saint's Rebuke: a skill; the party's front row must target it. */
     rebukeCd: 10,
     rebukeSeconds: 3,
     /** Silencer: a skill; silences the member with the shortest skill cooldowns. */
@@ -551,13 +551,13 @@ export const TUNING = {
     verdictSeconds: 3,
     arbiterFastAt: 0.5,
     arbiterFastEvery: 5,
-    /** The High Inquisitor (Warden, Q1 a draft). Sentence: stuns the top damage dealer, who then takes more damage. */
+    /** The Scribe (Warden, Q1 a draft). Sentence: stuns the top damage dealer, who then takes more damage. */
     inquisitorSentenceCd: 12,
     inquisitorSentenceStun: 2,
     inquisitorSentenceTaken: 0.25,
     inquisitorSentenceSeconds: 5,
     inquisitorMartyrs: 2,
-    /** Inquisition: every n seconds, Judgment stuns this much longer. */
+    /** The Full Account: every n seconds, Judgment stuns this much longer. */
     inquisitionEvery: 30,
     inquisitionStep: 0.5,
   },
@@ -571,7 +571,7 @@ export const TUNING = {
     dreadSeconds: 4,
     /** Veil Hulk: share of a crit's extra damage it ignores. */
     hulkCritCut: 0.5,
-    /** Void Seer's Gaze: a skill; the highest-evasion member loses this share of evasion rating. */
+    /** Gazer's Gaze: a skill; the highest-evasion member loses this share of evasion rating. */
     gazeCd: 8,
     gazeCut: 0.3,
     gazeSeconds: 5,
@@ -590,7 +590,7 @@ export const TUNING = {
     darkMiss: 0.3,
     darkCrit: 0.3,
     lightlessFlickersAt: 0.5,
-    /** The Void Maw (Warden, Q1 a draft). Umbral Lash: × its attack as magic damage on the 2 lowest-HP members. */
+    /** The Destroyer (Warden, Q1 a draft). Umbral Lash: × its attack as magic damage on the 2 lowest-HP members. */
     mawLashCd: 10,
     mawLash: 1.1,
     mawLashTargets: 2,

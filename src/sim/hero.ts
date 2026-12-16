@@ -31,7 +31,7 @@ export function mainAttr(h: Hero | string): Exclude<Attr, 'vit'> { return CLASSE
 export function activeSlots(level: number): number { return T.hero.activeSlotLevels.filter((l) => level >= l).length; }
 export function passiveSlots(level: number): number { return T.hero.passiveSlotLevels.filter((l) => level >= l).length; }
 
-/** The character's full pool: class skills, then god skills. */
+/** The character's full pool: class skills, then domain skills. */
 export function activePool(h: Hero | string): SkillDef[] { const d = def(h); return [...d.actives, ...CLASSES[d.cls].actives]; }
 export function passivePool(h: Hero | string): SkillDef[] { const d = def(h); return [...d.passives, ...CLASSES[d.cls].passives]; }
 export function findSkill(h: Hero | string, id: string): SkillDef | undefined {

@@ -380,7 +380,7 @@ describe('events', () => {
     expect(no.eventChoices()).toHaveLength(2);
     const yes = atEvent('abandoned-camp', { party: ['pistoleer', 'ravager'] });
     expect(choice(yes, 'Follow the tracks')?.lock).toBe('Primal');
-    expect(choice(atEvent('sealed-vault', { party: ['ravager'] }), 'Break it down')?.lock).toBe('Str');
+    expect(choice(atEvent('sealed-vault', { party: ['ravager'] }), 'Break it down')?.lock).toBe('Vanguard');
     expect(choice(atEvent('wounded-pilgrim', { party: ['ravager'] }, 'primal'), 'Pray together')?.lock).toBe('Primal');
     expect(choice(atEvent('wounded-pilgrim', { party: ['ravager'] }, 'umbra'), 'Pray together')).toBeUndefined();
   });
@@ -583,7 +583,7 @@ describe('elite modifiers', () => {
     expect(b.stat(o, 'dmgReduce')).toBe(0);
   });
 
-  it('Volatile hits the front row for 3× its attack when it dies, but not when a Scrap Golem gets back up', () => {
+  it('Volatile hits the front row for 3× its attack when it dies, but not when a Slag Golem gets back up', () => {
     const b = battle();
     const f = b.add(unit(0)), back = b.add(unit(0, {}, { row: 'back' })), v = b.add(elite('volatile'));
     b.add(unit(1));
@@ -601,7 +601,7 @@ describe('elite modifiers', () => {
     expect(f.hp).toBeLessThan(9700);
   });
 
-  it('Marksman aims at the lowest HP %, but a taunt still wins; it also works for the Shadow Panther', () => {
+  it('Marksman aims at the lowest HP %, but a taunt still wins; it also works for the Leaper', () => {
     const b = battle();
     const full = b.add(unit(0)), low = b.add(unit(0, {}, { row: 'back' })), e = b.add(elite('marksman'));
     const p = shadowPanther(T1);
@@ -859,7 +859,7 @@ describe('the full unique pools', () => {
     expect(b.stat(u, 'slow')).toBeCloseTo(0.2);
   });
 
-  it("Inquisitor's Pistol silences every 6 s", () => {
+  it("Vesper silences every 6 s", () => {
     const { b, u, foe } = fight(wearer('inquisitors-pistol'));
     b.hit(u, foe, { ...basic });
     expect(foe.silence).toBe(0);

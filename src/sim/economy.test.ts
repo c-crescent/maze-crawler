@@ -86,7 +86,7 @@ describe('rarity and affixes', () => {
     expect(after.magicPower - before.magicPower).toBeCloseTo(2 * T.hero.perPoint.intMagicPower * T.hero.characters.zealot.power);
     expect(itemAttrs(it)).toEqual({ int: 2 });
     expect(itemMods(it)).toEqual([{ stat: 'maxHp', flat: 12 }]);
-    // A Rare needs 15 Int: the Zealot has 15 of his own.
+    // A Rare needs 15 Int: the Inquisitor has 15 of his own.
     expect(itemReqs(it)).toEqual([{ attr: 'int', n: 15 }]);
     expect(canEquip(h, it, 't2')).toBeNull();
     expect(canEquip(g.s.heroes.ravager, it, 't2')).toMatch(/Requires 15 INT/);

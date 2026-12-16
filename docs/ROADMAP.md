@@ -56,6 +56,8 @@ Approved 2026-12-14. Each version is playable and builds on the one before. Ever
 
 ## 0.8: Narrative design
 
+**Done (2026-12-16):** all sheets approved and the names applied as 0.8.0.
+
 The GDD's narrative pass: the maze's goal and ending, the gods, final names, backstories, bonds and conflicts.
 
 **Plan (P1–P8 a, P9 c, P10 a, 2026-12-16):**

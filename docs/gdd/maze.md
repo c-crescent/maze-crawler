@@ -5,7 +5,7 @@
 - A **branching node map**: rooms joined by paths, revealed as the party walks.
 - The maze is a chain of **regions** of about **10 nodes**, each ending in a **boss**.
 - **6 region themes** at launch (see [Region themes](#region-themes)). Themes appear in **random order**, and difficulty depends on depth, not on theme.
-  - **Theme deck (0.3, Q2 a):** themes come as a shuffled deck. Each theme appears once before any repeats, and a new deck never starts with the theme that ended the last one. The deck carries on through a run. The scripted first run stays in the Mire (Q3 a).
+  - **Theme deck (0.3, Q2 a):** themes come as a shuffled deck. Each theme appears once before any repeats, and a new deck never starts with the theme that ended the last one. The deck carries on through a run. The scripted first run stays in Lowmere (Q3 a).
 - **Depth** counts regions cleared in the current run, plus the start depth.
 - The **depth record** is a persistent number you chase.
 
@@ -37,18 +37,18 @@ The maze reshapes itself whenever a run ends, whether the party falls or you ret
 
 ### The 6 themes
 
-Working titles only; names and flavor come in the narrative pass. Each theme is designed one at a time (rule, family, elites, boss), and the details are in [regions.md](regions.md).
+Names are final since 0.8 (see [narrative.md](narrative.md#regions-and-enemies-sheet-5)); flavor comes in 0.9. Each theme is designed one at a time (rule, family, elites, boss), and the details are in [regions.md](regions.md).
 
 - Each theme also has one **elite modifier** that its elites always get, on top of the random ones.
 
-| # | Working title | Region rule (both sides) | Enemy family idea |
+| # | Region | Region rule (both sides) | Enemy family idea |
 |---|---|---|---|
-| 1 | **Mire** | Damage over time **+25%** | Poisoners and bleeders|
-| 2 | **Foundry** | Armor **+20%** | Armored machines|
-| 3 | **Crypt** | Healing **−30%** | Undead that wear the party down|
-| 4 | **Wildwood** | Haste **+15%** | Fast beasts that hunt in packs|
-| 5 | **Sanctum** | **Judgment:** every 10 s, the top damage dealer on each side is stunned for 1 s | Zealots who punish control and big hitters|
-| 6 | **Abyss** | Crit chance **+15%** | Evasive shadow things|
+| 1 | **Lowmere** | Damage over time **+25%** | Poisoners and bleeders|
+| 2 | **Cinderhall** | Armor **+20%** | Armored machines|
+| 3 | **Hollowmarch** | Healing **−30%** | Undead that wear the party down|
+| 4 | **Greenmaw** | Haste **+15%** | Fast beasts that hunt in packs|
+| 5 | **Vesperhold** | **Judgment:** every 10 s, the top damage dealer on each side is stunned for 1 s | Temple guards who punish control and big hitters|
+| 6 | **Nightwell** | Crit chance **+15%** | Evasive shadow things|
 
 ## Node types
 
@@ -59,32 +59,32 @@ Working titles only; names and flavor come in the narrative pass. Each theme is 
 | Boss | Ends the region. Beating it moves you to the next region. The last region of a tier ends in a **Warden** instead (see [Scaling](#scaling)) |
 | Treasure | A loot cache |
 | Rest | Heals more than the regen between fights |
-| Event | A text encounter with choices. May react to the party's gods |
-| Shrine | Belongs to one of the 4 gods. Its effect depends on whether that god's followers are in the party |
+| Event | A text encounter with choices. May react to the party's domains |
+| Shrine | Belongs to one of the 4 domains. Its effect depends on whether that domain's followers are in the party |
 | Merchant | A wandering trader buying and selling for Gold |
-| Recruit hint | Shows its god. Gives a hint that lowers that god's next shrine level cost, or a few Shards once the god's shrine is complete (see [camp.md](camp.md#recruitment)) |
+| Recruit hint | Shows its domain. Gives a hint that lowers that domain's next shrine level cost, or a few Shards once the domain's shrine is complete (see [camp.md](camp.md#recruitment)) |
 
 ### Shrines, events and rests
 
 Settled 2026-12-14 (open question 14). All writing comes in the narrative pass.
 
-- **Shrine, with that god's follower in the party:** a **blessing** for the rest of the region.
+- **Shrine, with that domain's follower in the party:** a **blessing** for the rest of the region.
   - **Primal:** +10% max HP, and regen in fights is doubled.
   - **Machina:** +15% armor and magic resistance.
   - **Devotion:** each fight starts with a party-wide ward worth **10% of max HP**.
   - **Umbra:** +10% crit chance.
 - **Shrine, without a follower:** an **offering**: pay **20 × tier Gold** for the blessing at **half strength**, or walk on.
 - **Shrine details** (0.5 sheet 2, Q5 a):
-  - The shrine's **god** is rolled when the region is made, at random among the 4, and shown on the node (like recruit hints).
-  - **Stacking:** blessings from different gods stack. The same god's blessing twice doesn't: the **stronger one is kept** (a full blessing replaces a half-strength one).
+  - The shrine's **domain** is rolled when the region is made, at random among the 4, and shown on the node (like recruit hints).
+  - **Stacking:** blessings from different domains stack. The same domain's blessing twice doesn't: the **stronger one is kept** (a full blessing replaces a half-strength one).
   - The **offering is a decision stop**, counted as an Event stop. With Event stops off, the default is to **pay if you have the Gold** (Q9 a).
   - A blessing ends when the **region ends** (after the boss) or the **run ends**.
-  - A region with 2 shrines rolls a god for **each**.
+  - A region with 2 shrines rolls a domain for **each**.
   - A visit (blessing or offering) **lifts one curse**, the **oldest** one (B7 a), and **reveals the next fork**. Walking on does neither.
 - **Event:** **2–3 choices**, built from shared parts.
   - **Gains:** Gold, an item, healing, a region-long blessing, or (rarely) a Relic Shard.
   - **Costs:** HP, Gold, a fight, or a region-long **curse** (a small debuff).
-  - Some choices **appear only** with a certain **god's follower** or **class** in the party, and these are usually the best.
+  - Some choices **appear only** with a certain **domain's follower** or **class** in the party, and these are usually the best.
   - **At launch: 20 events** (8 general, plus 2 per region theme). The list is in [events.md](events.md).
 - **Curses** (Q6 a; numbers are starting values): region-long debuffs from events.
   1. **Frail:** −10% max HP.
@@ -96,7 +96,7 @@ Settled 2026-12-14 (open question 14). All writing comes in the narrative pass.
   - Different curses stack; the same curse twice does nothing more. None of them can be cleansed. A curse ends with the **region**, when a **shrine lifts it**, or when the **run ends**.
   - Curses and blessings show as **chips under the Maze view's region banner**.
 - **Event blessings** (Q7 a): an event's "region-long blessing" is one of:
-  - one of the **4 god blessings at full strength** (no follower needed; the event names the god), or
+  - one of the **4 domain blessings at full strength** (no follower needed; the event names the domain), or
   - one of **4 event-only boons**: **Fortune** (+25% Gold), **Bounty** (+25% XP), **Keen Eye** (every fork reveals each path's first room), **Vigor** (the heal after each fight is doubled).
   - Same stacking and duration rules as shrine blessings.
 - **Filled in for 0.5 (approved 2026-12-15):** Fortune adds to the Quartermaster's Gold bonus, and both count for event Gold. Weary and Vigor together cancel out. A random blessing or curse prefers one the party doesn't have. The Devotion blessing's ward goes on top of max ward, like a shield.
@@ -118,7 +118,7 @@ Starting values (Tuning 5), to adjust in play. Each node before the boss rolls i
 | Recruit hint | 2% | about 1 every 5 regions |
 
 - **EV a:** Elite raised from 15% to 18% (Fight from 50% to 47%), because the no-two-Elites rule rejects some Elite rolls. Measured: about 1.1 Elites and 4.4 Fights per region.
-- **Recruit hint's god (0.2):** rolled when the region is made, at random among the 4 gods, and shown on the node in the Ahead bar.
+- **Recruit hint's domain (0.2):** rolled when the region is made, at random among the 4 domains, and shown on the node in the Ahead bar.
 - **Guarantees:** the **first node** of a region is always a **Fight**. **No two Elites in a row.** **At most one** Merchant and one Recruit hint per region. A fork's paths never start with the **same type**.
 - **Before the boss:** the last fork is always a **Rest or a Merchant**, to prepare. Which side is which is random (0.5; Rest used to be always on the left).
 - **Shape:** **2–3 regular forks** per region (a 3rd one **1 time in 3**), each with **2 paths of 2 rooms** that merge into one room, then the **last fork** (Rest or Merchant) before the boss. That makes **8 or 11 rooms** before the boss, **about 9** on average (EU a).
@@ -127,7 +127,7 @@ Starting values (Tuning 5), to adjust in play. Each node before the boss rolls i
 
 Settled 2026-12-15 (0.5 sheet 2, Q8 a).
 
-- A revealed fork shows the **type of each path's first room**, and the god for a Shrine or Recruit hint.
+- A revealed fork shows the **type of each path's first room**, and the domain for a Shrine or Recruit hint.
 - **Sources:**
   1. **Shrines:** a visit reveals the **next fork**.
   2. **Events:** some choices give **Scout ahead** (the next **2 forks**); the **Keen Eye** boon reveals every fork for the rest of the region. Scout ahead past the region's last fork **carries into the next region** (B10 a).
@@ -181,7 +181,7 @@ Each stop type can be turned off in the Menu (0.6). **All are on for a new playe
 
 A new player should reach their **first fall and shift after about 5 minutes**, at about **level 9**, so the core loop is taught early (EW c: the target now matches what the scripted run gives).
 
-- **The first run is scripted.** At **depth 2**, the run ends at a **Warden the party can't beat**. It shows the tier wall early, and the party falls there. The first-run Warden gets an **extra ×3 HP**, and its time-limit mechanic (such as the Drowned Titan's Rising Water) **starts at once**. It's a real fight, just nearly impossible.
+- **The first run is scripted.** At **depth 2**, the run ends at a **Warden the party can't beat**. It shows the tier wall early, and the party falls there. The first-run Warden gets an **extra ×3 HP**, and its time-limit mechanic (such as the Drowned Suitor's Rising Water) **starts at once**. It's a real fight, just nearly impossible.
 - **The scripted run repeats until the first fall.** If you return to camp before falling, the next run is scripted again, so the Warden and the first-fall reward can't be skipped.
 - The Warden ends the **2nd region** of the run (shown as Depth 2). If the party falls earlier on run 1 (for example to the first boss), that still counts as the first fall.
 - **If the party beats that Warden (V6 a),** the script is over: the run goes on as a normal one, with themes from the deck and Wardens at their normal strength. The first-fall reward still waits for the first fall.

@@ -1,4 +1,4 @@
-// 0.3: the Foundry, the Crypt, theme order, and the Wildwalker, Rustmancer and Justiciar.
+// 0.3: Cinderhall, Hollowmarch, theme order, and the Wildwalker, Rustmancer and Justiciar.
 import { describe, expect, it } from 'vitest';
 import { Battle } from './battle';
 import { Rng } from './rng';
@@ -22,7 +22,7 @@ describe('theme order (Q2 a, Q3 a)', () => {
     for (let i = 1; i < 30; i++) expect(seen[i]).not.toBe(seen[i - 1]);
   });
 
-  it('the scripted first run stays in the Mire; later runs use the deck', () => {
+  it('the scripted first run stays in Lowmere; later runs use the deck', () => {
     const g = new Game(newGame(3));
     g.startRun();
     expect(g.s.run!.region.theme).toBe('mire');
@@ -69,14 +69,14 @@ describe('every theme plays', () => {
 });
 
 describe('region rules', () => {
-  it('Foundry armor +20% for both sides', () => {
+  it('Cinderhall armor +20% for both sides', () => {
     const plain = new Battle({ tier: 1, rng: Rng.seed(1) });
     const foundry = new Battle({ tier: 1, rng: Rng.seed(1), ...THEMES.foundry.battle() });
     const t1 = plain.add(dummy(1, { armor: 50 }));
     const t2 = foundry.add(dummy(1, { armor: 50 }));
     expect(foundry.armorOf(t2) / plain.armorOf(t1)).toBeCloseTo(1.2);
   });
-  it('Crypt healing −30% for both sides', () => {
+  it('Hollowmarch healing −30% for both sides', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1), ...THEMES.crypt.battle() });
     const u = b.add(dummy(0));
     u.hp = 100;
@@ -84,8 +84,8 @@ describe('region rules', () => {
   });
 });
 
-describe('Foundry and Crypt mechanics', () => {
-  it('a Scrap Golem pulls itself back together once', () => {
+describe('Cinderhall and Hollowmarch mechanics', () => {
+  it('a Slag Golem pulls itself back together once', () => {
     const b = new Battle({ tier: 1, rng: Rng.seed(1) });
     const a = b.add(dummy(0, { accuracy: 1e9, physPower: 1e6 }));
     const g = b.add(scrapGolem({ tier: 1 }));

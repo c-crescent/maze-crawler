@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { PARTY_MAX, type Building, type Game } from '../sim/game';
 import { TUNING } from '../sim/tuning';
-import { GODS } from '../content/characters';
+import { domainGods, GODS } from '../content/characters';
 import { GOD_IDS, nextFollower, shrineMax, shrineOf } from '../content/shrines';
 import { AFFIXES, affixText, RARITY_NAME, sortedAffixes, type Item } from '../sim/items';
 import { CampIcon, GodIcon, GoldIcon, ItemIcon, ScrapIcon, ShardIcon } from './Icons';
@@ -171,11 +171,11 @@ function TentTab({ g }: { g: Game }) {
   );
 }
 
-/** The Shrines: one card per god. A level whose follower isn't in the game yet waits for that version. */
+/** The Shrines: one card per domain, shared by its 3 gods. A level whose follower isn't in the game yet waits for that version. */
 function ShrinesTab({ g, onMsg }: { g: Game; onMsg: (m: string | null) => void }) {
   return (
     <>
-      <PanelHead k="shrines" name="Shrines" sub="Each level calls the god's next follower. Paid in Relic Shards; recruit hints make it cheaper." />
+      <PanelHead k="shrines" name="Shrines" sub="Each level calls on the domain's next god, who sends a follower. Paid in Relic Shards; recruit hints make it cheaper." />
       <div class="fac-grid shrines">
         {GOD_IDS.map((god) => {
           const sh = shrineOf(god);
@@ -193,10 +193,10 @@ function ShrinesTab({ g, onMsg }: { g: Game; onMsg: (m: string | null) => void }
                 <div class="fac-icon"><GodIcon god={god} /></div>
                 <div class="fac-id">
                   <div class="fac-name">{GODS[god].theme}</div>
-                  <div class="fac-sub">{GODS[god].name}</div>
                 </div>
                 <div class="fac-lv">Lv {level}<small>/{max}</small></div>
               </div>
+              <div class="fac-sub" title="The gods who share this domain">{domainGods(god).join(' · ')}</div>
               <ul class="followers fac-body">
                 {sh.followers.map((f, i) => (
                   <li class={i < unlocked ? 'have' : i === unlocked ? 'next' : 'later'}>

@@ -1,16 +1,16 @@
-// The Mire (regions.md: 1. Mire) and enemy base stats (combat.md: Base stats, tier 1).
+// Lowmere (regions.md: 1. Lowmere) and enemy base stats (combat.md: Base stats, tier 1).
 import type { Battle, Unit } from '../sim/battle';
 import type { Rng } from '../sim/rng';
 import { TUNING as T } from '../sim/tuning';
 import { atk, enemy, makeElite, normalFight, power, type EncounterKind, type EnemyOpts, type FamilyEntry, wardenMult } from './enemies';
 
-// Mire numbers live in tuning.ts (T.mire).
+// Lowmere numbers live in tuning.ts (T.mire).
 const M = () => T.mire;
 export type { EncounterKind } from './enemies';
 
 // ---------------- the family ----------------
 export function bogBrute(o: EnemyOpts): Unit {
-  const u = enemy('Bog Brute', 'bruiser', 'front', o);
+  const u = enemy('Drowner', 'bruiser', 'front', o);
   u.hooks.push({
     onHit: (b, me, t, r) => { if (!r.evaded && t.alive && r.dmg) b.addDot(me, t, { id: 'brute-bleed', total: atk(me) * M().bruteBleed, seconds: M().dotSeconds, type: 'phys', label: 'Bleed' }); },
   });
@@ -35,7 +35,7 @@ export function fenWitch(o: EnemyOpts): Unit {
   return u;
 }
 export function thornArcher(o: EnemyOpts): Unit {
-  const u = enemy('Thorn Archer', 'archer', 'back', o);
+  const u = enemy('Quillspitter', 'archer', 'back', o);
   u.hooks.push({
     onHit: (b, me, t, r) => { if (!r.evaded && t.alive) b.addDot(me, t, { id: 'thorn-poison', total: atk(me) * M().poison, seconds: M().dotSeconds, type: 'magic', label: 'Poison' }); },
   });
@@ -69,14 +69,14 @@ const FAMILY = (): FamilyEntry[] => {
 };
 
 // ---------------- elites ----------------
-// Toxic: the Mire's elite modifier. Every hit adds a poison.
+// Toxic: Lowmere's elite modifier. Every hit adds a poison.
 const toxic = (u: Unit) => {
   u.hooks.push({ onHit: (b, me, t, r) => { if (!r.evaded && t.alive) b.addDot(me, t, { id: 'toxic', total: atk(me) * M().poison, seconds: M().dotSeconds, type: 'magic', label: 'Toxic' }); } });
 };
 
 // ---------------- boss and Warden ----------------
 export function mireMother(o: EnemyOpts): Unit {
-  const u = enemy('Mire Mother', 'bruiser', 'front', { ...o, hpMult: T.enemies.mult.boss.hp, dmgMult: T.enemies.mult.boss.dmg });
+  const u = enemy('The Leech Mother', 'bruiser', 'front', { ...o, hpMult: T.enemies.mult.boss.hp, dmgMult: T.enemies.mult.boss.dmg });
   u.boss = true;
   // A skill (EM a): silence and stun pause it, slow stretches it, Toll of Silence delays it.
   u.skills.push({
@@ -87,7 +87,7 @@ export function mireMother(o: EnemyOpts): Unit {
       use: (b, me) => {
         if (b.side(1).length < M().motherEnemyCap) {
           for (let i = 0; i < 2; i++) b.add(leechSwarm({ tier: o.tier, step: o.step }));
-          b.log('The Mire Mother calls in Leech Swarms.', 'warn');
+          b.log('The Leech Mother calls in Leech Swarms.', 'warn');
         }
         void me;
       },
@@ -98,7 +98,7 @@ export function mireMother(o: EnemyOpts): Unit {
       if (!me.res.flood && b.hpFrac(me) < M().floodAt) {
         me.res.flood = 1;
         me.res.floodT = 0;
-        b.log('The Mire Mother floods the field!', 'warn');
+        b.log('The Leech Mother floods the field!', 'warn');
       }
       if (me.res.flood) {
         me.res.floodT -= dt;
@@ -116,7 +116,7 @@ export function mireMother(o: EnemyOpts): Unit {
 }
 
 export function drownedTitan(o: EnemyOpts & { firstRun?: boolean }): Unit {
-  const u = enemy('The Drowned Titan', 'bruiser', 'front', { ...o, ...wardenMult('mire', o.firstRun) });
+  const u = enemy('The Drowned Suitor', 'bruiser', 'front', { ...o, ...wardenMult('mire', o.firstRun) });
   u.boss = true;
   u.flags.add('warden');
   u.res.riseT = o.firstRun ? 0 : M().risingWaterEvery;
@@ -136,7 +136,7 @@ export function drownedTitan(o: EnemyOpts & { firstRun?: boolean }): Unit {
         if (!t) return false;
         b.stunUnit(t, M().titanEngulfStun, undefined);
         setToxin(b, me, t, (t.res.toxin ?? 0) + M().titanEngulfToxin);
-        b.log(`The Titan engulfs ${t.name}!`, 'warn');
+        b.log(`The Suitor engulfs ${t.name}!`, 'warn');
       },
     },
   });
@@ -150,7 +150,7 @@ export function drownedTitan(o: EnemyOpts & { firstRun?: boolean }): Unit {
         if (!me.res[key] && b.hpFrac(me) < thr) {
           me.res[key] = 1;
           for (let i = 0; i < 2; i++) b.add(bloater({ tier: o.tier, step: o.step }));
-          b.log('The Titan spits out Bloaters.', 'warn');
+          b.log('The Suitor spits out Bloaters.', 'warn');
         }
       }
       me.res.riseT -= dt;

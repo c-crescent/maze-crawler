@@ -11,6 +11,8 @@ import { noEffects } from '../content/effects';
 import { BESTIARY } from '../content/bestiary';
 import { ROOM_TEXT, TERMS } from '../content/glossary';
 import { THEME_IDS, THEMES } from '../content/regions';
+import { domainGods } from '../content/characters';
+import { GOD_IDS } from '../content/shrines';
 import type { EncounterKind } from '../content/enemies';
 
 type Priv = { arrive(): void; addLoot(i: unknown): void; gainXp(n: number): void; endFight(r: 'won' | 'lost'): void; checkLevelStop(): void };
@@ -234,6 +236,23 @@ describe('catch-up and save v5', () => {
     expect(up.v).toBe(SAVE_VERSION);
     expect(up.stops).toEqual({ ...newGame(1).stops, event: false });
     expect('eventStops' in up).toBe(false);
-    expect(up.seen).toEqual({ theme: ['mire', 'crypt', 'abyss'], enemy: ['The Pale Sovereign'], event: ['gambler'], effect: ['bless:primal', 'vigor', 'frail'], mod: [] });
+    expect(up.seen).toEqual({ theme: ['mire', 'crypt', 'abyss'], enemy: ['The First Dead'], event: ['gambler'], effect: ['bless:primal', 'vigor', 'frail'], mod: [] });
+  });
+
+  it('moves Codex entries of enemies renamed in 0.8 to their new names', () => {
+    const old: any = JSON.parse(serialize(newGame(1)));
+    old.seen.enemy = ['Bog Brute', 'Mudback', 'The Void Maw'];
+    expect(deserialize(JSON.stringify(old)).seen.enemy).toEqual(['Drowner', 'Mudback', 'The Destroyer']);
+  });
+
+  it('gives a unique found before 0.8 its new name', () => {
+    const g = newGame(1);
+    g.pack.push({ ...makeUnique('inquisitors-pistol', 1), name: "Inquisitor's Pistol" });
+    expect(deserialize(serialize(g)).pack[0].name).toBe('Vesper');
+  });
+
+  it('every domain has 3 gods, one per follower', () => {
+    const all = GOD_IDS.flatMap((d) => { expect(domainGods(d)).toHaveLength(3); return domainGods(d); });
+    expect(new Set(all).size).toBe(12);
   });
 });

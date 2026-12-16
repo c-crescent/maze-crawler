@@ -82,5 +82,5 @@ export function normalFight(rng: Rng, o: EnemyOpts, fam: FamilyEntry[], frontFal
   return list;
 }
 
-/** Applies a short buff every step while a condition holds (auras such as the Bulwark Engine's). */
+/** Applies a short buff every step while a condition holds (auras such as the Wallwright's). */
 export const AURA_T = 0.25;

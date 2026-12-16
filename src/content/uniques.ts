@@ -68,7 +68,7 @@ const list: UniqueDef[] = [
     effect: 'Crits heal the wearer for 3% of max HP.',
     hooks: { onHit: (b, u, _t, r) => { if (r.crit && r.dmg > 0) b.heal(u, u, b.maxHp(u) * 0.03); } },
   },
-  // ---------------- Foundry ----------------
+  // ---------------- Cinderhall ----------------
   {
     id: 'riveted-bulwark', name: 'Riveted Bulwark', theme: 'foundry', base: 'shield',
     side: 'suffix',
@@ -130,7 +130,7 @@ const list: UniqueDef[] = [
     effect: '+1% damage for each second of the fight, up to +25%.',
     hooks: { mods: (b) => [{ stat: 'dmgPct', flat: Math.min(0.25, Math.floor(b.time + 1e-6) * 0.01) }] },
   },
-  // ---------------- Crypt ----------------
+  // ---------------- Hollowmarch ----------------
   {
     id: 'gravewardens-shroud', name: "Gravewarden's Shroud", theme: 'crypt', base: 'robes',
     side: 'suffix',
@@ -191,7 +191,7 @@ const list: UniqueDef[] = [
       onAnyDeath: (b, u, victim) => { if (u.alive && victim.side !== u.side) b.addBuff(u, { id: 'ghoulhide', mods: [{ stat: 'haste', flat: 0.2 }], t: 4, power: 0.2, label: 'Ghoulhide' }, u); },
     },
   },
-  // ---------------- Wildwood ----------------
+  // ---------------- Greenmaw ----------------
   {
     id: 'packleaders-pelt', name: "Packleader's Pelt", theme: 'wildwood', base: 'leather',
     side: 'prefix',
@@ -240,7 +240,7 @@ const list: UniqueDef[] = [
     effect: 'Below 50% HP, heals 1% of max HP per second.',
     hooks: { onTick: (b, u, dt) => { if (b.hpFrac(u) < 0.5) b.heal(u, u, b.maxHp(u) * 0.01 * dt); } },
   },
-  // ---------------- Sanctum ----------------
+  // ---------------- Vesperhold ----------------
   {
     id: 'censer-of-calm', name: 'Censer of Calm', theme: 'sanctum', base: 'focus',
     side: 'suffix',
@@ -294,7 +294,7 @@ const list: UniqueDef[] = [
     hooks: { onFightStart: (_b, u) => { u.flags.add('firstControl'); } },
   },
   {
-    id: 'inquisitors-pistol', name: "Inquisitor's Pistol", theme: 'sanctum', base: 'gun',
+    id: 'inquisitors-pistol', name: 'Vesper', theme: 'sanctum', base: 'gun',
     side: 'prefix',
     affixes: [['agi', 0.7], ['haste', 0.6], ['physPower', 0.65]],
     effect: 'Every 6 s, the next basic attack that hits silences its target for 1.5 s.',
@@ -308,7 +308,7 @@ const list: UniqueDef[] = [
       },
     },
   },
-  // ---------------- Abyss ----------------
+  // ---------------- Nightwell ----------------
   {
     id: 'voidglass-lens', name: 'Voidglass Lens', theme: 'abyss', base: 'talisman',
     side: 'suffix',

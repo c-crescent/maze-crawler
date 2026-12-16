@@ -4,27 +4,21 @@ Last updated 2026-12-16. Read this first when picking the work back up.
 
 ## Where things stand
 
-- **The game is built and playable** (TypeScript, Vite, Preact): 12 characters, 6 regions, the camp, the Codex. Latest version **0.7.0** (2026-12-16: the balance pass, finished and approved, plus the merchant rework).
-- **0.7 (balance) is done** (0.7.0, 2026-12-16). **Now: 0.8, narrative design**, mid sheet 6. See **0.8: resume here** below. The designer does the pushing, and a push to `main` deploys to GitHub Pages.
+- **The game is built and playable** (TypeScript, Vite, Preact): 12 characters, 6 regions, the camp, the Codex. Latest version **0.8.0** (2026-12-16: the final names from the narrative pass).
+- **0.7 (balance) is done** (0.7.0, 2026-12-16). **0.8 (narrative design) is done and approved.** Next: a plan for 0.9. See **0.8** below. The designer does the pushing, and a push to `main` deploys to GitHub Pages.
 - **Design docs:** `docs/gdd/` (one file per system) and `docs/ROADMAP.md`. Where an old entry in this file disagrees with them, they win.
 - **Checks:** `npx vitest run`, `npx tsc --noEmit`, `npm run build`, `npm run balance` (options in `docs/gdd/tech.md`). Standard full run: `--games 8 --runs 3 --minutes 240 --parties` at seeds 1, 101 and 201.
 
-### 0.8: resume here (handed off 2026-12-16)
+### 0.8: done and approved (2026-12-16)
 
-**Read first:** `docs/ROADMAP.md` → 0.8 (the plan) and `docs/gdd/narrative.md` (everything decided so far). The session worked on branch `claude/keen-hamilton-g4fsn0` (committed and pushed after each answer; nothing on `main`, no game code changed yet).
+All sheets are approved (in `docs/gdd/narrative.md`) and the final naming pass (step 8) is applied as **0.8.0**: game text, GDD, CHANGELOG, ROADMAP. Committed on `main`; the designer pushes.
 
-**Done and approved:** the plan; sheet 1 (world and premise); sheet 2 (goal and ending); sheet 3 (domains and the 12 gods); sheet 4 (class names: Vanguard, Skirmisher, Adept); sheet 5 (6 regions, enemies, bosses, Wardens); sheet 6 framework (H1–H5); the **Ravager's** card.
+**Claude's choices in the naming pass (approved):**
+- The sheet reads "Adept · Intellect", then the domain with its symbol, then the character's own god. The Codex says "Adept of Devotion". Shrine cards list their 3 gods.
+- Old saves: the Codex stores enemies by name, so `save.ts` (`RENAMED_ENEMIES`) moves old names to new ones on load. No save version change.
+- Internal ids (`zealot`, `mire`, `bogBrute`, the `god` field and so on) keep their old names.
 
-**In progress: sheet 6, the Pistoleer's card.** P1–P4 were asked and are **unanswered**. Re-ask them as written:
-- Under review: Pistoleer, Kiriko (she/her; *kiriko* is also Japanese cut glass). Skirmisher of Machina; god Ptah. Twin Barrels: Heat and Steady Aim build until the guns jam for 3 s; Covering Fire. Subclass name stays.
-- **P1. From and lost:** a (rec) a cutter of fine glass, whose glass became gun-sight lenses in the war, then she built the guns, then fired them; lost the quiet craft, her hands only make loud things now; Ptah, patron of craftsmen, found a craftswoman · b duellist who won a duel against her sister · c soldier in a war that ended without her · d bodyguard who failed her charge · e gunsmith's daughter whose father's guns burned her town.
-- **P2. Reason:** a (rec) to see how it's made, so she can make something that good again · b to get away from what her guns did · c she likes the noise; nobody asks her to stop · d to find her deserter brother, who went down first · e a debt the maze pays.
-- **P3. Belief:** a (rec) a made thing, a machine; anything built can be understood and taken apart · b a war that never ended · c a glass the gods look through · d a puzzle box with a prize · e the question is a waste of time.
-- **P4. Dying:** a (rec) like a jam: three seconds of nothing, then reload; too calm; checks her hands are steady every time she wakes · b keeps a glass shard per death · c writes failure reports · d dreams of breaking glass · e won't talk about it, cleans her guns.
-
-**Then, in order:** Zealot (**rename the subclass**, H1), Obsidian, Wildwalker, Rustmancer, Justiciar, Stalker, Augur, Ironclad, Penitent, Marrow. Then step 8, the final naming pass: apply the names to the GDD files and the game text as **0.8.0** (internal ids stay; save format change only for the 0.9 build items), CHANGELOG, version bump. Step 7 (bonds) moved to 0.9.
-
-**How each card goes (sheet 6):** paste the character's facts (personal name, pronoun, class, god, gimmick in one line), then 4 lettered questions (from and lost, reason, belief, dying), each **a recommended + 4 alternatives (b–e)**. After the answers, write the card into narrative.md and **draft the 4 beats yourself** (tiers 1, 2, 4, 6; bittersweet and open; they find what *they* needed, never the truth, and keep going down), mark them "Claude's draft", show the card, ask for approval. No bond notes (0.9).
+**Next: 0.9, narrative writing** (ROADMAP.md): event, shrine and region text, Codex lore, the beats and the last line, bonds and conflicts; build items in narrative.md → Build items for 0.9.
 
 **Designer rules picked up in 0.8:**
 - Every question: a recommendation plus 4 alternatives, lettered a–e. Prefix letters per sheet (P, W, E, G, N, C, R, M/F/K/D/S/A, H, V, then the character's own letter).
@@ -439,3 +433,35 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **Ravager answered (2026-12-16):** V1 a, V2 a, V3 b, V4 a. Beats and bond notes are Claude's draft. In narrative.md. Awaiting approval of his card.
 - **Ravager card approved (2026-12-16).** Designer: save all bonds for 0.9; sheet 7 moved to ROADMAP 0.9, cards no longer note bonds (the Ravager's notes kept as seeds for 0.9). Now the Pistoleer.
 - **Handed off mid sheet 6 (2026-12-16):** the Pistoleer's P1–P4 asked, unanswered. See "0.8: resume here" at the top.
+- **Pistoleer answered (2026-12-16):** P1–P4 all a. Beats are Claude's draft. In narrative.md. Awaiting approval of her card.
+- **Pistoleer card approved (2026-12-16).** Now the Zealot (with the subclass rename).
+- **Zealot answered (2026-12-16):** Z1 e (renamed Inquisitor), Z2 a, Z3 a, Z4 b, Z5 a. Beats are Claude's draft. In narrative.md. Awaiting approval of his card.
+- **For step 8 (naming pass):** the unique gun **Inquisitor's Pistol** now shares a name with the Inquisitor, who can't be assumed to use guns; ask the designer for a new name. The Sanctum Warden's "The Inquisitor sentences…" log line becomes the Scribe's.
+- **Inquisitor card approved (2026-12-16).** Now the Obsidian.
+- **Obsidian O1 answered (2026-12-16), designer's own:** cast out of her homeland as a woman; Chernobog gave her the black mare. O2–O4 re-asked to fit.
+- **Obsidian O2–O4 answered (2026-12-16):** O2 c, O3 a, O4 b. Beats are Claude's draft. In narrative.md. Awaiting approval of her card.
+- **Obsidian card approved (2026-12-16).** Now the Wildwalker.
+- **Wildwalker answered (2026-12-16):** B1–B4 all a. Beats are Claude's draft. In narrative.md. Awaiting approval of its card.
+- **Wildwalker card approved (2026-12-16).** Now the Rustmancer.
+- **Rustmancer T1 answered (2026-12-16), designer's own:** a toymaker who tries to remake his dead son as a machine and is never satisfied. T2–T4 re-asked to fit.
+- **Rustmancer T2–T4 answered (2026-12-16):** all a. Beats are Claude's draft. In narrative.md. Awaiting approval of his card.
+- **Rustmancer card approved (2026-12-16).** Now the Justiciar.
+- **Justiciar J1–J2 answered (2026-12-16), designer's own:** a raided village's orphan who wants power, to bring justice from the top down. J3–J4 re-asked to fit.
+- **Justiciar J3–J4 answered (2026-12-16):** J3 designer's own (a challenge; conquer it and she can conquer anything), J4 a. Beats are Claude's draft. In narrative.md. Awaiting approval of her card.
+- **Justiciar card approved (2026-12-16).** Now the Stalker.
+- **Stalker Y1–Y2 answered (2026-12-16), designer's own:** one of the last of an assassin order where everyone was called Nyx, drifting in search of a purpose. Y3–Y4 re-asked to fit.
+- **Stalker Y3–Y4 answered (2026-12-16):** Y3 b, Y4 a. Beats are Claude's draft. In narrative.md. Awaiting approval of their card.
+- **Stalker card approved (2026-12-16).** Now the Augur.
+- **Augur G1–G2 answered (2026-12-16), designer's own:** a sham seer who had one real revelation, gave up their identity, and lives to make it come true. G3–G4 re-asked to fit, plus G5 (the revelation).
+- **Augur G3–G5 answered (2026-12-16):** G3 b, G4 a, G5 d (the revelation: a day when nobody in the world dies). Beats are Claude's draft. In narrative.md. Awaiting approval of their card.
+- **Augur card approved (2026-12-16).** Now the Ironclad.
+- **Ironclad answered (2026-12-16):** I1–I4 all a. Beats are Claude's draft. In narrative.md. Awaiting approval of its card.
+- **Ironclad card approved (2026-12-16).** Now the Penitent.
+- **Penitent answered (2026-12-16):** U1–U4 all a. Beats are Claude's draft. In narrative.md. Awaiting approval of his card.
+- **Penitent card approved (2026-12-16).** Now the Marrow, the last card.
+- **Marrow X1–X2 answered (2026-12-16), designer's own:** a witch who escaped burning with half her face gone and lives for revenge; her goddess promises the key at the bottom of the maze. She gets a new personal name (not Izanami). X3–X4 re-asked to fit, plus X5 (the other witches) and X6 (the name).
+- **Marrow X3–X6 answered (2026-12-16):** all a (X6: renamed Arang). Beats are Claude's draft. In narrative.md. Awaiting approval of her card.
+- **Marrow card approved (2026-12-16). Sheet 6 done: all 12 cards approved.** Now step 8, the naming pass.
+- **0.8.0 naming pass applied (2026-12-16):** tests, type check and build pass; checked in the app. Awaiting the designer's review.
+- **Last 0.8 names (designer, 2026-12-16):** the unique gun is **Vesper**; the Scribe's soft time limit is **The Full Account**.
+- **0.8.0 approved and committed (2026-12-16).** Next: the plan for 0.9 (narrative writing).

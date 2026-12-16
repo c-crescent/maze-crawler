@@ -37,9 +37,9 @@ export function CharacterSheet({ g, id, onClose, phone }: { g: Game; id: string;
       <div class="identity">
         <div class="id-left">
           <div>Level {g.s.level} {d.name}</div>
-          <div class="muted">{ATTR_NAME[CLASSES[d.cls].main]} aligned</div>
-          <div class="muted">{GODS[d.god].theme}{g.s.party.includes(id) ? '' : ' · bench'}</div>
-          <div class="muted god-line">{GODS[d.god].name ?? ''}<GodIcon god={d.god} /></div>
+          <div class="muted">{CLASSES[d.cls].name} · {ATTR_NAME[CLASSES[d.cls].main]}</div>
+          <div class="muted god-line">{GODS[d.god].theme}<GodIcon god={d.god} />{g.s.party.includes(id) ? '' : ' · bench'}</div>
+          <div class="muted" title={`${d.given ?? d.name}'s god`}>{d.patron}</div>
         </div>
         <div class="emblem" title={d.name}><Emblem id={id} /></div>
         <div class="id-right">

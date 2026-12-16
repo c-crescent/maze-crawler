@@ -783,7 +783,7 @@ button.reroll:hover:not(:disabled) { border-color: #9db8d4; }
 .ctab.alert::after { background: #d8b45a; box-shadow: 0 0 6px #d8b45a; }
 .ctab.alert .ctab-note { color: #d8b45a; }
 
-/* ---- 0.3: region themes (maze.md Region themes). The Mire keeps the maze's blue. ---- */
+/* ---- 0.3: region themes (maze.md Region themes). Lowmere keeps the maze's blue. ---- */
 .mode-maze.theme-foundry { --accent: #c98a4a; --tint: #261a10; }
 .mode-maze.theme-crypt { --accent: #9a8fc4; --tint: #1a1724; }
 /* 0.4 */
