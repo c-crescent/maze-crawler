@@ -64,7 +64,7 @@ The GDD's narrative pass: the maze's goal and ending, the gods, final names, bac
 - **Order (P2), top-down:**
   1. **World and premise:** what the maze is, why the camp is at its entrance.
   2. **Goal and ending:** fitting a maze with no bottom that reshapes after every run.
-  3. **The gods:** Artio, Ptah, Amaterasu, Chernobog, and what they want.
+  3. **The blessings and their gods:** each of the 4 blessings (Primal, Machina, Devotion, Umbra) has **several gods**, and **each character gets their own god**, even when they share a blessing: 12 gods in all, 3 per blessing (designer, 2026-12-16). Who they are and what they want.
   4. **Class names** for the Str, Agi and Int classes.
   5. **Regions:** final names and their place in the world; enemy names.
   6. **The 12 characters:** final subclass names and backstories.
@@ -72,7 +72,7 @@ The GDD's narrative pass: the maze's goal and ending, the gods, final names, bac
   8. **Final naming pass** across the GDD and the game.
 - **Mechanics (P3):** the story may ask only for small mechanics it needs (an ending trigger, Codex lore entries, camp lines), listed as build items for 0.9. Nothing that changes balance. No bonus for party makeup.
 - **Tone (P4):** grim but humane. Dark fantasy in short, dry lines, in the *A Dark Room* style; the horror is in the maze, the warmth in the camp and between the characters.
-- **Names (P5):** personal names and god names stay. Open: the 12 subclass names, the 3 class names, region and enemy working names.
+- **Names (P5):** personal names stay; the 4 god names chosen on 2026-12-14 are revisited with step 3 (12 gods now). Open: the 12 subclass names, the 3 class names, region and enemy working names.
 - **Where (P6):** a new `docs/gdd/narrative.md` holds the story. At the end of 0.8, approved names go into the other GDD files and the game text as a **0.8.0** build; internal ids stay, so saves carry over.
 - **What players meet (P7):** light and in the world: Codex entries, region intros, event text and short camp lines. No cutscenes.
 
