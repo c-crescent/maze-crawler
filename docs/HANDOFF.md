@@ -5,9 +5,33 @@ Last updated 2026-12-16. Read this first when picking the work back up.
 ## Where things stand
 
 - **The game is built and playable** (TypeScript, Vite, Preact): 12 characters, 6 regions, the camp, the Codex. Latest version **0.7.0** (2026-12-16: the balance pass, finished and approved, plus the merchant rework).
-- **0.7 (balance) is done:** the designer playtested 0.6.1 ("Play test is fine") and approved all of Claude's 0.7 choices on 2026-12-16; GDD, CHANGELOG and version 0.7.0 are updated. **Now: 0.8, narrative design.** Plan **approved** 2026-12-16 (P1–P8 a, P9 c, P10 a; ROADMAP.md → 0.8). Sheet 1 (world and premise) **approved** 2026-12-16 (in `docs/gdd/narrative.md`). Sheet 2 (goal and ending) **approved** 2026-12-16. Sheet 3 (domains and their gods) **approved** 2026-12-16. Sheet 4 (class names) **approved** 2026-12-16. Sheet 5 (regions and enemy names) **approved** 2026-12-16. Now: sheet 6 (the 12 characters). The designer does the pushing, and a push to `main` deploys to GitHub Pages.
+- **0.7 (balance) is done** (0.7.0, 2026-12-16). **Now: 0.8, narrative design**, mid sheet 6. See **0.8: resume here** below. The designer does the pushing, and a push to `main` deploys to GitHub Pages.
 - **Design docs:** `docs/gdd/` (one file per system) and `docs/ROADMAP.md`. Where an old entry in this file disagrees with them, they win.
 - **Checks:** `npx vitest run`, `npx tsc --noEmit`, `npm run build`, `npm run balance` (options in `docs/gdd/tech.md`). Standard full run: `--games 8 --runs 3 --minutes 240 --parties` at seeds 1, 101 and 201.
+
+### 0.8: resume here (handed off 2026-12-16)
+
+**Read first:** `docs/ROADMAP.md` → 0.8 (the plan) and `docs/gdd/narrative.md` (everything decided so far). The session worked on branch `claude/keen-hamilton-g4fsn0` (committed and pushed after each answer; nothing on `main`, no game code changed yet).
+
+**Done and approved:** the plan; sheet 1 (world and premise); sheet 2 (goal and ending); sheet 3 (domains and the 12 gods); sheet 4 (class names: Vanguard, Skirmisher, Adept); sheet 5 (6 regions, enemies, bosses, Wardens); sheet 6 framework (H1–H5); the **Ravager's** card.
+
+**In progress: sheet 6, the Pistoleer's card.** P1–P4 were asked and are **unanswered**. Re-ask them as written:
+- Under review: Pistoleer, Kiriko (she/her; *kiriko* is also Japanese cut glass). Skirmisher of Machina; god Ptah. Twin Barrels: Heat and Steady Aim build until the guns jam for 3 s; Covering Fire. Subclass name stays.
+- **P1. From and lost:** a (rec) a cutter of fine glass, whose glass became gun-sight lenses in the war, then she built the guns, then fired them; lost the quiet craft, her hands only make loud things now; Ptah, patron of craftsmen, found a craftswoman · b duellist who won a duel against her sister · c soldier in a war that ended without her · d bodyguard who failed her charge · e gunsmith's daughter whose father's guns burned her town.
+- **P2. Reason:** a (rec) to see how it's made, so she can make something that good again · b to get away from what her guns did · c she likes the noise; nobody asks her to stop · d to find her deserter brother, who went down first · e a debt the maze pays.
+- **P3. Belief:** a (rec) a made thing, a machine; anything built can be understood and taken apart · b a war that never ended · c a glass the gods look through · d a puzzle box with a prize · e the question is a waste of time.
+- **P4. Dying:** a (rec) like a jam: three seconds of nothing, then reload; too calm; checks her hands are steady every time she wakes · b keeps a glass shard per death · c writes failure reports · d dreams of breaking glass · e won't talk about it, cleans her guns.
+
+**Then, in order:** Zealot (**rename the subclass**, H1), Obsidian, Wildwalker, Rustmancer, Justiciar, Stalker, Augur, Ironclad, Penitent, Marrow. Then step 8, the final naming pass: apply the names to the GDD files and the game text as **0.8.0** (internal ids stay; save format change only for the 0.9 build items), CHANGELOG, version bump. Step 7 (bonds) moved to 0.9.
+
+**How each card goes (sheet 6):** paste the character's facts (personal name, pronoun, class, god, gimmick in one line), then 4 lettered questions (from and lost, reason, belief, dying), each **a recommended + 4 alternatives (b–e)**. After the answers, write the card into narrative.md and **draft the 4 beats yourself** (tiers 1, 2, 4, 6; bittersweet and open; they find what *they* needed, never the truth, and keep going down), mark them "Claude's draft", show the card, ask for approval. No bond notes (0.9).
+
+**Designer rules picked up in 0.8:**
+- Every question: a recommendation plus 4 alternatives, lettered a–e. Prefix letters per sheet (P, W, E, G, N, C, R, M/F/K/D/S/A, H, V, then the character's own letter).
+- Gods and myth echoes: **few Greek and Norse; more from Asia** (Indian, Persian, Vietnamese, Chinese, Japanese). The designer passed on name echoes (Hephaestus for Hephaion, Bhaga for Bhagya, Ashur for Ashur).
+- Ambiguous answer lists (for example numbers that could match two question sets): ask, don't guess.
+- Always list the gaps Claude filled; mark Claude's own text "to approve" until approved.
+- A Stop hook in this environment asks for a commit and push after each change; the session did so on the working branch. The "never commit without approval" rule above predates it; check with the designer which they want.
 
 ### 0.7: the 20% goal (done)
 
@@ -414,3 +438,4 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **0.8 sheet 6 framework (2026-12-16):** H1 designer (rename only Zealot), H2–H5 a (cards; each from a different world; beats at tiers 1, 2, 4, 6; one at a time in design order). In narrative.md. Now the Ravager (V1–V4).
 - **Ravager answered (2026-12-16):** V1 a, V2 a, V3 b, V4 a. Beats and bond notes are Claude's draft. In narrative.md. Awaiting approval of his card.
 - **Ravager card approved (2026-12-16).** Designer: save all bonds for 0.9; sheet 7 moved to ROADMAP 0.9, cards no longer note bonds (the Ravager's notes kept as seeds for 0.9). Now the Pistoleer.
+- **Handed off mid sheet 6 (2026-12-16):** the Pistoleer's P1–P4 asked, unanswered. See "0.8: resume here" at the top.
