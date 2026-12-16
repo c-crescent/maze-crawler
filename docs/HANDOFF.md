@@ -392,3 +392,4 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **N1 a:** the Wildwalker's god is Veles (Slavic).
 - **N2 b:** the Rustmancer's god is Kothar-wa-Khasis (Ugaritic).
 - **Designer (2026-12-16): suggest fewer Greek and Norse gods.** Noted in narrative.md → The gods; N3 re-asked without them.
+- **N3 a:** the Justiciar's god is Nanshe (Sumerian).
