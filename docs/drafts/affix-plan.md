@@ -69,10 +69,10 @@ Replaces today's flat 10 in the item's attribute (+5 Rare, +10 Epic and unique).
 ### Sizes
 
 - Sizes below are **tier 1**. Each roll is 75–125% of the size.
-- **Flat** sizes grow with the item's tier (× 1 + 0.5 × (tier − 1)), like base stats.
+- **Flat** sizes grow with the item's tier (× 1 + 0.5 × (tier − 1)), like base stats. **Except HP (decided):** Vitality and Max HP grow at half that (× 1 + 0.25 × (tier − 1)), in hybrids too. HP gains value deeper anyway (bigger hits make every point of HP count for more); at the full rate they reached 6–7% at tier 10, double anything else.
 - **Percentages grow with tier, more slowly than flat (decided; rate from the lab check):** × (1 + 0.2 × (tier − 1)), 40% of the flat rate: tier 5 × 1.8, tier 10 × 2.8, tier 16 × 4. Flat and percentage parts multiply each other (flat × (1 + %)), so percentages need less growth to keep pace; at 0.2 they stay level with flat affixes from tier 3 to tier 10 (section 7). Exceptions:
   - **Haste doesn't grow.** Unscaled, it already matches flat affixes at tier 10, and it has the 75% cap.
-  - **% Max HP grows at half the rate** (× 1 + 0.1 × (tier − 1)). HP affixes gain value deeper anyway.
+  - **% Max HP doesn't grow (decided).** Unscaled, it already stays level with other affixes (2.4–3.4% from tier 3 to 10); grown at 0.2 it reached 10% at tier 10.
   - **Capped and fixed percentages don't grow:** Damage Reduction, Crit Resistance, Hardy, Effect Duration, Lingering and Magic Pierce. Grown, they'd reach their limits (Hardy at −100% would mean immunity).
 - **Special affixes** don't grow, except where they say so; a unique's effect stays as written.
 - **Hybrids** give **60%** of each stat's pure size (PoE's hybrids sit around 60–70% of a pure mod). Two stats at 60% is 120% in total, paid for by being one affix.
@@ -262,9 +262,7 @@ Physical Power is the 4th affix 10 times, because most of these weapons have onl
 
 **Decided (2026-12-15/16):** Epic 2 + 2, with rarity carrying the jump (target: several Epics and a unique per character at end game); uniques 2 + 2 with their effect as the special affix; requirements from base plus affixes, r = 1 + 0.3 per tier; off-attribute affixes at × 0.5 weight; one hybrid per item; trinkets always get a special affix; party-wide caps as drafted; unique 4th affixes and swaps as drafted; old saves ignored; lab-checked sizes are the starting values; Magic Pierce stays and enemies get magic resistance; percentages grow at a lower rate than flat (0.2 per tier from the lab).
 
-1. **Enemy magic resistance values** (section 8): Bruiser 10, Tank 20, Caster 40, Archer 10, Special 15. OK?
-2. **Magic Pierce is still weak** (+0.5% at 30%): magic is a small share of most parties' damage. Leave it as a niche affix, raise it (50%), or swap it for Armor Pierce after all?
-3. **The HP family gains value deeper** (Vitality, Max HP, % Max HP all rise by tier 10). Leave for the 1.0 check, or slow HP growth now?
+None open. Also decided 2026-12-16: the enemy magic resistance in section 8; Magic Pierce stays a niche affix at 30%; HP growth slowed now (section 1, Sizes), not left for 1.0.
 
 ## 7. Quick lab check (2026-12-15)
 
@@ -326,10 +324,20 @@ Physical Power is the 4th affix 10 times, because most of these weapons have onl
 
 - **Without growth** percentages fall from about 70% of a flat affix's value to about 40% by tier 10.
 - **0.2 keeps them level** with flat affixes; 0.3 overshoots. So 0.2 it is.
-- **Outliers at tier 10 with 0.2:** Haste 10.4% (2.7% unscaled: it stays fixed) and % Max HP 10.2% (half growth). Flat HP grows in value too (Vitality 7.0%, Max HP 6.0% at tier 10): open question 3.
+- **Outliers at tier 10 with 0.2:** Haste 10.4% (2.7% unscaled: it stays fixed) and % Max HP 10.2% (half growth). Flat HP grows in value too (Vitality 7.0%, Max HP 6.0% at tier 10): slowed, see the third check.
 - **Capped affixes** fade deeper (0.7% at tier 10) but can't safely grow; fine for now, re-check before 1.0.
 
-## 8. Enemy magic resistance (balance proposal, 2026-12-16)
+**Third check (2026-12-16): slower HP growth.** Same method and enemy magic resistance. Gain per affix, before → after:
+
+| Affix | Rule | Tier 3 | Tier 5 | Tier 10 |
+|---|---|---|---|---|
+| Vitality | 0.5 → 0.25 per tier | 3.7% → 3.7% | 3.9% → 2.8% | 7.0% → 2.6% |
+| Max HP | 0.5 → 0.25 per tier | 3.5% → 2.5% | 4.3% → 2.5% | 6.0% → 3.5% |
+| % Max HP | 0.2 per tier → fixed | 3.9% → 2.4% | 6.3% → 3.4% | 10.2% → 2.9% |
+
+All three now sit at 2.5–3.7%, in line with the ~3% average of other affixes. Vitality rounds to whole points, so it moves in steps (+2 at tier 3 either way).
+
+## 8. Enemy magic resistance (decided 2026-12-16)
 
 Today only Casters (20) and the Crypt's Wailing Spirit (20) have magic resistance; every other enemy, bosses and Wardens included, has 0. So magic damage is almost never reduced while physical damage always meets armor, and Magic Pierce has nothing to pierce.
 
@@ -346,4 +354,3 @@ Today only Casters (20) and the Crypt's Wailing Spirit (20) have magic resistanc
 Tanks resist steel more than spells, and Casters the reverse, so the mix of enemies matters to physical and magic parties alike. Average magic resistance ≈ 19 against armor's ≈ 23. Bosses and Wardens take their role's values, as they do for armor.
 
 **Lab check:** strongest Warden beaten with and without the change, 7 parties (one or two Int characters each), 6 themes, 6 seeds, at tiers 3, 5 and 10. Changes were **−4% to +4%, within the noise**; parties with two Int characters lost about 2–3% at tiers 5 and 10. Magic is a small share of most parties' damage, so this costs Int parties little.
-
