@@ -31,3 +31,13 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 - **The player is the maze itself (W6 d).** The player chooses who goes down, where they stand and which way they turn.
 - **Only hinted, never stated (W8 a).** The game never says it. Lines that read as harmless at first look sinister in hindsight.
 - **How the text speaks to the player (W9 a):** rarely, in the second person, in lines that work both ways, for example "They always come back to you."
+
+## Goal and ending (sheet 2, in progress)
+
+### What the maze wants
+
+- **It's bored (E4, designer).** Like everything about the player's role, this is only hinted, never stated (W8 a).
+
+### The last moment
+
+- **One quiet line for the player (E5 a)**, once every character's story has closed: second person, in a way that works both ways (W9 a), for example *"They could leave now. None of them do."* It goes in the Codex, and play goes on.
