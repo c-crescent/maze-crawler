@@ -94,6 +94,14 @@ describe('rarity and affixes', () => {
     expect(itemLines(it).map((l) => l.kind)).toEqual(['affix', 'affix', 'req']);
   });
 
+  it('shows each stat of a hybrid affix on its own line', () => {
+    const it = makeItem('charm', 1, 'uncommon', [{ k: 'armorEvasion', roll: 0.5 }]);
+    const lines = itemLines(it).filter((l) => l.kind === 'affix').map((l) => l.text);
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toMatch(/^\+\d+ Armor$/);
+    expect(lines[1]).toMatch(/^\+\d+ Evasion$/);
+  });
+
   it('multiplies a stat by % affixes, gear and attributes included', () => {
     const g = camp();
     const h = g.s.heroes.ravager;

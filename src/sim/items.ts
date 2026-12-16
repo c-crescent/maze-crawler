@@ -297,12 +297,15 @@ const STAT_LABEL: Record<string, string> = { magicPower: 'magic power', armor: '
 
 function fmtPct(v: number): string { return `${Math.round(v * 1000) / 10}%`; }
 
-export function affixText(a: Affix, tier: number): string {
+export function affixText(a: Affix, tier: number): string { return affixRows(a, tier).join(', '); }
+
+/** An affix as display rows: one per stat it gives (a hybrid like Armor + Evasion makes two). */
+export function affixRows(a: Affix, tier: number): string[] {
   const d = AFFIXES[a.k];
-  if (d.text) return `${d.special ? `${d.name}: ` : ''}${d.text(affixValue(a, tier))}`;
+  if (d.text) return [`${d.special ? `${d.name}: ` : ''}${d.text(affixValue(a, tier))}`];
   const parts = affixParts(a, tier);
-  if (a.k === 'allAttrs') return `+${parts[0].v} All Attributes${parts[3].v !== parts[0].v ? ` (+${parts[3].v} Vitality)` : ''}`;
-  return parts.map((p) => { const sp = STAT_PARTS[p.k] as { name: string; pct?: boolean }; return `+${sp.pct ? fmtPct(p.v) : p.v} ${sp.name}`; }).join(', ');
+  if (a.k === 'allAttrs') return [`+${parts[0].v} All Attributes${parts[3].v !== parts[0].v ? ` (+${parts[3].v} Vitality)` : ''}`];
+  return parts.map((p) => { const sp = STAT_PARTS[p.k] as { name: string; pct?: boolean }; return `+${sp.pct ? fmtPct(p.v) : p.v} ${sp.name}`; });
 }
 
 /** Prefixes first, then suffixes, then a trinket's special affix; each keeps its index on the item (for rerolls). */
@@ -339,7 +342,9 @@ export function itemLines(it: Item): { text: string; kind: LineKind }[] {
     if (m.stat === 'crit') out.push({ kind: 'stat', text: `+${Math.round((m.flat ?? 0) * 100)}% Crit Chance` });
     else out.push({ kind: 'stat', text: `+${m.flat} ${STAT_FULL[m.stat] ?? m.stat}` });
   }
-  for (const { a } of sortedAffixes(it)) out.push({ kind: AFFIXES[a.k].special ? 'special' : 'affix', text: affixText(a, it.tier) });
+  for (const { a } of sortedAffixes(it)) {
+    for (const text of affixRows(a, it.tier)) out.push({ kind: AFFIXES[a.k].special ? 'special' : 'affix', text });
+  }
   const u = uniqueDef(it);
   if (u) out.push({ kind: 'unique', text: u.effect });
   const traits = [it.hands === 2 ? 'Two-handed' : '', it.ranged && !it.magic ? 'Ranged' : ''].filter(Boolean);
