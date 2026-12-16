@@ -401,3 +401,4 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **N8 e:** the Marrow's god is Mictecacihuatl (Aztec). All 12 gods named; one-line notes added for the first four (Claude's). Awaiting approval of sheet 3.
 - **N5 changed (designer):** the Augur's god is now Vayu (Persian), replacing Siming. Awaiting approval of sheet 3.
 - **0.8 sheet 3 approved (2026-12-16).** Sheet 4 (class names) asked as C1–C4.
+- **0.8 sheet 4 answered (2026-12-16):** C1 a (plain one-word roles; implied by the picks), Str = Vanguard, Agi = Skirmisher, Int = Adept. In narrative.md. Awaiting approval.

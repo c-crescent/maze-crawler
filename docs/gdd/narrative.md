@@ -87,3 +87,15 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 - **Tvashtar (N6 b):** Indian (Vedic) divine shaper who fashions the bodies of all creatures and forged Indra's thunderbolt. The Ironclad's god.
 - **Pangu (N7 a):** Chinese first being, who held heaven and earth apart, then died, and his body became the world. The Penitent's god.
 - **Mictecacihuatl (N8 e):** Aztec Lady of the Dead, keeper of the bones of the underworld. The Marrow's god.
+
+## Class names (sheet 4)
+
+- **Plain one-word roles (C1 a):** words a camp would use without thinking, read next to the subclass names ("Ravager, a Vanguard of Primal").
+
+| Class | Name | Followers |
+|---|---|---|
+| Str class | **Vanguard** (C2 a) | Ravager, Obsidian, Justiciar, Ironclad |
+| Agi class | **Skirmisher** (C3 a) | Pistoleer, Wildwalker, Stalker, Penitent |
+| Int class | **Adept** (C4 b) | Zealot, Rustmancer, Augur, Marrow |
+
+- They replace "Str class", "Agi class" and "Int class" in the GDD and the game in the 0.8.0 naming pass (step 8). Internal ids (`str`, `agi`, `int`) stay.
