@@ -140,4 +140,23 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 | Special | Repair Bot | **Patcher** (F4 b) |
 | Special | Scrap Golem | **Slag Golem** (F5 a) |
 | Boss | The Great Furnace | **the Great Furnace** (kept) |
-| Warden | The Iron Colossus | *(F6 open)* |
+| Warden | The Iron Colossus | **the Iron Brow** (F6 a) |
+
+- **The Iron Brow** echoes **Chiyou** (Chinese), the war god with a head of bronze and a brow of iron, who ate stone and iron and forged the first weapons. Assembly Line is him making more. Hook: *"It eats what it makes, then makes more."*
+
+### Hollowmarch (was the Crypt)
+
+- **Region: Hollowmarch (K1 d).** Ties to its boss, the Hollow King.
+
+| Role | Working name | Name |
+|---|---|---|
+| Bruiser | Ghoul | **Ghoul** (kept) |
+| Tank | Bone Knight | **Bone Knight** (kept) |
+| Caster | Lich Acolyte | **Cantor** (K2 a): a singer of the dead's rites, whose hymn drains you |
+| Archer | Grave Archer | **Culler** (K3 a): always shoots the weakest |
+| Special | Wailing Spirit | **Wailing Spirit** (kept) |
+| Special | Gravedigger | **Gravedigger** (kept) |
+| Boss | The Hollow King | **the Hollow King** (kept) |
+| Warden | The Pale Sovereign | **the First Dead** (K4 a) |
+
+- **The First Dead** echoes **Yama** (Indian), the first mortal who ever died, who found the road down and now keeps it. In a cast that keeps dying and coming back, he is the one who never came back. Hook: *"He died first. He has been waiting for the rest of you."*
