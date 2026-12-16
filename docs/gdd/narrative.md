@@ -70,7 +70,7 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 
 | Domain | Str | Agi | Int |
 |---|---|---|---|
-| **Primal** | Ravager (Hunger): **Artio** | Wildwalker (Beasts): **Veles** | Augur (Fate): **Siming** |
+| **Primal** | Ravager (Hunger): **Artio** | Wildwalker (Beasts): **Veles** | Augur (Fate): **Vayu** |
 | **Machina** | Ironclad (Machines instead of flesh): **Tvashtar** | Pistoleer (Guns): **Ptah** | Rustmancer (Constructs): **Kothar-wa-Khasis** |
 | **Devotion** | Justiciar (Protection): **Nanshe** | Penitent (Sacrifice): **Pangu** | Zealot (Brands): **Amaterasu** |
 | **Umbra** | Obsidian (Rot): **Chernobog** | Stalker (Shadow): **Chhaya** | Marrow (Summons): **Mictecacihuatl** |
@@ -83,7 +83,7 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 - **Kothar-wa-Khasis (N2 b):** Ugaritic craftsman god of the ancient Levant, who built the gods' palaces and weapons. The Rustmancer's god.
 - **Nanshe (N3 a):** Sumerian goddess of social justice, protector of orphans, widows and the poor, who judged each year how people had treated the weak. The Justiciar's god.
 - **Chhaya (N4 a):** Indian goddess whose name means "Shadow", the sun god's shadow-wife, made from his first wife's shadow, who took her place unnoticed for years. The Stalker's god.
-- **Siming (N5 b):** Chinese "Master of Fate", who keeps the ledger of every lifespan. The Augur's god.
+- **Vayu (N5, designer's pick from Persian options; replaces Siming):** Persian wind god with two sides, one good and one evil: the breath of life, and the wind that carries souls off at death. The Augur's god.
 - **Tvashtar (N6 b):** Indian (Vedic) divine shaper who fashions the bodies of all creatures and forged Indra's thunderbolt. The Ironclad's god.
 - **Pangu (N7 a):** Chinese first being, who held heaven and earth apart, then died, and his body became the world. The Penitent's god.
 - **Mictecacihuatl (N8 e):** Aztec Lady of the Dead, keeper of the bones of the underworld. The Marrow's god.

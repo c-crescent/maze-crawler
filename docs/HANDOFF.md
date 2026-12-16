@@ -399,3 +399,4 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **N6 b:** the Ironclad's god is Tvashtar (Indian, Vedic).
 - **N7 a:** the Penitent's god is Pangu (Chinese).
 - **N8 e:** the Marrow's god is Mictecacihuatl (Aztec). All 12 gods named; one-line notes added for the first four (Claude's). Awaiting approval of sheet 3.
+- **N5 changed (designer):** the Augur's god is now Vayu (Persian), replacing Siming. Awaiting approval of sheet 3.
