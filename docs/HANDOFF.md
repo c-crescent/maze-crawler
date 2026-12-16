@@ -5,7 +5,7 @@ Last updated 2026-12-16. Read this first when picking the work back up.
 ## Where things stand
 
 - **The game is built and playable** (TypeScript, Vite, Preact): 12 characters, 6 regions, the camp, the Codex. Latest version **0.7.0** (2026-12-16: the balance pass, finished and approved, plus the merchant rework).
-- **0.7 (balance) is done:** the designer playtested 0.6.1 ("Play test is fine") and approved all of Claude's 0.7 choices on 2026-12-16; GDD, CHANGELOG and version 0.7.0 are updated. **Now: 0.8, narrative design.** Plan **approved** 2026-12-16 (P1–P8 a, P9 c, P10 a; ROADMAP.md → 0.8). Now: sheet 1 (world and premise), asked as W1–W6. The designer does the pushing, and a push to `main` deploys to GitHub Pages.
+- **0.7 (balance) is done:** the designer playtested 0.6.1 ("Play test is fine") and approved all of Claude's 0.7 choices on 2026-12-16; GDD, CHANGELOG and version 0.7.0 are updated. **Now: 0.8, narrative design.** Plan **approved** 2026-12-16 (P1–P8 a, P9 c, P10 a; ROADMAP.md → 0.8). Sheet 1 (world and premise) **approved** 2026-12-16 (in `docs/gdd/narrative.md`). Now: sheet 2 (goal and ending), asked as E1–E5. The designer does the pushing, and a push to `main` deploys to GitHub Pages.
 - **Design docs:** `docs/gdd/` (one file per system) and `docs/ROADMAP.md`. Where an old entry in this file disagrees with them, they win.
 - **Checks:** `npx vitest run`, `npx tsc --noEmit`, `npm run build`, `npm run balance` (options in `docs/gdd/tech.md`). Standard full run: `--games 8 --runs 3 --minutes 240 --parties` at seeds 1, 101 and 201.
 
@@ -384,3 +384,4 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **0.8 plan approved (2026-12-16).** Sheet 1 (world and premise) drafted and asked as W1–W6.
 - **0.8 sheet 1 answered (2026-12-16):** W1 designer's own (each character believes the maze is something different; never confirmed), W2 e (personal reasons only), W3 e (shift never explained), W4 d (they do die; their god remakes them), W5 a (the outside barely shown), W6 d (the player is the maze). Written to the new `docs/gdd/narrative.md` (linked from the GDD README). Follow-ups W7–W9 asked. Not approved yet.
 - **0.8 sheet 1 follow-ups (2026-12-16):** W7 d (the characters know they die and are remade; it haunts them), W8 a (the player being the maze is only hinted), W9 a (rare second-person lines that work both ways). In narrative.md. Awaiting approval of sheet 1.
+- **0.8 sheet 1 approved (2026-12-16).** Sheet 2 (goal and ending) asked as E1–E5.
