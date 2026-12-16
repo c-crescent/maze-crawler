@@ -58,13 +58,13 @@ Approved 2026-12-14. Each version is playable and builds on the one before. Ever
 
 The GDD's narrative pass: the maze's goal and ending, the gods, final names, backstories, bonds and conflicts.
 
-**Plan (P1–P7 all a, 2026-12-16):**
+**Plan (P1–P8 a, P9 c, P10 a, 2026-12-16):**
 
 - **How (P1):** Claude drafts one **sheet** per topic: a short write-up plus lettered questions. Each sheet is reviewed and approved before the next.
 - **Order (P2), top-down:**
   1. **World and premise:** what the maze is, why the camp is at its entrance.
   2. **Goal and ending:** fitting a maze with no bottom that reshapes after every run.
-  3. **The blessings and their gods:** each of the 4 blessings (Primal, Machina, Devotion, Umbra) has **several gods**, and **each character gets their own god**, even when they share a blessing: 12 gods in all, 3 per blessing (designer, 2026-12-16). Who they are and what they want.
+  3. **The domains and their gods:** each of the 4 domains (Primal, Machina, Devotion, Umbra) has **several gods**, and **each character gets their own god**, even when they share a domain: 12 gods in all, 3 per domain (designer, 2026-12-16). Who they are and what they want.
   4. **Class names** for the Str, Agi and Int classes.
   5. **Regions:** final names and their place in the world; enemy names.
   6. **The 12 characters:** final subclass names and backstories.
@@ -72,7 +72,10 @@ The GDD's narrative pass: the maze's goal and ending, the gods, final names, bac
   8. **Final naming pass** across the GDD and the game.
 - **Mechanics (P3):** the story may ask only for small mechanics it needs (an ending trigger, Codex lore entries, camp lines), listed as build items for 0.9. Nothing that changes balance. No bonus for party makeup.
 - **Tone (P4):** grim but humane. Dark fantasy in short, dry lines, in the *A Dark Room* style; the horror is in the maze, the warmth in the camp and between the characters.
-- **Names (P5):** personal names stay; the 4 god names chosen on 2026-12-14 are revisited with step 3 (12 gods now). Open: the 12 subclass names, the 3 class names, region and enemy working names.
+- **Names (P5):** personal names stay. Open: the 12 subclass names, the 3 class names, region and enemy working names, and 8 new gods.
+- **The 4 existing god names (P8 a):** each becomes the god of its domain's first follower: Ravager → Artio, Pistoleer → Ptah, Zealot → Amaterasu, Obsidian → Chernobog. 8 gods are left to name in step 3.
+- **Domains (P9 c):** the 4 themes are now called **domains**; each character's own god grants them their domain's gifts. Game and GDD text that calls a theme a "god" (shrines, the character sheet's "Theme (name)") changes in the 0.8.0 naming pass; internal ids stay.
+- **Shrines (P10 a):** no mechanical change. Each domain keeps one shrine, shared by its 3 gods; its text says each level calls on the next god.
 - **Where (P6):** a new `docs/gdd/narrative.md` holds the story. At the end of 0.8, approved names go into the other GDD files and the game text as a **0.8.0** build; internal ids stay, so saves carry over.
 - **What players meet (P7):** light and in the world: Codex entries, region intros, event text and short camp lines. No cutscenes.
 
