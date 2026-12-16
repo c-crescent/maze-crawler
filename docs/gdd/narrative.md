@@ -54,7 +54,7 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 - **Beat lines at camp** when a beat unlocks, and the beats so far in the character's Codex entry.
 - **The last line (E5)** in the Codex once all 12 stories have closed.
 
-## The domains and their gods (sheet 3, in progress)
+## The domains and their gods (sheet 3)
 
 ### Domains
 
@@ -73,8 +73,12 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 | **Primal** | Ravager (Hunger): **Artio** | Wildwalker (Beasts): **Veles** | Augur (Fate): **Siming** |
 | **Machina** | Ironclad (Machines instead of flesh): **Tvashtar** | Pistoleer (Guns): **Ptah** | Rustmancer (Constructs): **Kothar-wa-Khasis** |
 | **Devotion** | Justiciar (Protection): **Nanshe** | Penitent (Sacrifice): **Pangu** | Zealot (Brands): **Amaterasu** |
-| **Umbra** | Obsidian (Rot): **Chernobog** | Stalker (Shadow): **Chhaya** | Marrow (Summons): ? |
+| **Umbra** | Obsidian (Rot): **Chernobog** | Stalker (Shadow): **Chhaya** | Marrow (Summons): **Mictecacihuatl** |
 
+- **Artio (P8 a):** Gaulish bear goddess of the wild and its plenty. The Ravager's god.
+- **Ptah (P8 a):** Egyptian creator god and patron of craftsmen, who made the world by thought and word. The Pistoleer's god.
+- **Amaterasu (P8 a):** Japanese sun goddess. The Zealot's god.
+- **Chernobog (P8 a):** Slavic "black god" of darkness and misfortune. The Obsidian's god.
 - **Veles (N1 a):** Slavic god of beasts, wild herds and the underworld, a shapeshifter who takes the forms of bear, wolf and serpent. The Wildwalker's god. He shares a mythology with Chernobog.
 - **Kothar-wa-Khasis (N2 b):** Ugaritic craftsman god of the ancient Levant, who built the gods' palaces and weapons. The Rustmancer's god.
 - **Nanshe (N3 a):** Sumerian goddess of social justice, protector of orphans, widows and the poor, who judged each year how people had treated the weak. The Justiciar's god.
@@ -82,3 +86,4 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 - **Siming (N5 b):** Chinese "Master of Fate", who keeps the ledger of every lifespan. The Augur's god.
 - **Tvashtar (N6 b):** Indian (Vedic) divine shaper who fashions the bodies of all creatures and forged Indra's thunderbolt. The Ironclad's god.
 - **Pangu (N7 a):** Chinese first being, who held heaven and earth apart, then died, and his body became the world. The Penitent's god.
+- **Mictecacihuatl (N8 e):** Aztec Lady of the Dead, keeper of the bones of the underworld. The Marrow's god.
