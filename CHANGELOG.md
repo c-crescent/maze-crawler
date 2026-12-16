@@ -41,6 +41,7 @@ The balance pass (0.7, in progress). Every character is retuned so each one adds
 - **Uniques** have 4 affixes too: their effect counts as one, plus 3 fixed ones (six uniques swapped one for a better fit).
 - **Requirements grow with tier and affixes:** 10 of the item's attribute plus 2.5 per affix, all +30% a tier. An affix that suits another attribute asks for that one too, so a Plate with Magic Power needs some Intellect. Tempering warns if the wearer would fall short.
 - **The Forge rerolls within a side:** a prefix becomes another prefix, a trinket's special affix another special.
+- **Gear can be changed during a fight.** The fight keeps the gear each character started it with; the change counts from the next fight.
 - **Weapons show their DPS** (damage per second) instead of damage and attack interval: a Dagger reads 4.7 DPS, not 7 damage every 1.5 s.
 - **Affixes show their roll tier:** a small tag before each affix, from **T1** (the top fifth of its 75–125% roll range) to **T5** (the bottom fifth). Hover it for the range. Affixes with a fixed size have none.
 - Saves carry over: uniques get their new affixes, and requirements are worked out from each item.

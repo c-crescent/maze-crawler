@@ -60,11 +60,12 @@ Starting values (ES a, from the 0.1 build), to adjust in play. Fights are automa
 | Can change | At camp | In the maze, outside fights | During a fight |
 |---|---|---|---|
 | Party members | ✓ | — | — |
-| Gear | ✓ | ✓ | — |
+| Gear | ✓ | ✓ | ✓ (takes effect after the fight) |
 | Equipped skills | ✓ | ✓ | — |
 | Formation | ✓ | ✓ | — |
 | Attribute points | ✓ (respec, for a cost) | At level-up stops only | — |
 
+- **Gear changed during a fight** moves at once (in the Pack and on the character sheet), but the fight goes on with the gear each character started it with; the new gear counts from the next fight.
 - **Opening a character's slider during a run pauses the maze** until you close it. The Codex and Save panels don't pause it.
 - Changes take effect as soon as you close the slider.
 - **During a fight**, opening a slider pauses the fight too, but the slider is **read-only**. You can look, but you can't change anything until the fight is over.

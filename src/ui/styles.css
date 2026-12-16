@@ -517,7 +517,6 @@ button.primary { background: var(--tint); }
 .em-row.unmet .em-info { color: #8a5a4a; }
 .em-note { font-size: 0.8rem; color: var(--muted); padding: 0.2rem 0.4rem; }
 .em-note.warn { color: var(--warn); }
-.equip-menu.locked .em-row { opacity: 0.45; }
 
 /* ---- camp: banner, ledger, expedition, facility cards ---- */
 .camp .region .rule svg { width: 1.4rem; height: 1.4rem; }

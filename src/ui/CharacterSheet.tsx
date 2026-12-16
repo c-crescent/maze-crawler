@@ -63,7 +63,7 @@ export function CharacterSheet({ g, id, onClose, phone }: { g: Game; id: string;
         {msg && <div class="notice warn small">{msg}</div>}
         {tab === 'stats' && <StatsTab g={g} id={id} say={say} />}
         {tab === 'skills' && <SkillsTab g={g} id={id} ro={ro} say={say} />}
-        {tab === 'gear' && <GearTab g={g} id={id} ro={ro} say={say} />}
+        {tab === 'gear' && <GearTab g={g} id={id} say={say} />}
       </div>
     </div>
   );
@@ -182,11 +182,12 @@ function SkillsTab({ g, id, ro, say }: { g: Game; id: string; ro: boolean; say: 
 }
 
 /** One fixed-height row per slot: icon, slot and item name, its stats, and the actions. */
-function GearTab({ g, id, ro, say }: { g: Game; id: string; ro: boolean; say: (m: string | null) => void }) {
+function GearTab({ g, id, say }: { g: Game; id: string; say: (m: string | null) => void }) {
   const h = g.s.heroes[id];
   const twoHanded = h.gear.main?.hands === 2;
   return (
     <div class="gear">
+      {g.gearPending(id) && <div class="muted small">In a fight: gear changes take effect after it.</div>}
       {SLOTS.map(([slot, name]) => {
         const it = h.gear[slot];
         const blocked = slot === 'off' && twoHanded;
@@ -205,17 +206,15 @@ function GearTab({ g, id, ro, say }: { g: Game; id: string; ro: boolean; say: (m
                 <div class="gear-name muted">{blocked ? 'Held by the two-handed weapon' : 'Empty'}</div>
               )}
             </div>
-            {!ro && (
-              <div class="gear-actions">
-                {options.length > 0 && (
-                  <select value="" title="Equip an item from the pack" onChange={(e) => say(g.equip(id, Number((e.target as HTMLSelectElement).value), slot))}>
-                    <option value="">{it ? 'Swap…' : 'Equip…'}</option>
-                    {options.map((p) => <option key={p.id} value={String(p.id)}>{p.name} · {describeItem(p)}</option>)}
-                  </select>
-                )}
-                {it && <button class="quiet" onClick={() => say(g.unequip(id, slot))}>Unequip</button>}
-              </div>
-            )}
+            <div class="gear-actions">
+              {options.length > 0 && (
+                <select value="" title="Equip an item from the pack" onChange={(e) => say(g.equip(id, Number((e.target as HTMLSelectElement).value), slot))}>
+                  <option value="">{it ? 'Swap…' : 'Equip…'}</option>
+                  {options.map((p) => <option key={p.id} value={String(p.id)}>{p.name} · {describeItem(p)}</option>)}
+                </select>
+              )}
+              {it && <button class="quiet" onClick={() => say(g.unequip(id, slot))}>Unequip</button>}
+            </div>
           </div>
         );
       })}

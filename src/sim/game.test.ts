@@ -121,6 +121,25 @@ describe('pack', () => {
   });
 });
 
+describe('gear during a fight', () => {
+  it('can change, but the fight keeps the gear it started with', () => {
+    const g = new Game(newGame(5));
+    g.startRun();
+    for (let n = 0; n < 1000 && !g.battle; n++) g.advance(0.5);
+    const b = g.battle!;
+    expect(b).toBeTruthy();
+    const id = g.s.party.find((h) => g.s.heroes[h].gear.main)!;
+    const u = b.units.find((x) => x.heroId === id)!;
+    const before = { ...u.weapon };
+    expect(g.gearPending(id)).toBe(true);
+    expect(g.unequip(id, 'main')).toBeNull();
+    expect(g.s.heroes[id].gear.main).toBeUndefined();
+    expect(u.weapon).toEqual(before);
+    for (let n = 0; n < 10000 && g.battle === b; n++) g.advance(0.5);
+    expect(g.gearPending(id)).toBe(false);
+  });
+});
+
 describe('revision answers (EL, EO)', () => {
   it('the scripted first run repeats if the player returns before the first fall (EL a)', () => {
     const g = new Game(newGame(9));

@@ -1292,13 +1292,15 @@ export class Game {
   // ---------------- party tab (outside fights) ----------------
   canEdit(): boolean { return !this.battle; }
 
+  /** Gear can change at any time. A fight's units are built when it starts, so during one the change takes effect after it. */
+  gearPending(heroId: string): boolean { return !!this.battle?.units.some((u) => u.heroId === heroId); }
+
   private touch(h: Hero): void {
     h.hp = Math.min(h.hp, maxHpOf(h));
     this.rev++;
   }
 
   equip(heroId: string, itemId: number, slot: GearSlot): string | null {
-    if (!this.canEdit()) return 'Not during a fight';
     const h = this.s.heroes[heroId];
     const idx = this.s.pack.findIndex((i) => i.id === itemId);
     if (!h || idx < 0) return 'No such item';
@@ -1318,7 +1320,6 @@ export class Game {
   }
 
   unequip(heroId: string, slot: GearSlot): string | null {
-    if (!this.canEdit()) return 'Not during a fight';
     const h = this.s.heroes[heroId];
     const it = h?.gear[slot];
     if (!it) return null;

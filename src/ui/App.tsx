@@ -286,19 +286,19 @@ function PackPane({ g }: { g: Game }) {
               </button>
             </div>
             {open === p.id && (
-              <div class={`equip-menu ${g.canEdit() ? "" : "locked"}`}>
+              <div class="equip-menu">
                 <div class="em-head">Equip on</div>
-                {!g.canEdit() && <div class="em-note">Not during a fight.</div>}
+                {!g.canEdit() && <div class="em-note">During a fight, the party's gear changes take effect after it.</div>}
                 {roster.map((hid) => {
                   const h = g.s.heroes[hid];
                   const slot = slotFor(h, p);
                   const why = canEquip(h, p, slot);
                   const cur = h.gear[slot];
                   return (
-                    <button class={`em-row ${why ? 'unmet' : ''}`} disabled={!!why || !g.canEdit()} title={why ?? undefined}
+                    <button class={`em-row ${why ? 'unmet' : ''}`} disabled={!!why} title={why ?? undefined}
                       onClick={() => { const r = g.equip(hid, p.id, slot); if (r) setMsg(r); else { setOpen(null); setMsg(null); } }}>
                       <span class="em-name">{g.heroName(hid)}{!g.s.party.includes(hid) && <small> · bench</small>}</span>
-                      <span class="em-info">{why ? why.replace(/Requires (\d+) (STR|AGI|INT)/, (_m, n, a) => `Requires ${n} ${({ STR: 'Strength', AGI: 'Agility', INT: 'Intellect' } as Record<string, string>)[a]}`) : cur ? `Replaces ${cur.name}` : 'Empty slot'}</span>
+                      <span class="em-info">{why ? why.replace(/Requires (\d+) (STR|AGI|INT)/, (_m, n, a) => `Requires ${n} ${({ STR: 'Strength', AGI: 'Agility', INT: 'Intellect' } as Record<string, string>)[a]}`) : (cur ? `Replaces ${cur.name}` : 'Empty slot') + (g.gearPending(hid) ? ' · after this fight' : '')}</span>
                     </button>
                   );
                 })}
