@@ -64,7 +64,7 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 ### The gods
 
 - **12 gods, one per character (designer, 2026-12-16).**
-- **From real mythologies of many cultures (G1 a)**, each matched to its follower's strand, and where possible from mythologies no longer widely worshipped. Few Greek and Norse gods (designer, 2026-12-16). The first four (P8 a): Ravager → Artio, Pistoleer → Ptah, Zealot → Amaterasu, Obsidian → Chernobog.
+- **From real mythologies of many cultures (G1 a)**, each matched to its follower's strand, and where possible from mythologies no longer widely worshipped. Few Greek and Norse gods, and more from Asia: Indian, Persian, Vietnamese, Chinese, Japanese (designer, 2026-12-16). The first four (P8 a): Ravager → Artio, Pistoleer → Ptah, Zealot → Amaterasu, Obsidian → Chernobog.
 - **Never seen or heard directly (G2 a).** They show only through their followers (what each one says their god wants) and through the remaking.
 - **They're entertained too (G4 c).** Like the bored maze, the gods watch, and remaking their followers keeps the show going. The followers don't see it that way.
 
