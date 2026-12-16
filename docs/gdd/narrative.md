@@ -126,3 +126,18 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 | Warden | The Drowned Titan | **the Drowned Suitor** (M5 a) |
 
 - **The Drowned Suitor** echoes **Thủy Tinh** (Vietnamese), the water spirit who lost his bride to the mountain god and has flooded the land every year since. Rising Water is his flood. As the first run's scripted Warden, he is the cast's first death. Hook: *"He comes back every year. He never wins. He keeps coming."*
+
+### Cinderhall (was the Foundry)
+
+- **Region: Cinderhall (F1 a).** A place that was built, not grown.
+
+| Role | Working name | Name |
+|---|---|---|
+| Bruiser | Hammer Drone | **Mauler** (F2 d) |
+| Tank | Bulwark Engine | **Wallwright** (F3 d) |
+| Caster | Arc Coil | **Arc Coil** (kept) |
+| Archer | Rivet Gunner | **Rivet Gunner** (kept) |
+| Special | Repair Bot | **Patcher** (F4 b) |
+| Special | Scrap Golem | **Slag Golem** (F5 a) |
+| Boss | The Great Furnace | **the Great Furnace** (kept) |
+| Warden | The Iron Colossus | *(F6 open)* |
