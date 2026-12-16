@@ -203,6 +203,8 @@ export const TUNING = {
   merchant: {
     stockMin: 4,
     stockMax: 6,
+    /** Stock rarity weights: merchants sell Rare and better only (0.7; were the drop weights, 60/25/12/3). */
+    rarityWeights: { rare: 3, epic: 1 },
     /** Buy prices × item tier. Uniques aren't sold; they sell back at the Epic price. */
     price: { common: 20, uncommon: 50, rare: 120, epic: 300, unique: 300 },
     sellShare: 0.2,

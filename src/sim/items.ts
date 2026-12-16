@@ -219,13 +219,15 @@ export function rollRarity(rng: Rng, min = 0): Exclude<Rarity, 'unique'> {
 /**
  * A random item of this tier: random base, rarity (at least `minRarity`, 0–3) and affixes.
  * `luck`: the chance to come one rarity higher (Lucky Find); Epic stays the top.
+ * `rarity`: an exact rarity instead of a roll (merchant stock).
  */
-export function rollItem(rng: Rng, tier: number, minRarity = 0, base?: string, luck = 0): Item {
+export function rollItem(rng: Rng, tier: number, minRarity = 0, base?: string, luck = 0, rarity?: Exclude<Rarity, 'unique'>): Item {
   const d = base ? baseDef(base) : rng.pick(bases());
   const min = Math.max(minRarity, d.slot === 'trinket' ? T.items.trinketMinRarity : 0);
-  let rarity = rollRarity(rng, min);
-  if (luck > 0 && rarity !== 'epic' && rng.chance(luck)) rarity = RARITIES[RARITIES.indexOf(rarity) + 1];
-  return makeItem(d.base, tier, rarity, rollAffixes(rng, { slot: d.slot, attr: d.attr }, rarity));
+  if (rarity) return makeItem(d.base, tier, rarity, rollAffixes(rng, { slot: d.slot, attr: d.attr }, rarity));
+  let r = rollRarity(rng, min);
+  if (luck > 0 && r !== 'epic' && rng.chance(luck)) r = RARITIES[RARITIES.indexOf(r) + 1];
+  return makeItem(d.base, tier, r, rollAffixes(rng, { slot: d.slot, attr: d.attr }, r));
 }
 
 /** A unique of this theme's pool, or undefined if the pool is empty. Prefers ones not in `found` (Wardens, Q22 a). */
@@ -296,6 +298,12 @@ export function itemHooks(it: Item): Hooks[] {
 
 /** Scrap per salvaged item: by rarity, × the item's tier (items-economy.md: Currencies). */
 export function scrapValue(it: Item): number { return T.rewards.scrap[it.rarity] * it.tier; }
+/** A merchant's ware: Rare or better, by the merchant's own rarity weights (items-economy.md → Merchant). */
+export function rollMerchantItem(rng: Rng, tier: number): Item {
+  const w = T.merchant.rarityWeights;
+  const rarity = rng.weighted((Object.keys(w) as (keyof typeof w)[]).map((r) => ({ item: r, w: w[r] })));
+  return rollItem(rng, tier, 0, undefined, 0, rarity);
+}
 export function buyPrice(it: Item): number { return T.merchant.price[it.rarity] * it.tier; }
 export function sellPrice(it: Item): number { return Math.max(1, Math.floor(buyPrice(it) * T.merchant.sellShare)); }
 

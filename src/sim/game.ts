@@ -5,7 +5,7 @@ import { depthFactor, STEP, tierOf, xpToNext } from './formulas';
 import { Rng, type RngState } from './rng';
 import { generateRegion, NODE_LABEL, roomGod, roomKey, SCRIPTED_WARDEN_DEPTH, type NodeType, type Region } from './maze';
 import { activePool, activeSlots, applyLevelFixed, buildHeroUnit, canEquip, def, heroBaseStats, mainAttr, maxHpOf, hpPerVit, newHero, passivePool, passiveSlots, syncHeroFromUnit, type Hero } from './hero';
-import { AFFIXES, buyPrice, currentItemSeq, itemReqs, rarityRank, RARITY_NAME, reqText, retier, rollAffix, rollItem, affixValue, rollUnique, scrapValue, sellPrice, setItemSeq, type AffixKey, type GearSlot, type Item } from './items';
+import { AFFIXES, buyPrice, currentItemSeq, itemReqs, rarityRank, RARITY_NAME, reqText, retier, rollAffix, rollItem, rollMerchantItem, affixValue, rollUnique, scrapValue, sellPrice, setItemSeq, type AffixKey, type GearSlot, type Item } from './items';
 import type { EncounterKind } from '../content/enemies';
 import { drawTheme, themeOf, type ThemeId } from '../content/regions';
 import { CHARACTERS, GODS, type GodId } from '../content/characters';
@@ -419,7 +419,7 @@ export class Game {
     } else if (node === 'merchant') {
       const n = this.rng.int(T.merchant.stockMin, T.merchant.stockMax);
       run.merchant = [];
-      for (let i = 0; i < n; i++) run.merchant.push(rollItem(this.rng, tier));
+      for (let i = 0; i < n; i++) run.merchant.push(rollMerchantItem(this.rng, tier));
       this.s.itemSeq = currentItemSeq();
       this.log(`A merchant spreads out ${n} wares.`, 'info');
       this.setStop({ kind: 'merchant' });

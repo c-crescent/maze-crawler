@@ -129,7 +129,7 @@ Costs are listed in [camp.md](camp.md#costs).
 
 Starting values (Tuning 6).
 
-- Sells **4–6 items** of the current tier, with random rarity.
+- Sells **4–6 items** of the current tier, **Rare or better only** (0.7; was any rarity, by the drop weights): **Rare 75%, Epic 25%** (weights 3 : 1, `merchant.rarityWeights`). Placeholder ratio, to review.
 - **Buy prices × tier:** Common **20**, Uncommon **50**, Rare **120**, Epic **300** Gold.
 - **Selling** gives **20%** of the buy price.
 - **0.2:** a merchant is a decision stop: the party waits while you buy and sell (from the Pack), then walks on. The Quartermaster's Gold bonus counts on sales too. Merchants don't sell uniques.

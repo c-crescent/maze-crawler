@@ -2,7 +2,7 @@
 // Waygate shortcuts, Wardens and the v1 → v2 save upgrade.
 import { describe, expect, it } from 'vitest';
 import { Game, newGame, packSize, SAVE_VERSION } from './game';
-import { AFFIX_KEYS, AFFIXES, affixParts, affixRollTier, affixValue, itemAttrs, itemLines, itemMods, itemReqs, makeItem, makeUnique, rollAffix, rollItem, sellPrice, buyPrice, type Affix, type Item } from './items';
+import { AFFIX_KEYS, AFFIXES, affixParts, affixRollTier, affixValue, itemAttrs, itemLines, itemMods, itemReqs, makeItem, makeUnique, rollAffix, rollItem, rollMerchantItem, sellPrice, buyPrice, type Affix, type Item } from './items';
 import { buildHeroUnit, canEquip, heroBaseStats, maxHpOf } from './hero';
 import { Battle } from './battle';
 import { deserialize } from './save';
@@ -385,6 +385,7 @@ describe('merchants', () => {
     const stock = g.s.run!.merchant!;
     expect(stock.length).toBeGreaterThanOrEqual(4);
     expect(stock.length).toBeLessThanOrEqual(6);
+    expect(stock.every((i) => i.rarity === 'rare' || i.rarity === 'epic')).toBe(true);
     const it = stock[0];
     expect(g.buy(it.id)).toBeNull();
     expect(g.s.gold).toBe(1000 - buyPrice(it));
@@ -394,6 +395,17 @@ describe('merchants', () => {
     g.leaveMerchant();
     expect(g.s.stop).toBeNull();
     expect(g.s.run!.merchant).toBeUndefined();
+  });
+});
+
+describe('merchant stock', () => {
+  it('is Rare or Epic only, by the merchant weights', () => {
+    const rng = Rng.seed(3);
+    const n = { rare: 0, epic: 0 } as Record<string, number>;
+    for (let i = 0; i < 4000; i++) n[rollMerchantItem(rng, 1).rarity]++;
+    expect(n.rare + n.epic).toBe(4000);
+    expect(n.epic / 4000).toBeGreaterThan(0.2);
+    expect(n.epic / 4000).toBeLessThan(0.3);
   });
 });
 
