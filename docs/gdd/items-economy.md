@@ -97,6 +97,7 @@ The end-game goal is several Epics and a unique per character; rarity weights ca
 
 - The player sets a **rarity threshold**. Any find below it is salvaged into Scrap on the spot.
 - Uniques are never auto-salvaged.
+- **Salvage now** applies the rule to the items already in the pack (equipped gear is never touched).
 
 ## Forge
 

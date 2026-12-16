@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Runtime } from './runtime';
 import { MazeView } from './MazeView';
 import { CampView } from './CampView';
@@ -12,7 +12,7 @@ import { Game, newGame, packSize } from '../sim/game';
 import { CardDetails, ItemLines, ItemName } from './Cards';
 import { canEquip, type Hero } from '../sim/hero';
 import { VERSION } from '../version';
-import { sellPrice, type GearSlot, type Item } from '../sim/items';
+import { rarityRank, RARITY_NAME, sellPrice, type GearSlot, type Item, type Rarity } from '../sim/items';
 
 /** What the UI can open, besides the Camp or Maze view in the middle. */
 export type CardOf = { uid: number } | { hero: string };
@@ -245,28 +245,45 @@ function slotFor(h: Hero, it: Item): GearSlot {
 /** Auto-salvage: finds up to this rarity become Scrap on the spot. Uniques never. */
 const SALVAGE_STEPS = ['Off', 'Common', 'Uncommon', 'Rare'];
 
+/** The Pack's rarity filter: all items, or one rarity. Kept while the pane remounts. */
+type PackFilter = 'all' | Rarity;
+const PACK_FILTERS: PackFilter[] = ['all', 'common', 'uncommon', 'rare', 'epic', 'unique'];
+let lastFilter: PackFilter = 'all';
+
 function PackPane({ g }: { g: Game }) {
   const [open, setOpen] = useState<number | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [filter, setFilterState] = useState<PackFilter>(lastFilter);
+  const [rules, setRules] = useState(false);
+  const setFilter = (f: PackFilter) => { lastFilter = f; setFilterState(f); setOpen(null); };
   const toggle = (id: number) => { setMsg(null); setOpen(open === id ? null : id); };
   // Party first, then the bench.
   const roster = [...g.s.party, ...g.s.unlocked.filter((id) => !g.s.party.includes(id))];
   const merchant = g.s.stop?.kind === 'merchant';
+  const shown = filter === 'all' ? g.s.pack : g.s.pack.filter((p) => p.rarity === filter);
+  const count = (f: PackFilter) => (f === 'all' ? g.s.pack.length : g.s.pack.filter((p) => p.rarity === f).length);
   return (
     <>
-      <h3>Pack <span class="muted small">({g.s.pack.length}/{packSize(g.s)})</span></h3>
-      <div class="auto-salvage" title="Finds of this rarity or lower are salvaged into Scrap as they drop. Uniques never are.">
-        <span class="as-label">Auto-salvage</span>
-        <span class="seg">
-          {SALVAGE_STEPS.map((name, i) => (
-            <button class={g.s.salvageBelow === i ? 'on' : ''} onClick={() => g.setSalvageBelow(i)}
-              title={i === 0 ? 'Keep every find' : `Salvage ${SALVAGE_STEPS.slice(1, i + 1).join(' and ')} finds`}>{name}</button>
-          ))}
-        </span>
+      <div class="pack-head">
+        <h3>Pack <span class="muted small">({g.s.pack.length}/{packSize(g.s)})</span></h3>
+        <button class={`quiet as-open ${g.s.salvageBelow > 0 ? 'on' : ''}`} onClick={() => setRules(true)}
+          title={`Auto-salvage rules: ${g.s.salvageBelow === 0 ? 'off' : `${SALVAGE_STEPS.slice(1, g.s.salvageBelow + 1).join(' and ')} finds are salvaged`}`}>
+          <SalvageIcon /><span>Auto-salvage</span>
+        </button>
       </div>
+      <div class="pack-filter" role="group" aria-label="Show">
+        {PACK_FILTERS.map((f) => (
+          <button class={`${filter === f ? 'on' : ''} ${f === 'all' ? '' : `rar-${f}`}`} aria-pressed={filter === f} onClick={() => setFilter(f)}
+            title={f === 'all' ? 'Show every item' : `Show only ${RARITY_NAME[f]} items (${count(f)})`}>
+            {f === 'all' ? 'All' : RARITY_NAME[f]}
+          </button>
+        ))}
+      </div>
+      {rules && <SalvageRules g={g} onClose={() => setRules(false)} />}
       {merchant && <div class="pack-merchant small">A merchant is here: sell items for Gold.</div>}
       {g.s.pack.length === 0 && <div class="muted small">Empty.</div>}
-      {g.s.pack.map((p) => {
+      {g.s.pack.length > 0 && shown.length === 0 && filter !== 'all' && <div class="muted small">No {RARITY_NAME[filter]} items.</div>}
+      {shown.map((p) => {
         return (
           <div class={`pack-entry ${open === p.id ? 'open' : ''}`} key={p.id}>
             <div class="pack-item">
@@ -310,6 +327,49 @@ function PackPane({ g }: { g: Game }) {
       })}
       <div class="muted small pack-note">Click an item to equip it on someone.</div>
     </>
+  );
+}
+
+/** The auto-salvage rules, in a popup: which finds become Scrap, and salvaging the pack by them now. */
+function SalvageRules({ g, onClose }: { g: Game; onClose: () => void }) {
+  const close = useRef<HTMLButtonElement>(null);
+  const [done, setDone] = useState<string | null>(null);
+  useEffect(() => {
+    const from = document.activeElement as HTMLElement | null;
+    close.current?.focus();
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', esc);
+    return () => { window.removeEventListener('keydown', esc); from?.focus?.(); };
+  }, []);
+  const rank = g.s.salvageBelow;
+  const match = rank > 0 ? g.s.pack.filter((i) => i.rarity !== 'unique' && rarityRank(i.rarity) < rank) : [];
+  const scrap = match.reduce((n, it) => n + g.scrapFor(it), 0);
+  const salvage = () => {
+    const n = g.salvageBelowNow(rank);
+    setDone(`Salvaged ${n} item${n === 1 ? '' : 's'}: +${scrap} Scrap.`);
+  };
+  return (
+    <div class="details-back" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div class="details salvage-rules" role="dialog" aria-modal="true" aria-label="Auto-salvage rules">
+        <div class="slider-head"><h3>Auto-salvage</h3><button ref={close} class="quiet" onClick={onClose}>✕ Close</button></div>
+        <p class="small">Finds of the chosen rarity or lower become Scrap as they drop, without entering the pack. Uniques never do, and equipped gear is never touched.</p>
+        <div class="as-steps" role="radiogroup" aria-label="Salvage finds up to">
+          {SALVAGE_STEPS.map((name, i) => (
+            <label class={`as-step ${rank === i ? 'on' : ''}`}>
+              <input type="radio" name="salvage-below" checked={rank === i} onChange={() => { g.setSalvageBelow(i); setDone(null); }} />
+              <span class={i ? `rar-${['', 'common', 'uncommon', 'rare'][i]}` : ''}>{i === 0 ? 'Off' : `Up to ${name}`}</span>
+              <span class="muted small">{i === 0 ? 'Keep every find' : `Salvage ${SALVAGE_STEPS.slice(1, i + 1).join(', ')} finds`}</span>
+            </label>
+          ))}
+        </div>
+        <div class="choices">
+          <button class="primary" disabled={match.length === 0} onClick={salvage}>
+            <SalvageIcon />{match.length ? `Salvage ${match.length} now (+${scrap} Scrap)` : 'Salvage now'}
+          </button>
+        </div>
+        <div class="muted small">{done ?? (rank === 0 ? 'Choose a rarity to salvage the pack by it.' : match.length ? 'Applies the rule to the items already in the pack.' : 'Nothing in the pack matches the rule.')}</div>
+      </div>
+    </div>
   );
 }
 

@@ -656,8 +656,23 @@ button.descend:hover:not(:disabled) { background: linear-gradient(#3a2c1c, #241a
 /* ======================= 0.2: camp and economy ======================= */
 
 /* Pack: auto-salvage threshold (a segmented control like the speed buttons) and selling */
-.auto-salvage { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; margin: -0.1rem 0 0.5rem; flex-wrap: wrap; }
-.as-label { font-family: var(--sans); font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.pack-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.pack-head h3 { margin-bottom: 0.4rem; }
+.as-open { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.45rem; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.as-open .icon { font-size: 0.9rem; }
+.as-open.on { color: var(--accent); }
+.pack-filter { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 0.5rem; }
+.pack-filter button { padding: 0.2rem 0.3rem; font-size: 0.62rem; letter-spacing: 0.06em; border-radius: 0 !important; margin: 0 0 -1px -1px !important; }
+.pack-filter button:first-child { border-top-left-radius: 4px !important; }
+.pack-filter button:nth-child(3) { border-top-right-radius: 4px !important; }
+.pack-filter button:nth-child(4) { border-bottom-left-radius: 4px !important; }
+.pack-filter button:last-child { border-bottom-right-radius: 4px !important; }
+.pack-filter button.on { z-index: 1; border-color: var(--accent); }
+.as-steps { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.6rem 0; }
+.as-step { display: grid; grid-template-columns: auto 1fr; column-gap: 0.5rem; align-items: center; padding: 0.35rem 0.5rem; border: 1px solid #3a302a; border-radius: 5px; cursor: pointer; }
+.as-step input { grid-row: span 2; accent-color: var(--accent); }
+.as-step.on { border-color: var(--accent); background: var(--tint); }
+.salvage-rules .choices button { display: inline-flex; align-items: center; gap: 0.4rem; }
 .seg { display: inline-flex; }
 .seg button { padding: 0.15rem 0.45rem; font-size: 0.62rem; letter-spacing: 0.06em; border-radius: 0; }
 .seg button + button { margin-left: -1px; }
