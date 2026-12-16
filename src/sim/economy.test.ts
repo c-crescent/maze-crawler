@@ -2,7 +2,7 @@
 // Waygate shortcuts, Wardens and the v1 → v2 save upgrade.
 import { describe, expect, it } from 'vitest';
 import { Game, newGame, packSize, SAVE_VERSION } from './game';
-import { affixValue, itemAttrs, itemLines, itemMods, makeItem, makeUnique, rollItem, sellPrice, buyPrice, type Item } from './items';
+import { AFFIX_KEYS, AFFIXES, affixParts, affixValue, itemAttrs, itemLines, itemMods, itemReqs, makeItem, makeUnique, rollAffix, rollItem, sellPrice, buyPrice, type Affix, type Item } from './items';
 import { buildHeroUnit, canEquip, heroBaseStats, maxHpOf } from './hero';
 import { Battle } from './battle';
 import { deserialize } from './save';
@@ -12,7 +12,7 @@ import { TUNING as T } from './tuning';
 const camp = () => new Game(newGame(7));
 
 describe('rarity and affixes', () => {
-  it('rolls rarities at 60/25/12/3 with 0–3 affixes, no repeats, and rarity requirements', () => {
+  it('rolls rarities at 60/25/12/3 with 0/1/2/4 affixes, by side, no repeats, at most one hybrid', () => {
     const rng = Rng.seed(3);
     const n: Record<string, number> = {};
     for (let i = 0; i < 20000; i++) {
@@ -20,7 +20,11 @@ describe('rarity and affixes', () => {
       n[it.rarity] = (n[it.rarity] ?? 0) + 1;
       expect(it.affixes.length).toBe(T.items.affixCount[it.rarity as 'common']);
       expect(new Set(it.affixes.map((a) => a.k)).size).toBe(it.affixes.length);
-      expect(it.req).toBe(10 + T.items.reqRarity[it.rarity]);
+      const sides = it.affixes.map((a) => AFFIXES[a.k].side);
+      if (it.rarity === 'rare') expect(sides.sort()).toEqual(['prefix', 'suffix']);
+      if (it.rarity === 'epic') expect(sides.sort()).toEqual(['prefix', 'prefix', 'suffix', 'suffix']);
+      expect(it.affixes.filter((a) => AFFIXES[a.k].hybrid).length).toBeLessThanOrEqual(1);
+      expect(it.affixes.some((a) => AFFIXES[a.k].special || AFFIXES[a.k].trinketOnly)).toBe(false);
     }
     expect(n.common / 20000).toBeCloseTo(0.6, 1);
     expect(n.uncommon / 20000).toBeCloseTo(0.25, 1);
@@ -28,18 +32,48 @@ describe('rarity and affixes', () => {
     expect(n.epic / 20000).toBeCloseTo(0.03, 1);
   });
 
-  it('never drops a Common trinket, and Warden drops can be forced to Rare or better', () => {
+  it('has 25 generic prefixes, 25 generic suffixes and 13 + 13 special ones', () => {
+    const count = (side: string, special: boolean) => AFFIX_KEYS.filter((k) => AFFIXES[k].side === side && !!AFFIXES[k].special === special).length;
+    expect([count('prefix', false), count('suffix', false), count('prefix', true), count('suffix', true)]).toEqual([25, 25, 13, 13]);
+  });
+
+  it("gives a trinket's first affix from the special pool, the rest generic", () => {
+    const rng = Rng.seed(9);
+    for (let i = 0; i < 2000; i++) {
+      const it = rollItem(rng, 1, 0, 'amulet');
+      expect(AFFIXES[it.affixes[0].k].special).toBe(true);
+      expect(it.affixes.slice(1).some((a) => AFFIXES[a.k].special)).toBe(false);
+      const sides = it.affixes.map((a) => AFFIXES[a.k].side).sort();
+      if (it.rarity === 'rare') expect(sides).toEqual(['prefix', 'suffix']);
+      if (it.rarity === 'epic') expect(sides).toEqual(['prefix', 'prefix', 'suffix', 'suffix']);
+    }
+  });
+
+  it('weights affixes by slot and attribute: no Max HP on weapons, Magic Power mostly on Int gear', () => {
+    const rng = Rng.seed(4);
+    const tally = (base: string, k: string) => { let c = 0; for (let i = 0; i < 4000; i++) if (rollAffix(rng, { slot: base === 'staff' || base === 'sword' ? 'main' : 'armor', attr: base === 'staff' ? 'int' : 'str' }, 'prefix').k === k) c++; return c; };
+    expect(tally('sword', 'maxHp')).toBe(0);
+    expect(tally('staff', 'magicPower')).toBeGreaterThan(tally('sword', 'magicPower') * 1.5);
+  });
+
+  it('never rolls a Common trinket, and Warden drops can be forced to Rare or better', () => {
     const rng = Rng.seed(5);
     for (let i = 0; i < 500; i++) expect(rollItem(rng, 1, 0, 'ring').rarity).not.toBe('common');
     for (let i = 0; i < 500; i++) expect(['rare', 'epic']).toContain(rollItem(rng, 1, 2).rarity);
   });
 
-  it('grows flat affixes with tier but not percentages', () => {
+  it('grows flat sizes 50% a tier, HP 25%, percentages 20%, and keeps capped ones fixed', () => {
     expect(affixValue({ k: 'armor', roll: 0.5 }, 1)).toBe(10);
     expect(affixValue({ k: 'armor', roll: 0.5 }, 3)).toBe(20);
-    expect(affixValue({ k: 'crit', roll: 0.5 }, 1)).toBeCloseTo(0.03);
-    expect(affixValue({ k: 'crit', roll: 0.5 }, 9)).toBeCloseTo(0.03);
-    expect(affixValue({ k: 'str', roll: 0 }, 1)).toBe(2); // 3 × 0.75, rounded
+    expect(affixValue({ k: 'maxHp', roll: 0.5 }, 5)).toBe(24);
+    expect(affixValue({ k: 'crit', roll: 0.5 }, 1)).toBeCloseTo(0.05);
+    expect(affixValue({ k: 'crit', roll: 0.5 }, 6)).toBeCloseTo(0.1);
+    for (const k of ['haste', 'maxHpPct', 'dmgReduce', 'critResist', 'dotTaken', 'buffDuration', 'dotDuration', 'mrPierce'] as const) {
+      expect(affixValue({ k, roll: 0.5 }, 9)).toBeCloseTo(affixValue({ k, roll: 0.5 }, 1));
+    }
+    expect(affixValue({ k: 'str', roll: 0 }, 1)).toBe(2); // 2 × 0.75, rounded
+    // Hybrids give 60% of each stat.
+    expect(affixParts({ k: 'physAcc', roll: 0.5 }, 6)).toEqual([{ k: 'physPower', v: 8 }, { k: 'accuracy', v: 17 }]);
   });
 
   it('adds stat affixes to stats and attribute affixes to attributes (not to requirements)', () => {
@@ -49,15 +83,37 @@ describe('rarity and affixes', () => {
     const it = makeItem('amulet', 1, 'rare', [{ k: 'int', roll: 0.5 }, { k: 'maxHp', roll: 0.5 }]);
     h.gear.t1 = it;
     const after = heroBaseStats(h);
-    expect(after.magicPower - before.magicPower).toBeCloseTo(3 * T.hero.perPoint.intMagicPower * T.hero.characters.zealot.power);
-    expect(after.maxHp - before.maxHp).toBe(30);
-    expect(itemAttrs(it)).toEqual({ int: 3 });
-    expect(itemMods(it)).toEqual([{ stat: 'maxHp', flat: 30 }]);
+    expect(after.magicPower - before.magicPower).toBeCloseTo(2 * T.hero.perPoint.intMagicPower * T.hero.characters.zealot.power);
+    expect(itemAttrs(it)).toEqual({ int: 2 });
+    expect(itemMods(it)).toEqual([{ stat: 'maxHp', flat: 12 }]);
     // A Rare needs 15 Int: the Zealot has 15 of his own.
+    expect(itemReqs(it)).toEqual([{ attr: 'int', n: 15 }]);
     expect(canEquip(h, it, 't2')).toBeNull();
-    expect(canEquip(g.s.heroes.ravager, it, 't2')).toMatch(/Requires 15/);
+    expect(canEquip(g.s.heroes.ravager, it, 't2')).toMatch(/Requires 15 INT/);
     expect(canEquip(h, it, 'armor')).toBe('Not armor');
     expect(itemLines(it).map((l) => l.kind)).toEqual(['affix', 'affix', 'req']);
+  });
+
+  it('multiplies a stat by % affixes, gear and attributes included', () => {
+    const g = camp();
+    const h = g.s.heroes.ravager;
+    const before = heroBaseStats(h).armor;
+    h.gear.t1 = makeItem('ring', 1, 'uncommon', [{ k: 'armorPct', roll: 0.5 }]);
+    expect(heroBaseStats(h).armor).toBeCloseTo(before * 1.15);
+  });
+
+  it('sets requirements from the base and affixes, growing 30% a tier', () => {
+    const fit = (r: 'common' | 'rare' | 'epic', tier: number) => itemReqs(makeItem('plate', tier, r, ([{ k: 'armor', roll: 0.5 }, { k: 'str', roll: 0.5 }, { k: 'armorPct', roll: 0.5 }, { k: 'vit', roll: 0.5 }] as Affix[]).slice(0, T.items.affixCount[r])));
+    expect([1, 6, 16].map((t) => fit('common', t)[0].n)).toEqual([10, 25, 55]);
+    expect([1, 6, 16].map((t) => fit('rare', t)[0].n)).toEqual([15, 38, 83]);
+    expect([1, 6, 16].map((t) => fit('epic', t)[0].n)).toEqual([20, 50, 110]);
+    // An off-attribute affix starts its own requirement.
+    const plate = (t: number) => itemReqs(makeItem('plate', t, 'rare', [{ k: 'magicPower', roll: 0.5 }, { k: 'maxHp', roll: 0.5 }]));
+    expect(plate(1)).toEqual([{ attr: 'str', n: 13 }, { attr: 'int', n: 13 }]);
+    expect(plate(6)).toEqual([{ attr: 'str', n: 32 }, { attr: 'int', n: 32 }]);
+    expect(plate(16)).toEqual([{ attr: 'str', n: 69 }, { attr: 'int', n: 69 }]);
+    // A unique: 3 affixes and its effect, like an Epic.
+    expect(itemReqs(makeUnique('leechfang', 1))).toEqual([{ attr: 'agi', n: 20 }]);
   });
 
   it('prices by rarity × tier and sells for 20%', () => {

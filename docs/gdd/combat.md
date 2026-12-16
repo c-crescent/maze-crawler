@@ -74,7 +74,7 @@ Starting values (ES a, from the 0.1 build), to adjust in play. Fights are automa
 - **HP carries over between fights** and **partly regenerates** after each one. The regen amount scales with Vit and the Quartermaster.
 - Vit's regen also gives a **small trickle during fights**.
 - **Ward** (from Int) is each character's own shield. It is refilled at the start of each fight and absorbs damage before HP.
-- **Armor** reduces physical damage only. **Magic resistance** comes only from gear affixes.
+- **Armor** reduces physical damage only. The party's **magic resistance** comes only from gear affixes; enemies have it by role (see Base stats).
 - **Recovery** (Tuning 6, starting values):
   - **After each fight:** heal **10% of max HP + the Vit regen %** (+0.5% per Vit point), plus the Quartermaster bonus.
   - Members who fell in a fight the party **won** get back up with this heal. They sit out only the rest of that fight.
@@ -201,11 +201,13 @@ Starting values (open question 12), to adjust in play. Enemies hit softly but ha
 
 | Role | HP | Attack | Armor | Evasion | Magic resistance |
 |---|---|---|---|---|---|
-| Bruiser | 320 (0.7; was 300) | 8 every 2 s | 20 | 10 | 0 |
-| Tank | 500 | 5 every 2 s | 60 | 5 | 0 |
-| Caster | 180 | 10 magic every 3 s (can't be evaded) | 10 | 0 | 20 |
-| Archer | 200 | 7 every 2 s | 10 | 20 | 0 |
-| Special | about 250 | Fitted to its twist | — | — | — |
+| Bruiser | 320 (0.7; was 300) | 8 every 2 s | 20 | 10 | 10 (0.7; was 0) |
+| Tank | 500 | 5 every 2 s | 60 | 5 | 20 (0.7; was 0) |
+| Caster | 180 | 10 magic every 3 s (can't be evaded) | 10 | 0 | 40 (0.7; was 20) |
+| Archer | 200 | 7 every 2 s | 10 | 20 | 10 (0.7; was 0) |
+| Special | about 250 | Fitted to its twist | 15 | 10 | 15 (0.7; was 0) |
+
+- **Magic resistance** (0.7, [affix-plan.md](../drafts/affix-plan.md#8-enemy-magic-resistance-decided-2026-12-16) section 8) scales with depth like armor, so its reduction is the same at every tier: about 9% for Bruisers and Archers, 13% Specials, 17% Tanks, 29% Casters. Bosses and Wardens take their role's values.
 
 - **Multipliers:** Elite ×2.5 HP and ×1.5 damage (plus modifiers). Boss ×6 HP and ×1.5 damage. Warden ×15 HP and ×2.5 damage, adjusted per Warden so the six are about equally hard (0.7; see [regions.md](regions.md)).
 - **Group sizes:** a Fight has **3–5 enemies**, always at least one in the front row. An Elite fight is **1 elite + 2 normal**. A boss comes with **2 normal** enemies.

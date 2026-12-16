@@ -8,7 +8,7 @@ import { Codex } from './Codex';
 import { waitingAt } from './stops';
 import { CodexIcon, GoldIcon, PauseIcon, SalvageIcon, ScrapIcon, ShardIcon } from './Icons';
 import { xpToNext } from '../sim/formulas';
-import { Game, newGame, packSize, scrapValue } from '../sim/game';
+import { Game, newGame, packSize } from '../sim/game';
 import { CardDetails, ItemLines, ItemName } from './Cards';
 import { canEquip, type Hero } from '../sim/hero';
 import { VERSION } from '../version';
@@ -280,7 +280,7 @@ function PackPane({ g }: { g: Game }) {
                   <GoldIcon />{sellPrice(p)}
                 </button>
               )}
-              <button class="iconbtn salvagebtn" title={`Salvage: +${scrapValue(p)} Scrap`} aria-label={`Salvage ${p.name} for ${scrapValue(p)} Scrap`}
+              <button class="iconbtn salvagebtn" title={`Salvage: +${g.scrapFor(p)} Scrap`} aria-label={`Salvage ${p.name} for ${g.scrapFor(p)} Scrap`}
                 onClick={() => { if (p.rarity !== 'unique' || confirm(`Salvage the unique ${p.name}? It can't be found again easily.`)) g.discard(p.id); }}>
                 <SalvageIcon />
               </button>

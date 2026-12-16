@@ -5,7 +5,7 @@ import { depthFactor, STEP, tierOf, xpToNext } from './formulas';
 import { Rng, type RngState } from './rng';
 import { generateRegion, NODE_LABEL, roomGod, roomKey, SCRIPTED_WARDEN_DEPTH, type NodeType, type Region } from './maze';
 import { activePool, activeSlots, applyLevelFixed, buildHeroUnit, canEquip, def, heroBaseStats, mainAttr, maxHpOf, hpPerVit, newHero, passivePool, passiveSlots, syncHeroFromUnit, type Hero } from './hero';
-import { buyPrice, currentItemSeq, rarityRank, RARITY_NAME, retier, rollAffix, rollItem, affixValue, rollUnique, scrapValue, sellPrice, setItemSeq, type GearSlot, type Item } from './items';
+import { AFFIXES, buyPrice, currentItemSeq, itemReqs, rarityRank, RARITY_NAME, reqText, retier, rollAffix, rollItem, affixValue, rollUnique, scrapValue, sellPrice, setItemSeq, type AffixKey, type GearSlot, type Item } from './items';
 import type { EncounterKind } from '../content/enemies';
 import { drawTheme, themeOf, type ThemeId } from '../content/regions';
 import { CHARACTERS, GODS, type GodId } from '../content/characters';
@@ -15,7 +15,7 @@ import { CLASS_NAME, drawEvent, eventDef, goldOf, partsText, priceOf, type Event
 import { ELITE_MODS, type EliteModId } from '../content/eliteMods';
 import { TUNING as T } from './tuning';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 export const PARTY_MAX = 4;
 export { scrapValue };
 
@@ -302,7 +302,7 @@ export class Game {
     };
   }
 
-  private travelTime(): number { return T.time.travelMin + this.rng.next() * (T.time.travelMax - T.time.travelMin); }
+  private travelTime(): number { return (T.time.travelMin + this.rng.next() * (T.time.travelMax - T.time.travelMin)) * (1 - this.partyBonus('fleet')); }
   private walk(): { travelT: number; travelDur: number } { const t = this.travelTime(); return { travelT: t, travelDur: t }; }
 
   /** The node the party is walking toward, or null if a fork comes next. */
@@ -356,12 +356,15 @@ export class Game {
     this.observer?.note?.('revealed', String(n));
   }
 
-  /** The party's chance to foresee a fork: every worn Foresight affix adds up, to at most 100%. */
-  foresight(): number {
+  /** A party-wide special affix (Foresight, Prospector…): every worn one adds up, to its cap (affix-plan.md → Special pool). */
+  partyBonus(k: AffixKey & keyof typeof T.items.partyCaps): number {
     let c = 0;
-    for (const id of this.s.party) for (const it of Object.values(this.s.heroes[id].gear)) for (const a of it?.affixes ?? []) if (a.k === 'foresight') c += affixValue(a, it!.tier);
-    return Math.min(1, c);
+    for (const id of this.s.party) for (const it of Object.values(this.s.heroes[id].gear)) for (const a of it?.affixes ?? []) if (a.k === k) c += affixValue(a, it!.tier);
+    return Math.min(T.items.partyCaps[k], c);
   }
+
+  /** The party's chance to foresee a fork: every worn Foresight affix adds up, to at most 100%. */
+  foresight(): number { return this.partyBonus('foresight'); }
 
   /** Foresight rolls once per fork, when the fork comes into view (or on reaching it, if the trinket went on later). */
   private foresee(): void {
@@ -807,16 +810,17 @@ export class Game {
       return;
     }
     if (this.summary) this.summary.fights++;
-    const xp = Math.round(T.rewards.xp[node] * depthFactor(tier) * xpMult(run.effects));
+    const xp = Math.round(T.rewards.xp[node] * depthFactor(tier) * xpMult(run.effects) * (1 + this.partyBonus('scholar')));
     const gold = this.gainGold(T.rewards.gold[node] * tier);
     this.log(`Victory in ${b.time.toFixed(0)} s: +${xp} XP, +${gold} Gold.`, 'kill');
     const rec = recoveryMult(run.effects);
-    // Post-fight recovery: 10% + the regen % (Vit and gear), halved by Weary and doubled by Vigor. Fallen members get back up with it (placeholder).
+    // Post-fight recovery: 10% + the regen % (Vit and gear) + Field Medic, halved by Weary and doubled by Vigor. Fallen members get back up with it (placeholder).
+    const medic = this.partyBonus('fieldMedic');
     for (const id of this.s.party) {
       const h = this.s.heroes[id];
       const m = maxHpOf(h);
       const qm = this.s.buildings.quartermaster * T.economy.qmHeal;
-      h.hp = Math.min(m, h.hp + Math.round(m * (T.recovery.postFight + qm + heroBaseStats(h).regen) * rec));
+      h.hp = Math.min(m, h.hp + Math.round(m * (T.recovery.postFight + qm + medic + heroBaseStats(h).regen) * rec));
     }
     const R = T.rewards;
     if (node === 'boss') { this.s.shards += R.shardsBoss; this.log(`+${R.shardsBoss} Relic Shard.`, 'info'); }
@@ -869,7 +873,7 @@ export class Game {
       const u = rollUnique(this.rng, tier, run.region.theme);
       if (u) return u;
     }
-    return rollItem(this.rng, tier, minRarity);
+    return rollItem(this.rng, tier, minRarity, undefined, this.partyBonus('luckyFind'));
   }
 
   private addLoot(it: Item): void {
@@ -903,9 +907,9 @@ export class Game {
     if (this.s.pack.length >= size) this.packStop();
   }
 
-  /** What an amount of Gold comes to with the Quartermaster's bonus and Fortune (they add up). */
+  /** What an amount of Gold comes to with the Quartermaster's bonus, Fortune and Prospector (they add up). */
   goldFor(n: number): number {
-    return Math.round(n * (1 + this.s.buildings.quartermaster * T.economy.qmGold + (this.s.run ? goldBonus(this.s.run.effects) : 0)));
+    return Math.round(n * (1 + this.s.buildings.quartermaster * T.economy.qmGold + (this.s.run ? goldBonus(this.s.run.effects) : 0) + this.partyBonus('prospector')));
   }
 
   /** Gold from any source, with bonuses. Returns what was gained. */
@@ -1106,6 +1110,14 @@ export class Game {
     return null;
   }
 
+  /** Tempering raises an item's requirements: who wears it and wouldn't meet them at the current tier (null if nobody). */
+  temperWarning(it: Item): string | null {
+    const owner = Object.values(this.s.heroes).find((h) => Object.values(h.gear).some((x) => x?.id === it.id));
+    if (!owner) return null;
+    const after = itemReqs({ ...it, tier: this.currentTier() }).filter((q) => owner.attrs[q.attr] < q.n);
+    return after.length ? `At tier ${this.currentTier()} it needs ${reqText(after)}, more than ${def(owner).name} has: it stays worn, but can't be put back on once taken off` : null;
+  }
+
   temper(itemId: number): string | null {
     const it = this.findItem(itemId);
     if (!it) return 'No such item';
@@ -1137,7 +1149,7 @@ export class Game {
     return null;
   }
 
-  /** Reroll one affix into a new random one (not one the item already has). */
+  /** Reroll one affix into a new random one of the same side (not one the item has, nor the one it replaces). */
   reroll(itemId: number, idx: number): string | null {
     const it = this.findItem(itemId);
     if (!it) return 'No such item';
@@ -1145,8 +1157,10 @@ export class Game {
     if (why) return why;
     if (idx < 0 || idx >= it.affixes.length) return 'No such affix';
     this.s.scrap -= this.rerollCost(it);
+    // The new affix keeps the old one's side, and a trinket's special affix stays special (affix-plan.md → Forge).
+    const old = AFFIXES[it.affixes[idx].k];
     const others = it.affixes.filter((_, i) => i !== idx).map((a) => a.k);
-    it.affixes[idx] = rollAffix(this.rng, others, it.slot);
+    it.affixes[idx] = rollAffix(this.rng, it, old.side, others, !!old.special, it.affixes[idx].k);
     this.log(`Rerolled an affix on ${it.name}.`, 'info');
     for (const h of Object.values(this.s.heroes)) h.hp = Math.min(h.hp, maxHpOf(h));
     this.rev++;
@@ -1324,8 +1338,11 @@ export class Game {
     this.rev++;
   }
 
+  /** Scrap for salvaging an item, with the party's Salvager bonus. */
+  scrapFor(it: Item): number { return Math.round(scrapValue(it) * (1 + this.partyBonus('salvager'))); }
+
   private salvageItem(it: Item, why?: string): void {
-    const n = scrapValue(it);
+    const n = this.scrapFor(it);
     this.s.scrap += n;
     this.log(`${it.name} is salvaged${why ? ` (${why})` : ''}: +${n} Scrap.`);
   }

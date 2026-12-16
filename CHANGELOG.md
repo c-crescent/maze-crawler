@@ -31,6 +31,22 @@ The balance pass (0.7, in progress). Every character is retuned so each one adds
 - A party's second run now takes about 90 minutes.
 - **Travel bar:** between rooms, the seconds countdown is replaced by a lantern moving down a corridor toward the next room's door, which shows that room's icon (or a fork).
 
+### Gear: the affix rework
+
+- **Prefixes and suffixes.** Gear now rolls from 25 prefixes (power, damage, HP, armor, evasion, ward) and 25 suffixes (attributes, crit, haste, resistance, sustain), including new ones like % Armor, Damage Reduction, Magic Pierce, Crit Resistance and Hardy, and **hybrids** that give 60% of two stats. An item has at most one hybrid.
+- **Epics have 4 affixes** (2 prefixes + 2 suffixes, was 3). Rares have 1 of each; Uncommons 1 of either.
+- **Affixes suit the item:** each rolls more often on some slots (no Max HP on weapons, armor mostly on body armor and offhands) and half as often on items of another attribute.
+- **Sizes changed** (lab-checked so each is worth about the same): for example Max HP 12 (was 30), Strength 2 (was 3), Magic Power 7 (was 6), Crit Chance 5% (was 3%). Percentages now grow 20% a tier; Vitality and Max HP grow half as fast as other flat stats; capped ones don't grow.
+- **Trinkets** always get a **special affix** first: 26 effects such as Opening Strike, Leeching, Momentum, Second Wind, Guarding or Last Light, and party-wide ones that add up: Foresight, Prospector (Gold), Scholar (XP), Salvager (Scrap), Fleet (travel), Field Medic (healing after fights) and Lucky Find (better drops).
+- **Uniques** have 4 affixes too: their effect counts as one, plus 3 fixed ones (six uniques swapped one for a better fit).
+- **Requirements grow with tier and affixes:** 10 of the item's attribute plus 2.5 per affix, all +30% a tier. An affix that suits another attribute asks for that one too, so a Plate with Magic Power needs some Intellect. Tempering warns if the wearer would fall short.
+- **The Forge rerolls within a side:** a prefix becomes another prefix, a trinket's special affix another special.
+- Saves carry over: uniques get their new affixes, and requirements are worked out from each item.
+
+### Enemies
+
+- **Enemies resist magic:** Bruisers and Archers 10, Specials 15, Tanks 20, Casters 40 (was 20; the rest 0). Like armor, it grows with depth, so the reduction is the same at every tier.
+
 ### Economy
 
 - **Gold per Fight:** 4 × tier (was 5).

@@ -3,7 +3,6 @@ import { useState } from 'preact/hooks';
 import type { Game, SeenKind } from '../sim/game';
 import { NODE_LABEL, type NodeType } from '../sim/maze';
 import { AFFIX_KEYS, AFFIXES, bases, RARITIES, RARITY_NAME, type Item, type Slot } from '../sim/items';
-import { TUNING as T } from '../sim/tuning';
 import { activePool, passivePool } from '../sim/hero';
 import type { SkillDef } from '../sim/battle';
 import { CHARACTER_ORDER, CHARACTERS, GODS } from '../content/characters';
@@ -141,11 +140,16 @@ function Regions({ g }: { g: Game }) {
   );
 }
 
+const RARITY_AFFIXES: Record<(typeof RARITIES)[number], string> = {
+  common: 'No affixes', uncommon: '1 affix, a prefix or a suffix', rare: '1 prefix and 1 suffix', epic: '2 prefixes and 2 suffixes',
+};
+const affixNames = (side: 'prefix' | 'suffix', special: boolean) => AFFIX_KEYS.filter((k) => AFFIXES[k].side === side && !!AFFIXES[k].special === special).map((k) => AFFIXES[k].name).join(', ');
+
 /** A tier-1 item to read stats from. Not a real one: it never gets an id, so the game's item count isn't touched. */
 function sample(base: string, u?: UniqueDef): Item {
   const d = bases().find((x) => x.base === base)!;
   const rarity = u ? 'unique' : 'common';
-  return { ...d, id: 0, name: u?.name ?? d.name, tier: 1, rarity, req: T.items.reqBase + T.items.reqRarity[rarity], affixes: (u?.affixes ?? []).map(([k, roll]) => ({ k, roll })), unique: u?.id };
+  return { ...d, id: 0, name: u?.name ?? d.name, tier: 1, rarity, affixes: (u?.affixes ?? []).map(([k, roll]) => ({ k, roll })), unique: u?.id };
 }
 
 function Items({ g }: { g: Game }) {
@@ -176,9 +180,14 @@ function Items({ g }: { g: Game }) {
         {(Object.keys(SLOT_NAME) as Slot[]).map((s) => <Fold key={s} head={<b>{SLOT_NAME[s]}</b>}>{bases().filter((d) => d.slot === s).map((d) => row(sample(d.base), d.base))}</Fold>)}
       </Group>
       <Group title="Rarity and affixes">
-        {RARITIES.map((r) => { const n = T.items.affixCount[r]; return <Entry key={r} name={<span class={`iname rar-${r}`}>{RARITY_NAME[r]}</span>}>{n ? `${n} affix${n > 1 ? 'es' : ''}` : 'No affixes'}</Entry>; })}
-        <Entry name={<span class="iname rar-unique">{RARITY_NAME.unique}</span>}>Two fixed affixes and an effect of its own</Entry>
-        <Entry name="Affixes">{AFFIX_KEYS.map((k) => AFFIXES[k].name + (AFFIXES[k].slot ? ' (trinkets only: a chance to see down a fork)' : '')).join(', ')}.</Entry>
+        {RARITIES.map((r) => <Entry key={r} name={<span class={`iname rar-${r}`}>{RARITY_NAME[r]}</span>}>{RARITY_AFFIXES[r]}</Entry>)}
+        <Entry name={<span class="iname rar-unique">{RARITY_NAME.unique}</span>}>2 prefixes and 2 suffixes, fixed: one of them is its effect</Entry>
+        <Entry name="Trinkets">The first affix is always a special one, which only trinkets get</Entry>
+        <Entry name="Requirements">10 of the item's attribute and 2.5 per affix, growing 30% a tier. An affix that suits another attribute asks for that one instead.</Entry>
+        <Entry name="Prefixes">{affixNames('prefix', false)}.</Entry>
+        <Entry name="Suffixes">{affixNames('suffix', false)}.</Entry>
+        <Entry name="Special prefixes">{affixNames('prefix', true)}.</Entry>
+        <Entry name="Special suffixes">{affixNames('suffix', true)}.</Entry>
       </Group>
     </>
   );

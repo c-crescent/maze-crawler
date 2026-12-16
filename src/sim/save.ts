@@ -5,6 +5,8 @@ import { rollShrineGods } from './maze';
 import { noEffects } from '../content/effects';
 import { GOD_IDS } from '../content/shrines';
 import { THEMES, type ThemeId } from '../content/regions';
+import { UNIQUES } from '../content/uniques';
+import { AFFIXES } from './items';
 
 export const SAVE_KEY = 'maze-crawler-save';
 
@@ -81,6 +83,21 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     }
     s.seen = seen;
     s.v = 5;
+    return s;
+  },
+  // 5 → 6 (0.7): the affix rework. Requirements are worked out from each item, uniques take their new fixed
+  // affixes, and affixes that no longer exist are dropped (only Foresight's key and today's 18 stats carry over).
+  5: (s) => {
+    const fix = (it: any) => {
+      if (!it) return;
+      delete it.req;
+      if (it.unique && UNIQUES[it.unique]) it.affixes = UNIQUES[it.unique].affixes.map(([k, roll]) => ({ k, roll }));
+      else it.affixes = (it.affixes ?? []).filter((a: any) => a && a.k in AFFIXES);
+    };
+    for (const it of s.pack ?? []) fix(it);
+    for (const it of s.run?.merchant ?? []) fix(it);
+    for (const h of Object.values<any>(s.heroes ?? {})) for (const it of Object.values<any>(h.gear ?? {})) fix(it);
+    s.v = 6;
     return s;
   },
 };

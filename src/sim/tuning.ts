@@ -209,32 +209,52 @@ export const TUNING = {
   },
 
   items: {
-    /** Attribute requirement: flat, tier doesn't matter (DX d). Rarity adds from 0.2. */
     /** FA b: gear's per-tier growth as a share of the enemies' tier step (0.5 × 1 = +50% per tier). */
     tierGrowth: 0.5,
+    /**
+     * Requirements (affix-plan.md → Requirements): the base asks 10 of its attribute, each affix 2.5 more,
+     * all × (1 + 0.3 × (tier − 1)), rounded up. An off-attribute affix asks its own attribute, from 10.
+     */
     reqBase: 10,
-    /** Uniques need what an Epic needs (gap filled in 0.2). */
-    reqRarity: { common: 0, uncommon: 0, rare: 5, epic: 10, unique: 10 },
+    reqPerAffix: 2.5,
+    reqTierGrowth: 0.3,
     /** Drop rarity weights, the same everywhere (items-economy.md → Drops). */
     rarityWeights: { common: 60, uncommon: 25, rare: 12, epic: 3 },
-    /** Random affixes by rarity. */
-    affixCount: { common: 0, uncommon: 1, rare: 2, epic: 3 },
+    /** Random affixes by rarity: [prefixes, suffixes]. An Uncommon's one affix takes either side. */
+    affixSides: { common: [0, 0], uncommon: [0, 0], rare: [1, 1], epic: [2, 2] },
+    affixCount: { common: 0, uncommon: 1, rare: 2, epic: 4 },
     /** Each affix rolls between these shares of its tier-1 size. */
     affixRollMin: 0.75,
     affixRollMax: 1.25,
+    /** A slot weight of 1 in the affix tables is worth this much; an affix that doesn't fit the base's attribute × offFit. */
+    slotWeight: 100,
+    offFit: 0.5,
+    /** Hybrids give this share of each stat's pure size. */
+    hybridShare: 0.6,
+    /** Per-tier growth as a share of the tier step: percentages and HP grow slower than flat stats (affix-plan.md → Sizes). */
+    pctTierGrowth: 0.2,
+    hpTierGrowth: 0.25,
     /**
-     * Affix sizes at tier 1 (0.2 placeholders, Q3 a: to be set in play). Flat ones grow with the item's
-     * tier like base stats; percentages (crit, crit damage, haste, damage, healing, regen) don't.
+     * Affix sizes at tier 1 (affix-plan.md, lab-checked 2026-12-15). Generic ones grow with the item's tier
+     * by kind (flat, HP, percentage or fixed: see AFFIX_STATS in items.ts). Special affixes don't grow.
      */
     affixes: {
-      str: 3, agi: 3, int: 3, vit: 3,
-      physPower: 6, magicPower: 6,
-      dmgPct: 0.05, crit: 0.03, critDmg: 0.15, haste: 0.04,
-      maxHp: 30, wardMax: 15, regen: 0.01,
-      armor: 10, mr: 10, evasion: 8, accuracy: 8,
-      healDone: 0.08,
-      foresight: 0.25,
+      // generic: pure stats
+      str: 2, agi: 2, int: 2, vit: 1,
+      physPower: 4, magicPower: 7, physPowerPct: 0.15, magicPowerPct: 0.08, dmgPct: 0.06, mrPierce: 0.3,
+      maxHp: 12, maxHpPct: 0.06, armor: 10, armorPct: 0.15, evasion: 12, evasionPct: 0.3,
+      wardMax: 15, wardMaxPct: 0.3, healDone: 0.15, dmgReduce: 0.03,
+      crit: 0.05, critDmg: 0.25, haste: 0.04, accuracy: 8, mr: 20, regen: 0.01, healRecv: 0.15,
+      buffDuration: 0.1, dotDuration: 0.25, critResist: 0.3, dotTaken: -0.2,
+      // special prefixes (trinkets)
+      openingStrike: 0.3, bloodied: 0.15, unscathed: 0.1, leeching: 0.03, mighty: 0.01, lacerating: 0.25,
+      echo: 0.4, momentum: 0.03, rallying: 0.05, sundering: 0.03, giantslayer: 0.1, glassEdge: 0.2, firstBlood: 1,
+      // special suffixes (trinkets)
+      foresight: 0.25, prospector: 0.1, scholar: 0.1, salvager: 0.15, fleet: 0.05, fieldMedic: 0.03, luckyFind: 0.05,
+      secondWind: 0.15, openingWard: 0.1, guarding: 0.05, vengeful: 0.2, wardSiphon: 0.01, lastLight: 0.1,
     },
+    /** Party-wide special affixes add up across the party to these caps. */
+    partyCaps: { foresight: 1, prospector: 0.5, scholar: 0.5, salvager: 0.75, fleet: 0.25, fieldMedic: 0.15, luckyFind: 0.25 },
     /** Trinkets never drop as Common, which would carry nothing (gap filled in 0.2). */
     trinketMinRarity: 1,
     /** Unique chance per dropped item in a region of its theme; a boss has 5 × (items-economy.md → Uniques). */
@@ -307,11 +327,12 @@ export const TUNING = {
   enemies: {
     /** Base stats at tier 1 (open question 12). */
     roles: {
-      bruiser: { hp: 320, atk: 8, interval: 2, armor: 20, evasion: 10, mr: 0 },
-      tank: { hp: 500, atk: 5, interval: 2, armor: 60, evasion: 5, mr: 0 },
-      caster: { hp: 180, atk: 10, interval: 3, armor: 10, evasion: 0, mr: 20, magic: true, ranged: true },
-      archer: { hp: 200, atk: 7, interval: 2, armor: 10, evasion: 20, mr: 0, ranged: true },
-      special: { hp: 250, atk: 7, interval: 2, armor: 15, evasion: 10, mr: 0 },
+      // Magic resistance from 0.7 (affix-plan.md section 8): it scales with depth like armor.
+      bruiser: { hp: 320, atk: 8, interval: 2, armor: 20, evasion: 10, mr: 10 },
+      tank: { hp: 500, atk: 5, interval: 2, armor: 60, evasion: 5, mr: 20 },
+      caster: { hp: 180, atk: 10, interval: 3, armor: 10, evasion: 0, mr: 40, magic: true, ranged: true },
+      archer: { hp: 200, atk: 7, interval: 2, armor: 10, evasion: 20, mr: 10, ranged: true },
+      special: { hp: 250, atk: 7, interval: 2, armor: 15, evasion: 10, mr: 15 },
     },
     mult: {
       elite: { hp: 2.5, dmg: 1.5 },

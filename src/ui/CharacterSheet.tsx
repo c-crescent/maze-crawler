@@ -199,7 +199,7 @@ function GearTab({ g, id, ro, say }: { g: Game; id: string; ro: boolean; say: (m
               {it ? (
                 <>
                   <div class="gear-name"><ItemName it={it} /></div>
-                  <ItemLines it={it} have={h.attrs[it.attr]} />
+                  <ItemLines it={it} have={h.attrs} />
                 </>
               ) : (
                 <div class="gear-name muted">{blocked ? 'Held by the two-handed weapon' : 'Empty'}</div>

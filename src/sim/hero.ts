@@ -4,7 +4,7 @@ import { makeUnit, zeroStats } from './battle';
 import { CHARACTERS, type CharacterDef } from '../content/characters';
 import { CLASSES } from '../content/classes';
 import type { Attr, GearSlot, Item } from './items';
-import { itemAttrs, itemHooks, itemMods, makeItem } from './items';
+import { itemAttrs, itemHooks, itemMods, makeItem, reqText, unmetReqs } from './items';
 import { TUNING as T } from './tuning';
 
 export interface Attrs { str: number; agi: number; int: number; vit: number }
@@ -96,7 +96,10 @@ export function heroBaseStats(h: Hero) {
   s.magicPower = pp.intMagicPower * a.int;
   s.wardMax = pp.intWard * a.int;
   s.regen = pp.vitRegen * a.vit;
-  for (const m of gearMods(h)) s[m.stat] += m.flat ?? 0;
+  // Gear's % mods (% Armor, % Max HP…) multiply all of that stat: attributes, base stats and flat affixes.
+  const pct = zeroStats();
+  for (const m of gearMods(h)) { s[m.stat] += m.flat ?? 0; pct[m.stat] += m.pct ?? 0; }
+  for (const k of Object.keys(pct) as (keyof typeof pct)[]) if (pct[k]) s[k] *= 1 + pct[k];
   s.maxHp *= own.hp ?? 1;
   s.physPower *= own.power ?? 1;
   s.magicPower *= own.power ?? 1;
@@ -116,7 +119,8 @@ export function maxHpOf(h: Hero): number {
 }
 
 export function canEquip(h: Hero, it: Item, slot: GearSlot): string | null {
-  if (h.attrs[it.attr] < it.req) return `Requires ${it.req} ${it.attr.toUpperCase()}`;
+  const unmet = unmetReqs(it, h.attrs);
+  if (unmet.length) return `Requires ${reqText(unmet, true)}`;
   if (slot === 't1' || slot === 't2') return it.slot === 'trinket' ? null : 'Not a trinket';
   if (slot === 'armor') return it.slot === 'armor' ? null : 'Not armor';
   if (slot === 'main') return it.slot === 'main' ? null : 'Not a weapon';
@@ -159,7 +163,7 @@ export function buildHeroUnit(h: Hero, level: number): Unit {
   for (const f of d.flags ?? []) u.flags.add(f);
   if (d.onBuild) { d.onBuild(u); u.hp = Math.min(h.hp, u.base.maxHp); }
   u.hooks.push(d.gimmick.hooks);
-  for (const it of Object.values(h.gear)) { const hk = it && itemHooks(it); if (hk) u.hooks.push(hk); }
+  for (const it of Object.values(h.gear)) if (it) u.hooks.push(...itemHooks(it));
   const nA = activeSlots(level);
   const nP = passiveSlots(level);
   for (const id of h.actives.slice(0, nA)) {

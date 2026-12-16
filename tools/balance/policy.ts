@@ -6,8 +6,7 @@ import { Rng } from '../../src/sim/rng';
 import type { Game, Stop } from '../../src/sim/game';
 import { activeSlots, canEquip, passiveSlots } from '../../src/sim/hero';
 import { BUILDINGS, PARTY_MAX } from '../../src/sim/game';
-import { buyPrice, rarityRank, type AffixKey, type Item } from '../../src/sim/items';
-import { CHARACTERS } from '../../src/content/characters';
+import { buyPrice, rarityRank, type Item } from '../../src/sim/items';
 import { GOD_IDS } from '../../src/content/shrines';
 
 export type PolicyName = 'sensible' | 'naive';
@@ -42,13 +41,6 @@ const FIRST_RUN_BUILDS: typeof BUILDS = {
 };
 
 const SLOTS = ['main', 'off', 'armor'] as const;
-
-/** Affixes nobody of that class wants, worth a reroll when there's Scrap to spare. */
-const USELESS: Record<'str' | 'agi' | 'int', AffixKey[]> = {
-  str: ['int', 'magicPower', 'foresight', 'healDone'],
-  agi: ['int', 'magicPower', 'foresight', 'healDone'],
-  int: ['str', 'physPower', 'foresight', 'accuracy'],
-};
 
 export class Policy {
   private rng: Rng;
@@ -86,9 +78,6 @@ export class Policy {
     }
     this.prepare(g);
     for (const id of g.s.party) for (const it of Object.values(g.s.heroes[id].gear)) if (it && !g.temperError(it)) g.temper(it.id);
-    for (const id of g.s.party) for (const it of Object.values(g.s.heroes[id].gear)) {
-      for (let i = 0; it && i < it.affixes.length; i++) if (USELESS[CHARACTERS[id].cls].includes(it.affixes[i].k) && !g.rerollError(it)) g.reroll(it.id, i);
-    }
     let t = g.deepestShortcut();
     while (t > 1 && g.shortcutError(t)) t--;
     g.setStartTier(t);

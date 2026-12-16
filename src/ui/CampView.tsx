@@ -3,7 +3,7 @@ import { PARTY_MAX, type Building, type Game } from '../sim/game';
 import { TUNING } from '../sim/tuning';
 import { GODS } from '../content/characters';
 import { GOD_IDS, nextFollower, shrineMax, shrineOf } from '../content/shrines';
-import { affixText, RARITY_NAME, type Item } from '../sim/items';
+import { AFFIXES, affixText, RARITY_NAME, sortedAffixes, type Item } from '../sim/items';
 import { CampIcon, GodIcon, GoldIcon, ItemIcon, ScrapIcon, ShardIcon } from './Icons';
 import { ItemLines, ItemName } from './Cards';
 import { LevelUp } from './MazeView';
@@ -325,8 +325,8 @@ function ForgeBench({ g, onMsg }: { g: Game; onMsg: (m: string | null) => void }
           {canReroll && (
             <div class="rerolls">
               <span class="tl">Reroll</span>
-              {it.affixes.map((a, i) => (
-                <button class="reroll" disabled={!!rWhy} title={rWhy ?? `Reroll ${affixText(a, it.tier)} into a new affix for ${g.rerollCost(it)} Scrap`} onClick={() => onMsg(g.reroll(it.id, i))}>
+              {sortedAffixes(it).map(({ a, i }) => (
+                <button class="reroll" disabled={!!rWhy} title={rWhy ?? `Reroll ${affixText(a, it.tier)} into a new ${AFFIXES[a.k].special ? 'special ' : ''}${AFFIXES[a.k].side} for ${g.rerollCost(it)} Scrap`} onClick={() => onMsg(g.reroll(it.id, i))}>
                   ↻ {affixText(a, it.tier)}
                 </button>
               ))}
@@ -336,7 +336,7 @@ function ForgeBench({ g, onMsg }: { g: Game; onMsg: (m: string | null) => void }
         </div>
         <div class="bench-actions">
           {it.tier < tier ? (
-            <button disabled={!!tWhy} title={tWhy ?? `Temper to tier ${tier}`} onClick={() => onMsg(g.temper(it.id))}>
+            <button disabled={!!tWhy} title={tWhy ?? (g.temperWarning(it) ? `Temper to tier ${tier}. ${g.temperWarning(it)}.` : `Temper to tier ${tier}`)} onClick={() => onMsg(g.temper(it.id))}>
               Temper<span class="btn-cost"><ScrapIcon />{tc.scrap}{tc.shards > 0 && <><ShardIcon />{tc.shards}</>}</span>
             </button>
           ) : <span class="stamp">Tier {tier}</span>}

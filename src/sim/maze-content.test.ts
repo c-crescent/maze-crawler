@@ -5,7 +5,7 @@ import { Rng } from './rng';
 import { Game, newGame, SAVE_VERSION } from './game';
 import { deserialize, serialize } from './save';
 import { buildHeroUnit, heroBaseStats, maxHpOf, newHero } from './hero';
-import { bases, makeItem, makeUnique, rollAffix, rollItem, rollUnique } from './items';
+import { AFFIXES, bases, makeItem, makeUnique, rollAffix, rollItem, rollUnique } from './items';
 import { generateRegion, roomKey, type NodeType, type Step } from './maze';
 import { battle, node, run } from './testkit';
 import { applyToEnemy, applyToHero, blessingText, CURSE_IDS, effectChips, noEffects, recoveryMult, type Effects } from '../content/effects';
@@ -327,8 +327,8 @@ describe('fork hints', () => {
     const rng = Rng.seed(1);
     const seen = new Set<string>();
     for (let i = 0; i < 3000; i++) {
-      expect(rollAffix(rng, [], 'main').k).not.toBe('foresight');
-      seen.add(rollAffix(rng, [], 'trinket').k);
+      expect(rollAffix(rng, { slot: 'main', attr: 'str' }, 'suffix').k).not.toBe('foresight');
+      seen.add(rollAffix(rng, { slot: 'trinket', attr: 'str' }, 'suffix', [], true).k);
       const it = rollItem(rng, 1, 3);
       if (it.slot !== 'trinket') expect(it.affixes.some((a) => a.k === 'foresight')).toBe(false);
     }
@@ -659,10 +659,17 @@ describe('elite modifiers', () => {
 
 // =====================================================================
 describe('the full unique pools', () => {
-  it('6 per theme: 2 Str, 2 Agi, 2 Int, 2 affixes each, and every base is used', () => {
+  it('6 per theme: 2 Str, 2 Agi, 2 Int, 2 prefixes + 2 suffixes each (the effect is one), and every base is used', () => {
     const used = new Set<string>();
     for (const t of THEME_IDS) {
-      const attrs = Object.values(UNIQUES).filter((u) => u.theme === t).map((u) => { used.add(u.base); expect(u.affixes).toHaveLength(2); return makeUnique(u.id, 1).attr; });
+      const attrs = Object.values(UNIQUES).filter((u) => u.theme === t).map((u) => {
+        used.add(u.base);
+        expect(u.affixes).toHaveLength(3);
+        const sides = [...u.affixes.map(([k]) => AFFIXES[k].side), u.side];
+        expect(sides.filter((x) => x === 'prefix')).toHaveLength(2);
+        expect(u.affixes.some(([k]) => AFFIXES[k].special)).toBe(false);
+        return makeUnique(u.id, 1).attr;
+      });
       expect(attrs.sort()).toEqual(['agi', 'agi', 'int', 'int', 'str', 'str']);
     }
     expect(used.size).toBe(bases().length);

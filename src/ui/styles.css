@@ -491,6 +491,7 @@ button.primary { background: var(--tint); }
 .item-lines .il.req { color: #c9a77a; font-size: 0.74rem; }
 .item-lines .il.req.unmet { color: #e07a5f; }
 .item-lines .il.affix { color: #9db8d4; }
+.item-lines .il.special { color: #c3a6e0; white-space: normal; }
 .item-lines .il.unique { color: #e3a46e; font-style: italic; white-space: normal; }
 
 /* ---- rarity (0.2): the item's name carries its rarity's color ---- */

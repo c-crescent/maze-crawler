@@ -1,6 +1,6 @@
 # Affix plan: option A (draft)
 
-Status: **draft for review, nothing built.** Updated 2026-12-15 with the designer's answers (see the decided list in section 6) and a quick lab check of sizes (section 7). Once approved, it replaces "Rarity and affixes" in [items-economy.md](../gdd/items-economy.md#rarity-and-affixes).
+Status: **built (2026-12-16, for 0.7).** Decided 2026-12-15/16 (section 6) and lab-checked (section 7). The summary is in [items-economy.md](../gdd/items-economy.md#rarity-and-affixes); this page keeps the full tables and the reasoning. Code: `src/content/affixes.ts`, `src/sim/items.ts`, sizes in `tuning.ts` → `items`.
 References: the Path of Exile modifier list (poedb.tw/us/Modifiers_list) and unique list (poedb.tw/us/Unique_item).
 
 ## Summary

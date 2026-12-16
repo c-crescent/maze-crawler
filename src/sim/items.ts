@@ -5,6 +5,7 @@ import type { Hooks, Mod, StatKey } from './battle';
 import type { Rng } from './rng';
 import { TUNING as T } from './tuning';
 import { UNIQUES, type UniqueDef } from '../content/uniques';
+import { AFFIXES as AFFIX_TABLE, STAT_PARTS, type AffixDef, type AffixSide, type Fit, type StatPartKey } from '../content/affixes';
 
 export type Attr = 'str' | 'agi' | 'int' | 'vit';
 export type Slot = 'main' | 'off' | 'armor' | 'trinket';
@@ -16,8 +17,10 @@ export const RARITIES: Exclude<Rarity, 'unique'>[] = ['common', 'uncommon', 'rar
 export const RARITY_NAME: Record<Rarity, string> = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', unique: 'Unique' };
 export function rarityRank(r: Rarity): number { return r === 'unique' ? 4 : RARITIES.indexOf(r); }
 
-export type AffixKey = keyof typeof T.items.affixes;
+export type AffixKey = keyof typeof AFFIX_TABLE;
+/** An affix on an item: its key and its roll (0–1), read at the item's tier. */
 export interface Affix { k: AffixKey; roll: number }
+export type { AffixSide, Fit } from '../content/affixes';
 
 export interface Item {
   id: number;
@@ -34,7 +37,6 @@ export interface Item {
   magic?: boolean;
   /** Base stats only, already scaled to the tier. Affixes are in `affixes`. */
   mods: Mod[];
-  req: number; // minimum of `attr`
   rarity: Rarity;
   affixes: Affix[];
   /** A unique's id in content/uniques.ts. */
@@ -56,48 +58,116 @@ function baseDef(base: string): BaseDef {
 
 // ---------------- affixes ----------------
 
-/** What each affix adds: an attribute, or a combat stat. `pct` ones show as % and don't grow with tier. */
-export const AFFIXES: Record<AffixKey, { name: string; attr?: Exclude<Attr, never>; stat?: StatKey; pct?: boolean; /** Only on this slot. */ slot?: Slot; /** Doesn't roll a size. */ fixed?: boolean }> = {
-  str: { name: 'Strength', attr: 'str' },
-  agi: { name: 'Agility', attr: 'agi' },
-  int: { name: 'Intellect', attr: 'int' },
-  vit: { name: 'Vitality', attr: 'vit' },
-  physPower: { name: 'Physical Power', stat: 'physPower' },
-  magicPower: { name: 'Magic Power', stat: 'magicPower' },
-  dmgPct: { name: 'Damage', stat: 'dmgPct', pct: true },
-  crit: { name: 'Crit Chance', stat: 'crit', pct: true },
-  critDmg: { name: 'Crit Damage', stat: 'critDmg', pct: true },
-  haste: { name: 'Haste', stat: 'haste', pct: true },
-  maxHp: { name: 'Max HP', stat: 'maxHp' },
-  wardMax: { name: 'Ward', stat: 'wardMax' },
-  regen: { name: 'Regen', stat: 'regen', pct: true },
-  armor: { name: 'Armor', stat: 'armor' },
-  mr: { name: 'Magic Resistance', stat: 'mr' },
-  evasion: { name: 'Evasion', stat: 'evasion' },
-  accuracy: { name: 'Accuracy', stat: 'accuracy' },
-  healDone: { name: 'Healing Done', stat: 'healDone', pct: true },
-  // No combat stat: the game reads it at forks (maze.md → Fork hints).
-  foresight: { name: 'Foresight', pct: true, slot: 'trinket', fixed: true },
-};
+/** Every affix, generic and special (content/affixes.ts). */
+export const AFFIXES: Record<AffixKey, AffixDef> = AFFIX_TABLE;
 export const AFFIX_KEYS = Object.keys(AFFIXES) as AffixKey[];
+const SLOT_COL: Record<Slot, number> = { main: 0, off: 1, armor: 2, trinket: 3 };
 
 /** Gear grows +50% of base per tier (FA b), half the enemies' step. */
 export function gearFactor(tier: number): number { return 1 + T.scaling.tierStep * T.items.tierGrowth * (tier - 1); }
 
-/** An affix's size on an item of this tier. Flat sizes are whole numbers; percentages keep a tenth of a percent. */
-export function affixValue(a: Affix, tier: number): number {
+/** How a stat part grows with the item's tier (affix-plan.md → Sizes). */
+function growth(kind: 'flat' | 'hp' | 'pct' | 'none', tier: number): number {
   const I = T.items;
-  if (AFFIXES[a.k].fixed) return I.affixes[a.k];
-  const share = I.affixRollMin + a.roll * (I.affixRollMax - I.affixRollMin);
-  const size = I.affixes[a.k] * share;
-  if (AFFIXES[a.k].pct) return Math.round(size * 1000) / 1000;
-  return Math.max(1, Math.round(size * gearFactor(tier)));
+  const rate = kind === 'flat' ? I.tierGrowth : kind === 'hp' ? I.hpTierGrowth : kind === 'pct' ? I.pctTierGrowth : 0;
+  return 1 + T.scaling.tierStep * rate * (tier - 1);
 }
 
-/** Roll an affix this slot can have and the item doesn't have yet. */
-export function rollAffix(rng: Rng, have: AffixKey[], slot: Slot): Affix {
-  const free = AFFIX_KEYS.filter((k) => !have.includes(k) && (!AFFIXES[k].slot || AFFIXES[k].slot === slot));
-  return { k: rng.pick(free), roll: rng.next() };
+function rollShare(a: Affix): number {
+  const I = T.items;
+  return AFFIXES[a.k].fixed ? 1 : I.affixRollMin + a.roll * (I.affixRollMax - I.affixRollMin);
+}
+
+/** A generic affix's values, one per stat it gives, at this tier. Flat sizes are whole numbers (at least 1); percentages keep a tenth of a percent. */
+export function affixParts(a: Affix, tier: number): { k: StatPartKey; v: number }[] {
+  const d = AFFIXES[a.k];
+  return (d.parts ?? []).map((p) => {
+    const sp = STAT_PARTS[p.k];
+    const size = T.items.affixes[p.k] * (p.share ?? T.items.hybridShare) * rollShare(a) * growth(sp.grow, tier);
+    const v = 'pct' in sp && sp.pct ? Math.round(size * 1000) / 1000 : Math.max(1, Math.round(size));
+    return { k: p.k, v };
+  });
+}
+
+/** An affix's size on an item of this tier: a generic one's first stat, or a special one's (which don't grow). */
+export function affixValue(a: Affix, tier: number): number {
+  const d = AFFIXES[a.k];
+  if (d.parts) return affixParts(a, tier)[0].v;
+  return Math.round(T.items.affixes[a.k as keyof typeof T.items.affixes] * rollShare(a) * 1000) / 1000;
+}
+
+export function affixSide(k: AffixKey): AffixSide { return AFFIXES[k].side; }
+
+/** Who can roll on an item: its slot and its base attribute. */
+export interface RollTarget { slot: Slot; attr: Exclude<Attr, 'vit'> }
+
+/**
+ * Roll an affix for one side (affix-plan.md → Rolling). Generic ones pick by slot weight × attribute fit, never
+ * one the item has or a second hybrid; special ones (trinkets) evenly from that side's special pool.
+ */
+/** `not`: an affix that mustn't come back (the one a reroll replaces). */
+export function rollAffix(rng: Rng, on: RollTarget, side: AffixSide, have: AffixKey[] = [], special = false, not?: AffixKey): Affix {
+  const I = T.items;
+  const hasHybrid = have.some((k) => AFFIXES[k].hybrid);
+  const pool = AFFIX_KEYS.flatMap((k) => {
+    const d = AFFIXES[k];
+    if (d.side !== side || !!d.special !== special || have.includes(k) || k === not) return [];
+    if (special) return [{ item: k, w: 1 }];
+    if (d.hybrid && hasHybrid) return [];
+    if (d.trinketOnly && on.slot !== 'trinket') return [];
+    const w = (d.w?.[SLOT_COL[on.slot]] ?? 0) * I.slotWeight * (!d.fits.length || d.fits.includes(on.attr) ? 1 : I.offFit);
+    return w > 0 ? [{ item: k, w }] : [];
+  });
+  return { k: rng.weighted(pool), roll: rng.next() };
+}
+
+/** Random affixes for an item: prefixes and suffixes by rarity; a trinket's first one is special. */
+export function rollAffixes(rng: Rng, on: RollTarget, rarity: Exclude<Rarity, 'unique'>): Affix[] {
+  const n = T.items.affixCount[rarity];
+  if (!n) return [];
+  const [p, q] = T.items.affixSides[rarity];
+  // An Uncommon's one affix takes either side.
+  const sides: AffixSide[] = p + q ? [...Array(p).fill('prefix'), ...Array(q).fill('suffix')] : [rng.chance(0.5) ? 'prefix' : 'suffix'];
+  const out: Affix[] = [];
+  if (on.slot === 'trinket') {
+    const first: AffixSide = sides.length === 1 ? sides[0] : rng.chance(0.5) ? 'prefix' : 'suffix';
+    sides.splice(sides.indexOf(first), 1);
+    out.push(rollAffix(rng, on, first, [], true));
+  }
+  for (const side of sides) out.push(rollAffix(rng, on, side, out.map((a) => a.k)));
+  return out;
+}
+
+// ---------------- requirements ----------------
+
+export interface Req { attr: Fit; n: number }
+
+/** The attribute an affix asks for on this item: the base's if it fits (or fits any, or is special), else its first. */
+function reqAttr(k: AffixKey, base: Fit): Fit {
+  const d = AFFIXES[k];
+  return d.special || !d.fits.length || d.fits.includes(base) ? base : d.fits[0];
+}
+
+/**
+ * What an item asks of its wearer (affix-plan.md → Requirements): 10 of the base's attribute and 2.5 per affix,
+ * an off-attribute affix starting its own attribute at 10, all × (1 + 0.3 × (tier − 1)), rounded up.
+ * A unique's effect counts as an affix on the base's attribute.
+ */
+export function itemReqs(it: Pick<Item, 'attr' | 'tier' | 'affixes' | 'unique'>): Req[] {
+  const I = T.items;
+  const need = new Map<Fit, number>([[it.attr, I.reqBase]]);
+  const add = (at: Fit) => need.set(at, (need.get(at) ?? I.reqBase) + I.reqPerAffix);
+  for (const a of it.affixes) add(reqAttr(a.k, it.attr));
+  if (it.unique) add(it.attr);
+  const r = 1 + I.reqTierGrowth * (it.tier - 1);
+  return [...need].map(([attr, n]) => ({ attr, n: Math.ceil(n * r - 1e-9) }));
+}
+
+/** The requirements a character's attributes don't meet. */
+export function unmetReqs(it: Item, attrs: Record<Fit, number>): Req[] { return itemReqs(it).filter((q) => attrs[q.attr] < q.n); }
+
+export function reqText(reqs: Req[], short = false): string {
+  return reqs.map((q) => `${q.n} ${short ? q.attr.toUpperCase() : ATTR_FULL[q.attr]}`).join(', ');
 }
 
 // ---------------- making items ----------------
@@ -105,8 +175,6 @@ export function rollAffix(rng: Rng, have: AffixKey[], slot: Slot): Affix {
 let itemSeq = 1;
 export function setItemSeq(n: number): void { itemSeq = Math.max(itemSeq, n); }
 export function currentItemSeq(): number { return itemSeq; }
-
-function reqFor(r: Rarity): number { return T.items.reqBase + T.items.reqRarity[r]; }
 
 /** Base stats scaled to the tier. Crit chance on charms doesn't scale. */
 function scaledBase(d: BaseDef, tier: number): Pick<Item, 'dmg' | 'mods'> {
@@ -128,7 +196,6 @@ export function makeItem(base: string, tier: number, rarity: Rarity = 'common', 
     base: d.base, slot: d.slot, attr: d.attr, tier, hands: d.hands,
     ...scaledBase(d, tier),
     interval: d.interval, ranged: d.ranged, magic: d.magic,
-    req: reqFor(rarity),
     rarity,
     affixes,
   };
@@ -139,14 +206,16 @@ export function rollRarity(rng: Rng, min = 0): Exclude<Rarity, 'unique'> {
   return rng.weighted(RARITIES.slice(min).map((r) => ({ item: r, w: w[r] })));
 }
 
-/** A random item of this tier: random base, rarity (at least `minRarity`, 0–3) and affixes. */
-export function rollItem(rng: Rng, tier: number, minRarity = 0, base?: string): Item {
+/**
+ * A random item of this tier: random base, rarity (at least `minRarity`, 0–3) and affixes.
+ * `luck`: the chance to come one rarity higher (Lucky Find); Epic stays the top.
+ */
+export function rollItem(rng: Rng, tier: number, minRarity = 0, base?: string, luck = 0): Item {
   const d = base ? baseDef(base) : rng.pick(bases());
   const min = Math.max(minRarity, d.slot === 'trinket' ? T.items.trinketMinRarity : 0);
-  const rarity = rollRarity(rng, min);
-  const affixes: Affix[] = [];
-  for (let i = 0; i < T.items.affixCount[rarity]; i++) affixes.push(rollAffix(rng, affixes.map((a) => a.k), d.slot));
-  return makeItem(d.base, tier, rarity, affixes);
+  let rarity = rollRarity(rng, min);
+  if (luck > 0 && rarity !== 'epic' && rng.chance(luck)) rarity = RARITIES[RARITIES.indexOf(rarity) + 1];
+  return makeItem(d.base, tier, rarity, rollAffixes(rng, { slot: d.slot, attr: d.attr }, rarity));
 }
 
 /** A unique of this theme's pool, or undefined if the pool is empty. Prefers ones not in `found` (Wardens, Q22 a). */
@@ -178,12 +247,16 @@ export function retier(it: Item, tier: number): void {
 
 // ---------------- what an item gives ----------------
 
-/** Combat stat mods: base stats, stat affixes, and a unique's fixed mods. */
+/** Combat stat mods: base stats, stat affixes (flat or %), special affixes' stats, and a unique's fixed mods. */
 export function itemMods(it: Item): Mod[] {
   const out: Mod[] = it.mods.map((m) => ({ ...m }));
   for (const a of it.affixes) {
-    const s = AFFIXES[a.k].stat;
-    if (s) out.push({ stat: s, flat: affixValue(a, it.tier) });
+    const d = AFFIXES[a.k];
+    for (const p of affixParts(a, it.tier)) {
+      const sp = STAT_PARTS[p.k] as { stat?: StatKey; mult?: boolean };
+      if (sp.stat) out.push(sp.mult ? { stat: sp.stat, pct: p.v } : { stat: sp.stat, flat: p.v });
+    }
+    if (d.mods) out.push(...d.mods(affixValue(a, it.tier)));
   }
   const u = uniqueDef(it);
   if (u?.mods) out.push(...u.mods);
@@ -193,14 +266,21 @@ export function itemMods(it: Item): Mod[] {
 /** Attribute affixes (Str, Agi, Int, Vit). They count for stats, not for item requirements. */
 export function itemAttrs(it: Item): Partial<Record<Attr, number>> {
   const out: Partial<Record<Attr, number>> = {};
-  for (const a of it.affixes) {
-    const at = AFFIXES[a.k].attr;
-    if (at) out[at] = (out[at] ?? 0) + affixValue(a, it.tier);
+  for (const a of it.affixes) for (const p of affixParts(a, it.tier)) {
+    const at = (STAT_PARTS[p.k] as { attr?: Attr }).attr;
+    if (at) out[at] = (out[at] ?? 0) + p.v;
   }
   return out;
 }
 
-export function itemHooks(it: Item): Hooks | undefined { return uniqueDef(it)?.hooks; }
+/** Combat effects: special affixes' and a unique's. */
+export function itemHooks(it: Item): Hooks[] {
+  const out: Hooks[] = [];
+  for (const a of it.affixes) { const hk = AFFIXES[a.k].hooks; if (hk) out.push(hk(affixValue(a, it.tier), it.attr)); }
+  const u = uniqueDef(it)?.hooks;
+  if (u) out.push(u);
+  return out;
+}
 
 // ---------------- prices ----------------
 
@@ -219,9 +299,16 @@ function fmtPct(v: number): string { return `${Math.round(v * 1000) / 10}%`; }
 
 export function affixText(a: Affix, tier: number): string {
   const d = AFFIXES[a.k];
-  const v = affixValue(a, tier);
-  if (a.k === 'foresight') return `${d.name}: ${fmtPct(v)} chance per fork to reveal it`;
-  return `+${d.pct ? fmtPct(v) : v} ${d.name}`;
+  if (d.text) return `${d.special ? `${d.name}: ` : ''}${d.text(affixValue(a, tier))}`;
+  const parts = affixParts(a, tier);
+  if (a.k === 'allAttrs') return `+${parts[0].v} All Attributes${parts[3].v !== parts[0].v ? ` (+${parts[3].v} Vitality)` : ''}`;
+  return parts.map((p) => { const sp = STAT_PARTS[p.k] as { name: string; pct?: boolean }; return `+${sp.pct ? fmtPct(p.v) : p.v} ${sp.name}`; }).join(', ');
+}
+
+/** Prefixes first, then suffixes, then a trinket's special affix; each keeps its index on the item (for rerolls). */
+export function sortedAffixes(it: Item): { a: Affix; i: number }[] {
+  const rank = (a: Affix) => (AFFIXES[a.k].special ? 2 : AFFIXES[a.k].side === 'prefix' ? 0 : 1);
+  return it.affixes.map((a, i) => ({ a, i })).sort((x, y) => rank(x.a) - rank(y.a) || x.i - y.i);
 }
 
 /** One line of text for a dropdown. */
@@ -235,12 +322,14 @@ export function describeItem(it: Item): string {
     if (m.stat === 'crit') parts.push(`+${Math.round((m.flat ?? 0) * 100)}% crit`);
     else parts.push(`+${m.flat} ${STAT_LABEL[m.stat] ?? m.stat}`);
   }
-  for (const a of it.affixes) parts.push(affixText(a, it.tier));
-  parts.push(`requires ${it.req} ${it.attr.toUpperCase()}`);
+  for (const { a } of sortedAffixes(it)) parts.push(affixText(a, it.tier));
+  const u = uniqueDef(it);
+  if (u) parts.push(u.effect);
+  parts.push(`requires ${reqText(itemReqs(it), true)}`);
   return parts.join(' · ');
 }
 
-export type LineKind = 'stat' | 'affix' | 'unique' | 'trait' | 'req';
+export type LineKind = 'stat' | 'affix' | 'special' | 'unique' | 'trait' | 'req';
 
 /** An item's lines for display: base stats, affixes, a unique's effect, traits, then the requirement. */
 export function itemLines(it: Item): { text: string; kind: LineKind }[] {
@@ -250,11 +339,11 @@ export function itemLines(it: Item): { text: string; kind: LineKind }[] {
     if (m.stat === 'crit') out.push({ kind: 'stat', text: `+${Math.round((m.flat ?? 0) * 100)}% Crit Chance` });
     else out.push({ kind: 'stat', text: `+${m.flat} ${STAT_FULL[m.stat] ?? m.stat}` });
   }
-  for (const a of it.affixes) out.push({ kind: 'affix', text: affixText(a, it.tier) });
+  for (const { a } of sortedAffixes(it)) out.push({ kind: AFFIXES[a.k].special ? 'special' : 'affix', text: affixText(a, it.tier) });
   const u = uniqueDef(it);
   if (u) out.push({ kind: 'unique', text: u.effect });
   const traits = [it.hands === 2 ? 'Two-handed' : '', it.ranged && !it.magic ? 'Ranged' : ''].filter(Boolean);
   if (traits.length) out.push({ kind: 'trait', text: traits.join(' · ') });
-  out.push({ kind: 'req', text: `Requires ${it.req} ${ATTR_FULL[it.attr]}` });
+  out.push({ kind: 'req', text: `Requires ${reqText(itemReqs(it))}` });
   return out;
 }
