@@ -4,8 +4,8 @@ Last updated 2026-12-15. Read this first when picking the work back up.
 
 ## Where things stand
 
-- **The game is built and playable** (TypeScript, Vite, Preact): 12 characters, 6 regions, the camp, the Codex. Latest version **0.6.0**.
-- **0.7 (balance) is in progress** on `main` (the balance pass is on `main` too; work branch `claude/nice-rubin-qmwcqn`), in commits marked "0.7 in progress". `package.json` still says 0.6.0 on purpose, and the CHANGELOG's "Unreleased" section lists the 0.7 changes so far (items 1–3); the version comes in the last step. **Next: item 4, the designer's playtest.** The designer does the pushing, and a push to `main` deploys to GitHub Pages.
+- **The game is built and playable** (TypeScript, Vite, Preact): 12 characters, 6 regions, the camp, the Codex. Latest version **0.6.1** (2026-12-16: a test build of the balance pass so far, plus pack and gear UI changes).
+- **0.7 (balance) is in progress** on `main` (the balance pass is on `main` too; work branch `claude/nice-rubin-qmwcqn`), in commits marked "0.7 in progress". The 0.7 changes so far (items 1–3) shipped in the 0.6.1 test build, listed in its CHANGELOG section; 0.7.0 comes in the last step. **Next: item 4, the designer's playtest.** The designer does the pushing, and a push to `main` deploys to GitHub Pages.
 - **Design docs:** `docs/gdd/` (one file per system) and `docs/ROADMAP.md`. Where an old entry in this file disagrees with them, they win.
 - **Checks:** `npx vitest run`, `npx tsc --noEmit`, `npm run build`, `npm run balance` (options in `docs/gdd/tech.md`). Standard full run: `--games 8 --runs 3 --minutes 240 --parties` at seeds 1, 101 and 201.
 
