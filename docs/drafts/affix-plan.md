@@ -70,11 +70,14 @@ Replaces today's flat 10 in the item's attribute (+5 Rare, +10 Epic and unique).
 
 - Sizes below are **tier 1**. Each roll is 75–125% of the size.
 - **Flat** sizes grow with the item's tier (× 1 + 0.5 × (tier − 1)), like base stats.
-- **Percentages step up with tier (decided):** × (1 + 0.1 × ⌊(tier − 1) ÷ 5⌋), so +10% of their size every 5 tiers: tiers 1–5 × 1.0, 6–10 × 1.1, 11–15 × 1.2. Slow on purpose: a percentage already scales with everything under it. Tempering an item past a step makes its percentages bigger too. Step size and length are placeholders.
+- **Percentages grow with tier, more slowly than flat (decided; rate from the lab check):** × (1 + 0.2 × (tier − 1)), 40% of the flat rate: tier 5 × 1.8, tier 10 × 2.8, tier 16 × 4. Flat and percentage parts multiply each other (flat × (1 + %)), so percentages need less growth to keep pace; at 0.2 they stay level with flat affixes from tier 3 to tier 10 (section 7). Exceptions:
+  - **Haste doesn't grow.** Unscaled, it already matches flat affixes at tier 10, and it has the 75% cap.
+  - **% Max HP grows at half the rate** (× 1 + 0.1 × (tier − 1)). HP affixes gain value deeper anyway.
+  - **Capped and fixed percentages don't grow:** Damage Reduction, Crit Resistance, Hardy, Effect Duration, Lingering and Magic Pierce. Grown, they'd reach their limits (Hardy at −100% would mean immunity).
 - **Special affixes** don't grow, except where they say so; a unique's effect stays as written.
 - **Hybrids** give **60%** of each stat's pure size (PoE's hybrids sit around 60–70% of a pure mod). Two stats at 60% is 120% in total, paid for by being one affix.
 - **Percentage mods** (the "% Armor" kind) multiply everything the character has of that stat, gear and base included (`Mod.pct` already does this in battle.ts).
-- **Sizes after a quick lab check** (see [section 7](#7-quick-lab-check-2026-12-15)). Still placeholders, but now within about 2–6% of party strength each, where the first draft ran from 0% to 13%.
+- **Sizes after a quick lab check (decided: these are the build's starting values)** (see [section 7](#7-quick-lab-check-2026-12-15)). Now within about 2–6% of party strength each, where the first draft ran from 0% to 13%.
 
 ### Forge
 
@@ -90,7 +93,7 @@ Replaces today's flat 10 in the item's attribute (+5 Rare, +10 Epic and unique).
 | P3 | % Physical Power | +15% | 2 | 1 | 0 | 1 | S A | new: `physPower` pct |
 | P4 | % Magic Power | +8% | 2 | 2 | 0 | 1 | I | new: `magicPower` pct |
 | P5 | Damage | +6% | 2 | 1 | 1 | 2 | — | today's affix |
-| P6 | Armor Pierce | ignores 10% of the target's armor | 2 | 1 | 0 | 1 | S A | new: `armorPierce` stat (small engine change). Replaces Magic Pierce: enemies have almost no magic resistance |
+| P6 | Magic Pierce | ignores 30% of the target's magic resistance | 2 | 1 | 0 | 1 | I | new: `mrPierce`. Kept (decided), with enemies given magic resistance (section 8). Still weak in the lab (+0.5%): a build affix for magic dealers |
 | P7 | Max HP | +12 | 0 | 2 | 3 | 2 | — | today's affix |
 | P8 | % Max HP | +6% | 0 | 1 | 2 | 1 | S | new |
 | P9 | Armor | +10 | 0 | 2 | 3 | 1 | S | today's affix |
@@ -141,7 +144,7 @@ Replaces today's flat 10 in the item's attribute (+5 Rare, +10 Epic and unique).
 | S24 | Crit Chance + Accuracy | +3% / +4.8 | 2 | 1 | 0 | 1 | A | hybrid |
 | S25 | Magic Resistance + Regen | +12 / +0.6% | 0 | 1 | 2 | 1 | — | hybrid |
 
-**About the counts:** all 18 of today's combat affixes stay (Foresight moves to the special pool). 32 are new: 13 pure (6 % versions of existing stats, 6 combat stats the engine has but no gear gives yet, and Armor Pierce, which needs a new stat) and 19 hybrids.
+**About the counts:** all 18 of today's combat affixes stay (Foresight moves to the special pool). 32 are new: 13 pure (6 % versions of existing stats, 7 combat stats the engine has but no gear gives yet) and 19 hybrids.
 
 ## 4. Special pool
 
@@ -252,15 +255,16 @@ Physical Power is the 4th affix 10 times, because most of these weapons have onl
 - **Uniques:** each of the 36 in `content/uniques.ts` gets its effect's side, its 4th affix and the 6 marked swaps.
 - **Requirements:** `reqFor(rarity)` becomes a function of base, tier and affixes, and `Item.req`/`Item.attr` become a list of requirements (one or more attributes). `canEquip`, item rows ("Requires 13 Str, 13 Int") and the Equip menu read the list. `T.items.reqRarity` goes.
 - **Code:** `AFFIXES` gains `side`, `weights` (M/O/A/T), `fits`, `hybrid`, and for hybrids a list of stats; specials get `hooks` or a game-side reader (like Foresight). `rollAffix` takes side and slot and picks by weight. The balance runner's `USELESS` list can go: weights do that job.
+- **Enemies:** the magic resistance in section 8 goes into `T.enemies.roles` and the Base stats table in [combat.md](../gdd/combat.md#base-stats-tier-1). combat.md's "Magic resistance comes only from gear affixes" is about the party and stays true.
 - **UI:** item rows could show prefixes, then suffixes, then the special in a color of its own. The Codex lists both pools.
 
 ## 6. Open questions
 
-**Decided (2026-12-15):** Epic 2 + 2, with rarity carrying the jump (target: several Epics and a unique per character at end game); uniques 2 + 2 with their effect as the special affix; percentages step up with tier (+10% every 5 tiers for now, **re-check before 1.0**); requirements from base plus affixes, r = 1 + 0.3 per tier; off-attribute affixes at × 0.5 weight; one hybrid per item; trinkets always get a special affix; party-wide caps as drafted; unique 4th affixes and swaps as drafted; old saves ignored.
+**Decided (2026-12-15/16):** Epic 2 + 2, with rarity carrying the jump (target: several Epics and a unique per character at end game); uniques 2 + 2 with their effect as the special affix; requirements from base plus affixes, r = 1 + 0.3 per tier; off-attribute affixes at × 0.5 weight; one hybrid per item; trinkets always get a special affix; party-wide caps as drafted; unique 4th affixes and swaps as drafted; old saves ignored; lab-checked sizes are the starting values; Magic Pierce stays and enemies get magic resistance; percentages grow at a lower rate than flat (0.2 per tier from the lab).
 
-1. **Sizes from the lab check:** take the resized numbers (section 7) as the build's starting values?
-2. **Armor Pierce** in place of Magic Pierce (a new engine stat)? Or keep Magic Pierce and give more enemies magic resistance?
-3. **Flat vs percentage growth** (found in the lab check): at tier 5 flat affixes are × 3 and percentages × 1. Crit Chance and Damage % already trail, and the gap widens deeper. Leave for the 1.0 check, as decided, or look sooner?
+1. **Enemy magic resistance values** (section 8): Bruiser 10, Tank 20, Caster 40, Archer 10, Special 15. OK?
+2. **Magic Pierce is still weak** (+0.5% at 30%): magic is a small share of most parties' damage. Leave it as a niche affix, raise it (50%), or swap it for Armor Pierce after all?
+3. **The HP family gains value deeper** (Vitality, Max HP, % Max HP all rise by tier 10). Leave for the 1.0 check, or slow HP growth now?
 
 ## 7. Quick lab check (2026-12-15)
 
@@ -309,3 +313,37 @@ Physical Power is the 4th affix 10 times, because most of these weapons have onl
 - **One Warden fight at full HP.** Regen and anything between fights (Vitality's recovery, post-fight healing) isn't counted, which is why Regen reads 0.2%.
 - **Build affixes look weak when everyone has them:** Crit, Lingering, Healing Done and Damage % only help some characters. On the right build they're worth more than this shows.
 - **One point (level 35, tier 5), pure affixes only.** Hybrids follow from the 60% rule; special affixes weren't tested.
+
+**Second check (2026-12-16): percentages against flat affixes by tier.** Same method, with the section 8 enemy magic resistance, at level 10 / tier 1, 20 / 3, 35 / 5 and 45 / 10. Average gain per affix:
+
+| | Tier 1 | Tier 3 | Tier 5 | Tier 10 |
+|---|---|---|---|---|
+| Flat affixes (12) | 1.7% | 3.1% | 3.2% | 2.9% |
+| Percentages (13), no growth | 1.1% | 2.2% | 1.6% | 1.2% |
+| Percentages, × (1 + 0.2 × (tier − 1)) | — | 2.9% | 3.1% | 3.4% |
+| Percentages, × (1 + 0.3 × (tier − 1)) | — | 3.1% | 4.0% | 4.4% |
+| Capped and fixed (6), no growth | 0.7% | 1.5% | 1.4% | 0.7% |
+
+- **Without growth** percentages fall from about 70% of a flat affix's value to about 40% by tier 10.
+- **0.2 keeps them level** with flat affixes; 0.3 overshoots. So 0.2 it is.
+- **Outliers at tier 10 with 0.2:** Haste 10.4% (2.7% unscaled: it stays fixed) and % Max HP 10.2% (half growth). Flat HP grows in value too (Vitality 7.0%, Max HP 6.0% at tier 10): open question 3.
+- **Capped affixes** fade deeper (0.7% at tier 10) but can't safely grow; fine for now, re-check before 1.0.
+
+## 8. Enemy magic resistance (balance proposal, 2026-12-16)
+
+Today only Casters (20) and the Crypt's Wailing Spirit (20) have magic resistance; every other enemy, bosses and Wardens included, has 0. So magic damage is almost never reduced while physical damage always meets armor, and Magic Pierce has nothing to pierce.
+
+**Magic resistance already scales like armor:** both are the role's base × the depth factor (`enemies.ts`), and mitigation divides by 100 × the depth factor, so the reduction stays the same at every tier. Only the base values change:
+
+| Role | Armor | Magic resistance now | Proposed | Reduction (any tier) |
+|---|---|---|---|---|
+| Bruiser | 20 | 0 | **10** | 9% |
+| Tank | 60 | 0 | **20** | 17% |
+| Caster | 10 | 20 | **40** | 29% |
+| Archer | 10 | 0 | **10** | 9% |
+| Special | 15 | 0 | **15** | 13% |
+
+Tanks resist steel more than spells, and Casters the reverse, so the mix of enemies matters to physical and magic parties alike. Average magic resistance ≈ 19 against armor's ≈ 23. Bosses and Wardens take their role's values, as they do for armor.
+
+**Lab check:** strongest Warden beaten with and without the change, 7 parties (one or two Int characters each), 6 themes, 6 seeds, at tiers 3, 5 and 10. Changes were **−4% to +4%, within the noise**; parties with two Int characters lost about 2–3% at tiers 5 and 10. Magic is a small share of most parties' damage, so this costs Int parties little.
+
