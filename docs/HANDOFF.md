@@ -386,3 +386,4 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **0.8 sheet 1 follow-ups (2026-12-16):** W7 d (the characters know they die and are remade; it haunts them), W8 a (the player being the maze is only hinted), W9 a (rare second-person lines that work both ways). In narrative.md. Awaiting approval of sheet 1.
 - **0.8 sheet 1 approved (2026-12-16).** Sheet 2 (goal and ending) asked as E1–E5.
 - **0.8 sheet 2, partly answered (2026-12-16):** E4 designer's own (the maze is bored; hinted only, per W8 a), E5 a (one second-person line once every story has closed, in the Codex). In narrative.md. E1–E3 asked again.
+- **0.8 sheet 2 answered (2026-12-16):** E1–E3 all a (no single ending; 3–4 beats per character at tier walls they break, last at about tier 5–6; bittersweet and open). Build items for 0.9 listed in narrative.md. Awaiting approval of sheet 2.
