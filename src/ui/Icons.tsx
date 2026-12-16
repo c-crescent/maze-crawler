@@ -1,4 +1,5 @@
 // Small inline icons for resources: text-and-icons style, colored by CSS.
+import type { SkillIconKey } from '../content/skillInfo';
 
 const box = { width: '1em', height: '1em', viewBox: '0 0 16 16', 'aria-hidden': true } as const;
 
@@ -300,4 +301,33 @@ const CAMP_ICONS: Record<string, string> = {
 export const CampIcon = ({ k }: { k: string }) => (
   <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" class="icon camp-icon" fill="currentColor"
     dangerouslySetInnerHTML={{ __html: CAMP_ICONS[k] ?? '' }} />
+);
+
+// ---- skill icons (16 × 16, line): what kind of skill it is (content/skillInfo.ts) ----
+const SKILL_PATHS: Record<SkillIconKey | 'empty', string> = {
+  hit: 'M13.5 2.5 6.5 9.5M13.5 2.5l-.4 2.8L6.9 11.5M13.5 2.5l-2.8.4L4.5 9.1M3.6 9.6l2.8 2.8M5 11 2.5 13.5',
+  shot: 'M1.5 8h8M9.5 5l4.500 3-4.500 3zM2.500 5h3M2.500 11h3',
+  spell: 'M8 1.500l1.600 4.900 4.900 1.600-4.900 1.600L8 14.500 6.400 9.600 1.500 8l4.900-1.600z',
+  area: 'M2 12C4 5 8 2.5 14 2.5M5 13.5c1-4.5 4-7 9-7M9 14c.7-2 2.200-3.300 5-3.500',
+  dot: 'M8 1.800C5 6 3.800 8 3.800 10a4.200 4.200 0 0 0 8.400 0C12.200 8 11 6 8 1.800z',
+  guard: 'M8 1.800c2 1.300 3.900 1.700 5.600 1.700 0 5.200-2 8.600-5.600 10.700C4.400 12.100 2.400 8.700 2.400 3.500c1.700 0 3.600-.4 5.600-1.700z',
+  power: 'M3 8.500 8 3.500l5 5M3 13l5-5 5 5',
+  control: 'M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM8 4.800V8l2.300 1.800',
+  mark: 'M8 3a5 5 0 1 0 0 10A5 5 0 0 0 8 3zM8 1v4M8 11v4M1 8h4M11 8h4',
+  life: 'M8 14 2.500 8.600A3.400 3.400 0 0 1 8 4.300a3.400 3.400 0 0 1 5.500 4.300z',
+  summon: 'M8 2a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM3.500 13.500a4.500 4.500 0 0 1 9 0M1.500 13.500h13',
+  shift: 'M3 6.500a5.300 5.300 0 0 1 9.700-1M13 2.500v3h-3M13 9.500a5.300 5.300 0 0 1-9.700 1M3 13.500v-3h3',
+  empty: 'M8 3.500v9M3.500 8h9',
+};
+
+export const SkillIcon = ({ k }: { k: SkillIconKey | 'empty' }) => (
+  <svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true" class="icon">
+    <path d={SKILL_PATHS[k]} fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+);
+
+export const ChevronIcon = ({ up }: { up?: boolean }) => (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" class="icon">
+    <path d={up ? 'M3 10.5 8 5.5l5 5' : 'M3 5.5 8 10.5l5-5'} fill="none" stroke="currentColor" stroke-width="2" />
+  </svg>
 );

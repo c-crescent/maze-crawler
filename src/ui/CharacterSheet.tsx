@@ -4,10 +4,11 @@ import type { Game } from '../sim/game';
 import { TUNING as T } from '../sim/tuning';
 import { aim, baseAccuracy, depthFactor, evadeChance, mitigation, tierOf } from '../sim/formulas';
 import { ArmorIcon, AimIcon, CritIcon, Emblem, GodIcon, ItemIcon, PronounIcon, EvadeIcon, HpIcon, MagicIcon, PhysIcon, ResistIcon, WardIcon } from './Icons';
-import { activePool, activeSlots, canEquip, def, effectiveAttrs, heroBaseStats, maxHpOf, passivePool, passiveSlots } from '../sim/hero';
+import { canEquip, def, effectiveAttrs, heroBaseStats, maxHpOf } from '../sim/hero';
 import { describeItem, itemLabel } from '../sim/items';
 import { ItemLines, ItemName } from './Cards';
 import { GoldIcon } from './Icons';
+import { SkillsTab } from './SkillsTab';
 import { CLASSES } from '../content/classes';
 import { GODS, PRONOUNS } from '../content/characters';
 
@@ -62,7 +63,7 @@ export function CharacterSheet({ g, id, onClose, phone }: { g: Game; id: string;
       <div class="sheet-body">
         {msg && <div class="notice warn small">{msg}</div>}
         {tab === 'stats' && <StatsTab g={g} id={id} say={say} />}
-        {tab === 'skills' && <SkillsTab g={g} id={id} ro={ro} say={say} />}
+        {tab === 'skills' && <SkillsTab key={id} g={g} id={id} ro={ro} say={say} />}
         {tab === 'gear' && <GearTab g={g} id={id} say={say} />}
       </div>
     </div>
@@ -154,33 +155,6 @@ function Tile({ icon, label, value, title }: { icon: ComponentChildren; label: s
   );
 }
 
-function SkillsTab({ g, id, ro, say }: { g: Game; id: string; ro: boolean; say: (m: string | null) => void }) {
-  const h = g.s.heroes[id];
-  const d = def(id);
-  const nA = activeSlots(g.s.level);
-  const nP = passiveSlots(g.s.level);
-  return (
-    <>
-      <section>
-        <h4>Gimmick: {d.gimmick.name}</h4>
-        <ul class="desc">{d.gimmick.desc.map((l) => <li>{l}</li>)}</ul>
-      </section>
-      <section>
-        <h4>Active skills <span class="muted">({nA} of 4 slots open; more at levels 5, 15, 30)</span></h4>
-        {[0, 1, 2, 3].map((i) => (
-          <SkillSelect locked={i >= nA} ro={ro} value={h.actives[i] ?? null} pool={activePool(id)}
-            onChange={(v) => say(g.setSkill(id, 'active', i, v))} />
-        ))}
-        <h4>Passive skills <span class="muted">({nP} of 3 slots open; at levels 10, 20, 40)</span></h4>
-        {[0, 1, 2].map((i) => (
-          <SkillSelect locked={i >= nP} ro={ro} value={h.passives[i] ?? null} pool={passivePool(id)}
-            onChange={(v) => say(g.setSkill(id, 'passive', i, v))} />
-        ))}
-      </section>
-    </>
-  );
-}
-
 /** One row per slot: icon, slot and item name, its stats, and the actions. */
 function GearTab({ g, id, say }: { g: Game; id: string; say: (m: string | null) => void }) {
   const h = g.s.heroes[id];
@@ -244,23 +218,5 @@ function Respec({ g, id, say }: { g: Game; id: string; say: (m: string | null) =
       </div>
       {g.s.run && <div class="muted small">Only at camp.</div>}
     </>
-  );
-}
-
-function SkillSelect({ locked, ro, value, pool, onChange }: {
-  locked: boolean; ro: boolean; value: string | null;
-  pool: { id: string; name: string; desc: string; cd?: number; strand?: string; map?: boolean }[];
-  onChange: (v: string | null) => void;
-}) {
-  if (locked) return <div class="skill locked">Locked</div>;
-  const cur = pool.find((p) => p.id === value);
-  return (
-    <div class="skill">
-      <select disabled={ro} value={value ?? ''} onChange={(e) => onChange((e.target as HTMLSelectElement).value || null)}>
-        <option value="">(empty)</option>
-        {pool.map((p) => <option value={p.id}>{p.name}{p.cd ? ` (${p.cd} s)` : ''}{p.strand ? ` · ${p.strand}` : ' · class'}</option>)}
-      </select>
-      {cur && <div class="muted small">{cur.desc}</div>}
-    </div>
   );
 }

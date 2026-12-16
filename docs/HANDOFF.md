@@ -9,6 +9,23 @@ Last updated 2026-12-16. Read this first when picking the work back up.
 - **Design docs:** `docs/gdd/` (one file per system) and `docs/ROADMAP.md`. Where an old entry in this file disagrees with them, they win.
 - **Checks:** `npx vitest run`, `npx tsc --noEmit`, `npm run build`, `npm run balance` (options in `docs/gdd/tech.md`). Standard full run: `--games 8 --runs 3 --minutes 240 --parties` at seeds 1, 101 and 201.
 
+### 0.9: skill management (in progress)
+
+Approved 2026-12-16 (designer: "all a"). Samples: https://claude.ai/artifact/SggLb7HEFRiL1KjFdRTQ7r (private to the designer).
+
+- **L1 a:** slots on top, all the character's skills below as cards. **L2 a:** every skill is visible from level 1, and locked slots can be planned; a planned skill turns on when its slot opens. **L3 a:** a percent is followed by its result before enemy armor, "250% (185)". **L4 a:** passives show what they change for this character.
+- **M1 a:** a boss card shows the boss's abilities only once you've met that boss, like the Codex. **M2 a:** every maze stop gets the new style, including shrine offerings, merchants, finds, full pack and defeat.
+
+**Steps, one at a time with the designer's OK before each:**
+1. The new Skills tab: icons, tags, "waits for" lines, filters, reordering (`src/content/skillInfo.ts`, `src/ui/SkillsTab.tsx`). **Done** (2026-12-16).
+2. Planning ahead: skills in locked slots (`setSkill` refuses them today).
+3. Real numbers in all skill texts, with tests against real hits. Also the Ravager gimmick text: it says "15% lower", but code and GDD are 15% higher.
+4. The level-up card: styled attribute picker, "Take back" a point until Go on (to confirm before step 4), and the new slot.
+5. Maze stops in the same style, with the party's HP in view.
+6. GDD, CHANGELOG, version.
+
+Not included: changing skills in combat (its own 0.9 item).
+
 ### 0.8: done and approved (2026-12-16)
 
 All sheets are approved (in `docs/gdd/narrative.md`) and the final naming pass (step 8) is applied as **0.8.0**: game text, GDD, CHANGELOG, ROADMAP. Committed on `main`; the designer pushes.

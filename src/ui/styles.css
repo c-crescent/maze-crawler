@@ -220,8 +220,6 @@ button.primary { background: var(--tint); }
 
 .kv, .attrs { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-size: 0.88rem; margin-bottom: 0.4rem; }
 .desc { margin: 0; padding-left: 1.1rem; font-size: 0.88rem; }
-.skill { margin: 0.3rem 0; }
-.skill.locked { color: var(--muted); font-style: italic; }
 .gear-row, .pack-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem; padding: 0.25rem 0; border-bottom: 1px dotted #2a2222; font-size: 0.9rem; }
 .gear-actions { display: flex; gap: 0.3rem; flex-wrap: wrap; }
 
@@ -280,11 +278,6 @@ button.primary { background: var(--tint); }
 .sheet-tabs button { font-size: 0.85rem; }
 .tier-note { font-size: 0.7rem; }
 
-/* Skills tab: each slot gets room to breathe. */
-.sheet .skill { margin: 0 0 0.7rem; padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: 5px; background: #181213; }
-.sheet .skill select { width: 100%; padding: 0.35rem 0.4rem; }
-.sheet .skill .muted { margin-top: 0.45rem; line-height: 1.45; }
-.sheet .skill.locked { border-style: dashed; background: none; padding: 0.45rem 0.6rem; }
 .sheet section h4 { margin: 1rem 0 0.6rem; }
 .sheet section h4:first-child { margin-top: 0.4rem; }
 .sheet .desc li { margin-bottom: 0.3rem; }
@@ -924,3 +917,34 @@ button.cx-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.2re
   .formation .fcol .cards:has(> .summon ~ .summon ~ .summon ~ .summon) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.3rem; }
   .formation .fcol .cards:has(> .summon ~ .summon ~ .summon ~ .summon) > .card:not(.summon) { grid-column: 1 / -1; }
 }
+
+/* ---- Skills tab: the slots, then every skill the character can learn as a card ---- */
+.sk-group { display: flex; flex-direction: column; gap: 0.5rem; }
+.sheet section.sk-group { padding: 0.9rem 0; }
+.sheet section.sk-group h4 { margin: 0; font-size: 1.1rem; color: #c9a473; }
+.sk-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.1rem 0.75rem; }
+.sk-note { margin: 0; font-size: 0.9rem; color: #a99b8c; }
+.sk-group button { font-family: inherit; font-size: 0.95rem; text-transform: none; letter-spacing: 0; }
+.sk-icon { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid #4a3b35; border-radius: 6px; background: var(--bg); color: #c9a473; }
+.sk-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sk-name { font-size: 1.06rem; line-height: 1.3; color: #f1e2c8; }
+.sk-slot { display: flex; align-items: stretch; border: 1px solid #4a3b35; border-radius: 6px; background: #191314; }
+.sk-slot.sel { border-color: #e0b87c; background: #33251f; }
+.sk-slot button { border: none; background: none; }
+.sk-slot .sk-pick { flex: 1; min-width: 0; min-height: 56px; display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem 0.6rem; text-align: left; }
+.sk-slot .sk-move { width: 44px; padding: 0; display: flex; align-items: center; justify-content: center; color: #c9a473; }
+.sk-slot.vacant .sk-name { color: #b9ab9a; }
+.sk-slot.vacant .sk-icon { color: #8f8175; }
+.sk-slot.locked { border-style: dashed; }
+.sk-slot.locked:not(.sel) { background: none; }
+.sk-filter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.sk-filter button { min-height: 44px; background: transparent; border-color: #4a3b35; color: #b9ab9a; }
+.sk-filter button.on { border-color: #e0b87c; background: #33251f; color: #f1e2c8; }
+.sk-card { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: 6px; background: #191314; }
+.sk-card.here { border-color: #e0b87c; }
+.sk-card-top { display: flex; align-items: center; gap: 0.75rem; }
+.sk-cd { flex: none; color: #c9a473; }
+.sk-desc { margin: 0; line-height: 1.45; }
+.sk-card > button { min-height: 44px; border-color: var(--accent); color: #f1e2c8; }
+.sk-card.used > button { border-color: #4a3b35; background: transparent; color: #b9ab9a; }
+.sk-group button:focus-visible { outline: 2px solid #f1e2c8; outline-offset: 2px; }
