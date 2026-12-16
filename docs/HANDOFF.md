@@ -404,3 +404,4 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **0.8 sheet 4 answered (2026-12-16):** C1 a (plain one-word roles; implied by the picks), Str = Vanguard, Agi = Skirmisher, Int = Adept. In narrative.md. Awaiting approval.
 - **0.8 sheet 4 approved (2026-12-16).** Next: sheet 5.
 - **0.8 sheet 5 framework (2026-12-16):** R1 a (regions never explained; hinted the maze builds them), R2 c (invented proper names), R3 a (rename enemies only where needed), R4 a (bosses keep titles; Wardens get title + story hook), R5 a (one region at a time). In narrative.md. Now the Mire (M1–M5).
+- **Mire answered (2026-12-16):** M1 e Lowmere, M2 a Drowner, M3 b Quillspitter, M4 a the Leech Mother, M5 a the Drowned Suitor (Thủy Tinh). Mudback, Fen Witch, Leech Swarm, Bloater kept. In narrative.md. Now the Foundry.

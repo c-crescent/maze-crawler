@@ -109,3 +109,20 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 - **Enemy renames only where needed (R3 a):** names that are generic, clash with other terms or don't fit the tone. Good ones stay. Every boss and Warden gets a look.
 - **Bosses keep titles; Wardens get a title and a story hook (R4 a)** for their Codex entry, and may draw on the same mythologies as the gods.
 - **One region at a time (R5 a),** in the order Mire, Foundry, Crypt, Wildwood, Sanctum, Abyss. Elite modifiers (Toxic, Overclocked and so on) are rules terms and stay as they are.
+
+### Lowmere (was the Mire)
+
+- **Region: Lowmere (M1 e).** The low water.
+
+| Role | Working name | Name |
+|---|---|---|
+| Bruiser | Bog Brute | **Drowner** (M2 a) |
+| Tank | Mudback | **Mudback** (kept) |
+| Caster | Fen Witch | **Fen Witch** (kept) |
+| Archer | Thorn Archer | **Quillspitter** (M3 b): it spits poisoned quills |
+| Special | Leech Swarm | **Leech Swarm** (kept) |
+| Special | Bloater | **Bloater** (kept) |
+| Boss | Mire Mother | **the Leech Mother** (M4 a) |
+| Warden | The Drowned Titan | **the Drowned Suitor** (M5 a) |
+
+- **The Drowned Suitor** echoes **Thủy Tinh** (Vietnamese), the water spirit who lost his bride to the mountain god and has flooded the land every year since. Rising Water is his flood. As the first run's scripted Warden, he is the cast's first death. Hook: *"He comes back every year. He never wins. He keeps coming."*
