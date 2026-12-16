@@ -390,3 +390,4 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **0.8 sheet 2 approved (2026-12-16).** Designer: no old saves to worry about (old-save note dropped from the build item). Next: sheet 3.
 - **0.8 sheet 3, framework answered (2026-12-16):** G1 a (real mythologies, matched to strand), G2 a (gods never seen or heard), G3 a (domain-mates, not family), G4 c (the gods are entertained too, a mirror of the bored maze), G5 a (a domain is a shared kind of power). In narrative.md. Now naming the 8 new gods one at a time, in the 8b order (Wildwalker first).
 - **N1 a:** the Wildwalker's god is Veles (Slavic).
+- **N2 b:** the Rustmancer's god is Kothar-wa-Khasis (Ugaritic).
