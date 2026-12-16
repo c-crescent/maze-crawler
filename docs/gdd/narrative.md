@@ -70,7 +70,9 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 
 | Domain | Str | Agi | Int |
 |---|---|---|---|
-| **Primal** | Ravager (Hunger): **Artio** | Wildwalker (Beasts): ? | Augur (Fate): ? |
+| **Primal** | Ravager (Hunger): **Artio** | Wildwalker (Beasts): **Veles** | Augur (Fate): ? |
 | **Machina** | Ironclad (Machines instead of flesh): ? | Pistoleer (Guns): **Ptah** | Rustmancer (Constructs): ? |
 | **Devotion** | Justiciar (Protection): ? | Penitent (Sacrifice): ? | Zealot (Brands): **Amaterasu** |
 | **Umbra** | Obsidian (Rot): **Chernobog** | Stalker (Shadow): ? | Marrow (Summons): ? |
+
+- **Veles (N1 a):** Slavic god of beasts, wild herds and the underworld, a shapeshifter who takes the forms of bear, wolf and serpent. The Wildwalker's god. He shares a mythology with Chernobog.
