@@ -176,7 +176,7 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 | Boss | The Hunt-Lord | **the Hunt-Lord** (kept) |
 | Warden | The Thorn Matriarch | **the Tiger King** (D4 b) |
 
-- **The Tiger King** echoes **Dakshin Rai** (Bengali, Indian), the tiger lord of the mangrove forests, who claims the people who come for his wood. Hook (Claude's, to approve): *"Everyone who takes from his wood pays. He has never been short."*
+- **The Tiger King** echoes **Dakshin Rai** (Bengali, Indian), the tiger lord of the mangrove forests, who claims the people who come for his wood. Hook (Claude's, approved): *"Everyone who takes from his wood pays. He has never been short."*
 
 ### Vesperhold (was the Sanctum)
 
@@ -193,7 +193,7 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 | Boss | The Arbiter | **the Arbiter** (kept) |
 | Warden | The High Inquisitor | **the Scribe** (S4 c) |
 
-- **The Scribe** echoes **Chitragupta** (Indian), the keeper of every deed, who reads them out to Yama; a thread to the First Dead in Hollowmarch. Sentence is him reading out what you've done. Hook (Claude's, to approve): *"He has written down every time you died. He reads it back slowly."*
+- **The Scribe** echoes **Chitragupta** (Indian), the keeper of every deed, who reads them out to Yama; a thread to the First Dead in Hollowmarch. Sentence is him reading out what you've done. Hook (Claude's, approved): *"He has written down every time you died. He reads it back slowly."*
 
 ### Nightwell (was the Abyss)
 
@@ -210,5 +210,5 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 | Boss | The Lightless One | **the Lightless One** (kept) |
 | Warden | The Void Maw | **the Destroyer** (A4 c) |
 
-- **The Destroyer** echoes **Ahriman** (Persian), the spirit of darkness and enemy of all light. Eclipse is his dark spreading. Hook (Claude's, to approve): *"He doesn't want to win. He wants there to be nothing left to win."*
+- **The Destroyer** echoes **Ahriman** (Persian), the spirit of darkness and enemy of all light. Eclipse is his dark spreading. Hook (Claude's, approved): *"He doesn't want to win. He wants there to be nothing left to win."*
 
