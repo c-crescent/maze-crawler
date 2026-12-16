@@ -394,3 +394,4 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **Designer (2026-12-16): suggest fewer Greek and Norse gods.** Noted in narrative.md → The gods; N3 re-asked without them.
 - **N3 a:** the Justiciar's god is Nanshe (Sumerian).
 - **Designer (2026-12-16): bring in more gods from Asia (Indian, Persian, Vietnamese, Chinese, Japanese).** Noted in narrative.md; N4 re-asked.
+- **N4 a:** the Stalker's god is Chhaya (Indian). The Asian-gods request is taken as overriding G1's "no longer widely worshipped" preference for those cultures (told the designer).
