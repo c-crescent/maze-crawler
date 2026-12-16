@@ -411,3 +411,4 @@ When each gimmick is approved, add it to `characters.md` (a new "Gimmicks" secti
 - **Sanctum answered (2026-12-16):** S1 b Vesperhold, S2 b Wrathguard, S3 a Graven Saint, S4 c the Scribe (Chitragupta; hook is Claude's, to approve); Silencer, Chainbow, Bell-Ringer, Martyr, the Arbiter kept. Now the Abyss.
 - **Abyss answered (2026-12-16):** A1 a Nightwell, A2 a Gazer, A3 a Nightbow, A4 c the Destroyer (Ahriman; hook is Claude's, to approve); Gloomfang, Veil Hulk, Flicker, Mirror Shade, the Lightless One kept. All 6 regions named. Awaiting approval of sheet 5.
 - **0.8 sheet 5 approved (2026-12-16),** including Claude's three Warden hooks. Sheet 6 framework asked as H1–H5.
+- **0.8 sheet 6 framework (2026-12-16):** H1 designer (rename only Zealot), H2–H5 a (cards; each from a different world; beats at tiers 1, 2, 4, 6; one at a time in design order). In narrative.md. Now the Ravager (V1–V4).

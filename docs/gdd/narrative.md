@@ -212,3 +212,13 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 
 - **The Destroyer** echoes **Ahriman** (Persian), the spirit of darkness and enemy of all light. Eclipse is his dark spreading. Hook (Claude's, approved): *"He doesn't want to win. He wants there to be nothing left to win."*
 
+
+## The 12 characters (sheet 6, in progress)
+
+### Framework
+
+- **Subclass names (H1, designer):** only **Zealot** is renamed (on the Zealot's card). The other 11 stay.
+- **Each character gets a card (H2 a):** where they're from (one glimpse), what they lost, their reason (W2), their belief about the maze (W1), how they carry dying (W7), and their 4 beats in one line each. Possible bonds are noted for sheet 7.
+- **Each from a different world (H3 a),** glimpsed through their name and what they lost. Their god doesn't have to be from the same world: the god found them.
+- **Beats at the Wardens of tiers 1, 2, 4 and 6 (H4 a),** the same for everyone. Any start depth can reach those Wardens again, so late recruits can catch up.
+- **One character at a time (H5 a),** in the design order: Ravager, Pistoleer, Zealot, Obsidian, Wildwalker, Rustmancer, Justiciar, Stalker, Augur, Ironclad, Penitent, Marrow.
