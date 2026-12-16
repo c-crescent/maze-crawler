@@ -178,3 +178,20 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 
 - **The Tiger King** echoes **Dakshin Rai** (Bengali, Indian), the tiger lord of the mangrove forests, who claims the people who come for his wood. Hook (Claude's, to approve): *"Everyone who takes from his wood pays. He has never been short."*
 
+### Vesperhold (was the Sanctum)
+
+- **Region: Vesperhold (S1 b).** *Vespers* are evening prayers.
+
+| Role | Working name | Name |
+|---|---|---|
+| Bruiser | Temple Guard | **Wrathguard** (S2 b) |
+| Tank | Iron Saint | **Graven Saint** (S3 a): a statue that walks, immune to control because it's stone |
+| Caster | Silencer | **Silencer** (kept) |
+| Archer | Chainbow | **Chainbow** (kept) |
+| Special | Bell-Ringer | **Bell-Ringer** (kept) |
+| Special | Martyr | **Martyr** (kept) |
+| Boss | The Arbiter | **the Arbiter** (kept) |
+| Warden | The High Inquisitor | **the Scribe** (S4 c) |
+
+- **The Scribe** echoes **Chitragupta** (Indian), the keeper of every deed, who reads them out to Yama; a thread to the First Dead in Hollowmarch. Sentence is him reading out what you've done. Hook (Claude's, to approve): *"He has written down every time you died. He reads it back slowly."*
+
