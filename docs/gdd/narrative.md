@@ -53,3 +53,24 @@ The story of Maze Crawler, written in 0.8 (narrative design) one sheet at a time
 - **Wardens beaten per character:** the save tracks which Wardens each character was in the party for (today it only tracks them for the whole save). No old saves need carrying over (designer, 2026-12-16). This is a save format change.
 - **Beat lines at camp** when a beat unlocks, and the beats so far in the character's Codex entry.
 - **The last line (E5)** in the Codex once all 12 stories have closed.
+
+## The domains and their gods (sheet 3, in progress)
+
+### Domains
+
+- **A domain is a kind of power that several gods share (G5 a):** Primal is hunger and the wild, Machina the made and the machine, Devotion faith and its price, Umbra shadow and decay. A god grants it; it doesn't belong to any one of them.
+- **The 3 gods of a domain share a domain, not a family (G3 a).** They come from different worlds, are often strangers and sometimes rivals, sharing one shrine at camp the way their followers share one fire.
+
+### The gods
+
+- **12 gods, one per character (designer, 2026-12-16).**
+- **From real mythologies of many cultures (G1 a)**, each matched to its follower's strand, and where possible from mythologies no longer widely worshipped. The first four (P8 a): Ravager → Artio, Pistoleer → Ptah, Zealot → Amaterasu, Obsidian → Chernobog.
+- **Never seen or heard directly (G2 a).** They show only through their followers (what each one says their god wants) and through the remaking.
+- **They're entertained too (G4 c).** Like the bored maze, the gods watch, and remaking their followers keeps the show going. The followers don't see it that way.
+
+| Domain | Str | Agi | Int |
+|---|---|---|---|
+| **Primal** | Ravager (Hunger): **Artio** | Wildwalker (Beasts): ? | Augur (Fate): ? |
+| **Machina** | Ironclad (Machines instead of flesh): ? | Pistoleer (Guns): **Ptah** | Rustmancer (Constructs): ? |
+| **Devotion** | Justiciar (Protection): ? | Penitent (Sacrifice): ? | Zealot (Brands): **Amaterasu** |
+| **Umbra** | Obsidian (Rot): **Chernobog** | Stalker (Shadow): ? | Marrow (Summons): ? |
