@@ -132,9 +132,9 @@ describe('rarity and affixes', () => {
     expect(itemReqs(makeUnique('leechfang', 1))).toEqual([{ attr: 'agi', n: 20 }]);
   });
 
-  it('prices by rarity × tier and sells for 20%', () => {
+  it('prices by rarity × tier, 10% off to buy, and sells for 20%', () => {
     const it = makeItem('sword', 3, 'rare');
-    expect(buyPrice(it)).toBe(360);
+    expect(buyPrice(it)).toBe(324);
     expect(sellPrice(it)).toBe(72);
   });
 });
@@ -385,7 +385,7 @@ describe('merchants', () => {
     const stock = g.s.run!.merchant!;
     expect(stock.length).toBeGreaterThanOrEqual(4);
     expect(stock.length).toBeLessThanOrEqual(6);
-    expect(stock.every((i) => i.rarity === 'rare' || i.rarity === 'epic')).toBe(true);
+    expect(stock.every((i) => ['rare', 'epic', 'unique'].includes(i.rarity))).toBe(true);
     const it = stock[0];
     expect(g.buy(it.id)).toBeNull();
     expect(g.s.gold).toBe(1000 - buyPrice(it));
@@ -399,13 +399,20 @@ describe('merchants', () => {
 });
 
 describe('merchant stock', () => {
-  it('is Rare or Epic only, by the merchant weights', () => {
+  it('is Rare or Epic, 2 : 1, with a 1% chance of a unique', () => {
     const rng = Rng.seed(3);
-    const n = { rare: 0, epic: 0 } as Record<string, number>;
-    for (let i = 0; i < 4000; i++) n[rollMerchantItem(rng, 1).rarity]++;
-    expect(n.rare + n.epic).toBe(4000);
-    expect(n.epic / 4000).toBeGreaterThan(0.2);
-    expect(n.epic / 4000).toBeLessThan(0.3);
+    const n = { rare: 0, epic: 0, unique: 0 } as Record<string, number>;
+    const N = 20000;
+    for (let i = 0; i < N; i++) n[rollMerchantItem(rng, 1, 'crypt').rarity]++;
+    expect(n.rare + n.epic + n.unique).toBe(N);
+    expect(n.unique / N).toBeGreaterThan(0.006);
+    expect(n.unique / N).toBeLessThan(0.014);
+    expect(n.epic / (n.rare + n.epic)).toBeGreaterThan(0.3);
+    expect(n.epic / (n.rare + n.epic)).toBeLessThan(0.37);
+  });
+
+  it('prices a unique as an Epic, 10% off', () => {
+    expect(buyPrice(makeUnique('leechfang', 2))).toBe(540);
   });
 });
 

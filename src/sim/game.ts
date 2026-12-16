@@ -419,7 +419,7 @@ export class Game {
     } else if (node === 'merchant') {
       const n = this.rng.int(T.merchant.stockMin, T.merchant.stockMax);
       run.merchant = [];
-      for (let i = 0; i < n; i++) run.merchant.push(rollMerchantItem(this.rng, tier));
+      for (let i = 0; i < n; i++) run.merchant.push(rollMerchantItem(this.rng, tier, run.region.theme));
       this.s.itemSeq = currentItemSeq();
       this.log(`A merchant spreads out ${n} wares.`, 'info');
       this.setStop({ kind: 'merchant' });
@@ -1215,6 +1215,7 @@ export class Game {
     this.s.gold -= price;
     run.merchant = run.merchant.filter((i) => i.id !== itemId);
     this.s.pack.push(it);
+    if (it.unique && !this.s.uniquesFound.includes(it.unique)) this.s.uniquesFound.push(it.unique);
     this.log(`Bought ${it.name} for ${price} Gold.`, 'info');
     this.rev++;
     return null;

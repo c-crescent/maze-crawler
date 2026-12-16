@@ -204,9 +204,13 @@ export const TUNING = {
     stockMin: 4,
     stockMax: 6,
     /** Stock rarity weights: merchants sell Rare and better only (0.7; were the drop weights, 60/25/12/3). */
-    rarityWeights: { rare: 3, epic: 1 },
-    /** Buy prices × item tier. Uniques aren't sold; they sell back at the Epic price. */
+    rarityWeights: { rare: 2, epic: 1 },
+    /** Chance for each ware to be a unique of the region's theme instead (0.7; was never). Priced as an Epic. */
+    uniqueChance: 0.01,
+    /** Item values × item tier. Uniques are valued as Epics. Selling gives sellShare of the value. */
     price: { common: 20, uncommon: 50, rare: 120, epic: 300, unique: 300 },
+    /** Buying costs this share of the value (0.7: 10% off; was 1). Sale prices don't change. */
+    buyShare: 0.9,
     sellShare: 0.2,
   },
 

@@ -298,14 +298,23 @@ export function itemHooks(it: Item): Hooks[] {
 
 /** Scrap per salvaged item: by rarity, × the item's tier (items-economy.md: Currencies). */
 export function scrapValue(it: Item): number { return T.rewards.scrap[it.rarity] * it.tier; }
-/** A merchant's ware: Rare or better, by the merchant's own rarity weights (items-economy.md → Merchant). */
-export function rollMerchantItem(rng: Rng, tier: number): Item {
+/**
+ * A merchant's ware (items-economy.md → Merchant): at a small chance a unique of the region's theme,
+ * else Rare or Epic by the merchant's own rarity weights.
+ */
+export function rollMerchantItem(rng: Rng, tier: number, theme?: string): Item {
+  if (theme && rng.chance(T.merchant.uniqueChance)) {
+    const u = rollUnique(rng, tier, theme);
+    if (u) return u;
+  }
   const w = T.merchant.rarityWeights;
   const rarity = rng.weighted((Object.keys(w) as (keyof typeof w)[]).map((r) => ({ item: r, w: w[r] })));
   return rollItem(rng, tier, 0, undefined, 0, rarity);
 }
-export function buyPrice(it: Item): number { return T.merchant.price[it.rarity] * it.tier; }
-export function sellPrice(it: Item): number { return Math.max(1, Math.floor(buyPrice(it) * T.merchant.sellShare)); }
+/** An item's value: by rarity × tier. Buying costs buyShare of it, selling gives sellShare. */
+export function itemValue(it: Item): number { return T.merchant.price[it.rarity] * it.tier; }
+export function buyPrice(it: Item): number { return Math.round(itemValue(it) * T.merchant.buyShare); }
+export function sellPrice(it: Item): number { return Math.max(1, Math.floor(itemValue(it) * T.merchant.sellShare)); }
 
 // ---------------- display ----------------
 
