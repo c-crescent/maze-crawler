@@ -246,8 +246,9 @@ button.primary { background: var(--tint); }
   .left-col { gap: 0; }
   .drawer .party-pane { max-height: none; }
   /* Phones: enemies on top, allies below. */
-  .formation { display: flex; flex-direction: column; gap: 0.4rem; }
-  .fcol .cards { display: grid; grid-template-columns: 1fr 1fr; }
+  .formation { display: flex; flex-direction: column; align-items: stretch; gap: 0.3rem; }
+  .fcol .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
+  .foes { order: 1; display: flex; flex-direction: column; gap: 0.3rem; }
   .fcol.foe.back { order: 1; } .fcol.foe.front { order: 2; } .fcol.foe.idle { order: 2; padding: 0.6rem 0; text-align: center; }
   .fsep { order: 3; min-height: 0; border: none; border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); padding: 0.2rem 0; }
   .fsep span { writing-mode: horizontal-tb; transform: none; }
@@ -365,9 +366,6 @@ button.primary { background: var(--tint); }
   .bar > .ghost { transition: none; }
 }
 @media (max-width: 900px) {
-  .formation .card.unit { height: 10.4rem; }
-  .formation .card.unit.enemy { height: 7.2rem; }
-  .formation .card.unit .cd { grid-template-columns: 1fr 34%; }
   .card.unit.ally .fx-deal, .card.unit.enemy .fx-deal { top: auto; bottom: auto; left: 12%; right: 12%; width: auto; height: 2px; }
   .card.unit.ally .fx-deal { top: 0; box-shadow: 0 2px 10px var(--accent); }
   .card.unit.enemy .fx-deal { bottom: 0; box-shadow: 0 -2px 10px var(--accent); }
@@ -396,7 +394,6 @@ button.primary { background: var(--tint); }
 @media (prefers-reduced-motion: reduce) { .formation .card.unit.enemy.boss, .formation .card.unit.enemy.warden::after { animation: none; } }
 /* 0.3 boss names ("The Hollow King") take two lines: room for the skill row under them. */
 .formation .card.unit.enemy.boss:not(.warden) { height: 11.4rem; }
-@media (max-width: 900px) { .formation .card.unit.enemy.boss { height: 10rem; grid-column: span 2; } .formation .card.unit.enemy.boss.warden { height: 11.2rem; } }
 .boss-tag > span:not(.boss-pct) { white-space: nowrap; flex: none; }
 .warden .boss-tag { letter-spacing: 0.12em; font-size: 0.7rem; }
 .boss-tag .boss-pct { flex: none; }
@@ -1006,3 +1003,58 @@ button.cx-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.2re
   .attr-full { display: none; }
   .attr-short { display: inline; }
 }
+
+/* ---- Phone fights: compact cards two across, summons as chips, a two-line header ---- */
+.formation .card.unit.compact { height: auto !important; min-height: 3.9rem; display: flex; flex-direction: column; padding: 0.25rem 0.4rem; }
+.formation .card.unit.compact.boss { grid-column: 1 / -1; }
+.cc-top { display: flex; align-items: center; gap: 0.3rem; min-width: 0; height: 1.35rem; font-size: 0.9rem; }
+.cc-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-hp { flex: none; font-size: 0.78rem; color: var(--muted); }
+.cc-hit { flex: none; font-size: 0.85rem; font-weight: bold; color: #e6c27a; animation: cc-pop 0.2s ease-out; }
+.cc-hit.crit { font-size: 0.95rem; color: #ffb44a; } .cc-hit.crit.c2 { color: #ff8a3a; } .cc-hit.crit.c3 { color: #ff6a5c; }
+.cc-hit.heal { color: #7fd08a; }
+.cc-hit.miss { color: var(--muted); font-style: italic; font-weight: normal; }
+@keyframes cc-pop { from { transform: scale(0.75); opacity: 0.3; } to { transform: none; opacity: 1; } }
+.cc-top .role { display: inline-flex; flex: none; width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 1px solid #5a3a33; background: #2a1715; color: #e07a5f; align-items: center; justify-content: center; font-size: 0.68rem; }
+.cc-top .form-badge { margin: 0; padding: 0 0.15rem; }
+.cc-boss { flex: none; display: inline-flex; align-items: center; gap: 0.25rem; font-family: var(--sans); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: #e07a5f; }
+.cc-boss .icon.boss-icon { font-size: 1.15rem; }
+.warden .cc-boss { color: #d8b45a; }
+.boss .cc-name { font-size: 1.05rem; color: #f3e2c4; } .warden .cc-name { color: #f6dfa4; }
+.compact .bar { margin: 0.12rem 0; flex: none; }
+.compact .bar.ward { height: 4px; }
+.cc-skills { display: grid; align-content: start; gap: 2px; margin-top: 0.1rem; }
+.ally .cc-skills { min-height: calc(4 * 1.1rem + 6px); } /* room for 4 skills, so every hero's card is as tall */
+.cc-skill { position: relative; height: 1.1rem; padding: 0 0.3rem; border-radius: 3px; background: #241c1a; font-size: 0.75rem; line-height: 1.1rem; color: #b5a897; white-space: nowrap; overflow: hidden; }
+.cc-skill .fill { position: absolute; inset: 0 auto 0 0; background: var(--cd); opacity: 0.38; transition: width 0.1s linear; }
+.cc-skill .fx-cast { inset: 0; }
+.cc-skill span { position: relative; display: block; overflow: hidden; text-overflow: ellipsis; }
+.cc-skill.ready { box-shadow: inset 0 0 0 1px #8a7440; color: #f1e2c8; }
+.cc-skill.unpaid { opacity: 0.5; }
+.resting .cc-skill.ready { box-shadow: none; color: #b5a897; }
+.cc-thin { display: flex; gap: 3px; height: 3px; } .cc-thin .bar { flex: 1; margin: 0; }
+.cc-chips { display: flex; align-items: center; gap: 0.2rem; height: 1.15rem; margin-top: 0.25rem; }
+.cc-chips .chip { flex: none; width: 1.1rem; height: 1.1rem; border-radius: 3px; font-size: 0.75rem; }
+.cc-chips .chip b { right: -0.2rem; bottom: -0.2rem; font-size: 0.5rem; padding: 0 0.1rem; }
+.cc-more { font-family: var(--sans); font-size: 0.68rem; color: var(--muted); }
+.card.unit.dead .cc-skills { visibility: hidden; }
+.summon-chips { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.3rem; }
+.formation .card.unit.summon-chip { flex: 1 1 3.8rem; min-width: 0; max-width: calc(50% - 0.125rem); height: auto; display: block; padding: 0.1rem 0.3rem 0.15rem; border-style: dashed; background: #171213; font-size: 0.72rem; color: #cdbb9f; }
+.summon-chip > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.summon-chip .bar { height: 4px; margin: 0.1rem 0; }
+.region.slim { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; margin: 0 0 0.3rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--line); text-align: left; }
+.region.slim h2 { margin: 0; font-size: 1.05rem; letter-spacing: 0.02em; }
+.slim-depth { font-family: var(--sans); font-size: 0.75rem; color: var(--muted); }
+.region.slim .sub { flex-basis: 100%; margin: 0; font-size: 0.8rem; }
+.effects.symbols { margin: 0 0 0 auto; gap: 0.25rem; justify-content: flex-end; }
+.effects.symbols .effect { min-width: 1.9rem; min-height: 1.7rem; justify-content: center; padding: 0.1rem 0.3rem; }
+.effects.symbols .effect:not(.open) b { display: none; }
+.effects.symbols:has(.open) { flex-basis: 100%; justify-content: flex-start; margin: 0.2rem 0; }
+@media (max-width: 900px) {
+  .flabel { margin-bottom: 0.1rem; font-size: 0.65rem; }
+  .formation { margin: 0.3rem 0; }
+  .formation.fighting .fsep { border-width: 1px 0; padding: 0; }
+  .formation.fighting .ftimer svg { display: none; }
+  .formation.fighting .ftimer span { font-size: 0.75rem; line-height: 1.3; }
+}
+@media (prefers-reduced-motion: reduce) { .cc-hit { animation: none; } }

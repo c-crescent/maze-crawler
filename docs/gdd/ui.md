@@ -87,6 +87,21 @@ Samples: `docs/mockups/compact-pack.html` (the working sample at the top shows t
 - **Phones:** rows at least 48 px high, buttons 42 px.
 - **Character sheet on phones (PK6 a):** the identity block keeps its 4 lines and the emblem, and the attributes move to a row of 4 below, with short names (STR, AGI, INT, VIT). Tapping one still makes it the preset. Desktop doesn't change.
 
+## Phone fights (PF, 0.9: built)
+
+Samples: `docs/mockups/phone-fights.html`. Goal: the whole fight fits on a phone screen, or nearly (815 px with 5 enemies at depth 50 on a 375 × 812 phone; a similar fight took 1219 before). Phones only (up to 900 px wide, like the slide-outs); desktop doesn't change.
+
+- **Region header (PF1 a):** during a fight it shrinks to two short lines: region name, depth and the effects as symbols, then the region rule. Tapping a symbol opens what the effect does. "Ahead" is hidden. Between fights everything is full size again.
+- **Enemies (PF2 a):** compact cards, two across, filling the width: role badge, name, HP number, HP bar, a thin skill bar without a name, then statuses. Long names are cut with "…".
+- **Bosses and Wardens** keep their frames and badges and take the full width. Their skill names sit on the bars, as for heroes. Elites keep their orange edge, with their modifiers first among the statuses.
+- **Heroes (PF3 a):** compact cards, two across: name and HP number, HP bar, a thinner ward bar, then each skill's name on its own cooldown bar, then statuses. A ready skill has a gold edge, a cast lights up its whole bar, and a skill that can't be paid for is dimmed. Every card has room for 4 skills; a built-in fifth (Ignite) makes its row a little taller.
+- **Between fights** the party keeps these compact cards.
+- **When an enemy falls (PF4 a):** its card goes, the others close the gap and an empty row disappears, but the enemy area keeps its height until the fight ends, so the party doesn't move. If more enemies join than fit, the area grows. Fallen heroes keep their card, gray with the grave marker.
+- **Summons (PF5 a):** small chips with name and HP bar under the row they stand in, as many per line as fit, at most half the width each. Their statuses and time left show in the details.
+- **Damage numbers** take the place of the HP number for a moment, with a minus sign so they can't be read as HP, and they don't cover the name. Crits keep their colors, a little smaller.
+- **Statuses:** 6 places per card (12 on a boss); when there are more, the last place says how many, like "+2". Ward as a number, and everything in words, is in the details a tap opens (C5 a), for every card and chip.
+- **Fight timer:** a thin line between the sides with the seconds; still red in the last minute.
+
 ## Combat view
 
 Both sides in formation, in the Maze view. It stays on screen for the whole run: between fights it shows the party alone, with HP and ward, while it walks on.

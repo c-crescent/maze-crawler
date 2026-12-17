@@ -77,7 +77,7 @@ function SummonCard({ b, u, onOpen }: { b: Battle; u: Unit; onOpen?: () => void 
       <div class="name">
         <span title={u.name}>{u.name}</span>
         {u.lifetime !== undefined && u.res.maxLife > 0 && <LifeRing left={u.lifetime} max={u.res.maxLife} />}
-        {hit && <span key={`f${hit.t}`} class={`float ${hit.heal ? 'heal' : ''} ${hit.crit ? `crit c${Math.min(3, hit.crit)}` : ''} ${hit.evaded ? 'miss' : ''}`}>{hit.evaded ? 'miss' : `${hit.heal ? '+' : ''}${hit.dmg}${'!'.repeat(Math.min(3, hit.crit))}`}</span>}
+        {hit && <span key={`f${hit.t}`} class={`float ${hit.heal ? 'heal' : ''} ${hit.crit ? `crit c${Math.min(3, hit.crit)}` : ''} ${hit.evaded ? 'miss' : ''}`}>{hitText(hit)}</span>}
       </div>
       <Bar v={u.hp} max={max} cls="hp" ghost />
       {u.ward > 0 && <Bar v={u.ward} max={Math.max(b.stat(u, 'wardMax'), u.ward)} cls="ward" />}
@@ -86,6 +86,68 @@ function SummonCard({ b, u, onOpen }: { b: Battle; u: Unit; onOpen?: () => void 
           {statuses.map((c) => <span class={`chip k-${c.kind}`} title={c.title}><StatusIcon k={c.icon} />{c.n !== undefined && <b>{c.n}</b>}</span>)}
         </div>
       )}
+    </div>
+  );
+}
+
+type Hit = NonNullable<Unit['lastHit']>;
+const hitText = (hit: Hit) => (hit.evaded ? 'miss' : `${hit.heal ? '+' : ''}${hit.dmg}${'!'.repeat(Math.min(3, hit.crit))}`);
+
+/** How many status symbols fit on a compact card; a boss's is full width. */
+const CHIPS = 6, CHIPS_WIDE = 12;
+
+/**
+ * Phones: a battle card two across (ui.md → Phone fights). Heroes and bosses have their skills' names on
+ * the cooldown bars; other enemies get a thin bar per skill. The last hit stands in for the HP number.
+ */
+function CompactCard({ cls, label, onOpen, badge, name, hp, max, ward, wardMax, skills, named, chips, hit, fx, dead }: {
+  cls: string; label: string; onOpen?: () => void; badge?: ComponentChildren; name: ComponentChildren;
+  hp: number; max: number; ward: number; wardMax: number; named: boolean;
+  skills: { name: string; p: number; casts: number; unpaid: boolean }[]; chips: Chip[]; hit?: Hit; fx?: ReturnType<typeof unitFx>; dead: boolean;
+}) {
+  const fit = cls.includes('boss') ? CHIPS_WIDE : CHIPS;
+  const shown = chips.length > fit ? chips.slice(0, fit - 1) : chips; // the last place is for "+n"
+  return (
+    <div class={`card unit compact ${cls} ${dead ? 'dead' : ''}`} {...opens(onOpen, label)}>
+      {fx && fx.hitN > 0 && <div key={`h${fx.hitN}`} class={`fx-hit ${fx.heavy ? 'heavy' : ''}`} aria-hidden="true" />}
+      {fx && fx.dealN > 0 && <div key={`d${fx.dealN}`} class="fx-deal" aria-hidden="true" />}
+      <div class="cc-top">
+        {badge}
+        <span class="cc-name">{name}</span>
+        {hit ? <span key={`f${hit.t}`} class={`cc-hit ${hit.heal ? 'heal' : ''} ${hit.crit ? `crit c${Math.min(3, hit.crit)}` : ''} ${hit.evaded ? 'miss' : ''}`}>{hit.heal || hit.evaded ? '' : '−'}{hitText(hit)}</span>
+          : <span class="cc-hp">{Math.max(0, Math.min(Math.ceil(hp), Math.round(max)))}</span>}
+      </div>
+      <Bar v={hp} max={max} cls="hp" ghost />
+      {(named || wardMax > 0 || ward > 0) && <Bar v={ward} max={Math.max(wardMax, ward)} cls={`ward ${ward > 0 ? '' : 'none'}`} ghost />}
+      {named ? (
+        <div class="cc-skills">
+          {skills.map((s) => (
+            <div key={s.name} class={`cc-skill ${s.unpaid ? 'unpaid' : s.p >= 1 ? 'ready' : ''}`}>
+              <div class="fill" style={{ width: `${Math.max(0, Math.min(1, s.p)) * 100}%` }} />
+              {s.casts > 0 && <div key={`c${s.casts}`} class="fx-cast" aria-hidden="true" />}
+              <span>{s.name}</span>
+            </div>
+          ))}
+        </div>
+      ) : <div class="cc-thin">{skills.map((s) => <Bar key={s.name} v={s.p} max={1} cls="cdbar" />)}</div>}
+      <div class="chips cc-chips">
+        {shown.map((c) => <span class={`chip k-${c.kind}`} title={c.title}><StatusIcon k={c.icon} />{c.n !== undefined && <b>{c.n}</b>}</span>)}
+        {chips.length > shown.length && <span class="cc-more" title="Tap the card to see them all">+{chips.length - shown.length}</span>}
+      </div>
+      {dead && <Fallen />}
+    </div>
+  );
+}
+
+/** Phones: a summon is a chip under its row; its statuses and time left are in its details. */
+export function SummonChip({ b, u, onOpen }: { b: Battle; u: Unit; onOpen?: () => void }) {
+  const max = b.maxHp(u);
+  const fx = unitFx(u, max);
+  return (
+    <div class={`card unit summon-chip ${u.side === 0 ? 'ally' : 'enemy'}`} {...opens(onOpen, u.name)}>
+      {fx.hitN > 0 && <div key={`h${fx.hitN}`} class={`fx-hit ${fx.heavy ? 'heavy' : ''}`} aria-hidden="true" />}
+      <span>{u.name}</span>
+      <Bar v={u.hp} max={max} cls="hp" ghost />
     </div>
   );
 }
@@ -99,7 +161,7 @@ function opens(onOpen: (() => void) | undefined, name: string) {
   } as const;
 }
 
-export function UnitCard({ b, u, name, onOpen }: { b: Battle; u: Unit; name?: ComponentChildren; onOpen?: () => void }) {
+export function UnitCard({ b, u, name, onOpen, compact }: { b: Battle; u: Unit; name?: ComponentChildren; onOpen?: () => void; compact?: boolean }) {
   if (u.kind === 'summon') return <SummonCard b={b} u={u} onOpen={onOpen} />;
   const max = b.maxHp(u);
   const ward = b.stat(u, 'wardMax');
@@ -107,6 +169,18 @@ export function UnitCard({ b, u, name, onOpen }: { b: Battle; u: Unit; name?: Co
   const hit = u.lastHit && b.time - u.lastHit.t < 0.8 ? u.lastHit : undefined;
   const skills = u.skills.filter((s) => s.def.cd);
   const fx = unitFx(u, max);
+  if (compact) {
+    const warden = u.flags.has('warden');
+    return (
+      <CompactCard cls={`${u.side === 0 ? 'ally' : 'enemy'} ${u.boss ? 'boss' : ''} ${warden ? 'warden' : ''} ${u.flags.has('elite') ? 'elite' : ''}`}
+        label={u.name} onOpen={onOpen} name={name ?? u.name} named={u.kind === 'hero' || !!u.boss}
+        badge={u.boss ? <span class="cc-boss">{warden ? <WardenIcon /> : <BossIcon />}{warden ? 'Warden' : 'Boss'}</span>
+          : u.kind === 'enemy' && u.role ? <span class="role" title={ROLE_TITLE[u.role] ?? u.role}><StatusIcon k={`role-${u.role}`} /></span>
+            : u.heroId === 'wildwalker' ? <FormBadge u={u} /> : undefined}
+        hp={u.hp} max={max} ward={u.ward} wardMax={ward} chips={statuses} hit={hit} fx={fx} dead={!u.alive}
+        skills={skills.map((s) => ({ name: s.def.name, p: 1 - s.cd / (s.def.cd ?? 1), casts: castCount(s), unpaid: !!unpaid(u, s) }))} />
+    );
+  }
   return (
     <div class={`card unit ${u.side === 0 ? 'ally' : 'enemy'} ${u.alive ? '' : 'dead'} ${u.boss ? 'boss' : ''} ${u.flags.has('warden') ? 'warden' : ''} ${u.flags.has('elite') ? 'elite' : ''}`} {...opens(onOpen, u.name)}>
       {fx.hitN > 0 && <div key={`h${fx.hitN}`} class={`fx-hit ${fx.heavy ? 'heavy' : ''}`} aria-hidden="true" />}
@@ -121,7 +195,7 @@ export function UnitCard({ b, u, name, onOpen }: { b: Battle; u: Unit; name?: Co
       <div class="name">
         <span title={u.name}>{u.kind === 'enemy' && u.role && <span class="role" title={ROLE_TITLE[u.role] ?? u.role}><StatusIcon k={`role-${u.role}`} /></span>}{name ?? u.name}</span>
         {u.heroId === 'wildwalker' && <FormBadge u={u} />}
-        {hit && <span key={`f${hit.t}`} class={`float ${hit.heal ? 'heal' : ''} ${hit.crit ? `crit c${Math.min(3, hit.crit)}` : ''} ${hit.evaded ? 'miss' : ''}`}>{hit.evaded ? 'miss' : `${hit.heal ? '+' : ''}${hit.dmg}${'!'.repeat(Math.min(3, hit.crit))}`}</span>}
+        {hit && <span key={`f${hit.t}`} class={`float ${hit.heal ? 'heal' : ''} ${hit.crit ? `crit c${Math.min(3, hit.crit)}` : ''} ${hit.evaded ? 'miss' : ''}`}>{hitText(hit)}</span>}
       </div>
       <Bar v={u.hp} max={max} cls="hp" ghost />
       <div class="nums">{Math.min(Math.ceil(u.hp), Math.round(max))}/{Math.round(max)}{u.ward > 0 && ward > 0 ? ` · ward ${Math.round(u.ward)}` : ''}</div>
@@ -270,11 +344,15 @@ function heroSkills(g: Game, id: string) {
   ].filter((k): k is NonNullable<typeof k> => !!k && !!k.cd);
 }
 
-export function HeroCard({ g, id, name, onOpen }: { g: Game; id: string; name?: ComponentChildren; onOpen?: () => void }) {
+export function HeroCard({ g, id, name, onOpen, compact }: { g: Game; id: string; name?: ComponentChildren; onOpen?: () => void; compact?: boolean }) {
   const h = g.s.heroes[id];
   const max = maxHpOf(h);
   const s = heroBaseStats(h);
   const skills = heroSkills(g, id);
+  if (compact) {
+    return <CompactCard cls="ally resting" label={g.heroName(id)} onOpen={onOpen} name={name ?? g.heroName(id)} named hp={h.hp} max={max} ward={s.wardMax} wardMax={s.wardMax}
+      skills={skills.map((k) => ({ name: k.name, p: 1, casts: 0, unpaid: false }))} chips={[]} dead={h.hp <= 0} />;
+  }
   return (
     <div class={`card unit ally resting ${h.hp <= 0 ? 'dead' : ''}`} {...opens(onOpen, g.heroName(id))}>
       <div class="name"><span>{name ?? g.heroName(id)}</span></div>
@@ -315,7 +393,7 @@ export function CardDetails({ g, of, onClose, onSheet }: { g: Game; of: CardOf; 
     name = u.name;
     const role = u.role ? ROLE_TEXT[u.role as keyof typeof ROLE_TEXT] : undefined;
     kind = u.heroId ? `${GODS[def(u.heroId).god].theme} · ${u.row} row`
-      : [u.flags.has('warden') ? 'Warden' : u.boss ? 'Boss' : u.flags.has('elite') ? 'Elite' : '', u.kind === 'summon' ? 'Summoned' : role ? `${role.name}: ${role.text}` : '', `${u.row} row`].filter(Boolean).join(' · ');
+      : [u.flags.has('warden') ? 'Warden' : u.boss ? 'Boss' : u.flags.has('elite') ? 'Elite' : '', u.kind === 'summon' ? `Summoned${u.lifetime !== undefined ? `, ${Math.max(0, u.lifetime).toFixed(0)} s left` : ''}` : role ? `${role.name}: ${role.text}` : '', `${u.row} row`].filter(Boolean).join(' · ');
     hp = `${Math.max(0, Math.ceil(u.hp))}/${Math.round(max)} HP${u.ward > 0 ? ` · ward ${Math.round(u.ward)}` : ''}${u.alive ? '' : ' · fallen'}`;
     text = beastText(u.species);
     skills = u.skills.filter((s) => s.def.cd).map((s) => ({ name: s.def.name, desc: s.def.desc, note: s.cd > 0 ? `ready in ${s.cd.toFixed(1)} s` : (unpaid(u, s) ?? 'ready').toLowerCase() }));

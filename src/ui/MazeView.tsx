@@ -5,12 +5,13 @@ import { blessingText, effectChips } from '../content/effects';
 import { themeOf } from '../content/regions';
 import type { ComponentChildren } from 'preact';
 import type { Battle, Unit } from '../sim/battle';
-import { HeroCard, ItemLines, ItemName, UnitCard } from './Cards';
+import { HeroCard, ItemLines, ItemName, SummonChip, UnitCard } from './Cards';
 import { CampIcon, GodIcon, GoldIcon, ItemIcon, StatusIcon } from './Icons';
 import { Improves } from './Compare';
 import { buyPrice } from '../sim/items';
 import { domainGods, GODS, type GodId } from '../content/characters';
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { usePhone } from './usePhone';
 import type { Ui } from './App';
 
 function NodeName({ n, god }: { n: NodeType; god?: GodId }) {
@@ -24,36 +25,49 @@ function NodeName({ n, god }: { n: NodeType; god?: GodId }) {
 export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
   const run = g.s.run!;
   const b = g.battle;
+  const phone = usePhone();
+  const slim = phone && !!b && !g.s.stop; // phones: the header steps back while a fight is on
   const ahead = b ? g.visibleAhead().slice(1) : g.visibleAhead(); // while fighting, the first entry is the current room
   const theme = themeOf(run.region.theme);
   return (
     <div class="maze">
-      <header class="region">
-        <div class="kick">Depth {run.depth + 1}</div>
-        <h2>{theme.name}</h2>
-        <div class="line">{theme.line}</div>
-        <div class="rule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 9-6 9-6-9z" fill="currentColor" /></svg></div>
-        <div class="sub" title="Region rule">{theme.rule()}</div>
-        <Effects g={g} />
-      </header>
-      <div class="ahead">
-        <span class="tl">Ahead</span>
-        {ahead.length === 0 && <span class="muted">the region's end</span>}
-        {ahead.map((a, i) => (
-          <span key={i} class="step">
-            {i > 0 && <span class="arr">→</span>}
-            {a.node && <NodeName n={a.node} god={a.god} />}
-            {!a.node && !a.fork && <span class="node n-unknown"><StatusIcon k="node-unknown" />Unknown</span>}
-            {a.fork && <span class="node n-fork"><StatusIcon k="node-fork" />A fork ({a.fork} paths)</span>}
-            {a.revealed && <span class="fork-rooms">{a.revealed.map((r, j) => <>{j > 0 && <span class="or">or</span>}<NodeName n={r.node} god={r.god} /></>)}</span>}
-          </span>
-        ))}
-      </div>
+      {slim ? (
+        <header class="region slim">
+          <h2>{theme.name}</h2>
+          <span class="slim-depth">Depth {run.depth + 1}</span>
+          <Effects g={g} symbols />
+          <div class="sub" title="Region rule">{theme.rule()}</div>
+        </header>
+      ) : (
+        <header class="region">
+          <div class="kick">Depth {run.depth + 1}</div>
+          <h2>{theme.name}</h2>
+          <div class="line">{theme.line}</div>
+          <div class="rule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 9-6 9-6-9z" fill="currentColor" /></svg></div>
+          <div class="sub" title="Region rule">{theme.rule()}</div>
+          <Effects g={g} />
+        </header>
+      )}
+      {!slim && (
+        <div class="ahead">
+          <span class="tl">Ahead</span>
+          {ahead.length === 0 && <span class="muted">the region's end</span>}
+          {ahead.map((a, i) => (
+            <span key={i} class="step">
+              {i > 0 && <span class="arr">→</span>}
+              {a.node && <NodeName n={a.node} god={a.god} />}
+              {!a.node && !a.fork && <span class="node n-unknown"><StatusIcon k="node-unknown" />Unknown</span>}
+              {a.fork && <span class="node n-fork"><StatusIcon k="node-fork" />A fork ({a.fork} paths)</span>}
+              {a.revealed && <span class="fork-rooms">{a.revealed.map((r, j) => <>{j > 0 && <span class="or">or</span>}<NodeName n={r.node} god={r.god} /></>)}</span>}
+            </span>
+          ))}
+        </div>
+      )}
 
       {g.s.stop && <StopPrompt g={g} ui={ui} />}
 
       {/* While a choice is showing, the party steps aside so the choice has the room. */}
-      {!g.s.stop && <Formation g={g} b={b} ui={ui} />}
+      {!g.s.stop && <Formation g={g} b={b} ui={ui} phone={phone} />}
 
       {!b && !g.s.stop && (
         <div class="return-camp">
@@ -179,7 +193,7 @@ function Option({ label, text, lock, error, onClick }: { label: string; text: st
 }
 
 /** Blessings, boons and curses on the party, under the region banner. They end with the region. */
-function Effects({ g }: { g: Game }) {
+function Effects({ g, symbols }: { g: Game; symbols?: boolean }) {
   const run = g.s.run!;
   // On phones only the names show; a tap opens the effect (C6 a).
   const [open, setOpen] = useState<string | null>(null);
@@ -190,9 +204,9 @@ function Effects({ g }: { g: Game }) {
   if (!chips.length) return null;
   const toggle = (k: string) => setOpen(open === k ? null : k);
   return (
-    <div class="effects">
+    <div class={`effects ${symbols ? 'symbols' : ''}`}>
       {chips.map((c) => (
-        <span key={c.key} class={`effect ${c.cls} ${open === c.key ? 'open' : ''}`} title={c.title} role="button" tabIndex={0} aria-expanded={open === c.key}
+        <span key={c.key} class={`effect ${c.cls} ${open === c.key ? 'open' : ''}`} title={c.title} role="button" tabIndex={0} aria-expanded={open === c.key} aria-label={symbols ? c.name : undefined}
           onClick={() => toggle(c.key)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(c.key); } }}>
           {c.icon}<b>{c.name}</b><span class="e-text">{c.text}</span>
         </span>
@@ -267,43 +281,54 @@ export function LevelUp({ g }: { g: Game }) {
  * (CSS reorders) enemy back, enemy front, the separator, ally front, ally back.
  * Between fights the party stands alone.
  */
-function Formation({ g, b, ui }: { g: Game; b: Battle | null; ui: Ui }) {
+function Formation({ g, b, ui, phone }: { g: Game; b: Battle | null; ui: Ui; phone: boolean }) {
   const run = g.s.run!;
-  let ally: { front: ComponentChildren[]; back: ComponentChildren[] };
-  let foe: { front: ComponentChildren[]; back: ComponentChildren[] } | null = null;
+  type Rows = { front: ComponentChildren[]; back: ComponentChildren[] };
+  let ally: Rows, foe: Rows | null = null;
+  const chips: Record<string, ComponentChildren[]> = {}; // phones: summons as chips under their row
   if (b) {
     // A side whose front row has fallen is hit through its back row, so those units show as Front.
-    const place = (list: Unit[]) => ({
-      front: list.filter((u) => b.effectiveRow(u) === 'front').map((u) => <UnitCard b={b} u={u} key={u.uid} onOpen={() => ui.card({ uid: u.uid })} />),
-      back: list.filter((u) => b.effectiveRow(u) === 'back').map((u) => <UnitCard b={b} u={u} key={u.uid} onOpen={() => ui.card({ uid: u.uid })} />),
-    });
-    ally = place(b.units.filter((u) => u.side === 0 && (u.alive || u.kind === 'hero')));
-    foe = place(b.units.filter((u) => u.side === 1 && u.alive));
+    const place = (side: 'ally' | 'foe', list: Unit[]): Rows => {
+      const out: Rows = { front: [], back: [] };
+      for (const u of list) {
+        const row = b.effectiveRow(u), onOpen = () => ui.card({ uid: u.uid });
+        if (phone && u.kind === 'summon') (chips[`${side} ${row}`] ??= []).push(<SummonChip b={b} u={u} key={u.uid} onOpen={onOpen} />);
+        else out[row].push(<UnitCard b={b} u={u} key={u.uid} compact={phone} onOpen={onOpen} />);
+      }
+      return out;
+    };
+    ally = place('ally', b.units.filter((u) => u.side === 0 && (u.alive || u.kind === 'hero')));
+    foe = place('foe', b.units.filter((u) => u.side === 1 && u.alive));
   } else {
-    const card = (id: string) => <HeroCard g={g} id={id} key={id} onOpen={() => ui.card({ hero: id })} />;
+    const card = (id: string) => <HeroCard g={g} id={id} key={id} compact={phone} onOpen={() => ui.card({ hero: id })} />;
     ally = {
       front: g.s.party.filter((id) => g.s.heroes[id].row === 'front').map(card),
       back: g.s.party.filter((id) => g.s.heroes[id].row === 'back').map(card),
     };
   }
-  const col = (cls: string, label: string, cards: ComponentChildren[]) => (
-    <div class={`fcol ${cls}`}>
-      <div class="flabel">{label}</div>
-      <div class="cards">{cards.length ? cards : <div class="muted small empty">—</div>}</div>
-    </div>
-  );
+  const col = (cls: string, label: string, cards: ComponentChildren[]) => {
+    const under = chips[cls];
+    if (phone && !cards.length && !under) return null; // no room for an empty row
+    return (
+      <div class={`fcol ${cls}`}>
+        <div class="flabel">{label}</div>
+        {(cards.length > 0 || !under) && <div class="cards">{cards.length ? cards : <div class="muted small empty">—</div>}</div>}
+        {under && <div class="summon-chips">{under}</div>}
+      </div>
+    );
+  };
   return (
     <div class={`formation ${b ? 'fighting' : ''}`}>
       {col('ally back', 'Back', ally.back)}
       {col('ally front', 'Front', ally.front)}
       <div class="fsep">
-        {b ? <FightTimer t={b.time} /> : <span class="muted">vs</span>}
+        {b ? <FightTimer t={b.time} short={phone} /> : <span class="muted">vs</span>}
       </div>
       {foe ? (
-        <>
+        <FoeArea b={b!} phone={phone}>
           {col('foe front', 'Front', foe.front)}
           {col('foe back', 'Back', foe.back)}
-        </>
+        </FoeArea>
       ) : (
         <div class="fcol foe idle">
           {g.s.stop || run.phase !== 'travel' ? <span class="muted">The party waits.</span>
@@ -312,6 +337,20 @@ function Formation({ g, b, ui }: { g: Game; b: Battle | null; ui: Ui }) {
       )}
     </div>
   );
+}
+
+/** The enemy rows. On phones they stand above the party, so the area keeps its greatest height until the fight ends and the party stays put. */
+function FoeArea({ b, phone, children }: { b: Battle; phone: boolean; children: ComponentChildren }) {
+  const el = useRef<HTMLDivElement>(null);
+  const kept = useRef<{ b: Battle; width: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    const d = el.current;
+    if (!d) return;
+    // A new fight, or a turned phone, starts over.
+    if (kept.current?.b !== b || kept.current.width !== d.offsetWidth) { d.style.minHeight = ''; kept.current = { b, width: d.offsetWidth, height: 0 }; }
+    if (d.offsetHeight > kept.current.height) { kept.current.height = d.offsetHeight; d.style.minHeight = `${d.offsetHeight}px`; }
+  });
+  return phone ? <div class="foes" ref={el}>{children}</div> : <>{children}</>;
 }
 
 /** Between rooms: the party's lantern moves down a flagstone corridor toward the next room (or fork). */
@@ -333,7 +372,7 @@ function TravelBar({ g }: { g: Game }) {
 }
 
 /** The divider's timer: a slim ring for time against the fight limit, red in the last minute (GO g). */
-function FightTimer({ t }: { t: number }) {
+function FightTimer({ t, short }: { t: number; short?: boolean }) {
   const limit = T.combat.timeLimit;
   const late = t >= limit - 60;
   const C = 2 * Math.PI * 15;
@@ -344,7 +383,7 @@ function FightTimer({ t }: { t: number }) {
         <circle cx="18" cy="18" r="15" class="track" />
         <circle cx="18" cy="18" r="15" class="prog" stroke-dasharray={`${(f * C).toFixed(2)} ${C.toFixed(2)}`} transform="rotate(-90 18 18)" />
       </svg>
-      <span>Fighting · {t.toFixed(0)} s</span>
+      <span>{short ? '' : 'Fighting · '}{t.toFixed(0)} s</span>
     </div>
   );
 }

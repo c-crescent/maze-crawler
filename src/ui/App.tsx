@@ -11,6 +11,7 @@ import { xpToNext } from '../sim/formulas';
 import { Game, newGame, packSize } from '../sim/game';
 import { CardDetails, ItemLines, ItemName } from './Cards';
 import { EquipMenu, UpgradeMark } from './Compare';
+import { usePhone } from './usePhone';
 import { VERSION } from '../version';
 import { itemLabel, rarityRank, RARITY_NAME, sellPrice, type Item, type Rarity } from '../sim/items';
 
@@ -28,8 +29,6 @@ export type Ui = {
 type Overlay = 'codex' | 'menu' | null;
 type Drawer = 'party' | 'pack' | 'log' | null;
 
-const PHONE = '(max-width: 900px)';
-
 let rt: Runtime | null = null;
 function runtime(): Runtime {
   if (!rt) { rt = new Runtime(); rt.start(); }
@@ -38,17 +37,6 @@ function runtime(): Runtime {
 // A dev hot reload runs this module again with a fresh runtime: the old one must stop, or two
 // game clocks run at once, fight over the tab title and overwrite each other's saves.
 if (import.meta.hot) import.meta.hot.dispose(() => { rt?.dispose(); rt = null; });
-
-function usePhone(): boolean {
-  const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches);
-  useEffect(() => {
-    const m = window.matchMedia(PHONE);
-    const f = () => setPhone(m.matches);
-    m.addEventListener('change', f);
-    return () => m.removeEventListener('change', f);
-  }, []);
-  return phone;
-}
 
 export function App() {
   const r = useMemo(runtime, []);

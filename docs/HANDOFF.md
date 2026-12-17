@@ -31,7 +31,8 @@ Not included: changing skills in combat (its own 0.9 item).
 - **Small fixes: done and approved** (commit `ad9356f`): red ally deaths in the log, phone Tent arrows, gold dot on upgrades, text contrast, wrapping item stats.
 - **Gear comparison (GC1–GC4 a): done and approved.** Rules in gdd/ui.md → Gear comparison; code in `src/sim/compare.ts` and `src/ui/Compare.tsx`. Not in the CHANGELOG yet (step 6).
 - **Compact Pack (PK1 a, PK2 c, PK3 d, PK4 d, PK5 a, PK6 a): done and approved.** Rules in gdd/ui.md → Compact Pack; code in `PackPane` (`src/ui/App.tsx`) and the identity block (`CharacterSheet.tsx`). Not in the CHANGELOG yet (step 6).
-- **Next, not started:** phone fights, log filters and a defeat summary (fits skill management step 5).
+- **Phone fights (PF1–PF5 a): done and approved.** Rules in gdd/ui.md → Phone fights; code in `CompactCard` and `SummonChip` (`src/ui/Cards.tsx`), `FoeArea` and the slim header (`src/ui/MazeView.tsx`), `usePhone.ts`. Not in the CHANGELOG yet (step 6).
+- **Next, not started:** log filters and a defeat summary (fits skill management step 5).
 
 ### 0.8: done and approved (2026-12-16)
 
