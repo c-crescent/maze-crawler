@@ -10,9 +10,9 @@ import { CodexIcon, GoldIcon, PauseIcon, SalvageIcon, ScrapIcon, ShardIcon } fro
 import { xpToNext } from '../sim/formulas';
 import { Game, newGame, packSize } from '../sim/game';
 import { CardDetails, ItemLines, ItemName } from './Cards';
-import { canEquip, type Hero } from '../sim/hero';
+import { EquipMenu, UpgradeMark } from './Compare';
 import { VERSION } from '../version';
-import { itemLabel, rarityRank, RARITY_NAME, sellPrice, type GearSlot, type Item, type Rarity } from '../sim/items';
+import { itemLabel, rarityRank, RARITY_NAME, sellPrice, type Rarity } from '../sim/items';
 
 /** What the UI can open, besides the Camp or Maze view in the middle. */
 export type CardOf = { uid: number } | { hero: string };
@@ -236,12 +236,6 @@ function PartyPane({ g, open, ui }: { g: Game; open: string | null; ui: Ui }) {
   );
 }
 
-/** Where an item goes on a character: its slot, or for a trinket the first free trinket slot. */
-function slotFor(h: Hero, it: Item): GearSlot {
-  if (it.slot !== 'trinket') return it.slot;
-  return !h.gear.t1 ? 't1' : !h.gear.t2 ? 't2' : 't1';
-}
-
 /** Auto-salvage: finds up to this rarity become Scrap on the spot. Uniques never. */
 const SALVAGE_STEPS = ['Off', 'Common', 'Uncommon', 'Rare'];
 
@@ -257,8 +251,6 @@ function PackPane({ g }: { g: Game }) {
   const [rules, setRules] = useState(false);
   const setFilter = (f: PackFilter) => { lastFilter = f; setFilterState(f); setOpen(null); };
   const toggle = (id: number) => { setMsg(null); setOpen(open === id ? null : id); };
-  // Party first, then the bench.
-  const roster = [...g.s.party, ...g.s.unlocked.filter((id) => !g.s.party.includes(id))];
   const merchant = g.s.stop?.kind === 'merchant';
   const shown = filter === 'all' ? g.s.pack : g.s.pack.filter((p) => p.rarity === filter);
   const count = (f: PackFilter) => (f === 'all' ? g.s.pack.length : g.s.pack.filter((p) => p.rarity === f).length);
@@ -290,6 +282,7 @@ function PackPane({ g }: { g: Game }) {
               <div class="pack-text" role="button" tabIndex={0} aria-expanded={open === p.id} title="Equip on…"
                 onClick={() => toggle(p.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(p.id); } }}>
                 <div><ItemName it={p} /></div>
+                <UpgradeMark g={g} it={p} />
                 <ItemLines it={p} />
               </div>
               {merchant && (
@@ -303,24 +296,7 @@ function PackPane({ g }: { g: Game }) {
               </button>
             </div>
             {open === p.id && (
-              <div class="equip-menu">
-                <div class="em-head">Equip on</div>
-                {!g.canEdit() && <div class="em-note">During a fight, the party's gear changes take effect after it.</div>}
-                {roster.map((hid) => {
-                  const h = g.s.heroes[hid];
-                  const slot = slotFor(h, p);
-                  const why = canEquip(h, p, slot);
-                  const cur = h.gear[slot];
-                  return (
-                    <button class={`em-row ${why ? 'unmet' : ''}`} disabled={!!why} title={why ?? undefined}
-                      onClick={() => { const r = g.equip(hid, p.id, slot); if (r) setMsg(r); else { setOpen(null); setMsg(null); } }}>
-                      <span class="em-name">{g.heroName(hid)}{!g.s.party.includes(hid) && <small> · bench</small>}</span>
-                      <span class="em-info">{why ? why.replace(/Requires (\d+) (STR|AGI|INT)/, (_m, n, a) => `Requires ${n} ${({ STR: 'Strength', AGI: 'Agility', INT: 'Intellect' } as Record<string, string>)[a]}`) : (cur ? `Replaces ${itemLabel(cur)}` : 'Empty slot') + (g.gearPending(hid) ? ' · after this fight' : '')}</span>
-                    </button>
-                  );
-                })}
-                {msg && <div class="em-note warn">{msg}</div>}
-              </div>
+              <EquipMenu g={g} it={p} msg={msg} onEquip={(id, slot) => { const r = g.equip(id, p.id, slot); if (r) setMsg(r); else { setOpen(null); setMsg(null); } }} />
             )}
           </div>
         );

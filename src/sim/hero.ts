@@ -1,5 +1,5 @@
 // Persistent characters (characters.md: Attributes, Levels) and building combat units from them.
-import type { Battle, Mod, SkillDef, Unit } from './battle';
+import type { Battle, Mod, SkillDef, Unit, Weapon } from './battle';
 import { makeUnit, zeroStats } from './battle';
 import { CHARACTERS, type CharacterDef } from '../content/characters';
 import { CLASSES } from '../content/classes';
@@ -135,28 +135,34 @@ export function canEquip(h: Hero, it: Item, slot: GearSlot): string | null {
   return 'Not an offhand item';
 }
 
-/** Build a combat unit for a fight. */
-export function buildHeroUnit(h: Hero, level: number): Unit {
-  const d = def(h);
-  const base = heroBaseStats(h);
+/** The weapon a character fights with, from both hands. */
+export function heroWeapon(h: Hero): Weapon & { gunPair: boolean; offGun: number } {
   const main = h.gear.main;
   const off = h.gear.off;
   // Twin Barrels needs a gun in each hand (EN a). Otherwise an offhand gun dual-wields like any one-handed weapon.
-  const isGunPair = h.id === 'pistoleer' && main?.base === 'gun' && off?.base === 'gun';
+  const gunPair = h.id === 'pistoleer' && main?.base === 'gun' && off?.base === 'gun';
   const weapon = main
     ? {
       dmg: main.dmg ?? 0,
       // Dual-wielding: a one-handed weapon in the offhand adds 50% of its damage (guns are the exception).
-      offDmg: off?.slot === 'main' && !isGunPair ? Math.round((off.dmg ?? 0) * T.hero.dualWield) : 0,
+      offDmg: off?.slot === 'main' && !gunPair ? Math.round((off.dmg ?? 0) * T.hero.dualWield) : 0,
       interval: main.interval ?? 2, ranged: !!main.ranged, magic: !!main.magic,
     }
-    : { dmg: T.hero.unarmedDmg, offDmg: 0, interval: T.hero.unarmedInterval, ranged: false, magic: d.cls === 'int' };
+    : { dmg: T.hero.unarmedDmg, offDmg: 0, interval: T.hero.unarmedInterval, ranged: false, magic: def(h).cls === 'int' };
+  return { ...weapon, gunPair, offGun: gunPair ? off?.dmg ?? 0 : 0 };
+}
+
+/** Build a combat unit for a fight. */
+export function buildHeroUnit(h: Hero, level: number): Unit {
+  const d = def(h);
+  const base = heroBaseStats(h);
+  const { gunPair: isGunPair, offGun, ...weapon } = heroWeapon(h);
   const u = makeUnit({ name: d.name, side: 0, row: h.row, kind: 'hero', heroId: h.id, base, weapon });
   const ea = effectiveAttrs(h);
   u.res.str = ea.str;
   u.res.agi = ea.agi;
   u.res.int = ea.int;
-  if (isGunPair) { u.res.twinGuns = 1; u.res.offGun = off?.dmg ?? 0; }
+  if (isGunPair) { u.res.twinGuns = 1; u.res.offGun = offGun; }
   u.hp = Math.min(h.hp, base.maxHp);
   u.startHpFrac = Math.max(0, Math.min(1, h.hp / maxHpOf(h)));
   u.ward = base.wardMax;

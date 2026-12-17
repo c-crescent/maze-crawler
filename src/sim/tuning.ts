@@ -130,6 +130,7 @@ export const TUNING = {
     passiveSlotLevels: [10, 20, 40],
     /** A one-handed weapon in the offhand adds this share of its damage. */
     dualWield: 0.5,
+    twinBarrelShot: 0.6, // the Pistoleer's gun pair: each of the two shots
     /** Fists, when no weapon is equipped. */
     unarmedDmg: 3,
     unarmedInterval: 2,

@@ -340,7 +340,6 @@ export function sellPrice(it: Item): number { return Math.max(1, Math.floor(item
 
 export const ATTR_FULL = { str: 'Strength', agi: 'Agility', int: 'Intellect' } as const;
 const STAT_FULL: Record<string, string> = { magicPower: 'Magic Power', armor: 'Armor', evasion: 'Evasion', wardMax: 'Ward' };
-const STAT_LABEL: Record<string, string> = { magicPower: 'magic power', armor: 'armor', evasion: 'evasion', wardMax: 'ward' };
 
 function fmtPct(v: number): string { return `${Math.round(v * 1000) / 10}%`; }
 
@@ -360,24 +359,6 @@ export function affixText(a: Affix, tier: number): string {
 export function sortedAffixes(it: Item): { a: Affix; i: number }[] {
   const rank = (a: Affix) => (AFFIXES[a.k].special ? 2 : AFFIXES[a.k].side === 'prefix' ? 0 : 1);
   return it.affixes.map((a, i) => ({ a, i })).sort((x, y) => rank(x.a) - rank(y.a) || x.i - y.i);
-}
-
-/** One line of text for a dropdown. */
-export function describeItem(it: Item): string {
-  const parts: string[] = [];
-  if (it.rarity !== 'common') parts.push(RARITY_NAME[it.rarity]);
-  if (it.dmg !== undefined) parts.push(`${weaponDps(it)} ${it.magic ? 'magic ' : ''}DPS`);
-  if (it.hands === 2) parts.push('two-handed');
-  if (it.ranged && !it.magic) parts.push('ranged');
-  for (const m of it.mods) {
-    if (m.stat === 'crit') parts.push(`+${Math.round((m.flat ?? 0) * 100)}% crit`);
-    else parts.push(`+${m.flat} ${STAT_LABEL[m.stat] ?? m.stat}`);
-  }
-  for (const { a } of sortedAffixes(it)) parts.push(affixText(a, it.tier));
-  const u = uniqueDef(it);
-  if (u) parts.push(u.effect);
-  parts.push(`requires ${reqText(itemReqs(it), true)}`);
-  return parts.join(' · ');
 }
 
 export type LineKind = 'stat' | 'affix' | 'special' | 'unique' | 'trait' | 'req';

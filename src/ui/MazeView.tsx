@@ -7,6 +7,7 @@ import type { ComponentChildren } from 'preact';
 import type { Battle, Unit } from '../sim/battle';
 import { HeroCard, ItemLines, ItemName, UnitCard } from './Cards';
 import { CampIcon, GodIcon, GoldIcon, ItemIcon, StatusIcon } from './Icons';
+import { Improves } from './Compare';
 import { buyPrice } from '../sim/items';
 import { domainGods, GODS, type GodId } from '../content/characters';
 import { useState } from 'preact/hooks';
@@ -216,7 +217,7 @@ function Merchant({ g, ui }: { g: Game; ui: Ui }) {
           return (
             <div class="ware">
               <div class={`ware-icon rar-${it.rarity}`}><ItemIcon base={it.base} /></div>
-              <div class="ware-info"><ItemName it={it} /><ItemLines it={it} /></div>
+              <div class="ware-info"><ItemName it={it} /><ItemLines it={it} /><Improves g={g} it={it} /></div>
               <button class="buy" disabled={g.s.gold < price} title={g.s.gold < price ? `Needs ${price} Gold` : `Buy for ${price} Gold`}
                 onClick={() => setMsg(g.buy(it.id))}><GoldIcon />{price}</button>
             </div>

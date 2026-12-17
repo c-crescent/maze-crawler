@@ -26,6 +26,13 @@ Approved 2026-12-16 (designer: "all a"). Samples: https://claude.ai/artifact/Sgg
 
 Not included: changing skills in combat (its own 0.9 item).
 
+### 0.9: UI review (in progress, 2026-12-17)
+
+- **Small fixes: done and approved** (commit `ad9356f`): red ally deaths in the log, phone Tent arrows, gold dot on upgrades, text contrast, wrapping item stats.
+- **Gear comparison (GC1–GC4 a): done and approved.** Rules in gdd/ui.md → Gear comparison; code in `src/sim/compare.ts` and `src/ui/Compare.tsx`. Not in the CHANGELOG yet (step 6).
+- **Found, not fixed:** on a phone (375 px), the character sheet's identity block is too wide and cuts off the attributes.
+- **Next, not started:** the compact Pack (one line per item, sorting), then phone fights, log filters and a defeat summary (fits skill management step 5).
+
 ### 0.8: done and approved (2026-12-16)
 
 All sheets are approved (in `docs/gdd/narrative.md`) and the final naming pass (step 8) is applied as **0.8.0**: game text, GDD, CHANGELOG, ROADMAP. Committed on `main`; the designer pushes.

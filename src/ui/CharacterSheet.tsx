@@ -5,7 +5,9 @@ import { TUNING as T } from '../sim/tuning';
 import { aim, baseAccuracy, depthFactor, evadeChance, mitigation, tierOf } from '../sim/formulas';
 import { ArmorIcon, AimIcon, CritIcon, Emblem, GodIcon, ItemIcon, PronounIcon, EvadeIcon, HpIcon, MagicIcon, PhysIcon, ResistIcon, WardIcon } from './Icons';
 import { canEquip, def, effectiveAttrs, heroBaseStats, maxHpOf } from '../sim/hero';
-import { describeItem, itemLabel } from '../sim/items';
+import { itemLabel, type GearSlot } from '../sim/items';
+import { choicesFor } from '../sim/compare';
+import { Changes } from './Compare';
 import { ItemLines, ItemName } from './Cards';
 import { GoldIcon } from './Icons';
 import { SkillsTab } from './SkillsTab';
@@ -159,36 +161,52 @@ function Tile({ icon, label, value, title }: { icon: ComponentChildren; label: s
 function GearTab({ g, id, say }: { g: Game; id: string; say: (m: string | null) => void }) {
   const h = g.s.heroes[id];
   const twoHanded = h.gear.main?.hands === 2;
+  const [swap, setSwap] = useState<GearSlot | null>(null);
+  const [err, setErr] = useState<string | null>(null); // shown in the list: the top of the sheet may be scrolled away
   return (
     <div class="gear">
       {g.gearPending(id) && <div class="muted small">In a fight: gear changes take effect after it.</div>}
       {SLOTS.map(([slot, name]) => {
         const it = h.gear[slot];
         const blocked = slot === 'off' && twoHanded;
-        const options = blocked ? [] : g.s.pack.filter((p) => canEquip(h, p, slot) === null);
+        const fits = !blocked && g.s.pack.some((p) => canEquip(h, p, slot) === null);
+        const open = swap === slot && fits;
         return (
-          <div class={`gear-slot ${it ? `rar-edge-${it.rarity}` : 'empty'}`}>
-            <div class={`gear-icon ${it ? `rar-${it.rarity}` : ''}`}><ItemIcon base={it?.base} slot={slot} /></div>
-            <div class="gear-info">
-              <div class="gear-slotname">{name}</div>
-              {it ? (
-                <>
-                  <div class="gear-name"><ItemName it={it} /></div>
-                  <ItemLines it={it} have={h.attrs} />
-                </>
-              ) : (
-                <div class="gear-name muted">{blocked ? 'Held by the two-handed weapon' : 'Empty'}</div>
-              )}
+          <div key={slot}>
+            <div class={`gear-slot ${it ? `rar-edge-${it.rarity}` : 'empty'}`}>
+              <div class={`gear-icon ${it ? `rar-${it.rarity}` : ''}`}><ItemIcon base={it?.base} slot={slot} /></div>
+              <div class="gear-info">
+                <div class="gear-slotname">{name}</div>
+                {it ? (
+                  <>
+                    <div class="gear-name"><ItemName it={it} /></div>
+                    <ItemLines it={it} have={h.attrs} />
+                  </>
+                ) : (
+                  <div class="gear-name muted">{blocked ? 'Held by the two-handed weapon' : 'Empty'}</div>
+                )}
+              </div>
+              <div class="gear-actions">
+                {fits && <button class={open ? 'on' : ''} aria-expanded={open} onClick={() => { setErr(null); setSwap(open ? null : slot); }}>{it ? 'Swap' : 'Equip'}</button>}
+                {it && <button class="quiet" onClick={() => say(g.unequip(id, slot))}>Unequip</button>}
+              </div>
             </div>
-            <div class="gear-actions">
-              {options.length > 0 && (
-                <select value="" title="Equip an item from the pack" onChange={(e) => say(g.equip(id, Number((e.target as HTMLSelectElement).value), slot))}>
-                  <option value="">{it ? 'Swap…' : 'Equip…'}</option>
-                  {options.map((p) => <option key={p.id} value={String(p.id)}>{itemLabel(p)} · {describeItem(p)}</option>)}
-                </select>
-              )}
-              {it && <button class="quiet" onClick={() => say(g.unequip(id, slot))}>Unequip</button>}
-            </div>
+            {open && (
+              <div class="swap-list">
+                {err && <div class="em-note warn" role="alert">{err}</div>}
+                {choicesFor(h, g.s.pack, slot).map(({ it: p, cmp }) => (
+                  <div class="swap-row" key={p.id}>
+                    <div class={`swap-icon rar-${p.rarity}`}><ItemIcon base={p.base} /></div>
+                    <div class="swap-info">
+                      <div>{cmp.upgrade && <span class="cmp-up" title="An upgrade: no stat goes down and at least one goes up">▲ </span>}<ItemName it={p} /></div>
+                      {cmp.replaces.length > 1 && <div class="cmp-for">Also takes off {itemLabel(cmp.replaces[1])}</div>}
+                      <Changes c={cmp} />
+                    </div>
+                    <button onClick={() => { const why = g.equip(id, p.id, slot); setErr(why); if (!why) { say(null); setSwap(null); } }}>Equip</button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         );
       })}

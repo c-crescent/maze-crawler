@@ -182,7 +182,7 @@ const pistoleer: CharacterDef = {
           const t = b.pickTarget(u);
           if (!t || (u.res.jam ?? 0) > 0) break;
           const base = gunBase(b, u, second);
-          const r = b.hit(u, t, { pct: 0.6, base, ranged: true, tag: 'shot', forceCrit: crit });
+          const r = b.hit(u, t, { pct: T.hero.twinBarrelShot, base, ranged: true, tag: 'shot', forceCrit: crit });
           if (!r.evaded) u.res.steady = (u.res.steady ?? 0) + 1;
           u.res.heat = (u.res.heat ?? 0) + 1;
           if (u.res.heat >= 10) jam(b, u);

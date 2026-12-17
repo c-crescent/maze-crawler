@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gear comparison options (GC)</title>
+<meta name="claude:search" content="Mockup page for the Maze Crawler game: four lettered questions with five options each on how to compare new gear with what a character wears, in the Pack, at a merchant and on the Gear tab. Dark game-style panels with item stats, gains in green and losses in red.">
+<style>
+@font-face { font-family: 'Lining Digits'; src: local('Palatino Linotype'), local('Book Antiqua'), local('Palatino'), local('Palatino-Roman'); unicode-range: U+0030-0039; }
+:root { color-scheme: dark; --bg: #141011; --panel: #1d1718; --line: #3a2e2c; --text: #ddd3c4; --muted: #a09284; --accent: #b08a5a; --tint: #241b14; --up: #8fc47a; --down: #e8796a; --epic: #b892e0; --rare: #e2c46c; --unc: #8fb8dc; --uni: #e8955a;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 'Lining Digits', Georgia, 'Iowan Old Style', serif; font-variant-numeric: lining-nums; }
+main { max-width: 1240px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-weight: normal; font-size: 34px; line-height: 1.1; margin: 0 0 8px; color: #ecdcc0; }
+h2 { font-weight: normal; font-size: 24px; line-height: 1.2; margin: 0 0 4px; color: #ecdcc0; }
+p { margin: 0 0 12px; max-width: 72ch; } .m { color: var(--muted); }
+section { border-top: 1px solid var(--line); padding: 24px 0 8px; margin-top: 20px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 20px 16px; margin: 14px 0; align-items: start; }
+.wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)); }
+.opt h3 { font-weight: normal; font-size: 17px; margin: 0 0 2px; } .opt h3 b { color: var(--accent); }
+.opt .why { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+.rec { font: 12px var(--sans); color: #17110c; background: #d8b45a; border-radius: 3px; padding: 1px 6px; margin-left: 4px; white-space: nowrap; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-size: 14px; line-height: 1.4; }
+.pick .box { border-color: #8a7040; }
+.item { display: grid; grid-template-columns: 34px 1fr auto; gap: 9px; align-items: start; }
+.ic { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 5px; display: grid; place-items: center; background: #120e0f; } .ic svg { width: 23px; height: 23px; }
+.uni { color: var(--uni); } .rare { color: var(--rare); } .unc { color: var(--unc); } .com { color: var(--text); }
+.st { color: #a9c79a; } .af { color: #9db8d4; } .fx { color: #e3a46e; font-style: italic; } .rq { color: #c9a77a; font-size: 13px; }
+.tag { font: 11px var(--sans); color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; white-space: nowrap; }
+.menu { border: 1px solid var(--accent); border-radius: 6px; margin-top: 9px; padding: 8px; background: #161112; }
+.who { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; } .who b { font: 600 13px var(--sans); text-transform: uppercase; letter-spacing: .04em; }
+.ds { display: flex; flex-wrap: wrap; gap: 1px 10px; margin: 2px 0; }
+.up { color: var(--up); } .dn { color: var(--down); } .small { font-size: 13px; }
+.row { border-top: 1px solid #2c2323; padding: 7px 0; } .row:first-child { border: 0; padding-top: 0; } .row:last-child { padding-bottom: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 4px; } td { padding: 1px 0; } td + td { text-align: right; white-space: nowrap; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .two > div { border: 1px solid var(--line); border-radius: 5px; padding: 7px; }
+.btn { display: inline-block; font: 12.5px var(--sans); text-transform: uppercase; letter-spacing: .05em; border: 1px solid #8a7040; border-radius: 4px; padding: 4px 9px; background: #2a2120; white-space: nowrap; }
+.btn.off { border-color: var(--line); color: var(--muted); } .bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.mk { color: var(--up); font: 12.5px var(--sans); white-space: nowrap; } .tr { color: #d8b45a; } .slot { color: var(--muted); font-size: 13px; }
+ul { padding-left: 20px; max-width: 74ch; } li { margin: 5px 0; }
+</style>
+</head>
+<body><main>
+<h1>Gear comparison</h1>
+<p>Four questions, five options each. Option a is my recommendation. Answer like “GC1 a, GC2 b”, or in your own words.</p>
+<p class="m">Items and numbers come from simulated runs: the Pack and Gear tab samples at level 31, the merchant at level 28 (Elk’s Leather is added to the Pack list as an example). The panels are pictures; nothing here can be clicked.</p>
+<div id="out"></div>
+<section>
+<h2>Gaps I filled, to approve</h2>
+<ul>
+<li><b>Numbers are the character’s real totals.</b> +7 Intellect shows as Magic Power and Ward. They leave out passives and effects that only work in a fight.</li>
+<li><b>Effects are compared in words.</b> “Gains” and “Loses” lines, because an effect like “slows every enemy” has no fair number.</li>
+<li><b>Trinkets go to the better slot.</b> Today the Pack always replaces Trinket 1 when both are full. For the Drowned Bell that’s wrong: in slot 1 the Inquisitor loses 20 HP and 3 Magic Power, in slot 2 they gain 22 Magic Power.</li>
+<li><b>Two-handed weapons are compared with both hands,</b> and the text names the offhand that comes off.</li>
+<li><b>Bench characters stay folded</b> under one line, so the party is read first.</li>
+<li><b>Phones use the same layout,</b> in the Pack slide-out.</li>
+</ul>
+</section>
+</main>
+<script>
+{
+const P = {
+  amulet: 'M12 3a5 5 0 1 1 0 10 5 5 0 1 1 0-10M12 6l1.5 2-1.5 2-1.5-2zM9.5 12.5 8 21l4-2.5 4 2.5-1.5-8.5',
+  dagger: 'M18 6 10.5 13.5M18 6h-2.6l-5.4 5.4M18 6v2.6l-5.4 5.4M7.5 12l4.5 4.5M9.7 14.3 6 18',
+  staff: 'M5 21 15.5 7.5M18 2.8a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 1 1 0-5.4M18 1v.8M22.2 5.5h-.8M14.6 2.2l.6.6',
+  leather: 'M8 3l4 3 4-3 4 3-2 4v10H6V10L4 6zM12 6v14M10.5 9.5h3M10.5 13h3M10.5 16.5h3' };
+const ic = (k, c) => `<div class="ic ${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${P[k]}"/></svg></div>`;
+const item = (k, c, name, tier, body = '', right = '') => `<div class="item">${ic(k, c)}<div><span class="${c}">${name}</span> <span class="tag">Tier ${tier}</span>${body}</div><div>${right}</div></div>`;
+const d = (...a) => `<div class="ds">${a.map((t) => `<span class="${t[0] === '−' ? 'dn' : 'up'}">${t}</span>`).join('')}</div>`;
+const gain = (t) => `<div class="small"><span class="up">Gains</span> ${t}</div>`, lose = (t) => `<div class="small"><span class="dn">Loses</span> ${t}</div>`;
+const who = (n, r = '') => `<div class="who"><b>${n}</b><span class="slot">${r}</span></div>`;
+const row = (h) => `<div class="row">${h}</div>`;
+
+const bellLines = '<div class="af">+23 Magic Power</div><div class="af">+7 Intellect</div><div class="af">+4.2% Haste</div><div class="fx">At the start of each fight, every enemy is slowed by 15% for 6 s.</div><div class="rq">Requires 44 Intellect</div>';
+const bell = item('amulet', 'uni', 'Drowned Bell', 5, bellLines);
+const bellD = d('+22 Magic Power', '+21 Ward', '+4.2% Haste');
+const slow = 'slows every enemy 15% for 6 s', blood = 'Bloodied: +13% damage below 50% HP';
+const cant = '<div class="slot">Ravager, Pistoleer, Obsidian: need 44 Intellect</div>', bench = '<div class="slot">Bench ›</div>';
+const t = (rows) => `<table>${rows.map(([a, b, c, k]) => `<tr><td>${a}</td><td>${b} → <span class="${k || 'up'}">${c}</span></td></tr>`).join('')}</table>`;
+const menu = (h) => `<div class="menu">${h}</div>`;
+
+const list = (f) => [
+  ['leather', 'rare', "Elk's Leather of Crumbs", 6, 0], ['amulet', 'uni', 'Drowned Bell', 5, 1], ['dagger', 'uni', "Huntsman's Fang", 5, 2], ['staff', 'uni', 'Witchbloom Staff', 3, 3],
+].map((x) => row(item(x[0], x[1], x[2], x[3], f[x[4]] ? `<div>${f[x[4]]}</div>` : ''))).join('');
+const up = (s) => `<span class="mk">▲ ${s}</span>`, tr = (s) => `<span class="mk tr">◆ ${s}</span>`;
+
+const elkL = '<div class="st">+28 Armor, +35 Evasion</div><div class="af">+31 Evasion, +20 Max HP</div><div class="af">+23.2% Healing Received</div><div class="rq">Requires 38 Agility</div>';
+const buy = '<span class="btn">648 Gold</span>';
+const elkD = d('+20 Max HP', '+4 Armor', '+36 Evasion', '+23.2% Healing Received');
+const shop = (b, top = '') => top + item('leather', 'rare', "Elk's Leather of Crumbs", 6, elkL + b, buy);
+
+const worn = item('amulet', 'unc', 'Bloodied Amulet', 6, `<div class="slot">Trinket 2 · worn</div><div class="fx">Below 50% HP, +13% damage</div>`);
+const eq = '<span class="btn">Equip</span>';
+const bellRow = item('amulet', 'uni', 'Drowned Bell', 5, bellD + gain(slow) + lose(blood), eq);
+const bell3 = item('amulet', 'uni', 'Drowned Bell', 3, d('+14 Magic Power', '+12 Ward', '+4.2% Haste') + gain(slow) + lose(blood), eq);
+const fleet = item('amulet', 'unc', 'Amulet of Fleetness', 5, '<div class="slot">No stat change</div>' + gain('5.1% less travel time between rooms') + lose(blood), eq);
+
+const Q = [
+ ['GC1', 'How does a comparison look?', 'In the Pack, after clicking an item. Sample: the Drowned Bell, which would replace the Inquisitor’s Bloodied Amulet.', '', [
+  ['Net changes per character', 'Short, and fits the narrow Pack. Only what changes is listed.', bell + menu(who('Inquisitor', 'for Bloodied Amulet') + bellD + gain(slow) + lose(blood) + row(cant) + row(bench))],
+  ['Before and after table', 'Shows totals too, but takes a line per stat for every character.', bell + menu(who('Inquisitor', 'for Bloodied Amulet') + t([['Magic Power', 196, 218], ['Ward', 392, 413], ['Haste', '0%', '4.2%']]) + gain(slow) + lose(blood) + row(cant))],
+  ['Two items side by side', 'Familiar from other games, but you do the sums yourself, and it needs a wider popup.', `<div class="two"><div><div class="slot">Worn</div><span class="unc">Bloodied Amulet</span><div class="fx">Below 50% HP, +13% damage</div><div class="rq">Requires 32 Intellect</div></div><div><div class="slot">New</div><span class="uni">Drowned Bell</span>${bellLines}</div></div>`],
+  ['Changes written on the item', 'No extra space, but it can only show one character at a time, and stats the old item had are easy to miss.', item('amulet', 'uni', 'Drowned Bell', 5, '<div class="slot">for the Inquisitor</div><div class="af">+23 Magic Power <span class="up">(+22 total)</span></div><div class="af">+7 Intellect <span class="up">(+21 Ward)</span></div><div class="af">+4.2% Haste <span class="up">(new)</span></div><div class="fx">Every enemy is slowed by 15% for 6 s.</div>')],
+  ['One line only', 'Fastest to read, but hides what you give up.', bell + menu(who('Inquisitor', '<span class="up">3 stats up</span>, 1 effect swapped') + row(cant) + row(bench))],
+ ]],
+ ['GC2', 'Which items get an upgrade mark in the Pack?', 'A mark means: no stat goes down for someone in the party, and at least one goes up. Lost effects don’t block it, but the comparison names them. The Witchbloom Staff gets none: the Inquisitor would deal 9% more damage and gain 12 Ward, but lose 13 Magic Power and 3.8 DPS.', '', [
+  ['Mark, with who it’s for', 'You see at a glance which items matter and for whom.', list([up('Pistoleer'), up('Inquisitor'), up('Pistoleer'), ''])],
+  ['Mark only', 'Quieter. The name is on hover, which phones don’t have.', list([up(''), up(''), up(''), ''])],
+  ['Second mark for trade-offs', '◆ when some stats go up and others down. Complete, but most of the Pack would carry a mark.', list([up('Pistoleer'), up('Inquisitor'), up('Pistoleer'), tr('Inquisitor')])],
+  ['A score in percent', 'Easy to sort by, but the number would be a guess: it can’t weigh effects or builds. (Percentages here are made up.)', list([up('+6%'), up('+9%'), up('+12%'), '<span class="mk dn">▼ −4%</span>'])],
+  ['No marks', 'The player opens each item to find out.', list(['', '', '', ''])],
+ ]],
+ ['GC3', 'What does the merchant show?', 'Sample: Elk’s Leather of Crumbs, compared with the plain Leather the Pistoleer wears at that point.', 'wide', [
+  ['Who it improves', 'One block per party member it improves, with the changes. If nobody, it says so.', shop(`<div class="row" style="margin-top:6px">${up('Pistoleer')}${elkD}</div>`)],
+  ['All four, always', 'Complete, but four wares with four lines each is a long card.', shop(row(who('Pistoleer') + elkD) + row('<span class="slot">Ravager, Inquisitor, Obsidian: need 38 Agility</span>'))],
+  ['A Compare button', 'Clean card, but one more click for every ware.', shop('<div style="margin-top:6px"><span class="btn off">Compare</span></div>')],
+  ['Pick a character on top', 'Good for shopping for one person, slower for the whole party.', shop(elkD, '<div class="bar"><span class="btn off">Ravager</span><span class="btn">Pistoleer</span><span class="btn off">Inquisitor</span><span class="btn off">Obsidian</span></div>')],
+  ['Upgrade mark only', 'Same mark as in the Pack, without numbers.', shop(`<div>${up('Pistoleer')}</div>`)],
+ ]],
+ ['GC4', 'How do you swap gear on the Gear tab?', 'Replaces the “Swap…” dropdown. Sample: the Inquisitor’s Trinket 2.', 'wide', [
+  ['List under the slot', 'Opens in place, best first, each with its changes. Same look as GC1 a.', worn + menu(row(bellRow) + row(bell3) + row(fleet))],
+  ['Popup window', 'More room, but covers the rest of the sheet.', `<div class="who"><b>Trinket 2</b><span class="btn off">✕ Close</span></div><div class="row">${worn}</div>` + row(bellRow) + row(bell3)],
+  ['The Pack filters itself', 'Choosing a slot shows only matching items in the Pack pane. No second list, but on phones the sheet and Pack can’t be open together.', `<div class="slot">Pack · fits Trinket 2 · Inquisitor</div>` + row(bellRow) + row(fleet)],
+  ['Keep the dropdown, add marks', 'Least work. Dropdown text can’t be colored or wrapped.', worn + '<div class="menu small">Swap…<br>▲ Drowned Bell (tier 5): +22 Magic Power, +21 Ward<br>▲ Drowned Bell (tier 3): +14 Magic Power, +12 Ward<br>Amulet of Fleetness (tier 5): no stat change</div>'],
+  ['Step through with arrows', 'Compact, but you can’t see all choices at once.', `<div class="who"><span class="btn">‹</span><span class="slot">1 of 4</span><span class="btn">›</span></div><div class="row">${bellRow}</div>`],
+ ]],
+];
+document.getElementById('out').innerHTML = Q.map(([id, q, sub, cls, opts]) => `<section id="${id.toLowerCase()}"><h2>${id}. ${q}</h2><p class="m">${sub}</p><div class="grid ${cls}">${opts.map(([n, why, h], i) => `<div class="opt ${i ? '' : 'pick'}"><h3><b>${'abcde'[i]}.</b> ${n}${i ? '' : ' <span class="rec">Recommended</span>'}</h3><p class="why">${why}</p><div class="box">${h}</div></div>`).join('')}</div></section>`).join('');
+}
+</script>
+</body></html>

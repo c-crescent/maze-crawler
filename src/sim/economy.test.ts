@@ -433,3 +433,17 @@ describe('save upgrades', () => {
     expect(up.heroes.ravager.gear.main!.affixes).toEqual([]);
   });
 });
+
+describe('equipping with a full pack', () => {
+  it('swaps one for one even when the pack is over its size, but not a two-hander for two items', () => {
+    const g = new Game(newGame(1));
+    const h = g.s.heroes.ravager;
+    h.gear.main = makeItem('sword', 1); h.gear.off = makeItem('shield', 1);
+    g.s.pack = Array.from({ length: packSize(g.s) + 1 }, () => makeItem('sword', 1));
+    expect(g.equip('ravager', g.s.pack[0].id, 'main')).toBeNull();
+    expect(g.s.pack.length).toBe(packSize(g.s) + 1);
+    const axe = makeItem('greataxe', 1);
+    g.s.pack[0] = axe;
+    expect(g.equip('ravager', axe.id, 'main')).toBe('The pack is full');
+  });
+});

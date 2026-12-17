@@ -1313,7 +1313,8 @@ export class Game {
     const freed: Item[] = [];
     if (h.gear[slot]) freed.push(h.gear[slot]!);
     if (slot === 'main' && it.hands === 2 && h.gear.off) freed.push(h.gear.off);
-    if (this.s.pack.length - 1 + freed.length > packSize(this.s)) return 'The pack is full';
+    // Only a two-hander taking off two items adds to the pack; a one-for-one swap is fine even when it's over its size.
+    if (freed.length > 1 && this.s.pack.length - 1 + freed.length > packSize(this.s)) return 'The pack is full';
     this.s.pack.splice(idx, 1);
     if (slot === 'main' && it.hands === 2) h.gear.off = undefined;
     h.gear[slot] = it;
