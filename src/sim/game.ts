@@ -13,6 +13,7 @@ import { GOD_IDS, nextFollower, shrineMax } from '../content/shrines';
 import { applyToEnemy, applyToHero, BOONS, blessingText, CURSE_IDS, CURSES, godTheme, goldBonus, noEffects, recoveryMult, xpMult, type BoonId, type CurseId, type Effects } from '../content/effects';
 import { CLASS_NAME, drawEvent, eventDef, goldOf, partsText, priceOf, type EventChoice, type EventDef, type Need, type Part } from '../content/events';
 import { ELITE_MODS, type EliteModId } from '../content/eliteMods';
+import { DefeatRecorder, type Defeat, type Tally } from './defeat';
 import { TUNING as T } from './tuning';
 
 export const SAVE_VERSION = 6;
@@ -92,6 +93,8 @@ export interface RunState {
   event?: EventState;
   /** Events met this run, oldest first. */
   eventsSeen: string[];
+  /** What the run has brought in. Runs begun before 0.9 lack it. */
+  tally?: Tally;
 }
 
 export interface GameState {
@@ -129,6 +132,8 @@ export interface GameState {
   startTier: number;
   depthRecord: number;
   falls: number;
+  /** The last defeat, for the card and the camp's line. */
+  lastDefeat: Defeat | null;
   runs: number;
   speed: 1 | 2;
   run: RunState | null;
@@ -146,7 +151,7 @@ export function newGame(seed = Date.now()): GameState {
     pack: [], gold: 0, scrap: 0, shards: 0,
     shrines: { primal: 0, machina: 0, devotion: 0, umbra: 0 }, hints: { primal: 0, machina: 0, devotion: 0, umbra: 0 },
     buildings: { forge: 0, quartermaster: 0, waygate: 0 }, salvageBelow: 0, wardensBeaten: [], uniquesFound: [], stops: allStops(), seen: nothingSeen(), startTier: 1,
-    depthRecord: 0, falls: 0, runs: 0, speed: 1,
+    depthRecord: 0, falls: 0, lastDefeat: null, runs: 0, speed: 1,
     run: null, stop: null, log: [],
   };
 }
@@ -166,6 +171,7 @@ export interface Summary { seconds: number; fights: number; xp: number; items: n
 export class Game {
   rng: Rng;
   battle: Battle | null = null;
+  private recorder: DefeatRecorder | null = null;
   /** Bumped on every change so the UI can re-render. */
   rev = 0;
   summary: Summary | null = null;
@@ -258,6 +264,7 @@ export class Game {
     for (const id of this.s.party) this.s.heroes[id].hp = maxHpOf(this.s.heroes[id]);
     const depth = (tier - 1) * T.scaling.regionsPerTier;
     this.s.run = this.newRegionRun(depth, firstRun);
+    this.s.run.tally = { fights: 0, level: this.s.level, gold: 0, items: 0 };
     this.foresee();
     if (tier > 1) this.log(`The Waygate opens onto tier ${tier}${cost ? ` (−${cost} Relic Shards)` : ''}.`, 'info');
     this.log(`The party descends into the maze. Depth ${depth + 1}: ${themeOf(this.s.run.region.theme).name}.`, 'info');
@@ -299,6 +306,7 @@ export class Game {
       effects: noEffects(), revealed: [], foreseen: [], scoutCarry: prev?.scoutCarry ?? 0, eventsSeen: [...(prev?.eventsSeen ?? [])],
       phase: 'travel', ...this.walk(), node: null,
       autoSalvage: prev?.autoSalvage ?? false, nodesCleared: prev?.nodesCleared ?? 0,
+      ...(prev?.tally ? { tally: prev.tally } : {}),
     };
   }
 
@@ -783,9 +791,12 @@ export class Game {
     for (const e of theme.encounter(this.rng, node, tier, run.firstRun && node === 'warden', run.depth % T.scaling.regionsPerTier)) { applyToEnemy(e, run.effects); b.add(e); }
     const foes = b.units.filter((u) => u.side === 1).map((u) => u.name + (u.eliteMods?.length ? ` (${u.eliteMods.map((m) => ELITE_MODS[m as EliteModId].name).join(', ')})` : ''));
     this.log(`${NODE_LABEL[node]}: ${foes.join(', ')}.`, node === 'fight' ? 'info' : 'warn');
+    this.recorder = new DefeatRecorder(b, this.s.party.filter((id) => this.s.heroes[id].hp <= 0).map((id) => this.heroName(id)));
+    b.observer = this.recorder;
     this.observer?.fightStart?.(b, this.fightInfo());
     this.markFoes(b);
     b.start();
+    this.recorder.begin();
     this.battle = b;
   }
 
@@ -806,9 +817,13 @@ export class Game {
     this.markFoes(b); // also those who joined later
     for (const u of b.units) if (u.kind === 'hero' && u.heroId) syncHeroFromUnit(this.s.heroes[u.heroId], u, b);
     if (result === 'lost') {
+      const d = this.recorder!.summary({ depth: run.depth, theme: run.region.theme });
+      if (run.tally) d.run = { ...run.tally, to: this.s.level };
+      this.s.lastDefeat = d;
       this.fall(run);
       return;
     }
+    if (run.tally) run.tally.fights++;
     if (this.summary) this.summary.fights++;
     const xp = Math.round(T.rewards.xp[node] * depthFactor(tier) * xpMult(run.effects) * (1 + this.partyBonus('scholar')));
     const gold = this.gainGold(T.rewards.gold[node] * tier);
@@ -855,6 +870,7 @@ export class Game {
 
   private fall(run: RunState): void {
     this.s.falls++;
+    if (this.s.falls === 1 && this.s.lastDefeat) this.s.lastDefeat.firstShards = T.rewards.firstFallShards;
     this.log(`The party has fallen at depth ${run.depth + 1}. The maze shifts.`, 'warn');
     if (this.s.falls === 1) { // also when it comes after a beaten scripted Warden
       this.s.shards += T.rewards.firstFallShards;
@@ -877,6 +893,7 @@ export class Game {
   }
 
   private addLoot(it: Item): void {
+    if (this.s.run?.tally) this.s.run.tally.items++;
     this.s.itemSeq = currentItemSeq();
     const size = packSize(this.s);
     if (it.rarity === 'unique') {
@@ -912,10 +929,11 @@ export class Game {
     return Math.round(n * (1 + this.s.buildings.quartermaster * T.economy.qmGold + (this.s.run ? goldBonus(this.s.run.effects) : 0) + this.partyBonus('prospector')));
   }
 
-  /** Gold from any source, with bonuses. Returns what was gained. */
-  private gainGold(n: number): number {
+  /** Gold from any source, with bonuses. Returns what was gained. Sales don't count as the run's gain. */
+  private gainGold(n: number, sale = false): number {
     const got = this.goldFor(n);
     this.s.gold += got;
+    if (!sale && this.s.run?.tally) this.s.run.tally.gold += got;
     return got;
   }
 
@@ -1228,7 +1246,7 @@ export class Game {
     const it = this.s.pack.find((i) => i.id === itemId);
     if (!it) return 'No such item';
     this.s.pack = this.s.pack.filter((i) => i.id !== itemId);
-    const got = this.gainGold(sellPrice(it));
+    const got = this.gainGold(sellPrice(it), true);
     this.log(`Sold ${itemLabel(it)} for ${got} Gold.`, 'info');
     this.rev++;
     return null;

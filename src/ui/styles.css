@@ -1058,3 +1058,25 @@ button.cx-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.2re
   .formation.fighting .ftimer span { font-size: 0.75rem; line-height: 1.3; }
 }
 @media (prefers-reduced-motion: reduce) { .cc-hit { animation: none; } }
+
+/* ---- Defeat summary: the defeat card, and camp's "Last defeat" line ---- */
+.defeat { container-type: inline-size; }
+.defeat h4 { line-height: 1.25; }
+.df-two { display: grid; gap: 0.7rem 1.5rem; text-align: left; max-width: 44rem; margin: 0 auto; position: relative; }
+@container (min-width: 30rem) { .df-two:has(> section + section) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.df-two > section { margin: 0; padding: 0; border: none; }
+.df-two h5 { margin: 0 0 0.2rem; font: 0.8rem var(--sans); color: #c9a77a; }
+.df-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 0.6rem; padding: 0.15rem 0; font-size: 0.95rem; line-height: 1.35; }
+.df-row i { font-style: normal; font-size: 0.88rem; color: var(--muted); }
+.df-row small { grid-column: 1 / -1; font-size: 0.85rem; color: var(--muted); }
+.df-row small.df-hurt { color: #e3b45e; }
+.bar.df-bar { grid-column: 1 / -1; margin: 0.1rem 0; }
+.bar.df-bar > div { background: #a8443a; transition: none; }
+.df-run { border-top: 1px solid var(--line); margin-top: 0.7rem; padding-top: 0.6rem; font-size: 0.88rem; color: var(--muted); }
+.df-run b { font-weight: normal; color: var(--text); }
+.df-first { margin-top: 0.4rem; font-size: 0.9rem; color: #e2c46c; }
+.defeat .choices { margin-top: 0.7rem; }
+.details.df-popup { width: min(42rem, 100%); max-height: 92vh; padding: 0; border: none; background: none; }
+.df-popup .stop { margin: 0; }
+button.last-defeat { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; width: 26rem; max-width: 100%; min-height: 2.5rem; margin: -0.3rem auto 0.8rem; padding: 0.3rem 0.8rem; text-align: left; text-transform: none; letter-spacing: 0; font-family: inherit; font-size: 0.9rem; }
+.last-defeat b { flex: none; font-weight: normal; color: #d8b45a; }

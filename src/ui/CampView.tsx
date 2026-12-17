@@ -7,6 +7,7 @@ import { AFFIXES, affixText, RARITY_NAME, sortedAffixes, type Item } from '../si
 import { CampIcon, GodIcon, GoldIcon, ItemIcon, ScrapIcon, ShardIcon } from './Icons';
 import { ItemLines, ItemName } from './Cards';
 import { LevelUp } from './MazeView';
+import { defeatLabel, LastDefeat } from './DefeatCard';
 import { FEEDBACK_URL, VERSION } from '../version';
 
 const E = TUNING.economy;
@@ -32,6 +33,7 @@ const FAC: Record<Building, { name: string; sub: string; does: string[] }> = {
 export function CampView({ g }: { g: Game }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('tent');
+  const [defeat, setDefeat] = useState(false);
   const depth = g.s.depthRecord + (g.s.runs ? 1 : 0);
   const shrineReady = GOD_IDS.some((god) => !g.shrineError(god));
   const B = g.s.buildings;
@@ -64,6 +66,8 @@ export function CampView({ g }: { g: Game }) {
         <div><b>{g.s.runs}</b><span>Run{g.s.runs === 1 ? '' : 's'}</span></div>
         <div><b>{g.s.falls}</b><span>Fall{g.s.falls === 1 ? '' : 's'}</span></div>
       </div>
+      {g.s.lastDefeat && <button class="last-defeat" onClick={() => setDefeat(true)}><span>Last defeat: {defeatLabel(g.s.lastDefeat)}</span><b>Open</b></button>}
+      {defeat && g.s.lastDefeat && <LastDefeat d={g.s.lastDefeat} onClose={() => setDefeat(false)} />}
 
       <div class="descend-bar">
         <button class="descend" disabled={!!g.canStartRun() || !!startWhy || g.s.stop?.kind === 'levelup'} title={g.canStartRun() ?? startWhy ?? undefined} onClick={() => g.startRun()}>

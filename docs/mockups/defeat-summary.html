@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defeat summary options (DS)</title>
+<meta name="claude:search" content="Mockup page for the Maze Crawler game: the defeat card as it is now beside a fuller one that says how close the fight was, who fell and what hurt the party, with buttons to switch between sample defeats. Below are six lettered questions with five options each. Dark game-style panels.">
+<style>
+@font-face { font-family: 'Lining Digits'; src: local('Palatino Linotype'), local('Book Antiqua'), local('Palatino'), local('Palatino-Roman'); unicode-range: U+0030-0039; }
+:root { color-scheme: dark; --bg: #141011; --panel: #1d1718; --line: #3a2e2c; --text: #ddd3c4; --muted: #a09284; --accent: #b08a5a; --tint: #241b14; --up: #8fc47a; --down: #e8796a; --epic: #b892e0; --rare: #e2c46c; --unc: #8fb8dc; --uni: #e8955a;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 'Lining Digits', Georgia, 'Iowan Old Style', serif; font-variant-numeric: lining-nums; }
+main { max-width: 1240px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-weight: normal; font-size: 34px; line-height: 1.1; margin: 0 0 8px; color: #ecdcc0; }
+h2 { font-weight: normal; font-size: 24px; line-height: 1.2; margin: 0 0 4px; color: #ecdcc0; }
+p { margin: 0 0 12px; max-width: 72ch; } .m { color: var(--muted); }
+section { border-top: 1px solid var(--line); padding: 24px 0 8px; margin-top: 20px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 20px 16px; margin: 14px 0; align-items: start; }
+.wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)); }
+.opt h3 { font-weight: normal; font-size: 17px; margin: 0 0 2px; } .opt h3 b { color: var(--accent); }
+.opt .why { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+.rec { font: 12px var(--sans); color: #17110c; background: #d8b45a; border-radius: 3px; padding: 1px 6px; margin-left: 4px; white-space: nowrap; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-size: 14px; line-height: 1.4; }
+.pick .box { border-color: #8a7040; }
+
+button { font: 15px var(--sans); color: var(--text); background: #241b1a; border: 1px solid var(--line); border-radius: 5px; min-height: 44px; padding: 6px 14px; cursor: pointer; }
+button[aria-pressed=true] { border-color: #d8b45a; } button:focus-visible { outline: 2px solid #d8b45a; outline-offset: 2px; }
+.bar0 { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+.show { display: grid; grid-template-columns: minmax(0,300px) minmax(0,1fr) minmax(0,297px); gap: 24px; align-items: start; }
+.show h3 { font-weight: normal; font-size: 16px; margin: 0 0 6px; }
+@media (max-width: 1000px) { .show { grid-template-columns: minmax(0,1fr); } .show > div { max-width: 600px; } .show > .ph { max-width: 297px; } }
+.stop { container-type: inline-size; position: relative; border: 1px solid #7a3428; border-radius: 8px; padding: 16px; text-align: center; background: radial-gradient(ellipse at top, #2e1512, #161112 70%); line-height: 1.4; }
+.stop::before { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(224,90,72,.2); border-radius: 5px; pointer-events: none; }
+.kick { font: 11px var(--sans); letter-spacing: .3em; text-transform: uppercase; color: #e07a5f; }
+.ti { font-size: 21px; line-height: 1.25; margin: 3px 0 2px; } .fl { font-style: italic; color: var(--muted); font-size: 14px; }
+.go { position: relative; margin-top: 12px; border-color: #8a4034; text-transform: uppercase; letter-spacing: .04em; font-size: 14px; }
+.sec { text-align: left; margin-top: 14px; font-size: 15px; } .sec h5 { margin: 0 0 4px; font: 13px var(--sans); color: #c9a77a; }
+.two { display: grid; gap: 0 24px; } @container (min-width: 470px) { .two { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.r { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 10px; padding: 3px 0; } .r i { font-style: normal; color: var(--muted); font-size: 14px; }
+.r small { grid-column: 1/-1; font-size: 13.5px; color: var(--muted); } .r .w { color: #e3b45e; }
+.b { grid-column: 1/-1; height: 6px; background: #2c2222; border-radius: 3px; overflow: hidden; } .b b { display: block; height: 100%; background: #a8443a; } .b.g b { background: #a98f4e; }
+.sum { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; font-size: 14px; color: var(--muted); } .sum b { font-weight: normal; color: var(--text); }
+.bonus { color: #e2c46c; font-size: 14.5px; margin-top: 8px; }
+.s .stop { padding: 12px; } .s .sec { margin-top: 8px; } .s .ti { font-size: 18px; }
+.tl { position: relative; height: 58px; margin: 6px 8px 0; border-bottom: 2px solid var(--line); } .tl span { position: absolute; bottom: 0; border-left: 2px solid #e07a5f; padding-left: 4px; font-size: 12.5px; line-height: 1.1; white-space: nowrap; }
+ul.gaps { max-width: 72ch; padding-left: 20px; } .gaps li { margin: 6px 0; }
+</style>
+</head>
+<body><main>
+<h1>When the party falls</h1>
+<p>Six questions, five options each. Option a is my recommendation. Answer like “DS1 a, DS2 b”, or in your own words.</p>
+<p class="m">The first three defeats are real ones from simulated runs. In 32 simulated defeats, 24 were against a Warden, 7 against an elite and 1 in a normal fight. The last sample is made up, and so are the deepest depth, best finds and Codex counts in DS5 and DS6.</p>
+<div class="bar0" id="pick"></div>
+<div class="show">
+<div><h3>Today</h3><div class="stop"><div class="kick">Defeat</div><div class="ti">The party has fallen.</div><div class="fl">Levels, gear and the pack are kept. The maze shifts.</div><button class="go" type="button">Back to camp</button></div></div>
+<div><h3>All my recommendations together</h3><div id="wide"></div></div>
+<div class="ph"><h3>The same on a phone</h3><div id="phone"></div><p class="m" id="ht" style="font-size:14px;margin-top:8px"></p></div>
+</div>
+<div id="qs"></div>
+<section><h2>Gaps I filled, to approve</h2><ul class="gaps">
+<li><b>The details cover the last fight only.</b> Only the line at the bottom counts the whole run.</li>
+<li><b>Damage includes what wards absorb,</b> because that still wore the party down. Damage to summons isn’t counted.</li>
+<li><b>The same kind of enemy is added up:</b> four Ghouls are one line. Only the three biggest sources show.</li>
+<li><b>“Started at 30% HP”</b> shows in gold when someone entered the fight below half HP. It often explains the defeat.</li>
+<li><b>Time runs out after 5 minutes.</b> Today that shows the same card as any defeat. Now the title says so, and those still standing aren’t listed as fallen.</li>
+<li><b>The first fall’s reward</b> (Relic Shards and 2× speed) gets its own line. Today it’s only in the log.</li>
+<li><b>The title names the strongest enemy left:</b> the Warden, boss or elite, else the one with the most HP. Others still standing get one line under it.</li>
+<li><b>On phones the region header and “Ahead” hide</b> while this card shows, as in fights. The card already names the region and depth.</li>
+<li><b>No advice.</b> The card gives facts; it doesn’t tell players which skill or item to change.</li>
+<li><b>The game has to start recording this</b> during fights. Nothing about the fights themselves changes.</li>
+</ul></section>
+</main>
+<script>
+{
+const D = [
+ { n: 'Warden, very close', who: 'The First Dead', left: 3, t: 32, d: 90, reg: 'Hollowmarch', foes: [['The First Dead', 3]],
+   fell: [['Pistoleer', 13, 'The First Dead', 'attack'], ['Obsidian', 18, 'Ghoul', 'attack'], ['Ravager', 28, 'The First Dead', 'Death Grip'], ['Inquisitor', 32, 'The First Dead', 'attack']],
+   hurt: [['The First Dead', 'attacks', 55], ['Ghouls', 'attacks', 30], ['The First Dead', 'Death Grip', 15]], did: [['Ravager', 48], ['Pistoleer', 28], ['Obsidian', 16], ['Inquisitor', 7]],
+   run: [255, '33 → 36', '38,056', 535, '53 min'] },
+ { n: 'Elite, party already hurt', who: 'Unyielding Wrathguard', left: 61, t: 24, d: 50, reg: 'Vesperhold', foes: [['Unyielding Wrathguard', 61], ['Chainbow', 46], ['Graven Saint', 29]],
+   fell: [['Obsidian', 1, 'Graven Saint', 'attack', 30], ['Ravager', 7, 'Unyielding Wrathguard', 'attack', 26], ['Pistoleer', 14, 'Unyielding Wrathguard', 'attack'], ['Inquisitor', 24, 'Unyielding Wrathguard', 'attack']],
+   hurt: [['Unyielding Wrathguard', 'attacks', 56], ['Chainbow', 'attacks', 26], ['Graven Saint', 'attacks', 18]], did: [['Inquisitor', 40], ['Pistoleer', 33], ['Ravager', 23], ['Obsidian', 4]],
+   run: [306, '9 → 26', '9,471', 625, '1 h 14 min'] },
+ { n: 'First fall', who: 'The Drowned Suitor', left: 50, t: 50, d: 2, reg: 'Lowmere', foes: [['The Drowned Suitor', 50]],
+   fell: [['Ravager', 27, 'The Drowned Suitor', 'attack'], ['Inquisitor', 43, 'The Drowned Suitor', 'attack'], ['Pistoleer', 50, 'The Drowned Suitor', 'poison']],
+   hurt: [['The Drowned Suitor', 'poison', 67], ['The Drowned Suitor', 'attacks', 25], ['Bloaters', 'attacks and bursts', 7]], did: [['Ravager', 39], ['Pistoleer', 39], ['Inquisitor', 22]],
+   run: [17, '1 → 10', '19', 29, '5 min'], bonus: 'First fall: +3 Relic Shards, and 2× speed is unlocked.' },
+ { n: 'Time ran out (made up)', who: 'The Iron Brow', left: 22, t: 300, d: 80, reg: 'Cinderhall', late: true, foes: [['The Iron Brow', 22]],
+   fell: [['Obsidian', 141, 'The Iron Brow', 'attack']],
+   hurt: [['The Iron Brow', 'attacks', 81], ['Slag Golems', 'attacks', 12], ['Maulers', 'attacks', 7]], did: [['Pistoleer', 51], ['Ravager', 30], ['Inquisitor', 12], ['Obsidian', 7]],
+   run: [140, '31 → 34', '21,300', 290, '34 min'] },
+];
+let cur = 0;
+const card = (x) => `<div class="stop"><div class="kick">Defeat</div>${x}<button class="go" type="button">Back to camp</button></div>`;
+const title = (d) => `<div class="ti">${d.late ? `Time ran out. ${d.who} had ${d.left}% HP left.` : `${d.who} had ${d.left}% HP left.`}</div><div class="fl">${d.reg}, depth ${d.d}. The fight lasted ${d.t < 60 ? d.t + ' s' : d.t / 60 + ' minutes'}.</div>`;
+const foes = (d) => d.foes.length > 1 ? `<div class="fl">Also standing: ${d.foes.slice(1).map(([n, p]) => `${n} ${p}%`).join(', ')}.</div>` : '';
+const fell = (d) => `<div class="sec"><h5>Who fell</h5>${d.fell.map(([n, t, k, w, hp]) => `<div class="r"><span>${n}</span><i>${t} s</i><small>${k}: ${w}${hp ? `<br><span class="w">Started at ${hp}% HP</span>` : ''}</small></div>`).join('')}</div>`;
+const hurt = (d) => `<div class="sec"><h5>What hurt you</h5>${d.hurt.map(([n, w, p]) => `<div class="r"><span>${n}</span><i>${p}%</i><small>${w}</small><div class="b"><b style="width:${p}%"></b></div></div>`).join('')}</div>`;
+const did = (d) => `<div class="sec"><h5>Damage dealt</h5>${d.did.map(([n, p]) => `<div class="r"><span>${n}</span><i>${p}%</i><div class="b g"><b style="width:${p}%"></b></div></div>`).join('')}</div>`;
+const run = (d) => `<div class="sum">This run: <b>${d.run[0]}</b> fights won, level <b>${d.run[1]}</b>, <b>+${d.run[2]}</b> Gold, <b>${d.run[3]}</b> items. You keep all of it.</div>`;
+const bonus = (d) => d.bonus ? `<div class="bonus">${d.bonus}</div>` : '';
+const full = (d) => card(title(d) + foes(d) + `<div class="two">${fell(d)}${hurt(d)}</div>` + run(d) + bonus(d));
+const draw = () => {
+  const d = D[cur];
+  document.getElementById('pick').innerHTML = D.map((x, i) => `<button type="button" id="d${i}" aria-pressed="${i === cur}">${x.n}</button>`).join('');
+  D.forEach((_, i) => document.getElementById('d' + i).onclick = () => { cur = i; draw(); document.getElementById('d' + i).focus(); });
+  document.getElementById('wide').innerHTML = full(d);
+  document.getElementById('phone').innerHTML = full(d);
+  document.getElementById('ht').textContent = `This card is ${document.querySelector('#phone .stop').offsetHeight} px tall. A common phone screen is 812.`;
+};
+const A = D[0], box = (x) => `<div class="box">${x}</div>`, t0 = '<div class="ti">The party has fallen.</div>';
+const row = (a, b) => `<div class="r"><span>${a}</span><i>${b}</i></div>`;
+const Q = [
+ ['DS1', 'Where does the summary show?', 'The defeat card already stops the game, and it can’t be turned off.', [
+  ['On the defeat card', 'You see it at the moment you want to know, with no extra click.', card(title(A) + '<div class="fl" style="margin-top:8px">who fell, what hurt you, the run</div>')],
+  ['Behind a “What happened?” button', 'The card stays short, but many players will never press it.', card(t0 + '<button class="go" type="button" style="margin-right:8px">What happened?</button>')],
+  ['On its own full screen', 'The most room, but it hides the maze and the log.', box('<div style="text-align:center;padding:36px 0">' + title(A) + '</div>')],
+  ['At camp, after you go back', 'Close to where you change things, but the moment has passed.', box('<b>The Camp</b>' + row('Last defeat', 'depth 90') + '<small class="m">The First Dead had 3% HP left.</small>')],
+  ['In the log only', 'No new card, but it’s easy to miss, and on phones the log is hidden.', box(row('The party has fallen at depth 90.', '') + '<small class="m">The First Dead had 3% HP left. Most damage: attacks, 55%.</small>')]]],
+ ['DS2', 'What does the title say?', 'In the simulated Warden defeats, the Warden’s HP at the end ranged from 1% to 88%.', [
+  ['How close it was', 'Tells you at once whether to try again or get stronger first.', card(title(A))],
+  ['How deep you got', 'Good for records, but it doesn’t explain the defeat.', card('<div class="ti">The party fell at depth 90.</div>')],
+  ['The biggest cause', 'Explains the most, but one cause can be misleading.', card('<div class="ti">The First Dead’s attacks wore you down.</div>')],
+  ['Who fell first', 'Useful when one character is too weak, less so otherwise.', card('<div class="ti">Pistoleer fell first, after 13 s.</div>')],
+  ['As today', 'Keeps the mood and says nothing new.', card(t0)]]],
+ ['DS3', 'How are the fallen shown?', 'The order matters: losing someone early often decides the fight.', [
+  ['A list in order, with the last hit', 'Who, when, and what finished them.', card(fell(A))],
+  ['A timeline', 'Shows the pace well, but names collide when two fall together.', card(`<div class="tl">${A.fell.map(([n, t], i) => `<span style="left:${t / 32 * 78}%;height:${i % 2 ? 22 : 48}px">${n}<br>${i % 2 ? '' : t + ' s'}</span>`).join('')}</div>`)],
+  ['The last hits each one took', 'The most detail, but long: up to 20 lines.', card('<div class="sec"><h5>Inquisitor, 32 s</h5>' + [['The First Dead: attack', '−384'], ['The First Dead: attack', '−435'], ['The First Dead: attack', '−464']].map((x) => row(...x)).join('') + '</div>')],
+  ['Only the first to fall', 'Short, and usually the weak spot, but hides the rest.', card('<div class="sec"><h5>First to fall</h5>' + row('Pistoleer', '13 s') + '<small class="m">The First Dead: attack</small></div>')],
+  ['Names only', 'Shortest, but doesn’t explain anything.', card('<div class="fl">Pistoleer, Obsidian, Ravager, Inquisitor</div>')]]],
+ ['DS4', 'Which damage numbers show?', 'Damage taken tells you what to defend against. Damage dealt tells you who isn’t helping.', [
+  ['The 3 biggest sources of damage taken', 'Points straight at what to change: armor, poison resistance, or the target.', card(hurt(A))],
+  ['Damage taken and damage dealt', 'Both sides, but twice as long, and healers and tanks look bad.', card(`<div class="two">${hurt(A)}${did(A)}</div>`)],
+  ['Damage dealt per character', 'Familiar from other games, but says little about why you fell.', card(did(A))],
+  ['Damage taken per character', 'Shows who was the target, but not by what.', card('<div class="sec"><h5>Damage taken</h5>' + [['Ravager', '38%'], ['Inquisitor', '33%'], ['Obsidian', '21%'], ['Pistoleer', '9%']].map((x) => row(...x)).join('') + '</div>')],
+  ['None', 'Shortest. The list of the fallen has to explain it.', card(title(A))]]],
+ ['DS5', 'What does it say about the whole run?', 'A defeat feels better when you see what you keep.', [
+  ['One line: fights, level, Gold, items', 'Short, and ends on what you gained.', card(run(A))],
+  ['A small table', 'Easier to scan, but makes a long card longer.', card('<div class="sec">' + [['Fights won', A.run[0]], ['Level', A.run[1]], ['Gold', '+' + A.run[2]], ['Items found', A.run[3]], ['Time', A.run[4]]].map((x) => row(...x)).join('') + '</div>')],
+  ['Compared with your best', 'Motivating when you beat it, discouraging when you don’t.', card('<div class="sum">Depth <b>90</b>. Your deepest is <b>100</b>.</div>')],
+  ['Best finds of the run', 'Nice to look at, but the Pack already shows them.', card('<div class="sum">Best finds: <b>2 Epic</b>, <b>14 Rare</b></div>')],
+  ['Only today’s sentence', '“Levels, gear and the pack are kept. The maze shifts.”', card('<div class="fl">Levels, gear and the pack are kept. The maze shifts.</div>')]]],
+ ['DS6', 'Can you read it again later?', 'You change gear and skills at camp, after the card is gone.', [
+  ['A “Last defeat” line at camp', 'Opens the same card until the next defeat replaces it.', box('<b>The Camp</b>' + row('Last defeat: The First Dead, depth 90', 'Open'))],
+  ['No', 'Simplest, but you have to remember it.', card(t0)],
+  ['A list of your last 5 defeats', 'Shows patterns, but needs a new screen.', box(row('The First Dead', 'depth 90') + row('The Tiger King', 'depth 70') + row('Unyielding Wrathguard', 'depth 50'))],
+  ['In the log', 'Nothing new to build at camp, but it scrolls away.', box('<small class="m">The party has fallen at depth 90.<br>The First Dead had 3% HP left.</small>')],
+  ['In the Codex, per enemy', 'Fits the Codex, but you have to go and look.', box('<b>The First Dead</b>' + row('Fell to it', '2 times') + row('Closest', '3% HP left'))]]],
+];
+document.getElementById('qs').innerHTML = Q.map(([k, q, w, os]) => `<section id="${k.toLowerCase()}"><h2>${k}. ${q}</h2><p class="m">${w}</p><div class="grid s">${os.map(([t, y, h], i) => `<div class="opt ${i ? '' : 'pick'}"><h3><b>${'abcde'[i]}.</b> ${t}${i ? '' : ' <span class="rec">Recommended</span>'}</h3><p class="why">${y}</p>${h}</div>`).join('')}</div></section>`).join('');
+draw();
+}
+</script></body></html>

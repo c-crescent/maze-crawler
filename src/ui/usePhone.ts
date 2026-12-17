@@ -8,6 +8,7 @@ export function usePhone(): boolean {
   useEffect(() => {
     const m = window.matchMedia(PHONE);
     const f = () => setPhone(m.matches);
+    f(); // the window may have been resized while the page loaded
     m.addEventListener('change', f);
     return () => m.removeEventListener('change', f);
   }, []);

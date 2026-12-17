@@ -168,7 +168,7 @@ export interface Unit {
 }
 
 /**
- * Optional listener for balance statistics. `label` names what did it: a skill id, 'basic',
+ * Optional listener, for the defeat summary and balance statistics. `label` names what did it: a skill id, 'basic',
  * 'shot', 'dot:<id>' for damage over time, or 'proc' for gimmick and passive effects.
  */
 export interface BattleObserver {
@@ -235,7 +235,7 @@ export class Battle {
   taunts: Taunt[] = [];
   private tauntSeq = 0;
   private logFn?: (l: LogLine) => void;
-  /** Balance statistics listener (headless runner only). */
+  /** The defeat summary's listener; the headless balance runner puts its own in its place. */
   observer?: BattleObserver;
   /** The unit acting right now and what it's using, so damage and healing can be credited. */
   private acting: { uid: number; label: string } | null = null;

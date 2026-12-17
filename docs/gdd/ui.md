@@ -150,6 +150,23 @@ Five tabs (0.6, C1 a): **Characters** (each follower's gimmick, skills and passi
 - **Old saves (H8)** start with their followers, uniques found, Wardens beaten, Lowmere if a run was played, and the run in progress.
 - Enemy texts are in `src/content/bestiary.ts`, terms in `glossary.ts`. Placeholders until 0.9.
 
+## Defeat summary (DS, 0.9: built)
+
+Samples: `docs/mockups/defeat-summary.html`. Goal: after a defeat you know how close it was and what to change.
+
+- **Where (DS1 a):** on the defeat card, which still stops the game and can't be turned off. The button stays "Back to camp".
+- **Title (DS2 a):** how close it was: "The First Dead had 3% HP left." It names the Warden, boss or elite still standing, else the enemy with the most HP left. Under it: region, depth and how long the fight lasted, then one line for the others still standing, at most 4 by name ("Also standing: Graven Saint 30%, Chainbow 46%."). HP is rounded up, so a living enemy never shows 0%.
+- **Out of time:** after the 5-minute limit the title starts with "Time ran out."; party members still standing aren't listed as fallen.
+- **If no enemy is left** (both sides fell together), the title is "Both sides fell."
+- **Who fell (DS3 a):** a list in order: name, time, and the enemy and attack that finished them. "Started at 30% HP" in gold if they entered the fight below half HP. Someone already fallen before the fight shows first, as "Fallen before this fight". Someone who falls, is revived and falls again shows once, with the last time.
+- **What hurt you (DS4 a):** the 3 biggest sources of damage taken by the party in this fight, as a share of all of it, with bars. A source is a kind of enemy plus what it used (attacks, a named skill, poison and so on); enemies of the same kind are added up ("Ghoul ×4"), and so are the stacks of an effect. Damage absorbed by wards counts; damage to summons and damage beyond what was left of someone's HP don't.
+- **This run (DS5 a):** one line: fights won, level before and after, Gold gained, items found, and "You keep all of it." Gold spent during the run isn't subtracted; salvaged items count as found. Sales and purchases don't count. A run begun before this version has no line.
+- **First fall:** its reward (3 Relic Shards and 2× speed) gets its own line.
+- **Later (DS6 a):** a "Last defeat: The First Dead, depth 90" line at camp, under the camp's numbers, opens the same card with a Close button until the next defeat replaces it. It is kept in the save. Older saves show no line until their next defeat; one that was stopped at a defeat shows the old card.
+- **While you were away:** a defeat during catch-up has the same summary.
+- **Phones:** the region header and "Ahead" hide while the card shows; the two lists stand under each other. On wider screens they stand side by side.
+- **No advice:** the card gives facts and doesn't say which skill or item to change.
+
 ## Catch-up summary
 
 After the game has caught up on missed time (see [README](README.md#time-model)), a short **"while you were away"** panel shows fights won, loot, XP, the names of uniques found (0.6) and which stop the party is waiting at ("before a boss: The Arbiter"). The full log keeps all the details.

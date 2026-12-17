@@ -8,6 +8,7 @@ import type { Battle, Unit } from '../sim/battle';
 import { HeroCard, ItemLines, ItemName, SummonChip, UnitCard } from './Cards';
 import { CampIcon, GodIcon, GoldIcon, ItemIcon, StatusIcon } from './Icons';
 import { Improves } from './Compare';
+import { DefeatCard } from './DefeatCard';
 import { buyPrice } from '../sim/items';
 import { domainGods, GODS, type GodId } from '../content/characters';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -27,11 +28,12 @@ export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
   const b = g.battle;
   const phone = usePhone();
   const slim = phone && !!b && !g.s.stop; // phones: the header steps back while a fight is on
+  const bare = phone && g.s.stop?.kind === 'fallen' && !!g.s.lastDefeat; // and away for the defeat card, which names the region
   const ahead = b ? g.visibleAhead().slice(1) : g.visibleAhead(); // while fighting, the first entry is the current room
   const theme = themeOf(run.region.theme);
   return (
     <div class="maze">
-      {slim ? (
+      {bare ? null : slim ? (
         <header class="region slim">
           <h2>{theme.name}</h2>
           <span class="slim-depth">Depth {run.depth + 1}</span>
@@ -48,7 +50,7 @@ export function MazeView({ g, ui }: { g: Game; ui: Ui }) {
           <Effects g={g} />
         </header>
       )}
-      {!slim && (
+      {!slim && !bare && (
         <div class="ahead">
           <span class="tl">Ahead</span>
           {ahead.length === 0 && <span class="muted">the region's end</span>}
@@ -175,8 +177,10 @@ function StopPrompt({ g, ui }: { g: Game; ui: Ui }) {
     );
   }
   if (st.kind === 'fallen') {
-    return card('Defeat', 'The party has fallen.', 'Levels, gear and the pack are kept. The maze shifts.',
-      <button class="primary" onClick={() => g.acknowledgeFall()}>Back to camp</button>, 'danger');
+    const back = <button class="primary" onClick={() => g.acknowledgeFall()}>Back to camp</button>;
+    // A save that stopped here before defeats were recorded has no summary.
+    return g.s.lastDefeat ? <DefeatCard d={g.s.lastDefeat}>{back}</DefeatCard>
+      : card('Defeat', 'The party has fallen.', 'Levels, gear and the pack are kept. The maze shifts.', back, 'danger');
   }
   return null;
 }
