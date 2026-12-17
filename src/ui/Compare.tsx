@@ -36,11 +36,11 @@ export function Changes({ c }: { c: Comparison }) {
 
 const partyFits = (g: Game, it: Item) => g.s.party.map((id) => ({ id, fit: fitFor(g.s.heroes[id], it) }));
 
-/** "▲ Inquisitor": the party members an item improves. */
+/** " · ▲ Inquisitor": the party members an item improves, after its tier. */
 export function UpgradeMark({ g, it }: { g: Game; it: Item }) {
   const who = partyFits(g, it).filter(({ fit }) => fit.why === undefined && fit.cmp.upgrade);
   if (!who.length) return null;
-  return <div class="up-mark" title="An upgrade: no stat goes down and at least one goes up">▲ {who.map(({ id }) => g.heroName(id)).join(', ')}</div>;
+  return <> · <span class="up-mark" title="An upgrade: no stat goes down and at least one goes up">▲ {who.map(({ id }) => g.heroName(id)).join(', ')}</span></>;
 }
 
 /** On a merchant's ware: who in the party it improves, and how. */

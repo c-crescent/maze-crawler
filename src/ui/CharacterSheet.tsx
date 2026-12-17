@@ -47,9 +47,9 @@ export function CharacterSheet({ g, id, onClose, phone }: { g: Game; id: string;
         <div class="emblem" title={d.name}><Emblem id={id} /></div>
         <div class="id-right">
           {ATTRS.map((a) => (
-            <button class={`attr ${h.preset === a ? 'preset' : ''}`} onClick={() => g.setPreset(id, a)}
+            <button class={`attr ${h.preset === a ? 'preset' : ''}`} aria-label={`${ATTR_NAME[a]} ${eff[a]}`} aria-pressed={h.preset === a} onClick={() => g.setPreset(id, a)}
               title={h.preset === a ? 'Preset (highlighted): free points go here when spent by preset. Click another attribute to change it.' : `Click to make ${ATTR_NAME[a]} the preset`}>
-              <span>{ATTR_NAME[a]}</span><b>{eff[a]}{eff[a] > h.attrs[a] && <small class="from-gear" title={`${h.attrs[a]} own, +${eff[a] - h.attrs[a]} from gear`}> +{eff[a] - h.attrs[a]}</small>}</b>
+              <span class="attr-full">{ATTR_NAME[a]}</span><span class="attr-short" aria-hidden="true">{a}</span><b>{eff[a]}{eff[a] > h.attrs[a] && <small class="from-gear" title={`${h.attrs[a]} own, +${eff[a] - h.attrs[a]} from gear`}> +{eff[a] - h.attrs[a]}</small>}</b>
             </button>
           ))}
         </div>

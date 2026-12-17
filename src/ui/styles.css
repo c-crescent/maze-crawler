@@ -92,9 +92,22 @@ h3 { font-size: 1rem; text-transform: uppercase; }
 .rowbtn { font-size: 0.75rem; padding: 0.05rem 0.45rem; min-width: 3.6rem; color: var(--muted); }
 .rowbtn:disabled { opacity: 0.6; }
 .pack-entry { border-bottom: 1px dotted #2a2222; }
-.pack-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0; font-size: 0.9rem; }
-.pack-text { flex: 1; min-width: 0; cursor: pointer; border-radius: 4px; margin-left: -0.3rem; padding: 0.15rem 0.3rem; }
-.pack-text:hover, .pack-entry.open .pack-text { background: var(--tint); }
+/* A closed item: icon, name, then tier and upgrade mark. Its stats show when it's open. */
+.pack-item { display: flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0; font-size: 0.9rem; }
+.pack-text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.5rem; margin-left: -0.3rem; padding: 0.15rem 0.3rem; border: none; border-radius: 4px; background: none; text-align: left; text-transform: none; letter-spacing: 0; font: inherit; }
+.pack-text:hover { background: var(--tint); }
+.pack-icon { flex: none; display: inline-flex; font-size: 1.4rem; }
+.pack-icon.rar-common { color: var(--accent); }
+.pack-lines { flex: 1; min-width: 0; }
+.pack-name, .pack-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.pack-entry.open .pack-name, .pack-entry.open .pack-sub { white-space: normal; }
+.pack-sub { font-family: var(--sans); font-size: 0.75rem; color: var(--muted); }
+.pack-sub .up-mark { font-size: inherit; }
+.pack-entry.open { margin: 0 -0.3rem; padding: 0 0.3rem 0.5rem; border-radius: 4px; background: var(--tint); }
+.pack-entry > .item-lines { font-size: 0.85rem; }
+.pack-actions { display: flex; gap: 0.4rem; margin: 0.4rem 0; }
+.pack-actions button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; font-size: 0.75rem; white-space: nowrap; }
+.pack-entry .equip-menu { margin-bottom: 0; }
 .salvagebtn { flex: none; width: 2.1rem; height: 2.1rem; font-size: 1.3rem; justify-content: center; color: var(--muted); }
 .salvagebtn:hover { color: var(--warn); }
 .pack-note { margin-top: 0.5rem; }
@@ -122,6 +135,7 @@ h3 { font-size: 1rem; text-transform: uppercase; }
 .attr:hover:not(:disabled) { border-color: var(--line); }
 .attr.preset { border-color: var(--accent); background: var(--tint); }
 .attr.preset span { color: var(--accent); }
+.attr-short { display: none; }
 .sheet-tabs { display: flex; margin: 0.7rem 0 0; border-bottom: 1px solid var(--line); }
 .sheet-tabs button { flex: 1; border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted); padding: 0.4rem 0; }
 .sheet-tabs button.on { color: var(--accent); border-bottom-color: var(--accent); background: none; }
@@ -663,13 +677,8 @@ button.descend:hover:not(:disabled) { background: linear-gradient(#3a2c1c, #241a
 .as-open { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.45rem; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .as-open .icon { font-size: 0.9rem; }
 .as-open.on { color: var(--accent); }
-.pack-filter { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 0.5rem; }
-.pack-filter button { padding: 0.2rem 0.3rem; font-size: 0.62rem; letter-spacing: 0.06em; border-radius: 0 !important; margin: 0 0 -1px -1px !important; }
-.pack-filter button:first-child { border-top-left-radius: 4px !important; }
-.pack-filter button:nth-child(3) { border-top-right-radius: 4px !important; }
-.pack-filter button:nth-child(4) { border-bottom-left-radius: 4px !important; }
-.pack-filter button:last-child { border-bottom-right-radius: 4px !important; }
-.pack-filter button.on { z-index: 1; border-color: var(--accent); }
+.pack-filter { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; margin: 0 0 0.4rem; }
+.pack-filter select { width: 100%; min-width: 0; font-family: var(--sans); font-size: 0.78rem; }
 .as-steps { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.6rem 0; }
 .as-step { display: grid; grid-template-columns: auto 1fr; column-gap: 0.5rem; align-items: center; padding: 0.35rem 0.5rem; border: 1px solid #3a302a; border-radius: 5px; cursor: pointer; }
 .as-step input { grid-row: span 2; accent-color: var(--accent); }
@@ -982,3 +991,18 @@ button.cx-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.2re
 .swap-info { min-width: 0; font-size: 0.92rem; }
 .swap-row > button { font-size: 0.8rem; padding: 0.3rem 0.6rem; }
 @media (max-width: 900px) { .em-row, .em-bench, .swap-row > button, .gear-actions button { min-height: 2.5rem; } }
+
+/* Phones: bigger targets in the Pack, and the sheet's attributes in a row under the identity lines. */
+@media (max-width: 900px) {
+  .pack-text { min-height: 2.75rem; }
+  .pack-item .salvagebtn { width: 2.6rem; height: 2.6rem; }
+  .pack-item .sellbtn, .pack-actions button, .pack-filter select { min-height: 2.6rem; }
+  .pack-filter select { font-size: 1rem; }
+  .drawer .identity { grid-template-columns: 1fr auto; }
+  .drawer .id-right { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; }
+  .drawer .attr { flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 2.6rem; border-color: var(--line); }
+  .drawer .attr.preset { border-color: var(--accent); }
+  .drawer .attr b { white-space: nowrap; }
+  .attr-full { display: none; }
+  .attr-short { display: inline; }
+}

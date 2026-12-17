@@ -6,13 +6,13 @@ import { CharacterSheet } from './CharacterSheet';
 import { MenuPanel } from './MenuPanel';
 import { Codex } from './Codex';
 import { waitingAt } from './stops';
-import { CodexIcon, GoldIcon, PauseIcon, SalvageIcon, ScrapIcon, ShardIcon } from './Icons';
+import { CodexIcon, GoldIcon, ItemIcon, PauseIcon, SalvageIcon, ScrapIcon, ShardIcon } from './Icons';
 import { xpToNext } from '../sim/formulas';
 import { Game, newGame, packSize } from '../sim/game';
 import { CardDetails, ItemLines, ItemName } from './Cards';
 import { EquipMenu, UpgradeMark } from './Compare';
 import { VERSION } from '../version';
-import { itemLabel, rarityRank, RARITY_NAME, sellPrice, type Rarity } from '../sim/items';
+import { itemLabel, rarityRank, RARITY_NAME, sellPrice, type Item, type Rarity } from '../sim/items';
 
 /** What the UI can open, besides the Camp or Maze view in the middle. */
 export type CardOf = { uid: number } | { hero: string };
@@ -239,21 +239,27 @@ function PartyPane({ g, open, ui }: { g: Game; open: string | null; ui: Ui }) {
 /** Auto-salvage: finds up to this rarity become Scrap on the spot. Uniques never. */
 const SALVAGE_STEPS = ['Off', 'Common', 'Uncommon', 'Rare'];
 
-/** The Pack's rarity filter: all items, or one rarity. Kept while the pane remounts. */
-type PackFilter = 'all' | Rarity;
-const PACK_FILTERS: PackFilter[] = ['all', 'common', 'uncommon', 'rare', 'epic', 'unique'];
-let lastFilter: PackFilter = 'all';
+/** The Pack's two filters (ui.md → Compact Pack). Kept while the pane remounts. */
+type TypeFilter = 'all' | Item['slot'];
+type RarityFilter = 'all' | Rarity;
+const TYPE_FILTERS: [TypeFilter, string][] = [['all', 'All types'], ['main', 'Weapons'], ['off', 'Offhand'], ['armor', 'Armor'], ['trinket', 'Trinkets']];
+const RARITY_FILTERS: RarityFilter[] = ['all', 'common', 'uncommon', 'rare', 'epic', 'unique'];
+const lastFilter: { type: TypeFilter; rarity: RarityFilter } = { type: 'all', rarity: 'all' };
 
 function PackPane({ g }: { g: Game }) {
   const [open, setOpen] = useState<number | null>(null);
+  const [equipping, setEquipping] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const [filter, setFilterState] = useState<PackFilter>(lastFilter);
+  const [type, setType] = useState(lastFilter.type);
+  const [rarity, setRarity] = useState(lastFilter.rarity);
   const [rules, setRules] = useState(false);
-  const setFilter = (f: PackFilter) => { lastFilter = f; setFilterState(f); setOpen(null); };
-  const toggle = (id: number) => { setMsg(null); setOpen(open === id ? null : id); };
+  const show = (id: number | null) => { setMsg(null); setEquipping(false); setOpen(id); };
   const merchant = g.s.stop?.kind === 'merchant';
-  const shown = filter === 'all' ? g.s.pack : g.s.pack.filter((p) => p.rarity === filter);
-  const count = (f: PackFilter) => (f === 'all' ? g.s.pack.length : g.s.pack.filter((p) => p.rarity === f).length);
+  const match = (t: TypeFilter, r: RarityFilter) => g.s.pack.filter((p) => (t === 'all' || p.slot === t) && (r === 'all' || p.rarity === r));
+  // New items are added at the end of the pack, so the newest come last in it.
+  const shown = match(type, rarity).reverse();
+  const salvageTitle = (p: Item) => `Salvage ${itemLabel(p)} for ${g.scrapFor(p)} Scrap`;
+  const salvage = (p: Item) => { if (p.rarity !== 'unique' || confirm(`Salvage the unique ${p.name}? It can't be found again easily.`)) g.discard(p.id); };
   return (
     <>
       <div class="pack-head">
@@ -263,45 +269,55 @@ function PackPane({ g }: { g: Game }) {
           <SalvageIcon /><span>Auto-salvage</span>
         </button>
       </div>
-      <div class="pack-filter" role="group" aria-label="Show">
-        {PACK_FILTERS.map((f) => (
-          <button class={`${filter === f ? 'on' : ''} ${f === 'all' ? '' : `rar-${f}`}`} aria-pressed={filter === f} onClick={() => setFilter(f)}
-            title={f === 'all' ? 'Show every item' : `Show only ${RARITY_NAME[f]} items (${count(f)})`}>
-            {f === 'all' ? 'All' : RARITY_NAME[f]}
-          </button>
-        ))}
+      <div class="pack-filter">
+        <select aria-label="Type" value={type} onChange={(e) => { const v = e.currentTarget.value as TypeFilter; lastFilter.type = v; setType(v); show(null); }}>
+          {TYPE_FILTERS.map(([t, name]) => <option key={t} value={t}>{name} ({match(t, rarity).length})</option>)}
+        </select>
+        <select aria-label="Rarity" value={rarity} onChange={(e) => { const v = e.currentTarget.value as RarityFilter; lastFilter.rarity = v; setRarity(v); show(null); }}>
+          {RARITY_FILTERS.map((r) => <option key={r} value={r}>{r === 'all' ? 'All rarities' : RARITY_NAME[r]} ({match(type, r).length})</option>)}
+        </select>
       </div>
       {rules && <SalvageRules g={g} onClose={() => setRules(false)} />}
       {merchant && <div class="pack-merchant small">A merchant is here: sell items for Gold.</div>}
+      {msg && !equipping && <div class="em-note warn" role="alert">{msg}</div>}
       {g.s.pack.length === 0 && <div class="muted small">Empty.</div>}
-      {g.s.pack.length > 0 && shown.length === 0 && filter !== 'all' && <div class="muted small">No {RARITY_NAME[filter]} items.</div>}
+      {g.s.pack.length > 0 && shown.length === 0 && <div class="muted small">No items match.</div>}
       {shown.map((p) => {
+        const isOpen = open === p.id;
         return (
-          <div class={`pack-entry ${open === p.id ? 'open' : ''}`} key={p.id}>
+          <div class={`pack-entry ${isOpen ? 'open' : ''}`} key={p.id}>
             <div class="pack-item">
-              <div class="pack-text" role="button" tabIndex={0} aria-expanded={open === p.id} title="Equip on…"
-                onClick={() => toggle(p.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(p.id); } }}>
-                <div><ItemName it={p} /></div>
-                <UpgradeMark g={g} it={p} />
-                <ItemLines it={p} />
-              </div>
-              {merchant && (
+              <button class="pack-text" aria-expanded={isOpen} onClick={() => show(isOpen ? null : p.id)}>
+                <span class={`pack-icon rar-${p.rarity}`}><ItemIcon base={p.base} /></span>
+                <span class="pack-lines">
+                  <span class="pack-name"><ItemName it={p} tag={false} /></span>
+                  <span class="pack-sub">Tier {p.tier}<UpgradeMark g={g} it={p} /></span>
+                </span>
+              </button>
+              {merchant ? (
                 <button class="sellbtn" title={`Sell to the merchant for ${sellPrice(p)} Gold`} aria-label={`Sell ${itemLabel(p)} for ${sellPrice(p)} Gold`} onClick={() => setMsg(g.sell(p.id))}>
                   <GoldIcon />{sellPrice(p)}
                 </button>
+              ) : (
+                <button class="iconbtn salvagebtn" title={`Salvage: +${g.scrapFor(p)} Scrap`} aria-label={salvageTitle(p)} onClick={() => salvage(p)}>
+                  <SalvageIcon />
+                </button>
               )}
-              <button class="iconbtn salvagebtn" title={`Salvage: +${g.scrapFor(p)} Scrap`} aria-label={`Salvage ${itemLabel(p)} for ${g.scrapFor(p)} Scrap`}
-                onClick={() => { if (p.rarity !== 'unique' || confirm(`Salvage the unique ${p.name}? It can't be found again easily.`)) g.discard(p.id); }}>
-                <SalvageIcon />
-              </button>
             </div>
-            {open === p.id && (
-              <EquipMenu g={g} it={p} msg={msg} onEquip={(id, slot) => { const r = g.equip(id, p.id, slot); if (r) setMsg(r); else { setOpen(null); setMsg(null); } }} />
+            {isOpen && (
+              <>
+                <ItemLines it={p} />
+                <div class="pack-actions">
+                  <button class={equipping ? 'on' : ''} aria-expanded={equipping} onClick={() => { setMsg(null); setEquipping(!equipping); }}>Equip on… {equipping ? '▾' : '▸'}</button>
+                  {merchant && <button class="quiet" aria-label={salvageTitle(p)} onClick={() => salvage(p)}><SalvageIcon />+{g.scrapFor(p)} Scrap</button>}
+                </div>
+                {equipping && <EquipMenu g={g} it={p} msg={msg} onEquip={(id, slot) => { const r = g.equip(id, p.id, slot); if (r) setMsg(r); else show(null); }} />}
+              </>
             )}
           </div>
         );
       })}
-      <div class="muted small pack-note">Click an item to equip it on someone.</div>
+      <div class="muted small pack-note">Click an item to see its stats and equip it.</div>
     </>
   );
 }
