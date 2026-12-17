@@ -220,3 +220,18 @@ describe('revision answers (EM, EN)', () => {
     expect(shots('gun')).toBe(0);
   });
 });
+
+describe('battle log', () => {
+  it('marks a fallen party member as a loss and a fallen enemy as a kill', () => {
+    const lines: { text: string; kind?: string }[] = [];
+    const b = new Battle({ tier: 1, rng: Rng.seed(1), log: (l) => lines.push(l) });
+    const hero = b.add(dummy(0, { accuracy: 1e9 }));
+    const zombie = b.add({ ...dummy(0), name: 'zombie', kind: 'summon' });
+    const foe = b.add(dummy(1, { accuracy: 1e9 }));
+    const other = b.add({ ...dummy(1), name: 'other' });
+    const fell = (u: typeof hero, by: typeof hero) => { u.hp = 1; b.hit(by, u, { pct: 5, noCrit: true }); return lines.find((l) => l.text === `${u.name} falls.`); };
+    expect(fell(zombie, foe)).toMatchObject({ text: 'zombie falls.', kind: undefined });
+    expect(fell(other, hero)?.kind).toBe('kill');
+    expect(fell(hero, foe)?.kind).toBe('loss');
+  });
+});

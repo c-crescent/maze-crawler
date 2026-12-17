@@ -179,7 +179,7 @@ export interface BattleObserver {
   death?(victim: Unit, killer: Unit | undefined, label: string): void;
 }
 
-export interface LogLine { t: number; text: string; kind?: 'skill' | 'kill' | 'info' | 'warn' }
+export interface LogLine { t: number; text: string; kind?: 'skill' | 'kill' | 'loss' | 'info' | 'warn' }
 
 interface Taunt { side: Side; target: number; t: number; seq: number; attacker?: number }
 
@@ -577,7 +577,8 @@ export class Battle {
     this.observer?.death?.(victim, killer, label);
     victim.dots = [];
     victim.buffs = [];
-    this.log(`${victim.name} falls.`, 'kill');
+    // Green for an enemy, red for a party member; the party's summons come and go, so theirs stays plain.
+    this.log(`${victim.name} falls.`, victim.side === 1 ? 'kill' : victim.kind === 'hero' ? 'loss' : undefined);
     if (killer) for (const h of killer.hooks) h.onKill?.(this, killer, victim);
     for (const h of victim.hooks) h.onDeath?.(this, victim);
     for (const u of this.units) if (u.alive || u === victim) for (const h of u.hooks) h.onAnyDeath?.(this, u, victim);

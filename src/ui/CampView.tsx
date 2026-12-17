@@ -40,7 +40,7 @@ export function CampView({ g }: { g: Game }) {
   const tabs: { k: Tab; name: string; built: boolean; note: string; alert?: boolean }[] = [
     { k: 'tent', name: 'Tent', built: true, note: `${Math.min(g.s.unlocked.length, PARTY_MAX)}/${PARTY_MAX} going` },
     { k: 'shrines', name: 'Shrines', built: true, note: shrineReady ? 'Can be raised' : `${g.s.unlocked.length} followers`, alert: shrineReady },
-    ...(['forge', 'quartermaster', 'waygate'] as Building[]).map((k) => ({ k, name: FAC[k].name, built: B[k] > 0, note: facNote(k), alert: !B[k] && !g.buildError(k) })),
+    ...(['forge', 'quartermaster', 'waygate'] as Building[]).map((k) => ({ k, name: FAC[k].name, built: B[k] > 0, note: facNote(k), alert: !g.buildError(k) })),
   ];
 
   const firstRun = g.s.falls === 0;
