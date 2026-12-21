@@ -1,6 +1,6 @@
 # Combat
 
-Status: **approved** (2026-12-21), C1–C11. Open: the elements (later).
+Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md).
 
 ## The timeline (C1 a)
 
@@ -52,7 +52,7 @@ Status: **approved** (2026-12-21), C1–C11. Open: the elements (later).
 ## Elements instead of statuses (C9 c)
 
 - Elements such as **fire, frost and lightning** each carry their own effect, shared by you and enemies, in place of a list of statuses.
-- **Which elements there are and what each does: designed later.**
+- **Which elements there are and what each does: [elements.md](elements.md).**
 - Defensive actions (**defend**, **guard**) aren't elements; they're utility actions.
 
 ## Death in a fight (C10 a)
