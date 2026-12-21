@@ -8,6 +8,6 @@ The design docs and changelog of the first version of the game, kept for referen
 - [docs/mockups/](docs/mockups/): HTML samples for the 0.9 UI work.
 - [CHANGELOG.md](CHANGELOG.md): what each release changed.
 
-**The code** (game, tests, balance runner, Pages workflow) was deleted from `main`. To see or run it: `git checkout v0.8.1-final`. The full 0.1–0.8 decision log is in `git show f62d7b5:docs/HANDOFF.md`.
+**The code** (game, tests, balance runner, Pages workflow) was deleted from `main`. To see or run it: `git checkout 4e4e00b`. The full 0.1–0.8 decision log is in `git show f62d7b5:docs/HANDOFF.md`.
 
-Links in these files that point to `src/`, `tools/` or `tuning.ts` refer to that tag.
+Links in these files that point to `src/`, `tools/` or `tuning.ts` refer to that commit.
