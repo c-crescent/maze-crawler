@@ -27,7 +27,7 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
   - **Every class starts with 40 max mana, +6 per level**, before Intelligence (DF3).
   - Mana refills only **2% of max mana** at the start of each of your turns. Keeping up **requires active mana flask use and mana regeneration** from gear and passives.
   - **Skill costs**: a **spell costs 5 mana at level 1 and 20 at level 20**, and an **attack 7 at level 1 and 13 at level 20**. **Supports significantly increase mana usage.**
-  - **Auras reserve 10% of max mana each** (SN0) instead of a cost: reserved mana can't be spent while the aura is on.
+  - **Auras that reserve a share of max mana reserve 50% each** (replacing SN0's 10%) instead of a cost. Some auras (Vitality, Clarity) reserve **flat mana** instead: reserved mana can't be spent while the aura is on.
   - **Buffs, guards and battlecries cost double spell mana** (10 → 40), but they're **instant**: they take no time on the timeline, and you still act afterwards. **Only their cooldown limits them.**
   - **A cooldown is about twice the skill's duration** (SN0c), and it **can be scaled** (cooldown recovery from gear, passives and supports).
   - **A guard's cooldown doesn't start until its duration is over** (for Steelskin, until its absorb is used up).

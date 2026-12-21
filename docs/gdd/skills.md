@@ -102,7 +102,7 @@ Values at skill level 1 → 20.
 | **Berserk** | Lasts **4 → 8 of your turns**. While active, each attack hit gives 1 rage (SN5 a). |
 | **Meat Hook** | Its own **base damage: 2–3 → 150–225**, and it costs **half the time (50)** (SN6 a + b). Standard attack mana. |
 | **Crushing Fist** | A **retaliate** attack: castable for **2 turns after you block a hit**; no shield needed (SN7). **1,000% → 2,000% of weapon damage** (revised from RT2 a), time 100, standard attack mana; needs a weapon like other attacks (RT2 a). |
-| **Anger** | **Adds 16–25 → 110–155 Primal damage to attacks and spells** (SN8 a), scaled by added damage effectiveness. Reserves 10% of max mana, like other auras. |
+| **Anger** | **Adds 16–25 → 110–155 Primal damage to attacks and spells** (SN8 a), scaled by added damage effectiveness. Reserves 50% of max mana. |
 | **Ancestral Cry** | **+10% → +20% to all elemental resistances**, and **strikes hit 1 additional enemy**. Lasts **2 turns, +1 per enemy at distance 0**, a boss counting as 3 (SN9 a). |
 | **Molten Shell** | **+115 → +850 armour.** Grants a **buff whose pool is 10% of your armour**; **75% of the damage you take goes to the buff**. When the pool is used up, it **explodes for 100% → 3,000% of the damage the buff took**, to every enemy at distance 0 (SN10). |
 
@@ -143,7 +143,7 @@ Values at skill level 1 → 20.
 | Tier | Secondary skill | Effect |
 |---|---|---|
 | 1 | **Frost Bomb** | **After a turn of delay, explodes**, dealing damage and **inflicting chill on every enemy**. *It explodes when your next action comes up* (to approve). |
-| 5 | **Clarity** | **Aura.** Restores **mana** over time (MG6 a: energy is renamed mana everywhere). |
+| 5 | **Clarity** | **Aura.** Restores **mana** over time (MG6 a: energy is renamed mana everywhere). **Reserves flat mana, like Vitality.** |
 | 10 | **Incinerate** | Your **next 3 Primal spells** deal **double damage**. |
 | 20 | **Bone Chill** | For your **next 5 turns**, your **summons deal extra Primal damage**. *Frost flavour, with a chill chance* (to approve). |
 | 35 | **Bane** | **Curse.** If an enemy is **overkilled by Umbra damage**, **another random enemy is hit for the leftover**. Which enemies: MG7, being asked. |

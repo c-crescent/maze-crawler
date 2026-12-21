@@ -84,7 +84,7 @@ The values below are **per rank** (per point spent).
 | Name | Requires | Effect |
 |---|---|---|
 | Ancestral Host | 10 Battlecry, 5 Defences | **+1 maximum totems.** **You can't deal any damage.** |
-| Blood Pact | 10 Defences, 5 Melee | **Removes all mana.** **More maximum life.** **All skills cost life.** |
-| Iron Wall | 15 Defences | **Attack block and spell block chances are doubled**, but **blocked hits deal reduced damage** instead of none (VT12 a, VT13 a). |
-| Brute Force | 10 Attributes, 5 Primal | **Strength's bonus damage applies to spells.** |
+| Blood Pact | 10 Defences, 5 Melee | **Removes all mana.** **More maximum life.** **All skills cost life.** **10% more max life**; skills cost **life equal to their mana cost** (support multipliers still apply); auras reserve life instead of mana, and flat reservations become flat life; **mana flasks do nothing** (KS1). Share-reserving auras reserve 50% of max life, like mana. |
+| Iron Wall | 15 Defences | **Attack block and spell block chances are doubled**, but **blocked hits deal reduced damage** instead of none (VT12 a, VT13 a). Blocked hits deal **50% of their damage**; the block cap stays at 75% (KS2). |
+| Brute Force | 10 Attributes, 5 Primal | **Strength's bonus damage applies to spells.** Strength's **0.2% increased damage per point** applies to **all spell damage** too, at the full rate (KS3 a). |
 | True Aim | 10 Melee, 5 Two-handed | **Your hits can't miss. You can't crit.** |
