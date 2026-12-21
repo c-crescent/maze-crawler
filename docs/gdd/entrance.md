@@ -1,0 +1,30 @@
+# The entrance
+
+Status: **approved** (2026-12-21), E1–E12. Crafting gets its own sheet (E4).
+
+## The hub
+
+- The entrance is **a single hub screen with stations** (E1 a): **stash**, **merchant**, **crafting bench**, **passive tree**, **shrines** and **the gate** (where you pick your starting floor, M7).
+- Returning heals you fully (C9). The stash is unlimited (G6 b).
+
+## Merchant and selling
+
+- The **merchant's small stock is rolled anew every time you return** (E2 a). Its item level goes up to your **deepest beaten floor**, and it **always carries flasks**.
+- **Sell for Gold** at the entrance; **salvage for Scraps anywhere**, including from a full bag in the maze (E3 a).
+
+## Crafting
+
+- What crafting costs, and how it works in detail, gets **its own design sheet** (E4).
+
+## Passives and gods
+
+- **Refunding passives** (E5 a): single points cost **Gold**, more at higher levels; a **full reset** costs **boss material**.
+- **Blessing trial** (E9 a): a set boss fight at **level 55**, open from character level 50, retry anytime.
+- **Changing god** (E6): you pay **a large amount of Gold** to enter the new god's trial. You **pay for each attempt**, so losing a god-change trial loses the Gold; your **first blessing trial stays free** (E10 a).
+
+## Saves and a new game
+
+- **One save holds any number of characters** (E7 d, E12 a).
+- **Shared by the save** (E11 a): the **stash**, the **currencies** and the maze's **region order**.
+- **Per character**: archetype, level, equipped gear, bag, passives, god, and deepest beaten floor.
+- **A new character** (E8 a): pick an archetype, then arrive at the entrance with your **first main skill**, a **starting weapon** for it and **a few flasks**. The gate offers floor 1.

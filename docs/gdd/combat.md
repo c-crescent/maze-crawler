@@ -1,0 +1,61 @@
+# Combat
+
+Status: **approved** (2026-12-21), C1–C11. Open: the elements (later).
+
+## The timeline (C1 a)
+
+- Every action has a **time cost**: a normal action costs **100**, light ones **50**, heavy ones **150**.
+- **Speed** lowers your costs. Cost × 100 / speed, with speed 100 as the baseline.
+- After acting, a unit's next turn comes when its cost has passed. Fast actions come back around sooner.
+- A **timeline bar** shows the order of the next ~6 actions for everyone, so you can see when each enemy acts relative to you.
+- The game waits for you on your turn (S11).
+
+## Enemy intentions (C2 d)
+
+- **Normal enemies and elites** show their **next action** truthfully: what it is and how strong ("Attack ~12", "Block", "Charging…").
+- **Bosses keep some actions hidden** and show "?" in their place. Each boss has one or two hidden actions; after its first use of one, that action's kind is shown for the rest of the fight.
+
+## Actions and costs (C3 a)
+
+- Each turn you choose from your **main skill** and a few **utility actions** (defend, move, use an item, a secondary skill): 3–5 real options (see the README, Q4).
+- **Energy** refills a little at the start of each of your turns. The main skill usually costs energy, and supports can change the cost.
+- A few skills have **cooldowns**, counted in your turns instead of energy. Cooldowns count your own turns, not timeline time.
+- A free fallback action (a weak basic attack or "wait") is always available, so you can never be stuck without a legal move.
+
+## Position (C4 a)
+
+- **Two ranges: near and far.** You and each enemy are at one of them.
+- **Melee** needs the target near; ranged attacks and spells reach both.
+- **Moving** between ranges is an action with a time cost. Some enemies close in, others keep back.
+- A fight starts with melee enemies near and ranged ones far, and you at the range your build prefers (set by your main skill).
+
+## Enemies per fight (C5 a)
+
+- **1–4** in normal fights, growing with depth.
+- **Bosses** fight alone or with a few others.
+
+## Fleeing (C6 d)
+
+- You can flee **normal fights only**. **Never elites or bosses.**
+- Fleeing **ends the delve**: you're back at the entrance and a new maze rolls. You **keep everything you carry**, the same as going back (C11 a): fleeing is an emergency exit that only works in normal fights.
+
+## HP and recovery (C7 a)
+
+- **HP carries between fights.**
+- You recover **a little after each fight**, more with **consumables** and from **events**, **fully after beating a floor boss** (M12) and **fully at the entrance**. How much you recover after a fight depends on your stats (Sheet 2).
+
+## Fight length (C8 a)
+
+- A normal fight takes about **4–8 of your actions** (a minute or two).
+- **Elites** take longer; **bosses** about **15–25** actions.
+
+## Elements instead of statuses (C9 c)
+
+- Elements such as **fire, frost and lightning** each carry their own effect, shared by you and enemies, in place of a list of statuses.
+- **Which elements there are and what each does: designed later.**
+- Defensive actions (**defend**, **guard**) aren't elements; they're utility actions.
+
+## Death in a fight (C10 a)
+
+- When your HP reaches 0, the delve **ends at once**: you're back at the entrance, the next delve starts at any floor whose boss you've beaten (M7), and you lose what you picked up and didn't equip (Q1).
+- No last chance, unless a skill or item gives one.

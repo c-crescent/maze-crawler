@@ -1,47 +1,46 @@
 # Game Design Document
 
-Status: **draft, structure only** (2026-12-21). Answers S1–S11 and Q1–Q5. Items marked *(to approve)* are Claude's gap-fills.
+Status: structure **approved** (2026-12-21), S1–S11 and Q1–Q5; S5, S8, Q2, Q3 and Q5 rebased by Sheet 4 (approved); entrance approved (Sheet 5). Details: [combat.md](combat.md), [character.md](character.md), [gear.md](gear.md), [maze.md](maze.md), [entrance.md](entrance.md).
 
 ## Pitch
 
-A browser fantasy RPG with low-key graphics. You are **one character**, delving into a maze that is rolled anew each time. You make the calls that matter: how your build grows and what you do every turn in a fight. There is no escape. The only way is down.
+A browser fantasy RPG with low-key graphics. You are **one character**, delving into a 100-floor maze whose paths are rolled anew each time you enter a floor. You make the calls that matter: how your build grows and what you do every turn in a fight. There is no escape. The only way is down.
 
 ## Pillars
 
 1. **One character, real decisions.** Every turn in a fight and every point in the build is a choice you make.
-2. **A different maze every time.** Size, layout, regions, and where the depths lie change with each roll.
+2. **A different floor every time.** Each floor's branching paths are rolled anew when you enter it.
 3. **Down is the only way.** Progress is measured in depth, never in getting out.
 
 ## Structure
 
 | # | Topic | Decision |
 |---|---|---|
-| S1 | Between runs | **One persistent character.** Death sends you back out of the maze; you keep levels and gear. |
+| S1 | Between runs | **One persistent character.** Death sends you back out of the maze; you keep levels and gear. A save can hold several characters who share a stash (E7). |
 | S2 | Combat | **Turn-based on a timeline:** speed and action costs decide when you act next, so fast actions come back around sooner. |
 | S3 | Starting character | **Pick an archetype** (a few, each with its own starting kit and skill pool); the build branches from there. |
 | S4 | Builds | **A main skill, support skills that shape it, gear, and passive choices.** |
-| S5 | Exploration | **A grid of rooms on a map you uncover:** you pick the door, rooms hold encounters, the layout is generated. |
+| S5 | Exploration | **100 floors of branching paths:** you pick your route node by node; a boss ends each floor (maze.md). |
 | S6 | Goal | **No escape, only delve.** |
 | S7 | Run length | **A delve lasts until you die.** You may also go back to the maze's entrance at any time. |
-| S8 | The maze | **Rolled from a few dimensions:** size, layout style, which regions appear, and where the way down lies. Varied but readable. |
+| S8 | The maze | **10 regions of 10 floors**, fixed per save; each floor's map is rolled anew every time you enter it. |
 | S9 | Look | **Minimal flat vector art:** silhouettes and simple shapes. |
 | S10 | Devices and saves | **Desktop and phone from the start.** Local browser save with text export and import. |
 | S11 | Time | **Only when you act.** No idle or real-time progress; the game waits for you. |
 | Q1 | Cost of death | You lose everything picked up on this delve that isn't **equipped or carried back** to the entrance (loot, currency, consumables). Levels and equipped gear stay. |
-| Q2 | Maze reroll | **Every return to the entrance**, by death or by choice: a new delve means a new maze. |
-| Q3 | Bottom | Each maze has a **heart** at its deepest point, with a final guardian. Reaching it completes the maze, and the next one rolls bigger and harder. |
+| Q2 | Maze reroll | **A floor's map rolls anew every time you enter it**; the region order stays (M8). |
+| Q3 | Bottom | The **heart** is floor 100, with the heart guardian. Beating it ends the game; you can play on for loot (M6). |
 | Q4 | Skills in a fight | **One main skill** (signature attack or spell) with **supports slotted into it** that change how it behaves (targets, element, status, cost). Around it, a few **utility actions** (defend, move, item, a secondary skill): 3–5 real options a turn. |
-| Q5 | Going back | **Anytime outside fights, free.** It ends the delve; you keep what you carry, and the next delve starts at the top. |
+| Q5 | Going back | **Anytime outside fights, free.** It ends the delve; you keep what you carry, and the next delve starts at any floor whose boss you've beaten (M7). |
 
 ## Core loop
 
 ```
-Entrance ──▶ new maze ──▶ rooms, fights, loot, level-ups ──▶ deeper ──▶ the heart
-   ▲                                                   │                 │
-   │    die: lose what you picked up and didn't equip  │                 │
-   │    go back (outside fights): keep what you carry ─┘                 │
-   └──────────────── the maze is complete; the next one is bigger and harder
+Entrance ──▶ pick a starting floor ──▶ nodes, fights, loot, level-ups ──▶ floor boss ──▶ next floor … ──▶ floor 100: the heart
+   ▲                                                        │
+   │    die: lose what you picked up and didn't equip       │
+   │    go back (outside fights): keep what you carry ──────┘
 ```
 
-- Levels and equipped gear are always kept. *(to approve: carried-but-unequipped loot is kept only when you go back, not when you die)*
-- The heart is the only "win"; each completed maze makes the next one bigger and harder.
+- Levels and equipped gear are always kept. Loot you carry but haven't equipped is kept when you go back or flee, and lost when you die.
+- The heart (floor 100) is the only "win"; after it you play on for loot.

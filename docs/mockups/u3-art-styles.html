@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U3 — art style examples</title>
+<style>
+  :root { --bg:#1b1d24; --card:#262934; --ink:#e8e6df; --dim:#9a9aa6; --frost:#7cc4e8; --you:#e8b04a; --hp:#d95f5f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.4 system-ui, sans-serif; padding:24px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  p.lead { color:var(--dim); margin:0 0 24px; max-width:60em; }
+  .grid { display:flex; flex-wrap:wrap; gap:20px; }
+  .opt { width:300px; }
+  .opt h2 { font-size:15px; margin:0 0 8px; }
+  .opt h2 span { color:var(--dim); font-weight:400; }
+  .screen { background:var(--card); border-radius:14px; padding:14px; height:360px; display:flex; flex-direction:column; justify-content:space-between; }
+  .intent { font-size:12px; color:var(--dim); text-align:center; }
+  .intent b { color:var(--ink); }
+  .bar { height:6px; background:#3a3d4a; border-radius:3px; overflow:hidden; margin-top:4px; }
+  .bar i { display:block; height:100%; background:var(--hp); }
+  .label { font-size:12px; text-align:center; margin-top:4px; }
+  .center { display:flex; flex-direction:column; align-items:center; }
+  svg { display:block; }
+  /* b: icon cards */
+  .icard { width:96px; border:2px solid #444857; border-radius:10px; padding:8px 6px; text-align:center; background:#2e3140; }
+  .icard.frost { border-color:var(--frost); }
+  .icard.you { border-color:var(--you); }
+  /* e: text */
+  .tline { font-family:ui-monospace, monospace; font-size:14px; }
+  .tline .name { font-size:17px; }
+  .range { font-size:11px; color:var(--dim); text-align:center; letter-spacing:.1em; }
+</style>
+</head>
+<body>
+<h1>U3 — how characters and enemies look</h1>
+<p class="lead">The same moment in each style: your warrior (near range) facing a frost wolf, which intends to bite for 12. Only the art changes; the layout is the U2 combat screen without the timeline and buttons.</p>
+
+<div class="grid">
+
+<!-- a: flat silhouettes -->
+<div class="opt">
+  <h2>a. Flat silhouettes <span>(recommended)</span></h2>
+  <div class="screen">
+    <div class="center">
+      <div class="intent">intends: <b>Bite 12</b></div>
+      <svg width="140" height="90" viewBox="0 0 140 90" aria-label="Frost wolf silhouette">
+        <path fill="#d9dbe3" d="M14 58 L30 46 L44 44 L58 36 L70 38 L88 34 L104 30 L112 18 L118 28 L126 30 L132 38 L124 44 L114 46 L108 58 L112 78 L104 78 L98 60 L84 62 L74 62 L66 78 L58 78 L60 62 L44 64 L36 78 L28 78 L32 62 Z"/>
+        <path fill="var(--frost)" d="M58 36 L64 26 L70 38 Z M70 38 L78 24 L86 35 Z M86 35 L94 22 L102 31 Z"/>
+        <circle cx="120" cy="34" r="2" fill="#1b1d24"/>
+      </svg>
+      <div class="label">Frost wolf</div>
+      <div class="bar" style="width:110px"><i style="width:70%"></i></div>
+    </div>
+    <div class="range">— near —</div>
+    <div class="center">
+      <svg width="80" height="100" viewBox="0 0 80 100" aria-label="Warrior silhouette">
+        <path fill="#d9dbe3" d="M40 6 C50 6 54 14 54 22 L54 28 L26 28 L26 22 C26 14 30 6 40 6 Z"/>
+        <rect x="31" y="20" width="18" height="4" fill="#1b1d24"/>
+        <path fill="#d9dbe3" d="M24 32 L56 32 L60 64 L50 64 L50 96 L42 96 L42 68 L38 68 L38 96 L30 96 L30 64 L20 64 Z"/>
+        <path fill="var(--you)" d="M62 10 L66 10 L66 56 L62 56 Z M56 54 L72 54 L72 58 L56 58 Z"/>
+      </svg>
+      <div class="label">You</div>
+      <div class="bar" style="width:110px"><i style="width:85%"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- b: icons on cards -->
+<div class="opt">
+  <h2>b. Icons on cards</h2>
+  <div class="screen">
+    <div class="center">
+      <div class="intent">intends: <b>Bite 12</b></div>
+      <div class="icard frost">
+        <svg width="56" height="56" viewBox="0 0 24 24" style="margin:0 auto" aria-label="Fang icon">
+          <path fill="none" stroke="var(--frost)" stroke-width="1.8" stroke-linejoin="round" d="M4 6 L20 6 L17 10 L15 18 L12 10 L9 18 L7 10 Z"/>
+        </svg>
+        <div class="label">Frost wolf</div>
+        <div class="bar"><i style="width:70%"></i></div>
+      </div>
+    </div>
+    <div class="range">— near —</div>
+    <div class="center">
+      <div class="icard you">
+        <svg width="56" height="56" viewBox="0 0 24 24" style="margin:0 auto" aria-label="Sword icon">
+          <path fill="none" stroke="var(--you)" stroke-width="1.8" stroke-linecap="round" d="M18 3 L21 3 L21 6 L9 18 M6 15 L12 21 M7 19 L4 22"/>
+        </svg>
+        <div class="label">You</div>
+        <div class="bar"><i style="width:85%"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- c: geometric shapes -->
+<div class="opt">
+  <h2>c. Geometric shapes with labels</h2>
+  <div class="screen">
+    <div class="center">
+      <div class="intent">intends: <b>Bite 12</b></div>
+      <svg width="90" height="80" viewBox="0 0 90 80" aria-label="Triangle for the frost wolf">
+        <polygon points="45,6 84,74 6,74" fill="none" stroke="var(--frost)" stroke-width="4"/>
+        <text x="45" y="60" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="700">W</text>
+      </svg>
+      <div class="label">Frost wolf</div>
+      <div class="bar" style="width:110px"><i style="width:70%"></i></div>
+    </div>
+    <div class="range">— near —</div>
+    <div class="center">
+      <svg width="80" height="80" viewBox="0 0 80 80" aria-label="Circle for you">
+        <circle cx="40" cy="40" r="34" fill="none" stroke="var(--you)" stroke-width="4"/>
+        <text x="40" y="46" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="700">You</text>
+      </svg>
+      <div class="label">Warrior</div>
+      <div class="bar" style="width:110px"><i style="width:85%"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- d: pixel sprites -->
+<div class="opt">
+  <h2>d. Small pixel sprites</h2>
+  <div class="screen">
+    <div class="center">
+      <div class="intent">intends: <b>Bite 12</b></div>
+      <svg id="wolf" width="128" height="80" viewBox="0 0 16 10" shape-rendering="crispEdges" aria-label="Pixel frost wolf"></svg>
+      <div class="label">Frost wolf</div>
+      <div class="bar" style="width:110px"><i style="width:70%"></i></div>
+    </div>
+    <div class="range">— near —</div>
+    <div class="center">
+      <svg id="hero" width="80" height="100" viewBox="0 0 8 10" shape-rendering="crispEdges" aria-label="Pixel warrior"></svg>
+      <div class="label">You</div>
+      <div class="bar" style="width:110px"><i style="width:85%"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- e: text only -->
+<div class="opt">
+  <h2>e. Text names only</h2>
+  <div class="screen tline">
+    <div>
+      <div class="intent" style="text-align:left">intends: <b>Bite 12</b></div>
+      <div class="name" style="color:var(--frost)">Frost wolf</div>
+      <div>HP 49 / 70</div>
+      <div class="bar"><i style="width:70%"></i></div>
+    </div>
+    <div class="range">— near —</div>
+    <div>
+      <div class="name" style="color:var(--you)">You (Warrior)</div>
+      <div>HP 102 / 120</div>
+      <div class="bar"><i style="width:85%"></i></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// Pixel sprites for option d: one character per pixel, '.' is empty.
+const pal = { w:'#d9dbe3', f:'#7cc4e8', k:'#1b1d24', y:'#e8b04a', s:'#8a8d99' };
+function draw(id, rows) {
+  const svg = document.getElementById(id);
+  rows.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c === '.') return;
+    const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', 1); r.setAttribute('height', 1);
+    r.setAttribute('fill', pal[c]); svg.appendChild(r);
+  }));
+}
+draw('wolf', [
+  '.............w..',
+  '......f.f...www.',
+  '.....fwfwwwwwkww',
+  '...wwwwwwwwwwwww',
+  '.wwwwwwwwwwwww..',
+  'w..wwwwwwwwww...',
+  '...ww.....ww....',
+  '...w.w....w.w...',
+  '...w.w....w.w...',
+  '..ww.ww..ww.ww..',
+]);
+draw('hero', [
+  '..sss..y',
+  '.sssss.y',
+  '.skkks.y',
+  '..www..y',
+  '.wwwww.y',
+  'wwwwwyyy',
+  '.wwwww..',
+  '..w.w...',
+  '..w.w...',
+  '.ww.ww..',
+]);
+</script>
+</body>
+</html>
