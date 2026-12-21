@@ -1,6 +1,6 @@
 # Gear and Loot
 
-Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all archetypes (character.md).
+Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all classes (character.md).
 
 ## Slots (G1 c)
 
@@ -11,12 +11,34 @@ Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all
 - **Attack skills need a weapon.** Each attack skill lists the weapon types it can use: its own subset, not a generic family (a cleave might take an axe, sword or mace).
 - **Spells need no weapon.**
 - **Supports are either attack supports or spell supports**, and work only in a main skill of that kind.
-- An attack skill without a fitting weapon can't be used; the free fallback action (combat.md) always can.
+- An attack skill without a fitting weapon can't be used; the normal attack (combat.md) always can.
 
 ### Damage (G15)
 
 - **Attack skills** deal a share of the **weapon's damage**. The **skill's level** sets how big that share is.
+  - **The share is 190% at level 1 and about 600% at level 20** (WD3).
+  - It grows by the same factor each level (about ×1.06), so it's about 310% at level 9 (floor 30).
+- **Flat added damage** (for example "adds 5–10 physical damage") **is easier to get on attacks than on spells** through affixes. It makes up the gap between attacks and spells.
+  - **Each skill has its own added damage effectiveness** (WD5 c): a percentage of flat added damage that the skill uses. **It's usually the same as the skill's attack share**, with some exceptions.
+  - **Spells list their own effectiveness** (WD7 a). It's **not usually lower** than an attack's.
 - **Spells** have their own **base damage**, which grows with the **spell's level**.
+  - **Benchmark spell damage:** **10–15 at level 1**, **1,900–2,900 at level 20**.
+  - **A level-20 spell is expected around the depth where item level 70 weapons drop** (about floor 70).
+  - Levels in between grow by the same factor each level (about ×1.32), so the damage doubles about every 2.5 levels. Level 21 (from an event) takes one more step at the same rate (SD1 a).
+  - This is a benchmark for a typical damaging spell. Each spell lists its own numbers around it: area spells are lower and single-target spells are higher (SD2 a).
+- **Expected skill level rises steadily with depth** (WD4 a): level 1 at floor 1, about **level 9 at floor 30** (the end of MVP 0.1) and **level 20 at floor 70**. Enemies are tuned to this pace.
+- **Weapon bases have set base damage** (WD6 a). Each weapon type has **several bases**, and **better bases drop only from higher item levels**. Beyond that, item level only raises **affix tiers**.
+- **Benchmark weapon damage**, for the best base available at each item level (before affixes):
+
+  | Weapon | Item level 1 | Item level 70 |
+  |---|---|---|
+  | One-handed | 5–10 | 40–80 |
+  | Two-handed | 8–16 | 67–112 |
+
+  - The best base's damage grows by the **same factor each item level** (WD1 b, about ×1.03). It stays low for longer and rises fast after item level 50: one-handed is about 12–24 at item level 30, two-handed about 20–36.
+  - Bases come in **steps**: the curve gives each new base's damage at the item level where it starts dropping.
+  - **Past item level 70, no better bases drop.** Only affix tiers keep scaling.
+  - These are **benchmarks**. Each weapon type sets its own numbers around them, for example a dagger lower and a mace higher (WD2 a).
 - **Affixes** can improve either: weapon damage or spell damage.
 - **Skills level up like supports** (G16 a): by **use in fights** and by **merging a duplicate**, so skills also drop as loot.
 - Secondary skills follow the same rule: attacks list their weapon types, spells need none.
@@ -44,7 +66,7 @@ Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all
 
 - Gear asks for **attributes**, not a character level. The **specific base** sets the requirement, and it **never changes** (G13 a).
 - **Attributes from gear count**, including those on the item itself (G14 b).
-- Attributes come from your archetype's growth, gear and the passive tree (character.md), so wearing gear outside your lean means investing in it.
+- Attributes come from your class's starting 60, gear and the passive tree (character.md), so wearing gear outside your lean means investing in it.
 
 ## The bag (G5)
 
@@ -65,7 +87,7 @@ Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all
 
 - **5 consumable slots.**
 - They **refill during fights over time** (timeline time) and are **fully refilled between fights**.
-- Using one is the "use an item" utility action (combat.md).
+- Using one is **instant and doesn't cost an action** (combat.md).
 - What goes in a slot is a **flask**, found as loot: each has an effect (heal, mana, cleanse, a resistance…) and a number of charges.
 - The flask slots are **separate from the belt**, which is an ordinary gear slot with stats (G11 a).
 

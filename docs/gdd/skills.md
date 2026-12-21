@@ -2,16 +2,16 @@
 
 Status: **draft** (2026-12-21). Answers SK1–SK3, SK9–SK12; Vanguard (W1–W16) and Skirmisher (R1–R14) approved. Vanguard new skills (W17–W24) approved. MVP 0.1 supports approved (SP1–SP5). Skirmisher and Adept ignored until after MVP 0.1.
 
-## Archetypes (SK1 a)
+## Classes (SK1 a)
 
 - **Vanguard**, **Skirmisher** and **Adept** (MV9 b; formerly Warrior, Rogue and Mage).
 
 ## Unlock tiers (SK3)
 
-- Each archetype has **tiers of skill unlocks at levels 1, 5, 10, 20 and 35**. A swath of skills (main skills, supports and secondary skills) unlocks at each tier.
-- **For the MVP**, each tier unlocks **1 main skill and 1 secondary skill** per archetype, and **4 supports** from **one shared list of 20** for all archetypes, unlocked by character level (SK11 a).
+- Each class has **tiers of skill unlocks at levels 1, 5, 10, 20 and 35**. A swath of skills (main skills, supports and secondary skills) unlocks at each tier.
+- **For the MVP**, each tier unlocks **1 main skill and 1 secondary skill** per class, and **4 supports** from **one shared list of 20** for all classes, unlocked by character level (SK11 a).
 - **What unlocking gives** (SK9): you **get the main skill and the secondary skill** at level 1. **Supports become buyable** at the entrance merchant. **All of them become droppable**, and **duplicates level them up**.
-- **Supports fit any archetype's skills** (SK10): a support can be equipped on any active skill of any archetype; its effect may vary with the skill. **Secondary skills take supports too**: **each secondary skill has up to 5 support slots, like a main skill** (SP3). Most supports won't fit them; in MVP 0.1, **Support: Blood Magic** does.
+- **Supports fit any class's skills** (SK10): a support can be equipped on any active skill of any class; its effect may vary with the skill. **Secondary skills take supports too**: **each secondary skill has up to 5 support slots, like a main skill** (SP3). Most supports won't fit them; in MVP 0.1, **Support: Blood Magic** does.
 
 ## Weapon types (SK2)
 

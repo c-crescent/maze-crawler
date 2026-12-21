@@ -6,6 +6,9 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
 
 - Every action has a **time cost**: a normal action costs **100**, light ones **50**, heavy ones **150**.
 - **Speed** lowers your costs. Cost × 100 / speed, with speed 100 as the baseline.
+  - **Action speed** is the universal speed (CS1): it applies to **every action**, attacks and spells alike. Using an item is instant, so speed doesn't touch it.
+  - **Attack speed** applies only to attacks, and **cast speed** is the same for spells.
+  - Increases to action speed and to attack or cast speed **add together** (the "increased" rule). For example, 10% increased action speed plus 20% increased attack speed makes attacks 30% faster (speed 130).
 - After acting, a unit's next turn comes when its cost has passed. Fast actions come back around sooner.
 - A **timeline bar** shows the order of the next ~6 actions for everyone, so you can see when each enemy acts relative to you.
 - The game waits for you on your turn (S11).
@@ -17,10 +20,12 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
 
 ## Actions and costs (C3 a)
 
-- Each turn you choose from your **main skill** and a few **utility actions** (use an item, a secondary skill): 3–5 real options (see the README, Q4).
+- Each turn you choose your **main skill**, a **secondary skill** or the normal attack: 3–5 real options (see the README, Q4).
+- **Using an item is instant and doesn't cost an action**: it takes no time on the timeline and you still act afterwards.
+  - There's **no limit per turn** other than the item's charges.
 - **Mana** (MG6 a, formerly energy) refills a little at the start of each of your turns. The main skill usually costs mana, and supports can change the cost.
 - A few skills have **cooldowns**, counted in your turns instead of mana. Cooldowns count your own turns, not timeline time.
-- A free fallback action (a weak basic attack or "wait") is always available, so you can never be stuck without a legal move.
+- The **normal attack** is the only free fallback: a weak attack that costs no mana and is always available, so you can never be stuck without a legal move. It's an attack, so attack speed applies.
 
 ## Position (C4, reworked by C12 a)
 
@@ -37,6 +42,18 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
 - **Summons are allies on the timeline**, with their own HP and speed. They last **until the fight ends or they die**, and are gone after it. Their strength scales with the skill's level.
 - **Every summon, totems included, is placed in front of you or behind you, as you choose when summoning.** In front, it stands at **distance 0** in a lane, and melee enemies there **may attack it instead of you** (their intentions show whom they target). Behind you, it can't be targeted.
 - With a summon as your main skill, melee enemies start at distance 2.
+
+## Hits, evasion and crits (NU)
+
+- **Chance to evade** an attack:
+
+  Chance to evade = 1 − (attacker's accuracy × 1.25) / (attacker's accuracy + (defender's evasion × 1/5)^0.9)
+
+  **Clamped between 0% and 95%** (with 0 evasion the formula gives −25%). An evaded attack deals no damage.
+- **Evasion only works against attacks**, not spells.
+- **Base crit chance:** an attack uses its **weapon's** base crit chance; a spell lists its own on the skill. **Unarmed attacks have 0 base crit chance.**
+- **Ward** is a pool, like life, that absorbs damage before life. Skills such as Steelskin fill it, and **Intelligence raises its maximum**.
+- **A crit deals 150% damage** by default, raised by **crit damage** (NU5 a).
 
 ## Enemies per fight (C5 a)
 

@@ -4,27 +4,32 @@ Status: **approved** (2026-12-21), B1–B9 and P1–P6.
 
 Each character is persistent (S1); a save can hold any number of characters (E7, E12). A build is a **main skill**, **supports**, **gear** and **passives** (S4).
 
-## Archetypes (B1 a, B9 a)
+## Classes (B1 a, B9 a)
 
-- **3 archetypes**: **Vanguard**, **Skirmisher** and **Adept** (MV9 b, renaming SK1 a's Warrior, Rogue and Mage), picked **once per character**.
+- **3 classes** ("archetype" is now called **class**): **Vanguard**, **Skirmisher** and **Adept** (MV9 b, renaming SK1 a's Warrior, Rogue and Mage), picked **once per character**.
 - Each has a **lean**: Vanguard melee and tough, Skirmisher fast and evasive, Adept ranged and fragile. Supports and passives can push any of them toward the others.
-- Each archetype has its own **pool of main skills**, **secondary skills** and **passive tree**. Gear and supports are shared by all three.
+- Each class has its own **pool of main skills**, **secondary skills** and **passive tree**. Gear and supports are shared by all three.
 
 ## Attributes (B2 b)
 
-Three attributes; HP is folded into them.
+Three attributes.
 
-| Attribute | Gives |
+| Attribute | Each point gives (NU) |
 |---|---|
-| **Strength** | Physical power, max HP |
-| **Dexterity** (formerly Agility, VT) | Speed, crit chance, evasion, some accuracy (R14) |
-| **Intelligence** (formerly Intellect) | Spell power, max mana, mana refill |
+| **Strength** | **0.5 max life**, **0.2% increased melee physical damage** |
+| **Dexterity** (formerly Agility) | **2 accuracy rating**, **0.2% increased evasion rating** |
+| **Intelligence** (formerly Intellect) | **0.5 max mana**, **0.1% increased max ward** |
 
-- **No free points.** Each level gives a **small, fixed attribute growth set by your archetype**. Anything beyond that comes from **gear** and the **passive tree**.
+- **That's all attributes give** (NU3 a). Action, attack and cast speed, crit chance, spell power and mana refill come only from **gear**, **passives** and **skill levels**.
+
+- **Starting life: 50**, plus **12 max life per level** (NU).
+- **Every class starts with 60 attributes** (Strength / Dexterity / Intelligence): **Vanguard 32 / 14 / 14**, **Skirmisher 14 / 32 / 14**, **Adept 14 / 14 / 32** (NU2 a).
+
+- **No free points and no growth per level** (NU4 c, replacing B2's small growth). Beyond your starting 60, attributes come only from **gear** and the **passive tree**.
 
 ## Main skill (B3 d)
 
-- Your archetype has a **pool of about 6 main skills**. You start with one and **unlock the rest by leveling**.
+- Your class has a **pool of about 6 main skills**. You start with one and **unlock the rest by leveling**.
 - You can **switch anytime outside fights**.
 - The main skill sets how a fight starts: with a ranged attack or spell, melee enemies start at distance 2; with a melee skill, at 0 (combat.md → Position, C12).
 
@@ -37,7 +42,7 @@ Three attributes; HP is folded into them.
 
 ## Passives (B5 a)
 
-- A **passive tree** per archetype, with **one point per level**.
+- A **passive tree** per class, with **one point per level**.
 - A few big **keystones** change how you play.
 - You can **refund points at the entrance** for a currency (Sheet 5).
 
@@ -48,8 +53,8 @@ Three attributes; HP is folded into them.
 
 ## Utility actions (B7 c)
 
-- Fixed for everyone: **use an item**. There's no move action (C12 a) and no defend action (W22): **blocking is fully passive**.
-- **Two secondary skill slots**, filled from your archetype's pool. Secondary skills take supports in their own slots (SP3, replacing "no supports"), unlock by leveling like main skills, and can be swapped anytime outside fights.
+- **Using an item is instant** and doesn't cost an action (combat.md). The **normal attack** is the free fallback. There's no move action (C12 a) and no defend action (W22): **blocking is fully passive**.
+- **Two secondary skill slots**, filled from your class's pool. Secondary skills take supports in their own slots (SP3, replacing "no supports"), unlock by leveling like main skills, and can be swapped anytime outside fights.
 
 ## Recovery after a fight (B8 b)
 
@@ -60,10 +65,10 @@ Three attributes; HP is folded into them.
 
 - **Aspect** is the term for what were called prestige classes (PC1).
 
-- At **level 50**, your archetype can take a **god's blessing**, which grants a **aspect**: **12 in total** (3 archetypes × 4 blessings).
-- **The 4 blessings** (P1 e) are the domains from the archived first game: **Primal, Machina, Devotion and Umbra**, which are also the four elements (EL12). Each blesses every archetype, differently by archetype.
+- At **level 50**, your class can take a **god's blessing**, which grants a **aspect**: **12 in total** (3 classes × 4 blessings).
+- **The 4 blessings** (P1 e) are the domains from the archived first game: **Primal, Machina, Devotion and Umbra**, which are also the four elements (EL12). Each blesses every class, differently by class.
 - **Every aspect has 2 designed builds** (24 in all): the skills, supports and passives are made for them, but **the player puts each build together themselves**. Synergies players discover beyond those are welcome.
-- **12 gods** (EL13 a), from the archived first game: you pick a blessing, and the god who grants it depends on your archetype. Each aspect has its own god.
+- **12 gods** (EL13 a), from the archived first game: you pick a blessing, and the god who grants it depends on your class. Each aspect has its own god.
 
 | Blessing | Vanguard | Skirmisher | Adept |
 |---|---|---|---|
@@ -77,7 +82,7 @@ Three attributes; HP is folded into them.
 
 ### Getting a blessing (P4 e, P6 b)
 
-- The **4 blessings' shrines stand at the entrance from the start**, each showing your archetype's god and what its blessing gives you, so you can plan toward one. Gods don't appear in the maze.
+- The **4 blessings' shrines stand at the entrance from the start**, each showing your class's god and what its blessing gives you, so you can plan toward one. Gods don't appear in the maze.
 - At level 50, you earn a blessing by winning a **trial fight** chosen by that god.
 - The trial is fought at the god's shrine, outside the maze; you pick which god's trial to take. Losing it costs nothing but the attempt: no death penalty, and you can retry anytime. (A god-change trial costs Gold for each attempt, E10.)
 

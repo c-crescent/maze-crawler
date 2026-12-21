@@ -5,7 +5,7 @@ Status: **approved** (2026-12-21), X1–X11.
 ## Skills
 
 - **Skills you haven't unlocked never drop** (X1 c). A skill drop can only be one you can already use, so merging it always gives XP.
-- **Skill drops can be any archetype's skills** (X2 a). Another archetype's skill goes to the shared stash for your other characters. It **drops only once your level reaches the level where it would unlock** for its own archetype (X11 d).
+- **Skill drops can be any class's skills** (X2 a). Another class's skill goes to the shared stash for your other characters. It **drops only once your level reaches the level where it would unlock** for its own class (X11 d).
 - **A main skill that can't be used** (X10 a): if a fight starts with your main skill unusable (for example, no fitting weapon), you fight with the fallback and your secondary skills. A warning shows before you enter.
 
 ## Gear

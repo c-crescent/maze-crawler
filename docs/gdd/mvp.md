@@ -7,7 +7,7 @@ The MVP exists to find out quickly **whether the game is fun**, before building 
 ## Character
 
 - The first release is **MVP 0.1**.
-- **1 archetype: the Vanguard.** **All work on the Skirmisher and the Adept is ignored until after MVP 0.1.**
+- **1 class: the Vanguard.** **All work on the Skirmisher and the Adept is ignored until after MVP 0.1.**
 - **1 aspect: the Ravager**, the **Primal** blessing from **Artio** (MV1 a).
 - **The Ravager's focus:** dealing a lot of damage and taking a lot of damage, scaling **generic damage**.
 - **Its two paths**, one designed build each:

@@ -27,5 +27,5 @@ Status: **approved** (2026-12-21), E1–E12. Crafting gets its own sheet (E4).
 
 - **One save holds any number of characters** (E7 d, E12 a).
 - **Shared by the save** (E11 a): the **stash**, the **currencies** and the maze's **region order**.
-- **Per character**: archetype, level, equipped gear, bag, passives, god, and deepest beaten floor.
-- **A new character** (E8 a): pick an archetype, then arrive at the entrance with your **first main skill**, a **starting weapon** for it and **a few flasks**. The gate offers floor 1.
+- **Per character**: class, level, equipped gear, bag, passives, god, and deepest beaten floor.
+- **A new character** (E8 a): pick a class, then arrive at the entrance with your **first main skill**, a **starting weapon** for it and **a few flasks**. The gate offers floor 1.

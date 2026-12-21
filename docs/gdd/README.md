@@ -1,6 +1,6 @@
 # Game Design Document
 
-Status: structure **approved** (2026-12-21), S1–S11 and Q1–Q5; S5, S8, Q2, Q3 and Q5 rebased by Sheet 4 (approved); entrance (Sheet 5), UI (Sheet 6), crafting (Sheet 7), edge cases (Sheet 8) narrative (Sheet 9) and elements (Sheet 10) approved. Details: [combat.md](combat.md), [character.md](character.md), [gear.md](gear.md), [maze.md](maze.md), [entrance.md](entrance.md), [ui.md](ui.md), [crafting.md](crafting.md), [edge-cases.md](edge-cases.md), [narrative.md](narrative.md), [elements.md](elements.md), [skills.md](skills.md) (draft), [mvp.md](mvp.md) (draft), [passives.md](passives.md).
+Status: structure **approved** (2026-12-21), S1–S11 and Q1–Q5; S5, S8, Q2, Q3 and Q5 rebased by Sheet 4 (approved); entrance (Sheet 5), UI (Sheet 6), crafting (Sheet 7), edge cases (Sheet 8) narrative (Sheet 9) and elements (Sheet 10) approved. Details: [combat.md](combat.md), [character.md](character.md), [gear.md](gear.md), [maze.md](maze.md), [entrance.md](entrance.md), [ui.md](ui.md), [crafting.md](crafting.md), [edge-cases.md](edge-cases.md), [narrative.md](narrative.md), [elements.md](elements.md), [skills.md](skills.md) (draft), [mvp.md](mvp.md), [passives.md](passives.md).
 
 Names of skills, supports, passive nodes, aspects and the like are written in **Title Case** (for example Thunder Maul, Support: Life Gain on Hit).
 
@@ -20,7 +20,7 @@ A browser fantasy RPG with low-key graphics. You are **one character**, delving 
 |---|---|---|
 | S1 | Between runs | **One persistent character.** Death sends you back out of the maze; you keep levels and gear. A save can hold several characters who share a stash (E7). |
 | S2 | Combat | **Turn-based on a timeline:** speed and action costs decide when you act next, so fast actions come back around sooner. |
-| S3 | Starting character | **Pick an archetype** (a few, each with its own starting kit and skill pool); the build branches from there. |
+| S3 | Starting character | **Pick a class** (a few, each with its own starting kit and skill pool); the build branches from there. |
 | S4 | Builds | **A main skill, support skills that shape it, gear, and passive choices.** |
 | S5 | Exploration | **100 floors of branching paths:** you pick your route node by node; a boss ends each floor (maze.md). |
 | S6 | Goal | **No escape, only delve.** |
@@ -32,7 +32,7 @@ A browser fantasy RPG with low-key graphics. You are **one character**, delving 
 | Q1 | Cost of death | You lose everything picked up on this delve that isn't **equipped or carried back** to the entrance (loot, currency, consumables). Levels and equipped gear stay. |
 | Q2 | Maze reroll | **A floor's map rolls anew every time you enter it**; the region order stays (M8). |
 | Q3 | Bottom | The **heart** is floor 100, with the heart guardian. Beating it ends the game; you can play on for loot (M6). |
-| Q4 | Skills in a fight | **One main skill** (signature attack or spell) with **supports slotted into it** that change how it behaves (targets, element, effect, cost). Around it, a few **utility actions** (an item, a secondary skill): 3–5 real options a turn. |
+| Q4 | Skills in a fight | **One main skill** (signature attack or spell) with **supports slotted into it** that change how it behaves (targets, element, effect, cost). Around it, **secondary skills** and the normal attack: 3–5 real options a turn. **Using an item is instant** and doesn't cost an action. |
 | Q5 | Going back | **Anytime outside fights, free.** It ends the delve; you keep what you carry, and the next delve starts at any floor whose boss you've beaten (M7). |
 
 ## Core loop
