@@ -11,7 +11,7 @@ Status: **draft** (2026-12-21). Answers SK1–SK3, SK9–SK12; Vanguard (W1–W1
 - Each archetype has **tiers of skill unlocks at levels 1, 5, 10, 20 and 35**. A swath of skills (main skills, supports and secondary skills) unlocks at each tier.
 - **For the MVP**, each tier unlocks **1 main skill and 1 secondary skill** per archetype, and **4 supports** from **one shared list of 20** for all archetypes, unlocked by character level (SK11 a).
 - **What unlocking gives** (SK9): you **get the main skill and the secondary skill** at level 1. **Supports become buyable** at the entrance merchant. **All of them become droppable**, and **duplicates level them up**.
-- **Supports fit any archetype's skills** (SK10): a support can be equipped on any active skill of any archetype; its effect may vary with the skill. **Secondary skills take supports too**: **each secondary skill has up to 5 support slots, like a main skill** (SP3). Most supports won't fit them; in MVP 0.1, **Support: Blood magic** does.
+- **Supports fit any archetype's skills** (SK10): a support can be equipped on any active skill of any archetype; its effect may vary with the skill. **Secondary skills take supports too**: **each secondary skill has up to 5 support slots, like a main skill** (SP3). Most supports won't fit them; in MVP 0.1, **Support: Blood Magic** does.
 
 ## Weapon types (SK2)
 
@@ -35,69 +35,69 @@ Base types (G13); each has specific bases.
 | Tier | Main skill | Weapons | Effect |
 |---|---|---|---|
 | 1 | **Cleave** (W1) | Any melee weapon | Physical. Hits every enemy at distance 0 for a modest share of weapon damage. |
-| 5 | **Crushing blow** (W2 a) | Mace, flail, hammer | Physical. A slow heavy hit (cost 150) on one target. |
-| 10 | **Shield bash** (W3) | A shield (no weapon needed) | Scales with the **shield's base defence**, not weapon damage. **50% of its physical damage is converted to Devotion.** **Can stun.** |
-| 20 | **Infernal blow** (W4) | Any melee weapon | **100% of physical damage converted to Primal**, with **no fire, frost or lightning flavour**: the explosion is its effect. If it **kills** an enemy, the enemy **explodes**, dealing **25% of its max HP** (for now) to all other enemies. |
-| 35 | **Ice crash** (W5) | Any melee weapon | **100% of physical damage converted to Primal** (frost flavour). **High chill chance.** Hits **every enemy at distance 0**, like Cleave. Replaces Leap slam. |
+| 5 | **Crushing Blow** (W2 a) | Mace, flail, hammer | Physical. A slow heavy hit (cost 150) on one target. |
+| 10 | **Shield Bash** (W3) | A shield (no weapon needed) | Scales with the **shield's base defence**, not weapon damage. **50% of its physical damage is converted to Devotion.** **Can stun.** |
+| 20 | **Infernal Blow** (W4) | Any melee weapon | **100% of physical damage converted to Primal**, with **no fire, frost or lightning flavour**: the explosion is its effect. If it **kills** an enemy, the enemy **explodes**, dealing **25% of its max HP** (for now) to all other enemies. |
+| 35 | **Ice Crash** (W5) | Any melee weapon | **100% of physical damage converted to Primal** (frost flavour). **High chill chance.** Hits **every enemy at distance 0**, like Cleave. Replaces Leap Slam. |
 
 ### More Vanguard main skills
 
 | Tier | Main skill | Effect |
 |---|---|---|
 | 1 | **Smite** | **100% Devotion** damage. Each hit gives a stacking **zeal** buff: more Devotion damage, up to 5 stacks, lasting the fight (W19 a). |
-| 5 | **Devouring totem** | **Summons a totem** that **consumes the corpse of a nearby enemy** and **heals you**: one corpse per action, healing a share of that enemy's max HP (W20 a). **Max 1 totem of any type.** |
+| 5 | **Devouring Totem** | **Summons a totem** that **consumes the corpse of a nearby enemy** and **heals you**: one corpse per action, healing a share of that enemy's max HP (W20 a). **Max 1 totem of any type.** |
 | 10 | **Exsanguinate** | **Takes a portion of your own life** and inflicts it as **bleed** on one enemy. |
-| 20 | **Rage vortex** | **Spends a portion of your current rage** to deal **area damage to every enemy**. |
-| 35 | **Shock wave totem** | **Summons a totem** that **periodically** deals **area damage** and **knocks enemies back**. Max 1 totem of any type. |
+| 20 | **Rage Vortex** | **Spends a portion of your current rage** to deal **area damage to every enemy**. |
+| 35 | **Shock Wave Totem** | **Summons a totem** that **periodically** deals **area damage** and **knocks enemies back**. Max 1 totem of any type. |
 
 ### Vanguard secondary skills
 
 | Tier | Secondary skill | Effect |
 |---|---|---|
 | 1 | **Steelskin** (W12 b) | A buff that **absorbs some damage before it's depleted**. Its absorb **scales with the spell's level**, like other spells (W13). |
-| 5 | **Enduring cry** | A buff that raises **armour** and **health regeneration**. It **lasts longer the more enemies are at distance 0**; **bosses count for more**. |
-| 10 | **Meat hook** | **Pulls a ranged enemy to distance 0**, where it stays and fights in melee until it dies, with a **small physical hit**. Needs no weapon (W15 b). |
+| 5 | **Enduring Cry** | A buff that raises **armour** and **health regeneration**. It **lasts longer the more enemies are at distance 0**; **bosses count for more**. |
+| 10 | **Meat Hook** | **Pulls a ranged enemy to distance 0**, where it stays and fights in melee until it dies, with a **small physical hit**. Needs no weapon (W15 b). |
 | 20 | **Anger** | **Raises the physical damage you deal**. An **aura**: once used, it stays on for the rest of the fight (W14 a). |
 | 5 (W17 b) | **Berserk** (reworked) | **Activate to let you gain rage.** (Was: more damage dealt and taken, growing as you deal damage.) |
 
-New secondary skills. Tiers (W17 b): **1** Steelskin, Determination · **5** Enduring cry, Vitality, **Berserk** (moved from 35) · **10** Meat hook, Shield crush · **20** Anger, Ancestral cry · **35** Molten strike.
+New secondary skills. Tiers (W17 b): **1** Steelskin, Determination · **5** Enduring Cry, Vitality, **Berserk** (moved from 35) · **10** Meat Hook, Shield Crush · **20** Anger, Ancestral Cry · **35** Molten Strike.
 
 | Secondary skill | Effect |
 |---|---|
 | **Vitality** | **Aura.** More **health regeneration**. |
-| **Ancestral cry** | **Battlecry.** More **elemental resistance**, and **strike attacks target an additional enemy**. Scales with the number of nearby enemies; bosses count for more. |
-| **Shield crush** | When you **block with a shield equipped**, it **triggers large retaliation damage**. **Can't miss.** |
-| **Molten strike** | More **armour** and an **absorb**. After absorbing enough, it **explodes**, damaging **every enemy at distance 0**. **Primal**, with the explosion as its effect and no flavour (W24 a). |
+| **Ancestral Cry** | **Battlecry.** More **elemental resistance**, and **strike attacks target an additional enemy**. Scales with the number of nearby enemies; bosses count for more. |
+| **Shield Crush** | When you **block with a shield equipped**, it **triggers large retaliation damage**. **Can't miss.** |
+| **Molten Strike** | More **armour** and an **absorb**. After absorbing enough, it **explodes**, damaging **every enemy at distance 0**. **Primal**, with the explosion as its effect and no flavour (W24 a). |
 | **Determination** | **Aura.** More **armour**. |
 
 ## Skirmisher (approved, R1–R14; ignored until after MVP 0.1)
 
 | Tier | Main skill | Weapons | Effect |
 |---|---|---|---|
-| 1 | **Split shot** | Any ranged weapon | Physical. Hits **every enemy**. |
-| 5 | **Venom strike** | Dagger, dao | **50% Umbra** damage. **Always poisons.** |
+| 1 | **Split Shot** | Any ranged weapon | Physical. Hits **every enemy**. |
+| 5 | **Venom Strike** | Dagger, dao | **50% Umbra** damage. **Always poisons.** |
 | 10 | **Cyclone** | Dagger, dao | Physical. **Every melee enemy comes 1 step closer** (2→1, 1→0), then Cyclone hits **every enemy at distance 0** (R8 a). |
-| 20 | **Flicker strike** | Dagger, dao | Physical. **Teleports to a random enemy** and hits it. The target goes to distance 0; every other melee enemy at 0 goes to 1; a ranged target fights in melee from then on, like Meat hook (R9 a). |
-| 35 | **Storm rain** | Any ranged weapon | **100% Primal** (lightning, shock chance, R11 a). Hits **every enemy**, and leaves a **storm** that hits every enemy again at each of your turns, **a little harder each time, for a few turns** (R10 a). |
+| 20 | **Flicker Strike** | Dagger, dao | Physical. **Teleports to a random enemy** and hits it. The target goes to distance 0; every other melee enemy at 0 goes to 1; a ranged target fights in melee from then on, like Meat Hook (R9 a). |
+| 35 | **Storm Rain** | Any ranged weapon | **100% Primal** (lightning, shock chance, R11 a). Hits **every enemy**, and leaves a **storm** that hits every enemy again at each of your turns, **a little harder each time, for a few turns** (R10 a). |
 
 ### Skirmisher secondary skills
 
 | Tier | Secondary skill | Effect |
 |---|---|---|
 | 1 | **Ambush** | The **next enemy to attack you at distance 0 is blinded**. **Blind** is an effect carried by skills, like stun: a blinded enemy's attacks have a **chance to miss** (for example 50%) for a few of its actions (R12 a). |
-| 5 | **Blade trap** | The **next melee enemy to approach is trapped instead** and **takes damage**. Its **approach step is cancelled**, so it stays at its distance, and its **next action is spent breaking free** (R13 a). |
+| 5 | **Blade Trap** | The **next melee enemy to approach is trapped instead** and **takes damage**. Its **approach step is cancelled**, so it stays at its distance, and its **next action is spent breaking free** (R13 a). |
 | 10 | **Precision** | **Aura.** Raises **accuracy** and **crit chance**. **Accuracy** is a stat: your chance to hit compares your accuracy with the enemy's evasion (R14 a). |
-| 20 | **Blood rage** | A buff that **costs you HP over time**, **extends on a kill**, and **raises attack speed**. |
-| 35 | **Poacher's mark** | **Curses an enemy** to take **extra physical damage whenever it's hit**. |
+| 20 | **Blood Rage** | A buff that **costs you HP over time**, **extends on a kill**, and **raises attack speed**. |
+| 35 | **Poacher's Mark** | **Curses an enemy** to take **extra physical damage whenever it's hit**. |
 
 ## Adept (draft, MG7 open; ignored until after MVP 0.1)
 
 | Tier | Main skill | Effect |
 |---|---|---|
 | 1 | **Fireball** | Spell. Primal (fire), burn chance. Hits **1 target and an adjacent target at the same distance**. |
-| 5 | **Chain lightning** | Spell. Primal (lightning). **Each hit chains to another target**, with **less damage** each time, and **keeps chaining until the damage runs out** (MG4 c). *Each jump deals 25% less; it stops below 10% of the first hit; never the same target twice in a row* (to approve). |
-| 10 | **Raise zombie** | **Summons a zombie** at distance 0 in a lane; it deals **physical** damage, and melee enemies there may attack it instead of you. **Max 3.** |
-| 20 | **Summon relic** | **Summons a relic** that **automatically casts** single-target **Machina** damage at its own speed on the timeline. **Max 2** (MG5). *Casting a third replaces the oldest* (to approve). Enemies can't target it. |
+| 5 | **Chain Lightning** | Spell. Primal (lightning). **Each hit chains to another target**, with **less damage** each time, and **keeps chaining until the damage runs out** (MG4 c). *Each jump deals 25% less; it stops below 10% of the first hit; never the same target twice in a row* (to approve). |
+| 10 | **Raise Zombie** | **Summons a zombie** at distance 0 in a lane; it deals **physical** damage, and melee enemies there may attack it instead of you. **Max 3.** |
+| 20 | **Summon Relic** | **Summons a relic** that **automatically casts** single-target **Machina** damage at its own speed on the timeline. **Max 2** (MG5). *Casting a third replaces the oldest* (to approve). Enemies can't target it. |
 | 35 | **Soulrend** | **Umbra.** Sends a **strand through each lane**, **piercing melee enemies**; **each pierce lowers the damage**. |
 
 *Tiers follow your numbering 1–5* (to approve).
@@ -106,10 +106,10 @@ New secondary skills. Tiers (W17 b): **1** Steelskin, Determination · **5** End
 
 | Tier | Secondary skill | Effect |
 |---|---|---|
-| 1 | **Frost bomb** | **After a turn of delay, explodes**, dealing damage and **inflicting chill on every enemy**. *It explodes when your next action comes up* (to approve). |
+| 1 | **Frost Bomb** | **After a turn of delay, explodes**, dealing damage and **inflicting chill on every enemy**. *It explodes when your next action comes up* (to approve). |
 | 5 | **Clarity** | **Aura.** Restores **mana** over time (MG6 a: energy is renamed mana everywhere). |
 | 10 | **Incinerate** | Your **next 3 Primal spells** deal **double damage**. |
-| 20 | **Bone chill** | For your **next 5 turns**, your **summons deal extra Primal damage**. *Frost flavour, with a chill chance* (to approve). |
+| 20 | **Bone Chill** | For your **next 5 turns**, your **summons deal extra Primal damage**. *Frost flavour, with a chill chance* (to approve). |
 | 35 | **Bane** | **Curse.** If an enemy is **overkilled by Umbra damage**, **another random enemy is hit for the leftover**. Which enemies: MG7, being asked. |
 
 ## Supports for MVP 0.1 (approved)
@@ -118,18 +118,18 @@ New secondary skills. Tiers (W17 b): **1** Steelskin, Determination · **5** End
 
 | Support | Tags (categories) | Supports | Excludes | Effect |
 |---|---|---|---|---|
-| **Support: Chance to bleed** | attack, physical, support | attack | — | Supported attacks have a **chance to bleed** on hit, and **more bleed damage**. |
+| **Support: Chance to Bleed** | attack, physical, support | attack | — | Supported attacks have a **chance to bleed** on hit, and **more bleed damage**. |
 | **Support: Ruthless** | attack, physical, support | melee | — | **Every 3rd attack** deals **more damage**. |
-| **Support: Added fire** | Primal, physical, support | attack | — | The skill gains **extra Primal damage based on its physical damage**. |
+| **Support: Added Fire** | Primal, physical, support | attack | — | The skill gains **extra Primal damage based on its physical damage**. |
 | **Support: Flamewood** | totem, support, spell, area, trigger | totem | — | When a supported **totem dies or expires**, it deals **area Primal damage** to melee enemies, with a **burn chance**. |
-| **Support: Life gain on hit** | attack, support | attack | — | Supported attacks **recover a flat amount of life on every hit**. |
-| **Support: Blood magic** | support | attack, spell | — | The supported skill **uses life instead of mana**, auras included. |
-| **Support: Melee splash** | attack, support, melee, strike, area | strike | — | A supported **strike** also hits the **other melee enemies** for a **portion of its damage**. |
+| **Support: Life Gain on Hit** | attack, support | attack | — | Supported attacks **recover a flat amount of life on every hit**. |
+| **Support: Blood Magic** | support | attack, spell | — | The supported skill **uses life instead of mana**, auras included. |
+| **Support: Melee Splash** | attack, support, melee, strike, area | strike | — | A supported **strike** also hits the **other melee enemies** for a **portion of its damage**. |
 | **Support: Bloodlust** | attack, physical, support, melee | attack | — | Supported attacks deal **more damage against bleeding enemies**, but **can't inflict bleeding** themselves. |
 | **Support: Cruelty** | support, duration | attack, spell | totem, summon | The supported skill deals **more damage over time**. **Can't affect minions or totems.** |
-| **Support: Primal damage with attacks** | support | attack | — | The supported skill deals **more Primal damage**. |
+| **Support: Primal Damage with Attacks** | support | attack | — | The supported skill deals **more Primal damage**. |
 
-- **Tiers** (SP2 a): **1** Support: Chance to bleed, Support: Added fire · **5** Support: Life gain on hit, Support: Ruthless · **10** Support: Melee splash, Support: Flamewood · **20** Support: Blood magic, Support: Bloodlust · **35** Support: Cruelty, Support: Primal damage with attacks.
+- **Tiers** (SP2 a): **1** Support: Chance to Bleed, Support: Added Fire · **5** Support: Life Gain on Hit, Support: Ruthless · **10** Support: Melee Splash, Support: Flamewood · **20** Support: Blood Magic, Support: Bloodlust · **35** Support: Cruelty, Support: Primal Damage with Attacks.
 - With MVP 0.1 capped at level 35, a skill has at most **4 support slots** (slot 5 opens at level 40).
 - New tag: **trigger**.
 
@@ -137,7 +137,7 @@ New secondary skills. Tiers (W17 b): **1** Steelskin, Determination · **5** End
 
 - **Rage** is a meter from **0 to 20**. While **Berserk** is active, **each attack hit gives 1 rage**. Each point gives a little more **attack damage**.
 - If you go **2 of your own turns without attacking**, all rage is lost.
-- **Rage vortex** spends **half your current rage**.
+- **Rage Vortex** spends **half your current rage**.
 
 ## Totems (W21)
 
@@ -180,24 +180,24 @@ New secondary skills. Tiers (W17 b): **1** Steelskin, Determination · **5** End
 | Vanguard skill | Tags |
 |---|---|
 | Cleave | melee, area, physical |
-| Crushing blow | strike, physical |
-| Shield bash | strike, physical, Devotion, stun |
-| Infernal blow | strike, area, Primal |
-| Ice crash | melee, area, Primal, frost |
+| Crushing Blow | strike, physical |
+| Shield Bash | strike, physical, Devotion, stun |
+| Infernal Blow | strike, area, Primal |
+| Ice Crash | melee, area, Primal, frost |
 | Smite | strike, Devotion |
-| Devouring totem | totem, summon |
+| Devouring Totem | totem, summon |
 | Exsanguinate | spell, physical, duration |
-| Rage vortex | spell, area, physical |
-| Shock wave totem | totem, summon, area, physical |
+| Rage Vortex | spell, area, physical |
+| Shock Wave Totem | totem, summon, area, physical |
 | Steelskin | guard, buff |
-| Enduring cry | battlecry, buff, duration |
-| Meat hook | ranged, physical |
+| Enduring Cry | battlecry, buff, duration |
+| Meat Hook | ranged, physical |
 | Anger | aura, physical |
 | Berserk | buff |
 | Vitality | aura |
-| Ancestral cry | battlecry, buff, duration |
-| Shield crush | guard, physical, trigger |
-| Molten strike | guard, buff, area, Primal |
+| Ancestral Cry | battlecry, buff, duration |
+| Shield Crush | guard, physical, trigger |
+| Molten Strike | guard, buff, area, Primal |
 | Determination | aura |
 
 Each skill lists its most specific kind; the parents come with it (a strike is also melee, an attack and a skill).
@@ -206,13 +206,13 @@ Each skill lists its most specific kind; the parents come with it (a strike is a
 
 | Skirmisher skill | Tags |
 |---|---|
-| Split shot | attack, ranged, area, physical |
-| Venom strike | attack, melee, physical, Umbra |
+| Split Shot | attack, ranged, area, physical |
+| Venom Strike | attack, melee, physical, Umbra |
 | Cyclone | attack, melee, area, physical, pull |
-| Flicker strike | attack, melee, physical |
-| Storm rain | attack, ranged, area, Primal, lightning, duration |
+| Flicker Strike | attack, melee, physical |
+| Storm Rain | attack, ranged, area, Primal, lightning, duration |
 | Ambush | guard, duration |
-| Blade trap | trap, physical |
+| Blade Trap | trap, physical |
 | Precision | aura, spell |
-| Blood rage | buff, duration |
-| Poacher's mark | curse, physical |
+| Blood Rage | buff, duration |
+| Poacher's Mark | curse, physical |

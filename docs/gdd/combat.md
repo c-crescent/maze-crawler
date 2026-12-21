@@ -29,7 +29,7 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
 - **Your melee** hits only enemies at distance 0. **Ranged attacks and spells** hit everyone.
 - **How a fight starts depends on your main skill:** with a ranged attack or a spell, melee enemies start at **2**; with a melee skill, at **0**. A ranged build gets free turns while enemies close in.
 - **There's no move action.** Pushing enemies back comes **bundled with damage** on certain skills and supports (**knockback: +1 distance**). **Chill** also slows their approach on the timeline.
-- Reaching ranged enemies with melee is a skill's job (for example the Vanguard's Meat hook).
+- Reaching ranged enemies with melee is a skill's job (for example the Vanguard's Meat Hook).
 - **Lanes** (MG2 a): **3 lanes** (left, middle, right). Each enemy has a **lane and a distance**; ranged enemies stand at the back of their lane, and melee enemies approach within their lane. **Adjacent** means the next lane over, at the same distance.
 
 ## Summons (MG3 a)
@@ -62,7 +62,9 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
 
 - Elements such as **fire, frost and lightning** each carry their own effect, shared by you and enemies, in place of a list of statuses.
 - **Which elements there are and what each does: [elements.md](elements.md).**
-- Defence isn't an element. **Blocking** is passive (W22 a): shields give a **block chance**, and a blocked hit deals much less damage. There's no defend action.
+- Defence isn't an element. **Blocking** is passive (W22 a). There's no defend action.
+- **Two block chances** (VT13 a): **attack block**, from shields and dual wielding (a base 15% while dual wielding), and **spell block**, from a few nodes and items. Block chance is capped at 75%; some effects raise the cap.
+- **A blocked hit deals no damage** (VT12 a, changing W22 a's "much less").
 
 ## Death in a fight (C10 a)
 

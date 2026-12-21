@@ -18,7 +18,7 @@ Three attributes; HP is folded into them.
 |---|---|
 | **Strength** | Physical power, max HP |
 | **Dexterity** (formerly Agility, VT) | Speed, crit chance, evasion, some accuracy (R14) |
-| **Intellect** | Spell power, max mana, mana refill |
+| **Intelligence** (formerly Intellect) | Spell power, max mana, mana refill |
 
 - **No free points.** Each level gives a **small, fixed attribute growth set by your archetype**. Anything beyond that comes from **gear** and the **passive tree**.
 
@@ -62,7 +62,7 @@ Three attributes; HP is folded into them.
 
 - At **level 50**, your archetype can take a **god's blessing**, which grants a **aspect**: **12 in total** (3 archetypes × 4 blessings).
 - **The 4 blessings** (P1 e) are the domains from the archived first game: **Primal, Machina, Devotion and Umbra**, which are also the four elements (EL12). Each blesses every archetype, differently by archetype.
-- **Every aspect has 2 designed builds** (24 in all); synergies players discover beyond those are welcome.
+- **Every aspect has 2 designed builds** (24 in all): the skills, supports and passives are made for them, but **the player puts each build together themselves**. Synergies players discover beyond those are welcome.
 - **12 gods** (EL13 a), from the archived first game: you pick a blessing, and the god who grants it depends on your archetype. Each aspect has its own god.
 
 | Blessing | Vanguard | Skirmisher | Adept |
