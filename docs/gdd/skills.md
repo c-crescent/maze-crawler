@@ -162,12 +162,32 @@ Values at skill level 1 → 20.
 | **Support: Blood Magic** | support | attack, spell | — | The supported skill **uses life instead of mana**, auras included. |
 | **Support: Melee Splash** | attack, support, melee, strike, area | strike | — | A supported **strike** also hits the **other melee enemies** for a **portion of its damage**. |
 | **Support: Bloodlust** | attack, physical, support, melee | attack | — | Supported attacks deal **more damage against bleeding enemies**, but **can't inflict bleeding** themselves. |
-| **Support: Cruelty** | support, duration | attack, spell | totem, summon | The supported skill deals **more damage over time**. **Can't affect minions or totems.** |
+| **Support: Cruelty** | support, duration | attack, spell | totem, summon | The supported skill deals **more damage with hits and more damage over time** (SP9). **Can't affect minions or totems.** |
 | **Support: Primal Damage with Attacks** | support | attack | — | The supported skill deals **more Primal damage**. |
 
 - **Tiers** (SP2 a): **1** Support: Chance to Bleed, Support: Added Fire · **5** Support: Life Gain on Hit, Support: Ruthless · **10** Support: Melee Splash, Support: Flamewood · **20** Support: Blood Magic, Support: Bloodlust · **35** Support: Cruelty, Support: Primal Damage with Attacks.
 - With MVP 0.1 capped at level 35, a skill has at most **4 support slots** (slot 5 opens at level 40).
 - New tag: **trigger**.
+
+### Support numbers (SPN)
+
+- **Mana multipliers** (SP0): each support multiplies the skill's cost. **×1.2 – ×1.5 for straight damage buffs**, **×1.1 – ×1.3 for utility**. Several supports multiply together.
+  - Multipliers apply to aura reservation too, and a support's level raises its effect, not its multiplier.
+
+Values at support level 1 → 20.
+
+| Support | Numbers | Mana |
+|---|---|---|
+| **Support: Chance to Bleed** | **25% chance to bleed**, **10% → 29% more bleed damage** (SP1) | ×1.2 |
+| **Support: Added Fire** | Gains **25% → 39% of physical damage as extra Primal (fire)** damage (SP2) | ×1.2 |
+| **Support: Ruthless** | Every 3rd attack deals **70% → 89% more damage** (SP3) | ×1.2 |
+| **Support: Life Gain on Hit** | **6 → 44 life per enemy hit** (SP4) | ×1.3 |
+| **Support: Melee Splash** | The other enemies at distance 0 take **40% → 60%** of the hit (SP5) | ×1.2 |
+| **Support: Flamewood** | Deals **80% → 137% of the totem's max life** to every enemy at distance 0, with a **25% burn chance** (SP6) | ×1.4 |
+| **Support: Blood Magic** | Costs **200% → 120% of the mana cost as life** (SP7), and reserves life for auras | ×1.0 (it doesn't raise the cost) |
+| **Support: Bloodlust** | **35% → 49% more damage against bleeding enemies** (SP8) | ×1.4 |
+| **Support: Cruelty** | **15% → 25% more damage with hits** and **15% → 20% more damage over time** (SP9) | ×1.4 |
+| **Support: Primal Damage with Attacks** | **20% → 34% more Primal damage** (SP10) | ×1.3 |
 
 ## Rage (W18 a)
 

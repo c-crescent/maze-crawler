@@ -23,6 +23,7 @@ Elements replace statuses (C9 c): each carries its own effect, shared by you and
 ## Physical
 
 - **Physical causes bleeding** (EL2 b): damage over time. Armour still reduces physical damage.
+  - **A bleed deals 70% of the hit's physical damage** over the target's next **3 turns** (SP-BL). A new bleed **replaces a weaker one**; bleeds don't stack.
 
 ## Applying effects
 
