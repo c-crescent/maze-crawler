@@ -17,7 +17,7 @@ Three attributes; HP is folded into them.
 | Attribute | Gives |
 |---|---|
 | **Strength** | Physical power, max HP |
-| **Agility** | Speed, crit chance, evasion, some accuracy (R14) |
+| **Dexterity** (formerly Agility, VT) | Speed, crit chance, evasion, some accuracy (R14) |
 | **Intellect** | Spell power, max mana, mana refill |
 
 - **No free points.** Each level gives a **small, fixed attribute growth set by your archetype**. Anything beyond that comes from **gear** and the **passive tree**.

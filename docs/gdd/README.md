@@ -1,6 +1,6 @@
 # Game Design Document
 
-Status: structure **approved** (2026-12-21), S1–S11 and Q1–Q5; S5, S8, Q2, Q3 and Q5 rebased by Sheet 4 (approved); entrance (Sheet 5), UI (Sheet 6), crafting (Sheet 7), edge cases (Sheet 8) narrative (Sheet 9) and elements (Sheet 10) approved. Details: [combat.md](combat.md), [character.md](character.md), [gear.md](gear.md), [maze.md](maze.md), [entrance.md](entrance.md), [ui.md](ui.md), [crafting.md](crafting.md), [edge-cases.md](edge-cases.md), [narrative.md](narrative.md), [elements.md](elements.md), [skills.md](skills.md) (draft), [mvp.md](mvp.md) (draft).
+Status: structure **approved** (2026-12-21), S1–S11 and Q1–Q5; S5, S8, Q2, Q3 and Q5 rebased by Sheet 4 (approved); entrance (Sheet 5), UI (Sheet 6), crafting (Sheet 7), edge cases (Sheet 8) narrative (Sheet 9) and elements (Sheet 10) approved. Details: [combat.md](combat.md), [character.md](character.md), [gear.md](gear.md), [maze.md](maze.md), [entrance.md](entrance.md), [ui.md](ui.md), [crafting.md](crafting.md), [edge-cases.md](edge-cases.md), [narrative.md](narrative.md), [elements.md](elements.md), [skills.md](skills.md) (draft), [mvp.md](mvp.md) (draft), [passives.md](passives.md) (draft).
 
 ## Pitch
 
