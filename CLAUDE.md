@@ -1,0 +1,14 @@
+# Working with the designer
+
+The project restarted from scratch on 2026-12-21. The old game (Maze Crawler 0.8.1) is in `archive/` for reference only; see `archive/README.md`. Don't carry its names, numbers or rules into the new design unless the designer asks.
+
+## How the designer works
+
+- Ask design questions as **lettered options**: a recommendation plus 4 alternatives, a–e, with the full text being reviewed pasted above them. Prefix the letters per topic (for example GC1, PK2). Free answers are welcome.
+- When the designer answers a menu with their own words, the options they named are replaced with their words; the rest are kept.
+- **Never move on without explicit approval.** Answering the questions isn't approval. After writing the answers in, show the result and ask "Do you approve …, so we can move on to …?"
+- **Never commit without explicit approval** for that change.
+- If an answer is ambiguous (for example numbers that could match two question sets) or conflicts with an earlier decision, ask instead of guessing.
+- **Always list the gaps Claude filled**, and mark Claude's own text "to approve" until approved.
+- **Mechanics before narrative.**
+- **Gods and myth echoes** (from the old game, if the new one uses mythology): few Greek and Norse; more from Asia (Indian, Persian, Vietnamese, Chinese, Japanese). No name echoes for characters.
