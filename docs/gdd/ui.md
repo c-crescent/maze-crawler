@@ -1,10 +1,14 @@
 # UI and presentation
 
-Status: **draft** (2026-12-21). Answers U1, U2, U4–U10. Open: U3 (art style, examples in [../mockups/u3-art-styles.html](../mockups/u3-art-styles.html)), U11.
+Status: **approved** (2026-12-21), U1–U11.
 
 ## Layout
 
 - **Phone portrait first** (U1 a). On desktop the same layout sits in a centered column, with side panels for the character and bag.
+
+## Art (U3 b)
+
+- Characters and enemies are **icons on cards**: a card with a single line-art icon, the name and an HP bar. The card's border takes the accent colour (yours, or the enemy's element). Examples: [../mockups/u3-art-styles.html](../mockups/u3-art-styles.html), option b.
 
 ## Combat screen (U2 a)
 
@@ -15,7 +19,8 @@ Status: **draft** (2026-12-21). Answers U1, U2, U4–U10. Open: U3 (art style, e
 
 ## The floor
 
-- **No map** (U4 b): you see your current node and the next choices. How stepping back to visited nodes (M1 b) works without a map: U11, being asked.
+- **No map** (U4 b): you see your current node and the next choices.
+- **Stepping back** (U11 a): a **back** choice sits among the next choices and takes you one node back along your path (M1 b).
 
 ## Items
 

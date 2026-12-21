@@ -5,6 +5,7 @@ Status: **approved** (2026-12-21), E1–E12. Crafting gets its own sheet (E4).
 ## The hub
 
 - The entrance is **a single hub screen with stations** (E1 a): **stash**, **merchant**, **crafting bench**, **passive tree**, **shrines** and **the gate** (where you pick your starting floor, M7).
+- **Each station has a keeper** who talks to you between delves (N11 a, which changes E1 to d). The shrines stay silent (N8 b).
 - Returning heals you fully (C9). The stash is unlimited (G6 b).
 
 ## Merchant and selling
@@ -14,7 +15,7 @@ Status: **approved** (2026-12-21), E1–E12. Crafting gets its own sheet (E4).
 
 ## Crafting
 
-- What crafting costs, and how it works in detail, gets **its own design sheet** (E4).
+- What crafting costs, and how it works in detail: [crafting.md](crafting.md) (E4).
 
 ## Passives and gods
 

@@ -37,7 +37,7 @@ Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all
 |---|---|
 | **Common** | None |
 | **Magic** | 1–2 random |
-| **Rare** | 3–4 random |
+| **Rare** | 3–6 random (CR14) |
 | **Unique** | Hand-made, with a build-changing effect |
 
 ## Requirements (G4 c)
@@ -72,12 +72,12 @@ Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all
 ## Crafting (G9 c)
 
 - **Full crafting:** add, remove and reroll affixes, using the currencies below.
-- Crafting is done **at the entrance**, and **Uniques can't be crafted**.
+- Crafting is done **at the entrance**, and **Uniques can't be crafted**. Details: [crafting.md](crafting.md).
 
 ## Currencies (G10 c)
 
 | Currency | Source | Spent on |
 |---|---|---|
-| **Gold** | Drops, selling (E3) | Buying, single passive refunds, changing gods (E5, E6) |
-| **Scraps** | Salvaging items | Crafting (details: crafting sheet) |
-| **A rare boss material** | Bosses | Crafting (details: crafting sheet), full passive resets (E5) |
+| **Gold** | Drops, selling (E3) | Buying, single passive refunds, changing gods, rerolling, random removal, skill and support resets (E5, E6, crafting.md) |
+| **Scraps** | Salvaging items | Adding affixes, random removal (crafting.md) |
+| **A rare boss material** | Bosses, salvaging Uniques | Chosen removal, locking an affix, full passive resets (crafting.md, E5) |

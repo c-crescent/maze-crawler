@@ -11,11 +11,11 @@ Status: **approved** (2026-12-21), M1–M15.
 
 ## A floor
 
-- A floor is a **map of branching paths** (M1 b): a few lanes of nodes that split and join, leading to the floor's boss. You **may step back** to nodes you've already visited.
+- A floor is a **map of branching paths** (M1 b): a few lanes of nodes that split and join, leading to the floor's boss. You **may step back** along the path you came, one node at a time (U11 a).
 - Visited nodes stay cleared; stepping back is free and gives nothing new.
 - **Size** (M2 a): about **8–12 nodes** from start to boss, across **3–4 lanes**.
 - **Node types** (M3): **fight, elite, event**, plus the **boss** at the end. No treasure, rest or merchant nodes.
-- **You see only the next step** (M4): the nodes you can move to next, with their types. Visited nodes and the path behind you stay on the map.
+- **You see only the next step** (M4): the nodes you can move to next, with their types. There's no floor map (U4 b); a **back** choice sits among the next choices (U11 a).
 - Moving between nodes costs nothing; time passes only in fights (S11).
 
 ## Recovery, loot and events
