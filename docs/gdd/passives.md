@@ -8,17 +8,17 @@ Status: **approved** (2026-12-21): the Ravager's tree (RV1–RV7) and the Vangua
 - **Shape** (RV2): a **starting point in the middle**, with **several branches**, all leading out from it.
 - **5 branches** (RV7): **3 with 1 node** and **2 with 2 nodes**, so **7 nodes** for 4 points. The two 2-node branches are the Rage and Pure damage paths.
 - **No start node** (RV3 d): the starting point gives nothing; points begin on the branches.
-- **Nodes** (written by the designer, RV4 e, RV5 e); numbers come with the numbers sheet:
+- **Nodes** (written by the designer, RV4 e, RV5 e), with their numbers (RN1–RN7):
 
 | Branch | Node | Effect |
 |---|---|---|
-| Strike | **Savage Strike** | **Strike** skills hit **an additional target** at distance 0. |
-| Rage | **Bloodshot Focus** | **Rage also grants attack speed.** |
-| Rage | **Last One Standing** (requires Bloodshot Focus) | **Increased rage effect.** You **lose life continuously while raging**. |
-| Pure damage | **One After Another** | **Increased damage taken. More damage.** |
-| Pure damage | **Gore Drinker** (requires One After Another) | Grants **lifesteal**, **some of it instant**. |
-| Defence | **Makeshift Armour** | **Less damage taken, scaling with your missing health.** |
-| Battlecry | **Primal Roar** | **Battlecries last longer.** |
+| Strike | **Savage Strike** | **Strike** skills hit **an additional target** at distance 0. **+1 target, at full damage** (RN1 a). |
+| Rage | **Bloodshot Focus** | **Rage also grants attack speed.** **1% increased attack speed per rage** (20% at 20, RN2 a). |
+| Rage | **Last One Standing** (requires Bloodshot Focus) | **Increased rage effect.** You **lose life continuously while raging**. **50% increased rage effect** (1.5% more attack damage per rage, and 1.5% attack speed per rage with Bloodshot Focus); you **lose 0.1% of max life per rage per turn** (2% at 20 rage) (RN3). |
+| Pure damage | **One After Another** | **Increased damage taken. More damage.** **10% increased damage taken, 40% more damage** (RN4). |
+| Pure damage | **Gore Drinker** (requires One After Another) | Grants **lifesteal**, **some of it instant**. **3% of all damage dealt as lifesteal**, with **25% of it healed instantly** (RN5). The lifesteal cap rises to **20% of max life per turn**. |
+| Defence | **Makeshift Armour** | **Less damage taken, scaling with your missing health.** **1% less damage taken per 5% of missing life**, up to **20% less** (RN6 c). |
+| Battlecry | **Primal Roar** | **Battlecries last longer.** **+2 turns**, with no change to their cooldowns (RN7 a). |
 
 - **Strikes can hit up to 3 targets** (Savage Strike plus Ancestral Cry), and with **Support: Melee Splash** each hit splashes onto the others, **greatly increasing area damage**. That's intended.
 - **Bloodshot Focus's attack speed** helps both builds; that's fine.
