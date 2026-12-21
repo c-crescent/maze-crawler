@@ -6,8 +6,8 @@ Each character is persistent (S1); a save can hold any number of characters (E7,
 
 ## Archetypes (B1 a, B9 a)
 
-- **3 archetypes**: **Warrior**, **Rogue** and **Mage** (SK1 a), picked **once per character**.
-- Each has a **lean**: warrior melee and tough, rogue fast and evasive, mage ranged and fragile. Supports and passives can push any of them toward the others.
+- **3 archetypes**: **Vanguard**, **Skirmisher** and **Adept** (MV9 b, renaming SK1 a's Warrior, Rogue and Mage), picked **once per character**.
+- Each has a **lean**: Vanguard melee and tough, Skirmisher fast and evasive, Adept ranged and fragile. Supports and passives can push any of them toward the others.
 - Each archetype has its own **pool of main skills**, **secondary skills** and **passive tree**. Gear and supports are shared by all three.
 
 ## Attributes (B2 b)
@@ -17,8 +17,8 @@ Three attributes; HP is folded into them.
 | Attribute | Gives |
 |---|---|
 | **Strength** | Physical power, max HP |
-| **Agility** | Speed, crit chance, evasion |
-| **Intellect** | Spell power, max energy, energy refill |
+| **Agility** | Speed, crit chance, evasion, some accuracy (R14) |
+| **Intellect** | Spell power, max mana, mana refill |
 
 - **No free points.** Each level gives a **small, fixed attribute growth set by your archetype**. Anything beyond that comes from **gear** and the **passive tree**.
 
@@ -31,7 +31,7 @@ Three attributes; HP is folded into them.
 ## Supports (B4 a, changed)
 
 - Supports are **found as loot** and slotted into the main skill. They change how it behaves (targets, element, effect, cost).
-- **2 slots** at the start, more with levels, up to **5**: slots 3, 4 and 5 open at levels 10, 25 and 40.
+- **2 slots** at the start, more with levels, up to **5**: slots 3, 4 and 5 open at levels 10, 25 and 40. **Each secondary skill has its own support slots, the same as the main skill** (SP3). Its slots open at the same levels.
 - Supports can be **moved and swapped anytime outside fights**.
 - Supports stay slotted when you switch main skills; one that doesn't fit the new skill (for example a melee support on a spell) is shown as inactive.
 
@@ -48,28 +48,31 @@ Three attributes; HP is folded into them.
 
 ## Utility actions (B7 c)
 
-- Fixed for everyone: **defend** and **use an item**. There's no move action (C12 a).
-- **Two secondary skill slots**, filled from your archetype's pool. Secondary skills take no supports, unlock by leveling like main skills, and can be swapped anytime outside fights.
+- Fixed for everyone: **use an item**. There's no move action (C12 a) and no defend action (W22): **blocking is fully passive**.
+- **Two secondary skill slots**, filled from your archetype's pool. Secondary skills take supports in their own slots (SP3, replacing "no supports"), unlock by leveling like main skills, and can be swapped anytime outside fights.
 
 ## Recovery after a fight (B8 b)
 
 - No attribute gives it; it comes **only from gear and passives**.
 - Everyone has a small base (**5% of max HP** after each won fight), which gear and passives raise.
 
-## Prestige classes
+## Aspects
 
-- At **level 50**, your archetype can take a **god's blessing**, which grants a **prestige class**: **12 in total** (3 archetypes × 4 blessings).
+- **Aspect** is the term for what were called prestige classes (PC1).
+
+- At **level 50**, your archetype can take a **god's blessing**, which grants a **aspect**: **12 in total** (3 archetypes × 4 blessings).
 - **The 4 blessings** (P1 e) are the domains from the archived first game: **Primal, Machina, Devotion and Umbra**, which are also the four elements (EL12). Each blesses every archetype, differently by archetype.
-- **12 gods** (EL13 a), from the archived first game: you pick a blessing, and the god who grants it depends on your archetype. Each prestige class has its own god.
+- **Every aspect has 2 designed builds** (24 in all); synergies players discover beyond those are welcome.
+- **12 gods** (EL13 a), from the archived first game: you pick a blessing, and the god who grants it depends on your archetype. Each aspect has its own god.
 
-| Blessing | Warrior | Rogue | Mage |
+| Blessing | Vanguard | Skirmisher | Adept |
 |---|---|---|---|
 | **Primal** | Artio | Veles | Vayu |
 | **Machina** | Tvashtar | Ptah | Kothar-wa-Khasis |
 | **Devotion** | Nanshe | Pangu | Amaterasu |
 | **Umbra** | Chernobog | Chhaya | Mictecacihuatl |
 
-- **What it adds** (P5 b): **one signature mechanic** that changes how your existing skills behave (no new skills), and a **second passive tree**.
+- **What it adds** (MV10 a, changing P5 b): a aspect **is only its second passive tree**. Its **signature mechanic lives in that tree as keystones**, changing how your existing skills behave. It adds **no skills**.
 - **Second-tree points** (P3): from level 50, **1 point every 5 levels**, up to **4 points** at level 70 (levels 55, 60, 65 and 70). The main tree keeps its 1 point per level all the way to 100.
 
 ### Getting a blessing (P4 e, P6 b)

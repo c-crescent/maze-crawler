@@ -66,7 +66,7 @@ Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all
 - **5 consumable slots.**
 - They **refill during fights over time** (timeline time) and are **fully refilled between fights**.
 - Using one is the "use an item" utility action (combat.md).
-- What goes in a slot is a **flask**, found as loot: each has an effect (heal, energy, cleanse, a resistance…) and a number of charges.
+- What goes in a slot is a **flask**, found as loot: each has an effect (heal, mana, cleanse, a resistance…) and a number of charges.
 - The flask slots are **separate from the belt**, which is an ordinary gear slot with stats (G11 a).
 
 ## Crafting (G9 c)

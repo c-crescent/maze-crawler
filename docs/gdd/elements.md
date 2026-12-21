@@ -6,8 +6,8 @@ Elements replace statuses (C9 c): each carries its own effect, shared by you and
 
 ## The four elements
 
-- **One element per blessing** (EL1 e, EL12): the blessings' names **are** the element names: **Primal, Machina, Devotion and Umbra**. The gods themselves have other names: see [character.md](character.md#prestige-classes) (EL13 a).
-- **No built-in link** between your god and your element (EL11 a): your build decides your element; the god decides your prestige mechanic.
+- **One element per blessing** (EL1 e, EL12): the blessings' names **are** the element names: **Primal, Machina, Devotion and Umbra**. The gods themselves have other names: see [character.md](character.md#aspects) (EL13 a).
+- **No built-in link** between your god and your element (EL11 a): your build decides your element; the god decides your aspect mechanic.
 
 | Element | Axis | Effects (EL4) |
 |---|---|---|
@@ -15,6 +15,10 @@ Elements replace statuses (C9 c): each carries its own effect, shared by you and
 | **Umbra** | Poison and fear | **Poison**: stacking damage over time. **Dread**: the target takes more Umbra damage. |
 | **Devotion** | Control | **Its own damage type with its own resistance, but no status of its own** (EL7). Control effects: **stun** (the target skips its next action) and **confusion** (the target's next action hits a random target, its allies included). They're **effects of their own**, carried by **Devotion skills and supports** (for example "stuns on hit"), not triggered by Devotion damage; their chance follows EL3 (EL17 a, which replaces EL16 a). |
 | **Machina** | Defence | **Its own damage type, with no status of its own** (W16, which replaces EL15 a). It's also the family of defensive buffs (**ward**, others later) that skills, supports and gear give you. Machina enemies buff themselves and their allies. |
+
+## Other effects
+
+- **Blind** (R12 a): carried by skills, like stun; a blinded enemy's attacks have a chance to miss (for example 50%) for a few of its actions. **Accuracy** (R14 a) is a stat that counters evasion.
 
 ## Physical
 

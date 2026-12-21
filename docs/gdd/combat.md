@@ -17,9 +17,9 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
 
 ## Actions and costs (C3 a)
 
-- Each turn you choose from your **main skill** and a few **utility actions** (defend, use an item, a secondary skill): 3–5 real options (see the README, Q4).
-- **Energy** refills a little at the start of each of your turns. The main skill usually costs energy, and supports can change the cost.
-- A few skills have **cooldowns**, counted in your turns instead of energy. Cooldowns count your own turns, not timeline time.
+- Each turn you choose from your **main skill** and a few **utility actions** (use an item, a secondary skill): 3–5 real options (see the README, Q4).
+- **Mana** (MG6 a, formerly energy) refills a little at the start of each of your turns. The main skill usually costs mana, and supports can change the cost.
+- A few skills have **cooldowns**, counted in your turns instead of mana. Cooldowns count your own turns, not timeline time.
 - A free fallback action (a weak basic attack or "wait") is always available, so you can never be stuck without a legal move.
 
 ## Position (C4, reworked by C12 a)
@@ -29,7 +29,14 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
 - **Your melee** hits only enemies at distance 0. **Ranged attacks and spells** hit everyone.
 - **How a fight starts depends on your main skill:** with a ranged attack or a spell, melee enemies start at **2**; with a melee skill, at **0**. A ranged build gets free turns while enemies close in.
 - **There's no move action.** Pushing enemies back comes **bundled with damage** on certain skills and supports (**knockback: +1 distance**). **Chill** also slows their approach on the timeline.
-- Reaching ranged enemies with melee is a skill's job (for example the warrior's Charge, W6).
+- Reaching ranged enemies with melee is a skill's job (for example the Vanguard's Meat hook).
+- **Lanes** (MG2 a): **3 lanes** (left, middle, right). Each enemy has a **lane and a distance**; ranged enemies stand at the back of their lane, and melee enemies approach within their lane. **Adjacent** means the next lane over, at the same distance.
+
+## Summons (MG3 a)
+
+- **Summons are allies on the timeline**, with their own HP and speed. They last **until the fight ends or they die**, and are gone after it. Their strength scales with the skill's level.
+- **Every summon, totems included, is placed in front of you or behind you, as you choose when summoning.** In front, it stands at **distance 0** in a lane, and melee enemies there **may attack it instead of you** (their intentions show whom they target). Behind you, it can't be targeted.
+- With a summon as your main skill, melee enemies start at distance 2.
 
 ## Enemies per fight (C5 a)
 
@@ -55,7 +62,7 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
 
 - Elements such as **fire, frost and lightning** each carry their own effect, shared by you and enemies, in place of a list of statuses.
 - **Which elements there are and what each does: [elements.md](elements.md).**
-- Defensive actions (**defend**, **guard**) aren't elements; they're utility actions.
+- Defence isn't an element. **Blocking** is passive (W22 a): shields give a **block chance**, and a blocked hit deals much less damage. There's no defend action.
 
 ## Death in a fight (C10 a)
 
