@@ -34,7 +34,7 @@ Status: **approved** (2026-12-21): the Ravager's tree (RV1–RV7) and the Vangua
 - **Branches** (VT2): each branch has its own starting point and is a group of **rank nodes**: each node takes points **up to a maximum**.
 - **Notables and keystones** (VT3 a) need **"free" points** invested in their branch: points not already counted toward another notable or keystone. Example: with 20 points in Melee, you can unlock **2 notables needing 10 each**, or **1 keystone needing 15** (and 5 left over). **A notable or keystone also costs 1 point itself** (VT8 b). **A notable needs 10 free points, a keystone 15.** **A requirement can span branches**, for example 5 in Defences and 10 in Melee.
 - **The designer writes the branches, notables and keystones** (VT10 a, replacing VT4 a).
-- **Maximum ranks** (VT9 a): **20 per node** in Attributes, **10 per node** in branches 2–7, subject to change.
+- **Maximum ranks** (VT9 a): **20 per node** in Attributes, **10 per node** in branches 2–7, subject to change. **Battlecry nodes have a low max: 5** (PV3).
 
 | Branch | Rank nodes |
 |---|---|
@@ -48,6 +48,20 @@ Status: **approved** (2026-12-21): the Ravager's tree (RV1–RV7) and the Vangua
 
 - **Agility is renamed Dexterity, and Intellect is renamed Intelligence.**
 
+### Rank values (PV1–PV3)
+
+The values below are **per rank** (per point spent).
+
+| Branch | Value per rank |
+|---|---|
+| **Melee** (generic) | **Physical damage +14% increased** · **Crit chance +20% increased** · **Crit damage multiplier +12%** · **Attack speed +4% increased** (PV1) |
+| **One-handed**, **Two-handed** (specific) | **Damage +18% increased** (PV1). Their crit chance, crit damage and attack speed nodes are about 1.3× the generic ones (+26%, +16% and +5%). |
+| **Primal** | Generic values, like Melee: Primal damage +14%, crit chance +20%, crit damage +12%, attack speed +4%. |
+| **Defences** | **Max life +5 (flat)** · **Max life +5% increased** · **All resistances +3%** · **A single resistance +8%** · **Armour +20% increased** · **Attack block chance +3%** (PV2) |
+| **Battlecry** (max 5 ranks) | **Cooldown recovery +12%** · **Battlecry effect +10% increased** (PV3) |
+
+- **Lifesteal** (PV6 a) heals over your next **3 turns**. Total lifesteal healing per turn is **capped at 10% of max life**.
+
 ### Notables
 
 | Branch | Name | Effect |
@@ -55,13 +69,13 @@ Status: **approved** (2026-12-21): the Ravager's tree (RV1–RV7) and the Vangua
 | Attributes | Nimble | +30 Dexterity |
 | Attributes | Mighty | +30 Strength |
 | Attributes | Learned | +30 Intelligence |
-| Defences | Shieldbearer | Increased shield block chance. Flat shield block chance. Increased damage while holding a shield. |
-| Defences | Hardy | Regenerates a share of max life per turn. Increased max life. |
-| Battlecry | War Chant | Increased damage for each battlecry effect on you. |
-| Melee | Bloodthirst | Physical attack damage lifesteal. Increased damage while lifestealing. |
-| Primal | Thunder Maul | Increased Primal damage with maces or hammers. Increased accuracy with maces or hammers. |
-| Two-handed | Hewer | Increased physical damage with axes. Axes deal more damage over time. |
-| One-handed | Twin Guard | Increased block chance while dual wielding. Flat maximum block chance. |
+| Defences | Shieldbearer | Increased shield block chance. Flat shield block chance. Increased damage while holding a shield. **30% increased shield block chance, +8% shield block chance, 30% increased damage while holding a shield** (NT1). |
+| Defences | Hardy | Regenerates a share of max life per turn. Increased max life. **Regenerate 2% of max life per turn, 15% increased max life** (NT2 a). |
+| Battlecry | War Chant | Increased damage for each battlecry effect on you. **15% increased damage per battlecry effect** (NT3 a). |
+| Melee | Bloodthirst | Physical attack damage lifesteal. Increased damage while lifestealing. **3% of physical attack damage as lifesteal, 30% increased damage while lifestealing**, and your **lifesteal cap rises to 15% of max life per turn** (NT4 d). |
+| Primal | Thunder Maul | Increased Primal damage with maces or hammers. Increased accuracy with maces or hammers. **30% increased Primal damage and 100% increased accuracy** with maces or hammers (NT5 c). |
+| Two-handed | Hewer | Increased physical damage with axes. Axes deal more damage over time. **30% increased physical damage with axes; axes deal 30% more damage over time** (NT6). |
+| One-handed | Twin Guard | Increased block chance while dual wielding. Flat maximum block chance. **12% increased block chance while dual wielding, +3% maximum block chance** (NT7). |
 
 - Blocking rules: [combat.md](combat.md) (base 15% attack block while dual wielding; cap 75%).
 
