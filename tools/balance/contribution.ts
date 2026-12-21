@@ -11,7 +11,7 @@ import { labUnit, table } from './report';
 
 /** Levels, and the tier a party fights at around then. */
 export type Point = [level: number, tier: number];
-/** The goal is checked here: the strongest character contributes at most GOAL times the weakest (docs/HANDOFF.md, the 20% goal). */
+/** The goal is checked here: the strongest character contributes at most GOAL times the weakest (docs/gdd/characters.md → Balance). */
 export const MAIN: Point = [35, 5];
 export const GOAL = 1.2;
 /** Shown for information, without a pass or fail. */

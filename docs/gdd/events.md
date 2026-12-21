@@ -1,6 +1,6 @@
 # Events
 
-Settled 2026-12-15 (0.5 sheets 3–4). Working titles only: all event text comes in the narrative pass. Numbers are starting values, to adjust in play. The rules for events, curses and blessings are in [maze.md](maze.md#shrines-events-and-rests).
+Titles are working titles; event text comes with the 0.9 narrative writing. The rules for events, curses and blessings are in [maze.md](maze.md#shrines-events-and-rests).
 
 ## Shared parts
 
@@ -9,20 +9,20 @@ Settled 2026-12-15 (0.5 sheets 3–4). Working titles only: all event text comes
 - **Heal:** a % of max HP, for every hero.
 - **HP cost:** a % of max HP from every hero. It **can't kill** (each is left with at least 1 HP).
 - **Fight:** a normal Fight of the region's theme, with normal rewards. Losing it is a normal fall.
-- **Shard:** 1 Relic Shard, the rare gain. Only the Wounded Pilgrim gives one (Q13 a).
-- **Elite fight** (Q15 a): an Elite of the region's theme, with normal Elite rewards.
-- **Boss weakened:** the region's boss starts with **15% less HP**. Not Wardens: the two events that give it (the Furnace Valve, the Trial) **don't appear in a region that ends in a Warden** (B6 a).
+- **Shard:** 1 Relic Shard, the rare gain. Only the Wounded Pilgrim gives one.
+- **Elite fight:** an Elite of the region's theme, with normal Elite rewards.
+- **Boss weakened:** the region's boss starts with **15% less HP**. Not Wardens: the two events that give it (the Furnace Valve, the Trial) **don't appear in a region that ends in a Warden**.
 - **Random curse:** one of the 6 curses, at random.
 - **Blessings, boons, curses and Scout ahead:** see [maze.md](maze.md#shrines-events-and-rests) and [Fork hints](maze.md#fork-hints).
 
 ## Structure
 
-- Each event has **2 open choices** and **1 locked choice** that needs a domain's follower or a class in the party, so the party sees **2–3 choices** (Q11 a: a locked choice the party can't take is **hidden**). The locked choice is usually the best.
-- A choice the party **can't pay for** is shown **greyed out with the reason** (B5 a).
+- Each event has **2 open choices** and **1 locked choice** that needs a domain's follower or a class in the party, so the party sees **2–3 choices** (a locked choice the party can't take is **hidden**). The locked choice is usually the best.
+- A choice the party **can't pay for** is shown **greyed out with the reason**.
 - A fight inside an event pays its follow-up **after the win**, also if the page was closed in between.
 - With Event stops off, a choice is **picked at random** among those the party can take.
-- **Which event (Q16 b):** **3 in 4** events come from the region's own pool (the 8 general events plus its theme's 2); **1 in 4** comes from the **other themes'** events.
-- **Repeats (Q17 a):** the same event can't come twice in one run until every event that can show up there has been seen.
+- **Which event:** **3 in 4** events come from the region's own pool (the 8 general events plus its theme's 2); **1 in 4** comes from the **other themes'** events.
+- **Repeats:** the same event can't come twice in one run until every event that can show up there has been seen.
 
 ## General events (8)
 
@@ -130,4 +130,4 @@ Settled 2026-12-15 (0.5 sheets 3–4). Working titles only: all event text comes
 ## Coverage
 
 - **Locked choices by domain:** Primal 3, Machina 3, Devotion 3, Umbra 3 (the Pilgrim can be any).
-- **Locked choices by class:** Str 2, Agi 3 (the extra one because Agi characters trail, R5 a), Int 2.
+- **Locked choices by class:** Str 2, Agi 3 (one extra, to help the Agi characters), Int 2.

@@ -1,8 +1,10 @@
 # Regions
 
-The region structure (rules, fixed-role families, counters) is in [maze.md](maze.md#region-themes). This file holds each theme in detail. Names are final since 0.8 (what each echoes is in [narrative.md](narrative.md#regions-and-enemies-sheet-5)); flavor comes in 0.9.
+The region structure (rules, fixed-role families, counters) is in [maze.md](maze.md#region-themes). This file holds each theme in detail; what each name echoes is in [narrative.md](narrative.md#regions-and-enemies).
 
 - Each theme's **elite modifier** is always on its elites, on top of their random modifiers.
+- **Warden multipliers** are the base ×15 HP and ×2.5 damage, adjusted per Warden so the six are about equally hard (`tuning.enemies.wardens`).
+- Under **Numbers**, an enemy listed with another's stats uses that role's base stats from [combat.md](combat.md#base-stats-tier-1); "the generic Special" is 250 HP, 7 damage every 2 s, 15 armor, 10 evasion. Family weights set how often each enemy appears.
 
 ## 1. Lowmere
 
@@ -26,7 +28,7 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 - Below **30% HP**, she floods the field. **Every party member** takes a damage over time that **stacks every 5 s** until the fight ends: **1 magic damage per second per stack**, × the depth factor.
 - The fight is a race: kill her fast, or outheal the flood.
 
-**Warden: The Drowned Suitor** (front row, with 2 Drowners; multipliers ×12 HP, ×2.5 damage; ×15 and ×2.5 before 0.7)
+**Warden: The Drowned Suitor** (front row, with 2 Drowners; ×12 HP, ×2.5 damage)
 - **Toxin:** each of its hits adds **1 Toxin** to the target, up to **10**. Toxin is a poison (magic damage over time) that grows with the stacks and lasts until **cleansed** or the fight ends.
 - **Engulf** (a skill, 12 s): drags the **front-row member with the most HP** under: **stunned 2 s** and **+3 Toxin**.
 - **Bloat** (at **66% and 33% HP**): spits out **2 Bloaters**.
@@ -34,13 +36,12 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 - **Leans:** cleanses, area damage against the Bloaters, and fast single-target damage to beat the Rising Water.
 - **Skills vs triggers:** Leech Call and Engulf are **skills**: stun and silence hold them, slow stretches them, and Toll of Silence delays them. Flood, Bloat and Rising Water are **triggers** (HP thresholds and the fight clock) and can't be stopped.
 
-**Numbers (0.1; kept in the 0.7 balance pass):**
+**Numbers:**
 - **Leech Swarm:** 120 HP, 4 damage every 1.5 s, 0 armor, 15 evasion. Each hit adds a bleed (its attack over 4 s). Spawns in pairs.
 - **Bloater:** 250 HP, 6 damage every 2 s, 5 armor. Its burst poisons the front row for 3 × its attack over 6 s.
 - **Fen Witch:** the poison cloud replaces her basic attack: her attack as magic damage over 4 s on the whole front row, every 3 s.
 - **Quillspitter** and **Toxic** poison: 30% of the attack over 4 s per hit.
-- **Elite modifiers:** hasted +25% haste, armored ×1.5 armor, vampiric heals 20% of damage dealt.
-- **Toxin:** 0.4 magic damage per second per stack, × the depth factor (1.5 before 0.7). The **scripted first-run Suitor** keeps 1.5 and the old multipliers, so the party falls there.
+- **Toxin:** 0.4 magic damage per second per stack, × the depth factor. The **scripted first-run Suitor** uses 1.5 per stack and extra HP, so the party falls there.
 - **Family weights:** Drowner 3, Mudback 2, Fen Witch 2, Quillspitter 2, Leech Swarm 1, Bloater 1.
 
 **Leans:** damage-over-time builds (Rot, bleeds, Venom Blade) get the +25% too. Parties without healing feel the pressure.
@@ -69,15 +70,15 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 
 **Leans:** magic gets around the extra armor (Adepts, Stag). Armor shred cuts both ways. Pure physical parties fight a bit slower.
 
-**Warden: The Iron Brow** (Claude's draft (Q1 b), **approved (R1 a)**; front row, with 2 Maulers; multipliers ×9 HP, ×5 damage; ×15 and ×2.5 before 0.7)
+**Warden: The Iron Brow** (front row, with 2 Maulers; ×9 HP, ×5 damage)
 - **Plating:** **+60% armor**, losing **5%** of it for each **crit** it takes (down to none). Crit builds peel it open.
-- **Piston Slam** (a skill, 10 s): **60%** of its attack (150% before 0.7, with a weaker attack) to **the party's whole front row**, and it **can't be evaded**.
+- **Piston Slam** (a skill, 10 s): **60%** of its attack to **the party's whole front row**, and it **can't be evaded**.
 - **Assembly Line** (at **66% and 33% HP**): builds **2 Slag Golems** (which reassemble once, as usual).
 - **Overheat** (a soft time limit): every **30 s**, it gets **+15% haste**, stacking until the fight ends. On the scripted first run it starts at once.
 - **Leans:** magic and crits (the Plating), area damage for the Golems, and steady healing or ward for the front row against Piston Slam.
 - **Skills vs triggers:** Piston Slam is a **skill** (stun, silence and slow work on it). Assembly Line and Overheat are **triggers**.
 
-**Numbers (0.3 placeholders, Q4 a; kept in the 0.7 balance pass):**
+**Numbers:**
 - **Mauler:** Lowmere's Bruiser stats; the slam is ×1.5 damage.
 - **Wallwright:** Lowmere's Tank stats; +20% armor to its back row while it stands.
 - **Arc Coil:** the Caster's stats; each jump deals 80% of the one before.
@@ -111,14 +112,14 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 
 **Leans:** ward does well (shields aren't healing). Heal-heavy parties, the Ironclad and the Penitent's ward conversion feel the rule more. The Marrow's summons can't be healed anyway. Back-row reach (Stalker, Wolf) helps against the Gravedigger.
 
-**Warden: The First Dead** (Claude's draft (Q1 b), **approved (R1 a)**; front row, with 2 Ghouls; multipliers ×15 HP, ×3 damage; ×15 and ×2.5 before 0.7)
+**Warden: The First Dead** (front row, with 2 Ghouls; ×15 HP, ×3 damage)
 - **Death Grip** (a skill, 12 s): seizes the party member with the **lowest HP**: **silenced 3 s**, **1.0 ×** its attack as magic damage, and it **heals for 50%** of it (the region rule applies).
 - **Grave Tide** (at **66% and 33% HP**): **2 Ghouls** claw their way up.
 - **Encroaching Dark** (a soft time limit): every **30 s**, the party's **healing received −10%** more, stacking until the fight ends.
 - **Leans:** ward and damage reduction over healing; cleanses don't help (Encroaching Dark isn't a debuff). Area damage for the Ghouls.
 - **Skills vs triggers:** Death Grip is a **skill**. Grave Tide and Encroaching Dark are **triggers**.
 
-**Numbers (0.3 placeholders, Q4 a; kept in the 0.7 balance pass):**
+**Numbers:**
 - **Ghoul, Bone Knight, Cantor, Culler:** Lowmere's Bruiser, Tank, Caster and Archer stats. A block counts as a miss.
 - **Wailing Spirit:** 150 HP, 6 magic damage every 3 s (ranged), 5 armor, 20 resistance, 15 evasion. The wail is its basic attack.
 - **Gravedigger:** 200 HP, 5 damage every 2.5 s, 10 armor, 5 evasion. With no corpse to raise, it waits.
@@ -149,20 +150,20 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 - Every **12 s**, he calls **the Hunt**: **every enemy** focuses one party member for **4 s**.
 - Below **50% HP**, he goes into a frenzy: **+30% haste**.
 
-**Leans:** skill-heavy builds get more turns. Fragile back-row characters have to deal with the Panther. Taunts (Challenge, Magnet Field) answer the Hunt.
+**Leans:** skill-heavy builds get more turns. Fragile back-row characters have to deal with the Leaper. Taunts (Challenge, Magnet Field) answer the Hunt.
 
-**Warden: The Tiger King** (Claude's draft (Q1 a, 0.4), **approved (R1 a)**; front row, with 2 Packwolves; multipliers ×12 HP, ×3.25 damage; ×15 and ×2.5 before 0.7)
-- **Rending Pounce** (a skill, 10 s): leaps at a party member in the **back row** (the front row if the back is empty): **100%** of its attack (180% before 0.7) that **can't be evaded**, and a **bleed** of **50%** (was 100%) over 4 s.
+**Warden: The Tiger King** (front row, with 2 Packwolves; ×12 HP, ×3.25 damage)
+- **Rending Pounce** (a skill, 10 s): leaps at a party member in the **back row** (the front row if the back is empty): **100%** of its attack that **can't be evaded**, and a **bleed** of **50%** over 4 s.
 - **The Pack Answers** (at **66% and 33% HP**): **2 Packwolves** join the fight (and their Pack bonus with them).
 - **Overgrowth** (a soft time limit): every **30 s**, she regenerates **+0.5% of max HP per second** more, stacking until the fight ends. It counts as healing, so Grievous Wounds and Hollowmarch-style cuts work on it.
 - **Leans:** a sturdy back row or ward for it against the Pounce, area damage for the wolves, and healing cuts (Grievous Wounds) against the Overgrowth.
 - **Skills vs triggers:** Rending Pounce is a **skill**. The Pack Answers and Overgrowth are **triggers**.
 
-**Numbers (0.4 placeholders, Q3 a; kept in the 0.7 balance pass):**
+**Numbers:**
 - **Packwolf, Ironhide Boar, Thornspeaker, Hunt-Marker:** Lowmere's Bruiser, Tank, Caster and Archer stats. The Boar's charge is 1.2 × its attack; the Brambles are 100% of the Thornspeaker's attack over 4 s, and the beasts heal for 50% of the damage.
-- **Leaper:** the generic Special's stats (250 HP, 7 damage every 2 s, 15 armor) with 40 evasion.
+- **Leaper:** the generic Special's stats with 40 evasion.
 - **Moss Shambler:** the generic Special's stats with 350 HP and 10 armor. Regenerates 3% of max HP per second (it counts as healing).
-- **The Hunt-Lord:** the Hunt is a taunt onto the party member with the **lowest HP %** (a gap the GDD left open: "one party member").
+- **The Hunt-Lord:** the Hunt is a taunt onto the party member with the **lowest HP %**.
 - **Normal fights:** Packwolves come in pairs half the time, so Pack shows up.
 - **Family weights:** Packwolf 3, Ironhide Boar 2, Thornspeaker 2, Hunt-Marker 2, Leaper 1, Moss Shambler 1.
 - **Every Greenmaw enemy is a beast** (for the Thornspeaker's heal and the Hunt-Marker's mark).
@@ -192,16 +193,16 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 
 **Leans:** spread-out damage does well; one huge hitter gets stunned more often. Control-heavy builds are a little weaker. Back-row reach helps against the Bell-Ringer and Silencer.
 
-**Warden: The Scribe** (Claude's draft (Q1 a, 0.4), **approved (R1 a)**; front row, with 2 Wrathguards; multipliers ×15 HP, ×4 damage; ×15 and ×2.5 before 0.7)
+**Warden: The Scribe** (front row, with 2 Wrathguards; ×15 HP, ×4 damage)
 - **Sentence** (a skill, 12 s): the party member who has **dealt the most damage** this fight is **stunned for 2 s**, then **takes +25% damage** for 5 s.
 - **The Choir** (at **66% and 33% HP**): **2 Martyrs** step forward. Killing them heals the Scribe's side and makes it immune to control, so it pays to leave them for last or burst through.
 - **The Full Account** (a soft time limit): every **30 s**, **Judgment stuns 0.5 s longer**, stacking until the fight ends.
 - **Leans:** spread-out damage (both Sentence and Judgment punish one big hitter), single-target focus to keep the Martyrs from dying at the wrong time, and cleanses for the stun.
 - **Skills vs triggers:** Sentence is a **skill**. The Choir and The Full Account are **triggers**.
 
-**Numbers (0.4 placeholders, Q3 a; kept in the 0.7 balance pass):**
+**Numbers:**
 - **Wrathguard, Graven Saint, Silencer, Chainbow:** Lowmere's Bruiser, Tank, Caster and Archer stats. Wrath (+30%) lasts 4 s after the control ends. The Graven Saint's Rebuke is a taunt on each front-row party member for 3 s.
-- **Bell-Ringer, Martyr:** the generic Special's stats (250 HP, 7 damage every 2 s, 15 armor, 10 evasion). The toll adds 2 s to party skills that are on cooldown. The Martyr's immunity covers stun, silence, slow and disarm.
+- **Bell-Ringer, Martyr:** the generic Special's stats. The toll adds 2 s to party skills that are on cooldown. The Martyr's immunity covers stun, silence, slow and disarm.
 - **Stillness** stops basic attacks with a new status, **disarm**. Control immunity and "control lasts half as long" apply to it.
 - **The Verdict hits every party unit**, constructs and summons included. Which Verdict is random, half and half.
 - **Judgment** counts all damage (skills, basic attacks, damage over time) dealt in the last 10 s. Summons count on their own, not for their owner.
@@ -230,17 +231,17 @@ The region structure (rules, fixed-role families, counters) is in [maze.md](maze
 
 **Leans:** Skirmishers get +15% crit, but so do the enemies. Evasion builds run into the Gazer. Area attacks and spells do well against the evasive family and the Darkness.
 
-**Warden: The Destroyer** (Claude's draft (Q1 a, 0.4), **approved (R1 a)**; front row, with 2 Gloomfangs; Warden multipliers ×15 HP, ×2.5 damage)
-- **Umbral Lash** (a skill, 10 s): lashes the **2 party members with the lowest HP %** for **110%** magic damage (150% before 0.7). Its crits inflict **Dread**.
+**Warden: The Destroyer** (front row, with 2 Gloomfangs; ×15 HP, ×2.5 damage)
+- **Umbral Lash** (a skill, 10 s): lashes the **2 party members with the lowest HP %** for **110%** magic damage. Its crits inflict **Dread**.
 - **Shatter** (at **66% and 33% HP**): **2 Mirror Shades** step out of it (and split again when crit).
 - **Eclipse** (a soft time limit): every **30 s**, **every enemy** gets **+10% crit chance**, stacking until the fight ends.
 - **Leans:** healing and ward on whoever is lowest (the Lash chases low HP), crit damage reduction, and area damage for the Shades. Crit builds split the Shades faster: a trade-off.
 - **Skills vs triggers:** Umbral Lash is a **skill**. Shatter and Eclipse are **triggers**.
 
-**Numbers (0.4 placeholders, Q3 a; kept in the 0.7 balance pass):**
+**Numbers:**
 - **Gloomfang, Veil Hulk, Gazer:** Lowmere's Bruiser, Tank and Caster stats. The Veil Hulk takes half the extra damage of a crit (×1.25 instead of ×1.5).
 - **Nightbow:** the Archer's stats with 40 evasion.
-- **Flicker:** 150 HP, 9 damage every **3.5 s**, 5 armor, 20 evasion. It hides for 2 s after each attack, so it can be hit for 1.5 s between attacks. (At first it attacked every 1.5 s and so was never in reach: fights hit the time limit. Claude slowed it.) Since 0.5, haste shortens the hide as much as the attack, so a Hasted or Frenzied elite can still be hit.
+- **Flicker:** 150 HP, 9 damage every **3.5 s**, 5 armor, 20 evasion. It hides for 2 s after each attack, so it can be hit for 1.5 s between attacks. Haste shortens the hide as much as the attack, so a Hasted or Frenzied elite can still be hit.
 - **Mirror Shade:** the generic Special's stats; the copy has 30% of its max HP and doesn't split again.
 - **Darkness** is a party-wide miss chance: it applies to the party's **physical, single-target** hits only. Summons and constructs are part of the party for it.
 - **Family weights:** Gloomfang 3, Veil Hulk 2, Gazer 2, Nightbow 2, Flicker 1, Mirror Shade 1.

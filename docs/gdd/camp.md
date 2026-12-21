@@ -13,7 +13,7 @@ At camp you choose the 4 for the next run, equip gear, set formation and skills,
 | **Quartermaster** | More pack slots, better regen between fights, more Gold |
 | **Shrines ×4** | One per domain. Each level calls on the domain's next god and unlocks that god's follower (Shards only) |
 
-Per-level effects (Tuning 6, starting values):
+Per-level effects:
 
 - **Quartermaster:** each level gives **+5 pack slots**, **+2% post-fight healing** and **+10% Gold** from every source.
 - **Waygate:** level *n* unlocks the shortcut to the **start of tier n + 1** (depth 10 × n), once your depth record has reached it.
@@ -26,15 +26,13 @@ Costs: see [Costs](#costs).
 - Each **shrine level** unlocks the next follower of that domain, in a **fixed order**.
 - Shrines do **only** this. A shrine is complete once all its followers are unlocked.
 - Shrine levels cost **Relic Shards only**: a flat **10 Shards** per level. The Umbra shrine's first level costs **3**.
-- **Start:** Str/Primal, Agi/Machina and Int/Devotion. Umbra has no followers yet.
-- **The 4th member:** The Umbra shrine's first level is cheap, so you can buy it after run 1, and your first full party has all 4 domains.
+- **Start and the 4th member:** see [characters.md](characters.md#starting-roster).
 - **Run 1 pays for it:** the first run always ends in a fall at a scripted Warden at depth 2 (see [maze.md](maze.md#onboarding)). Returning to camp early doesn't skip it: the scripted run repeats until the first fall. That **first fall** gives enough Shards for the Umbra shrine's first level, once, as a tutorial reward.
 - **Recruit hints** (found at recruit-hint nodes in the maze) make shrine levels cheaper:
   - Each hint belongs to **one domain**, shown on the node.
   - Each hint **lowers the Shard cost** of that domain's next shrine level. Hints for the same domain stack: **−20% each, at most −60%** (3 hints) per level. Any further hints for that domain carry over to the level after.
   - Hints come home **like loot**. They don't take a pack slot, and because a fall keeps the pack, a found hint is never lost.
-  - Once a domain's followers are all unlocked, that domain's hint nodes give **a few Relic Shards** instead. (0.2 placeholder: **2**.)
-- **Until every follower exists (Q1 a, 0.2):** a shrine level whose follower isn't in the game yet can't be raised. Its card says when the follower arrives (0.3 or 0.4); Shards and hints wait.
+  - Once a domain's followers are all unlocked, that domain's hint nodes give **2 Relic Shards** instead.
 
 ### Unlock order
 
@@ -68,9 +66,9 @@ Costs: see [Costs](#costs).
 |---|---|
 | Shrine level | 10 Shards (Umbra shrine level 1: 3), minus up to 60% from recruit hints |
 | Shortcut | See [Shortcuts](#shortcuts-waygate) |
-| Respec | First is free. Then 10 × roster level in Gold, except that one respec is free each time a new skill slot opens (active: levels 5, 15, 30; passive: levels 10, 20, 40) |
+| Respec | First is free. Then 10 × roster level in Gold, except that one respec is free each time a new skill slot opens |
 
-**Respec (filled in for 0.2):** free respecs are counted **per character**: each starts with one, and every new skill slot gives each character another. A respec gives back all free attribute points (2 per level after the first), which are spent again on the level-up card. Only at camp.
+**Respec:** free respecs are counted **per character**: each starts with one, and every new skill slot gives each character another. A respec gives back all free attribute points (2 per level after the first), which are spent again on the level-up card. Only at camp.
 
 ## Bench
 

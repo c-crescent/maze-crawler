@@ -1,6 +1,6 @@
 # Maze Crawler — Game Design Document
 
-Status: draft v0.2 (2026-12-14; tuning revised in the 0.7 balance pass, 2026-12-16). Mechanics, tuning and tech are settled; narrative is deliberately left for last. The build plan is in [ROADMAP.md](../ROADMAP.md).
+The design of the game as built. Numbers are starting values, adjusted in play; where a number here and `src/sim/tuning.ts` disagree, the code wins and this file should be fixed. The build plan is in [ROADMAP.md](../ROADMAP.md); the working state and the designer's rules are in [HANDOFF.md](../HANDOFF.md).
 
 ## Pitch
 
@@ -44,7 +44,7 @@ Camp ──▶ choose 4, gear, formation, start depth ──▶ Maze run
 - **Catch-up stops at the next decision stop**, like normal play.
 - **Catch-up is capped at 10 minutes** (tunable). Longer gaps, such as a sleeping laptop or a tab left open overnight, play at most 10 minutes and drop the rest. This keeps a forgotten tab from acting as offline progress.
 - The cap counts **real time**: at 2× speed, 10 minutes of catch-up covers 20 minutes of game time.
-- **A closed page doesn't catch up (V1 a):** loading a save picks up exactly where it left off. Only missed time while the page stays open counts.
+- **A closed page doesn't catch up:** loading a save picks up exactly where it left off. Only missed time while the page stays open counts.
 - After a catch-up you see a "while you were away" summary (see [ui.md](ui.md#catch-up-summary)).
 
 ## Documents
@@ -56,9 +56,11 @@ Camp ──▶ choose 4, gear, formation, start depth ──▶ Maze run
 | [skills.md](skills.md) | Class and domain skills |
 | [maze.md](maze.md) | Node map, regions, nodes, decision stops, scaling |
 | [regions.md](regions.md) | The 6 region themes in detail |
-| [items-economy.md](items-economy.md) | Gear, rarity, salvage, currencies, pack |
+| [events.md](events.md) | The 20 events |
+| [items-economy.md](items-economy.md) | Gear, rarity, affixes, uniques, salvage, Forge, currencies, merchant, pack |
 | [camp.md](camp.md) | Buildings, recruitment, shortcuts |
-| [ui.md](ui.md) | Layout, combat view, speed, saving |
-| [tech.md](tech.md) | Stack, architecture, testing, first playable build, hosting |
-| [narrative.md](narrative.md) | World, premise and story (0.8, in progress) |
-| [open-questions.md](open-questions.md) | Unresolved items and the narrative backlog |
+| [ui.md](ui.md) | Layout, camp, character sheet, items and pack, combat view, stops, Codex, saving |
+| [tech.md](tech.md) | Stack, architecture, testing and balance tooling, hosting |
+| [narrative.md](narrative.md) | World, gods, names, regions and the 12 characters' stories |
+| [../drafts/affix-plan.md](../drafts/affix-plan.md) | Every affix and unique, with the reasoning and lab checks |
+| [../drafts/affix-names.md](../drafts/affix-names.md) | The 276 affix names used in item names |

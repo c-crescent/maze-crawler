@@ -1,28 +1,10 @@
 # Affix names
 
-Started 2026-12-16 (0.9, "Item names"). Every affix gets a name, and random items are named after their affixes. Only names change: rolls, sizes and drop odds stay the same. **Built 2026-12-16** as 0.8.1.
+Random items are named after their affixes, "Stout Plate of the Ox". The naming rules are in [items-economy.md](../gdd/items-economy.md#item-names); the live list is `src/content/affixNames.ts`.
 
-## Rules (approved 2026-12-16)
+**Style:** short, dry, physical words that hint at the stat. One image per affix that grows with the roll; the flat and % versions of a stat get different images. Generic affixes have five names, weakest to strongest roll (T5 → T1); specials have one.
 
-- **Form:** prefixes go before the base, suffixes after it: "Stout Plate of the Ox". Common keeps the bare base; Uncommon gets one name, Rare both. Uniques keep their own names.
-- **Epics (I1 a):** named by the best prefix and the best suffix: a special always wins, then the best roll tier, then the first on the item.
-- **Five names (I2 d, I5 a):** every generic affix, hybrids included, has one name per roll tier (T5–T1). Specials have one name each. 276 names in all.
-- **Style (I3 a):** short, dry, physical words that hint at the stat. One image per affix that grows with the roll; the flat and % versions of a stat get different images.
-- **Where (I4 e):** only in the item's name. Item cards, the Codex and the Forge keep the plain stat labels ("Max HP + Armor").
-- **Tier:** a small separate tag instead of "(tier 2)" in the name.
-- **Changes to an item:** a reroll updates the name, tempering keeps it. Items in old saves get their new names on load.
-- **Sheets (I6 b):** one set of names per affix; the designer marks what to change.
-
-## Steps
-
-1. Rules: approved.
-2. Names: sheet 1 pure prefixes (approved), sheet 2 pure suffixes (approved), sheet 3 hybrids (approved), sheet 4 specials (approved).
-3. Build: item names, the tier tag, old saves, tests: built.
-4. Finish: long names on a phone, GDD and CHANGELOG: done, approved and committed as 0.8.1.
-
-## Sheet 1: pure prefixes (approved 2026-12-16)
-
-Weakest to strongest roll, T5 → T1.
+## Pure prefixes
 
 | Affix | Key | Names |
 |---|---|---|
@@ -43,7 +25,7 @@ Weakest to strongest roll, T5 → T1.
 | % Ward | `wardMaxPct` | Glassy, Gleaming, Gilded, Lustrous, Mirrored |
 | Damage Reduction | `dmgReduce` | Padded, Braced, Dogged, Unbending, Unbroken |
 
-## Sheet 2: pure suffixes (approved 2026-12-16)
+## Pure suffixes
 
 Weakest to strongest roll, T5 → T1. "The" is part of the name only where shown.
 
@@ -65,7 +47,7 @@ Weakest to strongest roll, T5 → T1. "The" is part of the name only where shown
 | Effect Duration | `buffDuration` | of the Minute, of the Hour, of the Day, of the Season, of the Age |
 | Lingering | `dotDuration` | of the Itch, of the Ache, of the Fever, of the Canker, of Pestilence |
 
-## Sheet 3: hybrids (approved 2026-12-16)
+## Hybrids
 
 Weakest to strongest roll, T5 → T1. Hybrid prefixes are people or creatures.
 
@@ -91,7 +73,7 @@ Weakest to strongest roll, T5 → T1. Hybrid prefixes are people or creatures.
 | Crit Chance + Accuracy | `critAcc` | of the Kite, of the Buzzard, of the Hawk, of the Osprey, of the Eagle |
 | Magic Resistance + Regen | `mrRegen` | of Lichen, of Moss, of Fern, of Ivy, of the Lotus |
 
-## Sheet 4: specials (approved 2026-12-16)
+## Specials
 
 Trinkets only, one name each. The effect lines on items keep the affix's own name ("Echo: Every 10 s…").
 

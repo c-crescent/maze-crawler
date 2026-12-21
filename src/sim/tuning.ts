@@ -336,7 +336,7 @@ export const TUNING = {
   enemies: {
     /** Base stats at tier 1 (open question 12). */
     roles: {
-      // Magic resistance from 0.7 (affix-plan.md section 8): it scales with depth like armor.
+      // Magic resistance (affix-plan.md → Enemy magic resistance): it scales with depth like armor.
       bruiser: { hp: 320, atk: 8, interval: 2, armor: 20, evasion: 10, mr: 10 },
       tank: { hp: 500, atk: 5, interval: 2, armor: 60, evasion: 5, mr: 20 },
       caster: { hp: 180, atk: 10, interval: 3, armor: 10, evasion: 0, mr: 40, magic: true, ranged: true },
