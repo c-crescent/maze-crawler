@@ -9,6 +9,7 @@ Status: **draft** (2026-12-21). Answers SK1–SK3, SK9–SK12; Vanguard (W1–W1
 ## Unlock tiers (SK3)
 
 - Each class has **tiers of skill unlocks at levels 1, 5, 10, 20 and 35**. A swath of skills (main skills, supports and secondary skills) unlocks at each tier.
+- **A lower tier isn't weaker** than a later one. Tiers only pace the choices so the player isn't overwhelmed.
 - **For the MVP**, each tier unlocks **1 main skill and 1 secondary skill** per class, and **4 supports** from **one shared list of 20** for all classes, unlocked by character level (SK11 a).
 - **What unlocking gives** (SK9): **all skills are bought, level 1's included** (SH4 c): a new character starts with **enough Gold to buy its level 1 skills**. **Skills and supports are bought** at the entrance shop once their tier unlocks (SH1 a), and **stay buyable from then on** (SH3 a). **They don't drop**, and there are **no duplicates**: they level up **only by use in fights** (SH2 b).
 - **Supports fit any class's skills** (SK10): a support can be equipped on any active skill of any class; its effect may vary with the skill. **Secondary skills take supports too**: **each secondary skill has up to 5 support slots, like a main skill** (SP3). Most supports won't fit them; in MVP 0.1, **Support: Blood Magic** does.
@@ -35,7 +36,7 @@ Base types (G13); each has specific bases.
 | Tier | Main skill | Weapons | Effect |
 |---|---|---|---|
 | 1 | **Cleave** (W1) | Any melee weapon | Physical. Hits every enemy at distance 0 for a modest share of weapon damage. |
-| 5 | **Crushing Blow** (W2 a) | Mace, flail, hammer | Physical. A slow heavy hit (cost 150) on one target. |
+| 5 | **Crushing Blow** (W2 a) | Mace, flail, hammer | Physical. A heavy hit on one target, at **85% attack speed** (time about 118; replacing the cost of 150). |
 | 10 | **Shield Bash** (W3) | A shield (no weapon needed) | Scales with the **shield's base defence**, not weapon damage. **50% of its physical damage is converted to Devotion.** **Can stun.** |
 | 20 | **Infernal Blow** (W4) | Any melee weapon | **100% of physical damage converted to Primal**, with **no fire, frost or lightning flavour**: the explosion is its effect. If it **kills** an enemy, the enemy **explodes**, dealing **25% of its max HP** (for now) to all other enemies. |
 | 35 | **Ice Crash** (W5) | Any melee weapon | **100% of physical damage converted to Primal** (frost flavour). **High chill chance.** Hits **every enemy at distance 0**, like Cleave. Replaces Leap Slam. |
@@ -57,18 +58,53 @@ Base types (G13); each has specific bases.
 | 1 | **Steelskin** (W12 b) | A buff that **absorbs some damage before it's depleted**. Its absorb **scales with the spell's level**, like other spells (W13). **It's not ward** and is used up before ward (SS1 a). |
 | 5 | **Enduring Cry** | A buff that raises **armour** and **health regeneration**. It **lasts longer the more enemies are at distance 0**; **bosses count for more**. |
 | 10 | **Meat Hook** | **Pulls a ranged enemy to distance 0**, where it stays and fights in melee until it dies, with a **small physical hit**. Needs no weapon (W15 b). |
-| 20 | **Anger** | **Raises the physical damage you deal**. An **aura**: once used, it stays on for the rest of the fight (W14 a). |
+| 20 | **Anger** | **Adds Primal damage to your attacks and spells** (SN8, replacing "raises physical damage"). An **aura**: once turned on, it **stays on across fights until you turn it off**, keeping its mana reserved (SN0b a, replacing W14 a's "for the rest of the fight"). |
 | 5 (W17 b) | **Berserk** (reworked) | **Activate to let you gain rage.** (Was: more damage dealt and taken, growing as you deal damage.) |
 
-New secondary skills. Tiers (W17 b): **1** Steelskin, Determination · **5** Enduring Cry, Vitality, **Berserk** (moved from 35) · **10** Meat Hook, Shield Crush · **20** Anger, Ancestral Cry · **35** Molten Strike.
+New secondary skills. Tiers (W17 b): **1** Steelskin, Determination · **5** Enduring Cry, Vitality, **Berserk** (moved from 35) · **10** Meat Hook, Crushing Fist · **20** Anger, Ancestral Cry · **35** Molten Shell.
 
 | Secondary skill | Effect |
 |---|---|
 | **Vitality** | **Aura.** More **health regeneration**. |
 | **Ancestral Cry** | **Battlecry.** More **elemental resistance**, and **strike attacks target an additional enemy**. Scales with the number of nearby enemies; bosses count for more. |
-| **Shield Crush** | When you **block with a shield equipped**, it **triggers large retaliation damage**. **Can't miss.** |
-| **Molten Strike** | More **armour** and an **absorb**. After absorbing enough, it **explodes**, damaging **every enemy at distance 0**. **Primal**, with the explosion as its effect and no flavour (W24 a). |
+| **Crushing Fist** (renamed from Shield Crush, SN7) | A **retaliate** attack. **Doesn't require a shield.** After you **block a hit**, it becomes **castable for 2 turns**. **Can't miss.** |
+| **Molten Shell** (renamed from Molten Strike, SN10) | More **armour** and an **absorb**. After absorbing enough, it **explodes**, damaging **every enemy at distance 0**. **Primal**, with the explosion as its effect and no flavour (W24 a). |
 | **Determination** | **Aura.** More **armour**. |
+
+## Vanguard skill numbers (VN)
+
+Shares are of weapon damage at skill level 1 → 20. **Cleave is the attack benchmark** (gear.md). Time 100 and standard mana unless noted.
+
+| Skill | Numbers |
+|---|---|
+| **Cleave** | **190% → 600%** (VN1: the benchmark). |
+| **Smite** | **190% → 600%** (100% of Cleave, VN2). **Zeal: 6% more Devotion damage per stack, 30% at 5.** |
+| **Crushing Blow** | **224% → 550%**, at **85% attack speed** (time about 118). A **chance to deal double damage: 20% → 39%** (VN3). **Mana ×1.1** (8 → 14). |
+| **Shield Bash** | Its own **base damage: 4–6 → 300–450** (VN5), **plus more base damage per 15 armour or evasion rating on the shield**. 50% converted to Devotion. **+1 base damage per 15 armour or evasion rating**; **stun chance 20% → 40%** (tentative). |
+| **Ice Crash** | **247% → 780%** (130% of Cleave, VN9), and **slower**. time 130 (77% attack speed), so it matches Cleave per unit of time; chill chance 50% → 80%. |
+| **Devouring Totem** | **Lasting spells such as totems cost about double standard spell mana** (VN4): 10 → 40. heals 15% → 30% of the corpse's max HP per action. |
+| **Exsanguinate** | **Costs flat life, and its bleed scales with the life paid** (VN6). No mana. it costs 5 → 150 life by skill level, and the bleed deals 300% → 2,000% of the life paid over the target's next 3 turns (about 120% of the spell benchmark). |
+| **Rage Vortex** | **60% of the spell benchmark**, **+10% more per rage spent** (up to +100% at 10 rage). Standard spell mana (VN8 a). |
+| **Shock Wave Totem** | Acts **every 200 time** (every other turn of yours), dealing **50% of the spell benchmark to every enemy** and **knocking back +1 distance**. **Double spell mana**: 10 → 40 (VN10). |
+| **Totems** | **A totem's life is fixed by the skill's level**, like spell damage (VN11 c). **Totems have their own resistances, with a base**, which supports, passives and gear can raise. life is 300% of the spell benchmark's average (about 38 at level 1, 7,200 at level 20); base resistances are 20% to every element; it acts at speed 100 and lasts until destroyed or the fight ends. |
+| **Infernal Blow** | **228% → 720%** (120% of Cleave, VN7), with **lower attack speed to match**. **Time 120.** The explosion stays at 25% of max HP. |
+
+## Vanguard secondary skill numbers (SN)
+
+Values at skill level 1 → 20.
+
+| Skill | Numbers |
+|---|---|
+| **Steelskin** | Absorbs **54 → 2,209** damage, but **only 70% of each hit** (the rest goes through). It lasts until depleted or the fight ends, and recasting refills it (SN1 a). |
+| **Determination** | **40% → 49% more armour** (SN2). |
+| **Vitality** | **5 → 90 life per turn** (SN3). It **reserves flat mana, 28 → 233**, instead of a share of max mana: **extremely limiting** by design. **Only Vitality does this for now**; other auras may later (SN3 a). |
+| **Enduring Cry** | **20% → 40% more armour** and **2% → 4% of max life regenerated per turn**. Lasts **2 turns, +1 per enemy at distance 0**, a boss counting as 3 (SN4 a). |
+| **Berserk** | Lasts **4 → 8 of your turns**. While active, each attack hit gives 1 rage (SN5 a). |
+| **Meat Hook** | Its own **base damage: 2–3 → 150–225**, and it costs **half the time (50)** (SN6 a + b). Standard attack mana. |
+| **Crushing Fist** | A **retaliate** attack: castable for **2 turns after you block a hit**; no shield needed (SN7). **1,000% → 2,000% of weapon damage** (revised from RT2 a), time 100, standard attack mana; needs a weapon like other attacks (RT2 a). |
+| **Anger** | **Adds 16–25 → 110–155 Primal damage to attacks and spells** (SN8 a), scaled by added damage effectiveness. Reserves 10% of max mana, like other auras. |
+| **Ancestral Cry** | **+10% → +20% to all elemental resistances**, and **strikes hit 1 additional enemy**. Lasts **2 turns, +1 per enemy at distance 0**, a boss counting as 3 (SN9 a). |
+| **Molten Shell** | **+115 → +850 armour.** Grants a **buff whose pool is 10% of your armour**; **75% of the damage you take goes to the buff**. When the pool is used up, it **explodes for 100% → 3,000% of the damage the buff took**, to every enemy at distance 0 (SN10). |
 
 ## Skirmisher (approved, R1–R14; ignored until after MVP 0.1)
 
@@ -135,7 +171,7 @@ New secondary skills. Tiers (W17 b): **1** Steelskin, Determination · **5** End
 
 ## Rage (W18 a)
 
-- **Rage** is a meter from **0 to 20**. While **Berserk** is active, **each attack hit gives 1 rage**. Each point gives a little more **attack damage**.
+- **Rage** is a meter from **0 to 20**. While **Berserk** is active, **each attack hit gives 1 rage**. Each point gives **1% more attack damage** (VN12), so 20% at 20 rage.
 - If you go **2 of your own turns without attacking**, all rage is lost.
 - **Rage Vortex** spends **half your current rage**.
 
@@ -160,6 +196,7 @@ New secondary skills. Tiers (W17 b): **1** Steelskin, Determination · **5** End
    1. **Attack**
       1. **Melee**
          1. **Strike**
+         2. **Retaliate** (RT1 a): usable only for a short window after a trigger event, such as a block.
       2. **Ranged**
    2. **Spell**
       1. **Aura**
@@ -192,12 +229,12 @@ New secondary skills. Tiers (W17 b): **1** Steelskin, Determination · **5** End
 | Steelskin | guard, buff |
 | Enduring Cry | battlecry, buff, duration |
 | Meat Hook | ranged, physical |
-| Anger | aura, physical |
+| Anger | aura, Primal |
 | Berserk | buff |
 | Vitality | aura |
 | Ancestral Cry | battlecry, buff, duration |
-| Shield Crush | guard, physical, trigger |
-| Molten Strike | guard, buff, area, Primal |
+| Crushing Fist | **retaliate** (SN7), physical |
+| Molten Shell | guard, buff, area, Primal |
 | Determination | aura |
 
 Each skill lists its most specific kind; the parents come with it (a strike is also melee, an attack and a skill).

@@ -27,6 +27,12 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
   - **Every class starts with 40 max mana, +6 per level**, before Intelligence (DF3).
   - Mana refills only **2% of max mana** at the start of each of your turns. Keeping up **requires active mana flask use and mana regeneration** from gear and passives.
   - **Skill costs**: a **spell costs 5 mana at level 1 and 20 at level 20**, and an **attack 7 at level 1 and 13 at level 20**. **Supports significantly increase mana usage.**
+  - **Auras reserve 10% of max mana each** (SN0) instead of a cost: reserved mana can't be spent while the aura is on.
+  - **Buffs, guards and battlecries cost double spell mana** (10 → 40), but they're **instant**: they take no time on the timeline, and you still act afterwards. **Only their cooldown limits them.**
+  - **A cooldown is about twice the skill's duration** (SN0c), and it **can be scaled** (cooldown recovery from gear, passives and supports).
+  - **A guard's cooldown doesn't start until its duration is over** (for Steelskin, until its absorb is used up).
+  - Skills with no fixed duration use a set cooldown: **Steelskin and Molten Shell 6** (they last until depleted), and **Enduring Cry and Ancestral Cry 8** (twice their typical 4 turns).
+  - **Turning an aura on is instant too**, and an aura **stays on across fights until you turn it off**, so its mana stays reserved (SN0b a).
 - A few skills have **cooldowns**, counted in your turns instead of mana. Cooldowns count your own turns, not timeline time.
 - The **normal attack** is the only free fallback: a weak attack that costs no mana and is always available, so you can never be stuck without a legal move. It's an attack, so attack speed applies.
 
@@ -67,7 +73,7 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
 ## Defences (DF)
 
 - **Armour** (DF1 a) reduces physical hits: **reduction = armour / (armour + 10 × hit damage)**, **capped at 90%**. It's strong against many small hits and weak against big boss hits.
-  - A body armour base gives about **20 armour at item level 1** and **600 at item level 70**, the best base in steps like weapons. That's about 30% against a normal hit early and 45% at floor 70.
+  - A body armour base gives about **20 armour at item level 1** and **600 at item level 70**, the best base in steps like weapons. That's about 30% against a normal hit early and about 18% at floor 70 (against a 280 hit), so armour from passives and skills matters more deep down.
 - **Player resistances** (DF2 b) start at 0% and take a **−10% penalty per region beaten**, **down to −60%**. Gear and passives raise them, up to the 75% cap.
   - "Beaten" means you've beaten the region's 10th-floor guardian. The penalty is shown on the character sheet.
 - **Recovery after a fight** (DF5 a): **10% of max life**, plus "life recovered after fights" from gear and passives. **Mana refills fully.**
@@ -86,8 +92,9 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
   | 70 | 4,800 | ~9,600 | ~48,000 |
 
 - **Enemy life keeps the same curve past floor 70** (EN5 c), even though skills stop at level 20. The deep floors are meant to need a near-perfect build.
+- **Expected life** (LF1 a) means life **with expected gear and passives**: **66 at level 1**, rising in a straight line to **3,500 at level 70** (about 514 at level 10 and 1,500 at level 30). Base life alone is about 894 at level 70.
 - **Enemy damage** (EN3 d): **each enemy type lists its own damage.** As averages, measured against your expected life at that level before your defences:
-  - A **normal** enemy hit is about **8%** of your life (about 5 at floor 1, 14 at floor 10 and 33 at floor 30).
+  - A **normal** enemy hit is about **8%** of your life (about 5 at floor 1, 41 at floor 10, 121 at floor 30 and 280 at floor 70).
   - An **elite** hit is about **12%**.
   - A **boss's** ordinary hit is about **15%**, and its telegraphed big hit about **35%**.
 - **Enemy resistances rise with depth** (EN4 c): **0% at level 1, up to 40% at about level 70**, then they **stay at 40%**.

@@ -16,7 +16,7 @@ Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all
 ### Damage (G15)
 
 - **Attack skills** deal a share of the **weapon's damage**. The **skill's level** sets how big that share is.
-  - **The share is 190% at level 1 and about 600% at level 20** (WD3).
+  - **The share is 190% at level 1 and about 600% at level 20** (WD3). **Cleave is the attack benchmark** (VN1): other attacks are set relative to it.
   - It grows by the same factor each level (about ×1.06), so it's about 310% at level 9 (floor 30).
 - **Flat added damage** (for example "adds 5–10 physical damage") **is easier to get on attacks than on spells** through affixes. It makes up the gap between attacks and spells.
   - **Each skill has its own added damage effectiveness** (WD5 c): a percentage of flat added damage that the skill uses. **It's usually the same as the skill's attack share**, with some exceptions.
@@ -99,7 +99,7 @@ Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all
 - Using one is **instant and doesn't cost an action** (combat.md).
 - What goes in a slot is a **flask**, found as loot: each has an effect (heal, mana, cleanse, a resistance…), a charge cost per use and a max number of charges.
 - **Flasks heal or restore flat amounts that rise with their item level**, like other gear (DF4 b).
-  - A **life flask** heals about **70% of the expected life of a Strength character** at its item level (about 46 at item level 1, 290 at item level 30). A **mana flask** restores about **70% of the expected mana of an Intelligence character** (about 39 at item level 1, 160 at item level 30).
+  - A **life flask** heals about **70% of the expected life of a Strength character** at its item level (about 46 at item level 1, 1,060 at item level 30 and 2,450 at item level 70, using expected life with gear and passives, LF1 a). A **mana flask** restores about **70% of the expected mana of an Intelligence character** (about 39 at item level 1, 160 at item level 30). It uses **base** mana, since there's no expected-mana curve with gear.
   - **Each flask has its own charge cost per use and its own max charges.** **Each kill rewards 1 charge.**
   - A typical flask holds **3 uses** (for example 6 max charges at 2 charges per use, so 2 kills earn back a use). The kill charge goes to **every flask**.
   - You start with a life flask and a mana flask (E8 a's "a few flasks").
