@@ -27,5 +27,5 @@ Crafting is done **at the entrance**; **Uniques can't be crafted** (G9 c). The s
 ## Skills and supports
 
 - Skills and supports **can't be crafted**. They can only be **reset to level 1**, for **Gold** (CR9).
-- **Skills reach level 20** at most through use and duplicates (CR13).
+- **Skills reach level 20** at most through use (CR13, SH2 b).
 - An **event** can modify a skill to **reach past level 20**, but **only once** per skill. To try again, the skill must first be **reset to 1**. The event gives **exactly +1 level**, and the attempt **can fail** (CR15 b). A **failure gives no level but uses up the attempt**, so trying again means resetting to 1. **Supports can be pushed the same way** (CR16 a).

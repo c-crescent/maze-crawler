@@ -10,7 +10,7 @@ Status: **draft** (2026-12-21). Answers SK1–SK3, SK9–SK12; Vanguard (W1–W1
 
 - Each class has **tiers of skill unlocks at levels 1, 5, 10, 20 and 35**. A swath of skills (main skills, supports and secondary skills) unlocks at each tier.
 - **For the MVP**, each tier unlocks **1 main skill and 1 secondary skill** per class, and **4 supports** from **one shared list of 20** for all classes, unlocked by character level (SK11 a).
-- **What unlocking gives** (SK9): you **get the main skill and the secondary skill** at level 1. **Supports become buyable** at the entrance merchant. **All of them become droppable**, and **duplicates level them up**.
+- **What unlocking gives** (SK9): **all skills are bought, level 1's included** (SH4 c): a new character starts with **enough Gold to buy its level 1 skills**. **Skills and supports are bought** at the entrance shop once their tier unlocks (SH1 a), and **stay buyable from then on** (SH3 a). **They don't drop**, and there are **no duplicates**: they level up **only by use in fights** (SH2 b).
 - **Supports fit any class's skills** (SK10): a support can be equipped on any active skill of any class; its effect may vary with the skill. **Secondary skills take supports too**: **each secondary skill has up to 5 support slots, like a main skill** (SP3). Most supports won't fit them; in MVP 0.1, **Support: Blood Magic** does.
 
 ## Weapon types (SK2)

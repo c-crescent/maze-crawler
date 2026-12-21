@@ -40,7 +40,9 @@ Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all
   - **Past item level 70, no better bases drop.** Only affix tiers keep scaling.
   - These are **benchmarks**. Each weapon type sets its own numbers around them, for example a dagger lower and a mace higher (WD2 a).
 - **Affixes** can improve either: weapon damage or spell damage.
-- **Skills level up like supports** (G16 a): by **use in fights** and by **merging a duplicate**, so skills also drop as loot.
+- **Skills level up like supports** (G16 a): **only by use in fights** (SH2 b). Skills and supports **don't drop**; they're **bought at the entrance shop** (SH1 a).
+  - **Every skill and support you own gets XP from every fight**, equipped or not, used or not (XP6 b, widened): the **same XP as the character** (XP2 units, with the below-level penalty), on its own curve tuned to the pace below (XP5 a).
+  - **No catch-up rule** (XP7): a skill bought late starts at level 1, but early levels need little XP, so it **catches up naturally**.
 - Secondary skills follow the same rule: attacks list their weapon types, spells need none.
 
 ## Item bases
@@ -62,6 +64,13 @@ Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all
 | **Rare** | 3–6 random (CR14) |
 | **Unique** | Hand-made, with a build-changing effect |
 
+## Drops (DR)
+
+- **One loot roll per fight** (DR1 b), not per enemy. A **normal fight** has a **60% chance of 1 item**, an **elite fight drops 1–2 items** and a **boss 3 items** (DQ3 a), each rolled with the chances below.
+- **Rarity chances** (DR2): **Common 69% / Magic 25% / Rare 5% / Unique 1%**. **Elites double all the non-Common chances** (Common 38% / Magic 50% / Rare 10% / Unique 2%). **Bosses double the elite Rare and Unique chances** (DQ1 a): Common 0% / Magic 76% / Rare 20% / Unique 4%.
+- **In MVP 0.1 the Unique chance is added to Rare** (DQ2 a): Rare 6% from normal fights, 12% from elites and 24% from bosses.
+- **Flasks**: **4% per enemy** (DR3).
+
 ## Requirements (G4 c)
 
 - Gear asks for **attributes**, not a character level. The **specific base** sets the requirement, and it **never changes** (G13 a).
@@ -80,8 +89,8 @@ Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all
 
 ## Supports (G7 a + d)
 
-- Supports **drop like gear, but less often**.
-- A support **levels up** two ways: by **merging a duplicate** into it and by **being used in fights**. A higher level means a stronger effect and a higher cost. Both feed one support XP bar; a duplicate gives a large chunk.
+- Supports are **bought at the entrance shop** once their tier unlocks (SH1 a). They **don't drop**.
+- A support **levels up only by being used in fights** (SH2 b). A higher level means a stronger effect and a higher cost.
 
 ## Flasks (G8)
 
@@ -105,6 +114,6 @@ Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all
 
 | Currency | Source | Spent on |
 |---|---|---|
-| **Gold** | Drops, selling (E3) | Buying, single passive refunds, changing gods, rerolling, random removal, skill and support resets (E5, E6, crafting.md) |
+| **Gold** | Drops, selling (E3) | Buying (gear, skills and supports), single passive refunds, changing gods, rerolling, random removal, skill and support resets (E5, E6, crafting.md) |
 | **Scraps** | Salvaging items | Adding affixes, random removal (crafting.md) |
 | **A rare boss material** | Bosses, salvaging Uniques | Chosen removal, locking an affix, full passive resets (crafting.md, E5) |

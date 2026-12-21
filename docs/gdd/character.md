@@ -30,13 +30,13 @@ Three attributes.
 
 ## Main skill (B3 d)
 
-- Your class has a **pool of about 6 main skills**. You start with one and **unlock the rest by leveling**.
+- Your class has a **pool of about 6 main skills**. They **unlock by leveling** (tiers at 1, 5, 10, 20, 35) and are **bought at the entrance shop**, level 1's included (SH4 c).
 - You can **switch anytime outside fights**.
 - The main skill sets how a fight starts: with a ranged attack or spell, melee enemies start at distance 2; with a melee skill, at 0 (combat.md → Position, C12).
 
 ## Supports (B4 a, changed)
 
-- Supports are **found as loot** and slotted into the main skill. They change how it behaves (targets, element, effect, cost).
+- Supports are **bought at the entrance shop** (SH1 a) and slotted into the main skill. They change how it behaves (targets, element, effect, cost).
 - **2 slots** at the start, more with levels, up to **5**: slots 3, 4 and 5 open at levels 10, 25 and 40. **Each secondary skill has its own support slots, the same as the main skill** (SP3). Its slots open at the same levels.
 - Supports can be **moved and swapped anytime outside fights**.
 - Supports stay slotted when you switch main skills; one that doesn't fit the new skill (for example a melee support on a spell) is shown as inactive.
@@ -51,6 +51,11 @@ Three attributes.
 
 - Levels are **capped at 100**. After the cap, you grow only through gear, supports and passive refunds.
 - Each level costs more XP than the last.
+- **About one level per floor** at matching depth (XP1 a): each level needs about one floor's XP, roughly 6 fights of normal enemies, 1–2 elites and the boss.
+- **XP per enemy** (XP2 a): a normal enemy gives **1 unit**, an elite **4** and a boss **15**. The unit grows **×1.08 per enemy level**, matching the XP needed per level.
+- **Enemies below your level** (XP3 a) give **−10% XP per level** below you, down to 20%. Enemies above you give no bonus.
+- **Dying** (XP4 c) costs **10% of the current level's XP**. You never go down a level.
+- Skills and supports gain XP from fights too (XP5–XP7, [gear.md](gear.md#damage-g15)).
 
 ## Utility actions (B7 c)
 

@@ -25,8 +25,10 @@ The MVP exists to find out quickly **whether the game is fun**, before building 
 
 | In | Out |
 |---|---|
-| Combat; the Vanguard's skills; **10 supports** (SP1, listed by the designer); gear up to Rare (no Uniques); the bag; the stash; flasks; floors with bosses | Crafting; more than one character per save; narrative beyond names and short texts; sound; export and import; **the merchant**; **events** |
+| Combat; the Vanguard's skills; **10 supports** (SP1, listed by the designer); gear up to Rare (no Uniques); the bag; the stash; flasks; the skill shop and Gold; floors with bosses | Crafting; more than one character per save; narrative beyond names and short texts; sound; export and import; **the merchant**; **events** |
 
 - Saving stays local.
-- **No merchant, no events** (MV6 a): supports and flasks come **only from drops**. Floor nodes are only **fights and elites**, plus the boss. Healing comes only from recovery after fights, flasks, the full heal after a boss, and the entrance.
-- **No currencies** (MV7 a): items are equipped, stashed or discarded. Passive refunds are free. Changing god isn't possible, with only one blessing.
+- **No gear merchant, no events** (MV6 a). The entrance has a **skill shop** (SH1 a) that sells **skills and supports** only, for Gold. **Flasks come only from drops.** Floor nodes are only **fights and elites**, plus the boss. Healing comes only from recovery after fights, flasks, the full heal after a boss, and the entrance.
+- **Gold is the only currency** (SH1 a, replacing MV7 a's "no currencies"): it drops from fights and is spent only at the skill shop.
+  - Gold is **generous**: a floor at matching depth gives enough to buy **about 5 skills or supports**. Prices rise with the tier.
+  - Every fight drops Gold, scaled by enemy level (elites ×4, bosses ×15, like XP). Items are equipped, stashed or discarded. Passive refunds are free. Changing god isn't possible, with only one blessing.
