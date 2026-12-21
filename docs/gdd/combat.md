@@ -24,6 +24,9 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
 - **Using an item is instant and doesn't cost an action**: it takes no time on the timeline and you still act afterwards.
   - There's **no limit per turn** other than the item's charges.
 - **Mana** (MG6 a, formerly energy) refills a little at the start of each of your turns. The main skill usually costs mana, and supports can change the cost.
+  - **Every class starts with 40 max mana, +6 per level**, before Intelligence (DF3).
+  - Mana refills only **2% of max mana** at the start of each of your turns. Keeping up **requires active mana flask use and mana regeneration** from gear and passives.
+  - **Skill costs**: a **spell costs 5 mana at level 1 and 20 at level 20**, and an **attack 7 at level 1 and 13 at level 20**. **Supports significantly increase mana usage.**
 - A few skills have **cooldowns**, counted in your turns instead of mana. Cooldowns count your own turns, not timeline time.
 - The **normal attack** is the only free fallback: a weak attack that costs no mana and is always available, so you can never be stuck without a legal move. It's an attack, so attack speed applies.
 
@@ -52,13 +55,22 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
   **Clamped between 0% and 95%** (with 0 evasion the formula gives −25%). An evaded attack deals no damage.
 - **Evasion only works against attacks**, not spells.
 - **Base crit chance:** an attack uses its **weapon's** base crit chance; a spell lists its own on the skill. **Unarmed attacks have 0 base crit chance.**
-- **Ward** is a pool, like life, that absorbs damage before life. Skills such as Steelskin fill it, and **Intelligence raises its maximum**.
+- **Ward** is a pool, like life, that absorbs damage before life. **Max ward is a flat amount from gear** (Machina gear especially), and **skills only refill it** (DF6 d). **Intelligence raises its maximum.** You have no base ward.
+- **Steelskin doesn't give ward.** It stays its own **pool** that absorbs damage until depleted (W12 b, SS1 a), sized by the spell's level, and it's **used up before ward**: Steelskin, then ward, then life.
 - **A crit deals 150% damage** by default, raised by **crit damage** (NU5 a).
 
 ## Enemies per fight (C5 a)
 
 - **1–4** in normal fights, growing with depth.
 - **Bosses** fight alone or with a few others.
+
+## Defences (DF)
+
+- **Armour** (DF1 a) reduces physical hits: **reduction = armour / (armour + 10 × hit damage)**, **capped at 90%**. It's strong against many small hits and weak against big boss hits.
+  - A body armour base gives about **20 armour at item level 1** and **600 at item level 70**, the best base in steps like weapons. That's about 30% against a normal hit early and 45% at floor 70.
+- **Player resistances** (DF2 b) start at 0% and take a **−10% penalty per region beaten**, **down to −60%**. Gear and passives raise them, up to the 75% cap.
+  - "Beaten" means you've beaten the region's 10th-floor guardian. The penalty is shown on the character sheet.
+- **Recovery after a fight** (DF5 a): **10% of max life**, plus "life recovered after fights" from gear and passives. **Mana refills fully.**
 
 ## Enemy numbers (EN)
 

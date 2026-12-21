@@ -86,9 +86,14 @@ Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all
 ## Flasks (G8)
 
 - **5 consumable slots.**
-- They **refill during fights over time** (timeline time) and are **fully refilled between fights**.
+- They **refill only on a kill or after a fight** (DF4, replacing "over time"), and are **fully refilled after each fight**.
 - Using one is **instant and doesn't cost an action** (combat.md).
-- What goes in a slot is a **flask**, found as loot: each has an effect (heal, mana, cleanse, a resistance…) and a number of charges.
+- What goes in a slot is a **flask**, found as loot: each has an effect (heal, mana, cleanse, a resistance…), a charge cost per use and a max number of charges.
+- **Flasks heal or restore flat amounts that rise with their item level**, like other gear (DF4 b).
+  - A **life flask** heals about **70% of the expected life of a Strength character** at its item level (about 46 at item level 1, 290 at item level 30). A **mana flask** restores about **70% of the expected mana of an Intelligence character** (about 39 at item level 1, 160 at item level 30).
+  - **Each flask has its own charge cost per use and its own max charges.** **Each kill rewards 1 charge.**
+  - A typical flask holds **3 uses** (for example 6 max charges at 2 charges per use, so 2 kills earn back a use). The kill charge goes to **every flask**.
+  - You start with a life flask and a mana flask (E8 a's "a few flasks").
 - The flask slots are **separate from the belt**, which is an ordinary gear slot with stats (G11 a).
 
 ## Crafting (G9 c)

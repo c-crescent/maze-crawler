@@ -23,6 +23,7 @@ Three attributes.
 - **That's all attributes give** (NU3 a). Action, attack and cast speed, crit chance, spell power and mana refill come only from **gear**, **passives** and **skill levels**.
 
 - **Starting life: 50**, plus **12 max life per level** (NU).
+- **Starting mana: 40**, plus **6 max mana per level**, before Intelligence (DF3).
 - **Every class starts with 60 attributes** (Strength / Dexterity / Intelligence): **Vanguard 32 / 14 / 14**, **Skirmisher 14 / 32 / 14**, **Adept 14 / 14 / 32** (NU2 a).
 
 - **No free points and no growth per level** (NU4 c, replacing B2's small growth). Beyond your starting 60, attributes come only from **gear** and the **passive tree**.

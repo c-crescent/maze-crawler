@@ -54,7 +54,7 @@ Base types (G13); each has specific bases.
 
 | Tier | Secondary skill | Effect |
 |---|---|---|
-| 1 | **Steelskin** (W12 b) | A buff that **absorbs some damage before it's depleted**. Its absorb **scales with the spell's level**, like other spells (W13). |
+| 1 | **Steelskin** (W12 b) | A buff that **absorbs some damage before it's depleted**. Its absorb **scales with the spell's level**, like other spells (W13). **It's not ward** and is used up before ward (SS1 a). |
 | 5 | **Enduring Cry** | A buff that raises **armour** and **health regeneration**. It **lasts longer the more enemies are at distance 0**; **bosses count for more**. |
 | 10 | **Meat Hook** | **Pulls a ranged enemy to distance 0**, where it stays and fights in melee until it dies, with a **small physical hit**. Needs no weapon (W15 b). |
 | 20 | **Anger** | **Raises the physical damage you deal**. An **aura**: once used, it stays on for the rest of the fight (W14 a). |
