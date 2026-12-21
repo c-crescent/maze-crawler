@@ -60,6 +60,29 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
 - **1–4** in normal fights, growing with depth.
 - **Bosses** fight alone or with a few others.
 
+## Enemy numbers (EN)
+
+- **Character level tracks depth** (EN1 a): about the floor number, so level 30 around floor 30. In MVP 0.1 the last levels (31–35) come from **replaying floors 25–30**.
+- **Enemy life** (EN2 a) is measured in **benchmark hits**: the damage of a typical spell at the expected skill level for that depth (gear.md). A normal enemy has about **2 hits** of life at its level, an elite **×4** that and a boss **×20**. AoE skills deal less per target, so mixed fights still take 4–8 actions.
+
+  | Floor | Normal | Elite (+2 levels) | Boss (+3 levels) |
+  |---|---|---|---|
+  | 1 | 25 | ~60 | ~310 |
+  | 10 | 50 | ~115 | ~620 |
+  | 20 | 105 | ~250 | ~1,340 |
+  | 30 | 230 | ~530 | ~2,860 |
+  | 70 | 4,800 | ~9,600 | ~48,000 |
+
+- **Enemy life keeps the same curve past floor 70** (EN5 c), even though skills stop at level 20. The deep floors are meant to need a near-perfect build.
+- **Enemy damage** (EN3 d): **each enemy type lists its own damage.** As averages, measured against your expected life at that level before your defences:
+  - A **normal** enemy hit is about **8%** of your life (about 5 at floor 1, 14 at floor 10 and 33 at floor 30).
+  - An **elite** hit is about **12%**.
+  - A **boss's** ordinary hit is about **15%**, and its telegraphed big hit about **35%**.
+- **Enemy resistances rise with depth** (EN4 c): **0% at level 1, up to 40% at about level 70**, then they **stay at 40%**.
+  - They rise in a straight line (about 17% at level 30), equally for Primal, Umbra, Devotion and Machina. Physical damage goes through enemy armour instead, which comes with the armour numbers later.
+  - **No region bonuses**: a region only changes the enemies.
+  - Elites and bosses use their own level (floor +2 and +3).
+
 ## Fleeing (C6 d)
 
 - You can flee **normal fights only**. **Never elites or bosses.**

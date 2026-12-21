@@ -7,7 +7,7 @@ Status: **approved** (2026-12-21), M1–M15.
 - The maze has **100 floors**. The floor number **is** the enemy level and the item level of what drops there.
 - **Enemy level** (M9 a): normal enemies = floor number, **elites +2**, the **floor boss +3**. Nothing scales to your character.
 - Item level = the floor number, for every drop on the floor, elites and bosses included.
-- **Regions** (M10 a): **10 regions of 10 floors**. Each region sets its enemy list, its boss pool, one element focus and one rule.
+- **Regions** (M10 a): **10 regions of 10 floors**. A region is **only its enemy list and its boss pool** (RG1 b): no element focus, no region rule and no stat bonuses.
 
 ## A floor
 

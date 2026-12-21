@@ -39,6 +39,6 @@ Elements replace statuses (C9 c): each carries its own effect, shared by you and
 
 - Each main skill has a **base type**: physical, Primal (with its flavour), Umbra, Devotion or Machina. **Supports** can convert it or add part of another type. **Machina** also comes from skills, supports and gear, as buffs.
 
-## Regions (EL9 a)
+## Regions (RG1 b, replacing EL9 a)
 
-- **Each element is the focus of 2 regions.** The other 2 regions are **physical**, with no element focus: the **first** region and the **last** before the heart.
+- **Regions have no element focus.** A region is only its enemy list and boss pool (maze.md). Which elements you meet comes from the enemy types in it.
