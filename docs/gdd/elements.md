@@ -11,10 +11,10 @@ Elements replace statuses (C9 c): each carries its own effect, shared by you and
 
 | Element | Axis | Effects (EL4) |
 |---|---|---|
-| **Primal** | The elemental axis | **Burn** (fire): damage over time. **Chill** (frost): slow. **Shock** (lightning): the target takes more Primal damage. **One damage type and one resistance**; each Primal skill or support is flavoured fire, frost or lightning, and the flavour decides its effect (EL14 a). |
+| **Primal** | The elemental axis | **Burn** (fire): damage over time. **Chill** (frost): slow. **Shock** (lightning): the target takes more Primal damage. **One damage type and one resistance**; each Primal skill or support is flavoured fire, frost or lightning, and the flavour decides its effect (EL14 a). A Primal skill can instead carry an effect of its own, with no flavour (Infernal blow, W4). |
 | **Umbra** | Poison and fear | **Poison**: stacking damage over time. **Dread**: the target takes more Umbra damage. |
 | **Devotion** | Control | **Its own damage type with its own resistance, but no status of its own** (EL7). Control effects: **stun** (the target skips its next action) and **confusion** (the target's next action hits a random target, its allies included). They're **effects of their own**, carried by **Devotion skills and supports** (for example "stuns on hit"), not triggered by Devotion damage; their chance follows EL3 (EL17 a, which replaces EL16 a). |
-| **Machina** | Defence | **Not a damage type** (EL15 a): the family of defensive buffs (**ward**, others later) that skills, supports and gear give you. Machina enemies buff themselves and their allies. |
+| **Machina** | Defence | **Its own damage type, with no status of its own** (W16, which replaces EL15 a). It's also the family of defensive buffs (**ward**, others later) that skills, supports and gear give you. Machina enemies buff themselves and their allies. |
 
 ## Physical
 
@@ -29,11 +29,11 @@ Elements replace statuses (C9 c): each carries its own effect, shared by you and
 
 ## Resistances (EL7 a)
 
-- **One resistance each for Primal, Umbra and Devotion**, raised by gear and passives, **capped at 75%**. Armour handles physical. Enemy resistances are shown on their card.
+- **One resistance each for Primal, Umbra and Devotion**, and Machina, raised by gear and passives, **capped at 75%**. Armour handles physical. Enemy resistances are shown on their card.
 
 ## Skills (EL8 a)
 
-- Each main skill has a **base type**: physical, Primal (with its flavour), Umbra or Devotion. **Supports** can convert it or add part of another type. **Machina** comes from skills, supports and gear, as buffs.
+- Each main skill has a **base type**: physical, Primal (with its flavour), Umbra, Devotion or Machina. **Supports** can convert it or add part of another type. **Machina** also comes from skills, supports and gear, as buffs.
 
 ## Regions (EL9 a)
 

@@ -17,17 +17,19 @@ Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md
 
 ## Actions and costs (C3 a)
 
-- Each turn you choose from your **main skill** and a few **utility actions** (defend, move, use an item, a secondary skill): 3–5 real options (see the README, Q4).
+- Each turn you choose from your **main skill** and a few **utility actions** (defend, use an item, a secondary skill): 3–5 real options (see the README, Q4).
 - **Energy** refills a little at the start of each of your turns. The main skill usually costs energy, and supports can change the cost.
 - A few skills have **cooldowns**, counted in your turns instead of energy. Cooldowns count your own turns, not timeline time.
 - A free fallback action (a weak basic attack or "wait") is always available, so you can never be stuck without a legal move.
 
-## Position (C4 a)
+## Position (C4, reworked by C12 a)
 
-- **Two ranges: near and far.** You and each enemy are at one of them.
-- **Melee** needs the target near; ranged attacks and spells reach both.
-- **Moving** between ranges is an action with a time cost. Some enemies close in, others keep back.
-- A fight starts with melee enemies near and ranged ones far, and you at the range your build prefers (set by your main skill).
+- **Approach distance:** each **melee enemy** has a distance from you of **2, 1 or 0**. It can attack only at **0**; each action it spends approaching closes one step.
+- **Ranged enemies** stay back for the whole fight and attack from there.
+- **Your melee** hits only enemies at distance 0. **Ranged attacks and spells** hit everyone.
+- **How a fight starts depends on your main skill:** with a ranged attack or a spell, melee enemies start at **2**; with a melee skill, at **0**. A ranged build gets free turns while enemies close in.
+- **There's no move action.** Pushing enemies back comes **bundled with damage** on certain skills and supports (**knockback: +1 distance**). **Chill** also slows their approach on the timeline.
+- Reaching ranged enemies with melee is a skill's job (for example the warrior's Charge, W6).
 
 ## Enemies per fight (C5 a)
 

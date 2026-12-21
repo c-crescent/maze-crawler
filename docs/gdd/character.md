@@ -6,8 +6,8 @@ Each character is persistent (S1); a save can hold any number of characters (E7,
 
 ## Archetypes (B1 a, B9 a)
 
-- **3 archetypes**, for example a **warrior**, a **rogue** and a **mage**, picked **once per character**.
-- Each has a **lean**: warrior near and tough, rogue fast and evasive, mage far and fragile. Supports and passives can push any of them toward the others.
+- **3 archetypes**: **Warrior**, **Rogue** and **Mage** (SK1 a), picked **once per character**.
+- Each has a **lean**: warrior melee and tough, rogue fast and evasive, mage ranged and fragile. Supports and passives can push any of them toward the others.
 - Each archetype has its own **pool of main skills**, **secondary skills** and **passive tree**. Gear and supports are shared by all three.
 
 ## Attributes (B2 b)
@@ -26,7 +26,7 @@ Three attributes; HP is folded into them.
 
 - Your archetype has a **pool of about 6 main skills**. You start with one and **unlock the rest by leveling**.
 - You can **switch anytime outside fights**.
-- The main skill sets the range you prefer at the start of a fight (combat.md → Position).
+- The main skill sets how a fight starts: with a ranged attack or spell, melee enemies start at distance 2; with a melee skill, at 0 (combat.md → Position, C12).
 
 ## Supports (B4 a, changed)
 
@@ -48,7 +48,7 @@ Three attributes; HP is folded into them.
 
 ## Utility actions (B7 c)
 
-- Fixed for everyone: **defend**, **move** and **use an item**.
+- Fixed for everyone: **defend** and **use an item**. There's no move action (C12 a).
 - **Two secondary skill slots**, filled from your archetype's pool. Secondary skills take no supports, unlock by leveling like main skills, and can be swapped anytime outside fights.
 
 ## Recovery after a fight (B8 b)

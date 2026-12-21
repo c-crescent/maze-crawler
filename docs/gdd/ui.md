@@ -14,7 +14,7 @@ Status: **approved** (2026-12-21), U1–U11.
 
 - **Top:** the timeline bar (C2).
 - **Middle:** enemies, with their intentions above them (C3).
-- **Bottom:** your character and the near/far range, then your 3–5 actions as large buttons.
+- **Bottom:** your character, with each melee enemy's approach distance (2, 1, 0) shown on its card, then your 3–5 actions as large buttons.
 - **Numbers** (U6 a): damage floats briefly over the target; a short log of the last few actions can be opened.
 
 ## The floor
