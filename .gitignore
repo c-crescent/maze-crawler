@@ -2,3 +2,6 @@ node_modules/
 dist/
 *.log
 .vite/
+
+# Offline reference only (saved poedb.tw pages), never committed
+reference/
