@@ -24,6 +24,8 @@ Three attributes.
 
 - **Starting life: 50**, plus **12 max life per level** (NU).
 - **Starting mana: 40**, plus **6 max mana per level**, before Intelligence (DF3).
+- **Accuracy: 2 accuracy rating per level**, on top of Dexterity's (WE3, Path of Exile's value, like the life and mana above).
+- **Base evasion: 15**, for every class.
 - **Every class starts with 60 attributes** (Strength / Dexterity / Intelligence): **Vanguard 32 / 14 / 14**, **Skirmisher 14 / 32 / 14**, **Adept 14 / 14 / 32** (NU2 a).
 
 - **No free points and no growth per level** (NU4 c, replacing B2's small growth). Beyond your starting 60, attributes come only from **gear** and the **passive tree**.
@@ -32,7 +34,7 @@ Three attributes.
 
 - Your class has a **pool of about 6 main skills**. They **unlock by leveling** (tiers at 1, 5, 10, 20, 35) and are **bought at the entrance shop**, level 1's included (SH4 c).
 - You can **switch anytime outside fights**.
-- The main skill sets how a fight starts: with a ranged attack or spell, melee enemies start at distance 2; with a melee skill, at 0 (combat.md → Position, C12).
+- You choose whether melee enemies start **close (0)** or **far (2)**, with your build and whatever your skills are (SD1 a, combat.md → Position).
 
 ## Supports (B4 a, changed)
 
@@ -52,20 +54,19 @@ Three attributes.
 - Levels are **capped at 100**. After the cap, you grow only through gear, supports and passive refunds.
 - Each level costs more XP than the last.
 - **About one level per floor** at matching depth (XP1 a): each level needs about one floor's XP, roughly 6 fights of normal enemies, 1–2 elites and the boss.
-- **XP per enemy** (XP2 a): a normal enemy gives **1 unit**, an elite **4** and a boss **15**. The unit grows **×1.08 per enemy level**, matching the XP needed per level.
+- **XP per enemy** (XP2 a): a **normal pack gives 1 unit**, split between its members, a **rare member 1**, an elite **4** and a boss **15** (PC2 a). Gold follows the same units. The unit grows **×1.08 per enemy level**, matching the XP needed per level.
 - **Enemies below your level** (XP3 a) give **−10% XP per level** below you, down to 20%. Enemies above you give no bonus.
 - **Dying** (XP4 c) costs **10% of the current level's XP**. You never go down a level.
 - Skills and supports gain XP from fights too (XP5–XP7, [gear.md](gear.md#damage-g15)).
 
 ## Utility actions (B7 c)
 
-- **Using an item is instant** and doesn't cost an action (combat.md). The **normal attack** is the free fallback. There's no move action (C12 a) and no defend action (W22): **blocking is fully passive**.
+- **Using an item is instant** and doesn't cost an action (combat.md). The **normal attack** is the free fallback. The only move is **Advance**, to reach a ranged pack (RP1 a, [combat.md](combat.md)), and there's no defend action (W22): **blocking is fully passive**.
 - **Two secondary skill slots**, filled from your class's pool. Secondary skills take supports in their own slots (SP3, replacing "no supports"), unlock by leveling like main skills, and can be swapped anytime outside fights.
 
 ## Recovery after a fight (B8 b)
 
-- No attribute gives it; it comes **only from gear and passives**.
-- Everyone has a small base (**5% of max HP** after each won fight), which gear and passives raise.
+- **There's no recovery after a fight** (HL5 d, AF4): no base amount, and no affix or passive for it. You heal with **flasks and life regeneration**. **Life regeneration between fights** (SR3): after each fight you get **5 turns' worth** of it.
 
 ## Aspects
 

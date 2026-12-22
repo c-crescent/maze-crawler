@@ -1,0 +1,224 @@
+/**
+ * Every MVP 0.1 combat number, from docs/gdd. Codes such as "AR2" name the decision in the docs.
+ * Entries marked GAP aren't in the docs: they were filled in to make fights playable.
+ */
+import { geo, lin, line, steps } from './curves';
+
+// ---------- Your character (character.md) ----------
+export const CHARACTER = {
+  baseLife: 50,
+  lifePerLevel: 12,
+  baseMana: 40,
+  manaPerLevel: 6,
+  accuracyPerLevel: 2, // WE3
+  baseEvasion: 15,
+  attributes: { strength: 32, dexterity: 14, intelligence: 14 },
+  perStrength: { life: 0.5, meleePhysical: 0.002 },
+  perDexterity: { accuracy: 2, evasion: 0.002 },
+  perIntelligence: { mana: 0.5, ward: 0.001 },
+  maxLevel: 35,
+  supportSlotLevels: [1, 1, 10, 25, 40],
+  resistancePenaltyPerRegion: 0.1, // DF2 b
+};
+
+// ---------- Combat rules (combat.md) ----------
+export const RULES = {
+  actionTime: 100,
+  manaRefill: 0.02,
+  armourFactor: 5, // AR2
+  armourCap: 0.9,
+  resistanceCap: 0.75,
+  blockCap: 0.75,
+  blockCapLimit: 0.9,
+  dualWieldBlock: 0.15,
+  dualWieldSpeed: 1.1, // DW2
+  dualCleaveShare: 0.6,
+  evadeCap: 0.95,
+  critDamage: 1.5,
+  lifestealTurns: 3,
+  lifestealCap: 0.1,
+  wardRecharge: 1 / 3, // WE2
+  wardRechargeDelay: 2,
+  stunTime: 100, // SR1
+  stunPerLifeShare: 2, // SR2
+  stunMelee: 1.25,
+  stunMinimum: 0.2,
+  bossStunFactor: 0.5,
+  bossStunImmunity: 3, // BO3
+  chillSlow: 0.3,
+  chillSlowBoss: 0.15, // BO2
+  chillActions: 3,
+  bleed: { perTurn: 0.7, turns: 5, approaching: 3 },
+  burn: { perTurn: 1.25, turns: 4 },
+  dotCritBonus: 1.5,
+  regenTurnsAfterFight: 5, // SR3
+  /** GAP: the docs only call the normal attack "weak". */
+  normalAttackShare: 1,
+  /** GAP: a pack facing a totem in front goes for it this often. */
+  totemTauntChance: 0.5,
+};
+
+// ---------- Benchmarks (gear.md) ----------
+export const spellBenchmark = geo(12.5, 2400);
+export const spellSpread = 0.2; // 10-15 around 12.5
+export const attackShare = geo(1.9, 6);
+export const attackMana = geo(7, 13);
+export const spellMana = geo(5, 20);
+export const expectedSkillLevel = line([[1, 1], [10, 3.5], [20, 6], [30, 9], [70, 20]]); // WD4
+export const expectedLife = line([[1, 66], [10, 250], [20, 580], [30, 1100], [50, 2300], [70, 3500]]); // HL1
+
+// ---------- Weapons (gear.md) ----------
+export type WeaponType = 'dao' | 'sceptre' | 'flail' | 'dagger' | 'sword' | 'axe' | 'hammer' | 'spear' | 'staff';
+export interface WeaponBase { name: string; hands: 1 | 2; speed: number; crit: number }
+export const WEAPONS: Record<WeaponType, WeaponBase> = {
+  dao: { name: 'Dao', hands: 1, speed: 105, crit: 0.05 },
+  sceptre: { name: 'Sceptre', hands: 1, speed: 100, crit: 0.07 },
+  flail: { name: 'Flail', hands: 1, speed: 95, crit: 0.05 },
+  dagger: { name: 'Dagger', hands: 1, speed: 110, crit: 0.085 },
+  sword: { name: 'Sword', hands: 2, speed: 105, crit: 0.05 },
+  axe: { name: 'Axe', hands: 2, speed: 95, crit: 0.05 },
+  hammer: { name: 'Hammer', hands: 2, speed: 90, crit: 0.05 },
+  spear: { name: 'Spear', hands: 2, speed: 95, crit: 0.08 },
+  staff: { name: 'Staff', hands: 2, speed: 95, crit: 0.08 },
+};
+export const WEAPON_DAMAGE = {
+  1: { min: line([[1, 5], [10, 9], [20, 15], [30, 23], [50, 37], [70, 51]]), max: line([[1, 10], [10, 19], [20, 31], [30, 45], [50, 75], [70, 103]]) },
+  2: { min: line([[1, 8], [10, 16], [20, 24], [30, 38], [50, 65], [70, 105]]), max: line([[1, 16], [10, 26], [20, 40], [30, 62], [50, 109], [70, 175]]) },
+};
+/** Crit chance of skills that use no weapon (WC2). */
+export const NO_WEAPON_CRIT = 0.05;
+
+// ---------- Armour pieces (gear.md): body, helmet, gloves, boots, shield ----------
+export type DefenceLine = 'armour' | 'evasion' | 'ward' | 'armour-evasion' | 'armour-ward' | 'evasion-ward';
+type Row = readonly [number, number, number, number, number];
+export interface DefenceTable { armour?: Row[]; evasion?: Row[]; ward?: Row[] }
+export const DEFENCE_ITEM_LEVELS = [1, 10, 20, 30];
+export const DEFENCES: Record<DefenceLine, DefenceTable> = {
+  armour: { armour: [[23, 11, 8, 8, 10], [78, 44, 38, 37, 42], [198, 104, 44, 73, 104], [302, 140, 86, 86, 248]] },
+  evasion: { evasion: [[35, 23, 16, 16, 17], [113, 61, 38, 16, 59], [199, 114, 38, 73, 139], [306, 161, 80, 83, 182]] },
+  ward: { ward: [[17, 9, 6, 6, 7], [17, 14, 10, 10, 13], [48, 23, 12, 17, 17], [66, 31, 21, 19, 27]] },
+  'armour-evasion': {
+    armour: [[33, 16, 11, 15, 16], [56, 16, 11, 15, 16], [109, 46, 33, 39, 52], [168, 72, 56, 59, 94]],
+    evasion: [[33, 16, 11, 15, 16], [56, 16, 11, 15, 16], [109, 46, 33, 39, 52], [168, 72, 56, 59, 94]],
+  },
+  'armour-ward': {
+    armour: [[33, 19, 17, 13, 22], [56, 19, 17, 13, 22], [109, 46, 41, 29, 73], [168, 69, 41, 58, 73]],
+    ward: [[11, 6, 5, 4, 6], [15, 6, 5, 4, 6], [25, 11, 9, 7, 17], [37, 16, 9, 13, 17]],
+  },
+  'evasion-ward': {
+    evasion: [[33, 16, 13, 15, 16], [62, 34, 13, 15, 16], [115, 54, 35, 35, 63], [168, 83, 35, 54, 68]],
+    ward: [[11, 5, 4, 5, 5], [16, 9, 4, 5, 5], [27, 13, 8, 8, 15], [37, 18, 8, 12, 15]],
+  },
+};
+export const SHIELD_BLOCK = 0.25; // IW3: 22-29% by base, mostly 24-26%
+
+// ---------- Test gear presets. GAP: stands in for real items and affixes ----------
+export type GearQuality = 'poor' | 'normal' | 'good';
+export const GEAR_QUALITY: Record<GearQuality, number> = { poor: 0.3, normal: 1, good: 1.7 };
+/** What "normal" affixes add in total, by floor. Poor and good scale these. */
+export const GEAR_AFFIXES = {
+  weaponPhysical: line([[1, 0], [10, 0.25], [20, 0.4], [30, 0.5]]),
+  accuracy: line([[1, 0], [10, 60], [20, 100], [30, 130]]),
+  attackSpeed: line([[1, 0], [10, 0.06], [20, 0.09], [30, 0.12]]),
+  defences: line([[1, 0], [10, 0.15], [20, 0.25], [30, 0.3]]),
+  life: line([[1, 0], [10, 55], [20, 210], [30, 500]]),
+  mana: line([[1, 0], [10, 15], [20, 25], [30, 34]]),
+  resistance: line([[1, 0], [10, 0.1], [20, 0.25], [30, 0.4]]),
+  lifeRegen: line([[1, 0], [10, 3], [20, 7], [30, 10]]),
+  strength: line([[1, 0], [10, 5], [20, 10], [30, 20]]),
+  stunRecovery: line([[1, 0], [10, 0.12], [20, 0.15], [30, 0.18]]),
+};
+
+// ---------- Flasks (gear.md) ----------
+export const FLASK = {
+  charges: 24,
+  perUse: 8,
+  /** 70% of expected life. */
+  life: (itemLevel: number) => 0.7 * expectedLife(itemLevel),
+  /** 70% of an Adept's base mana: 40 + 6 per level + 0.5 per Intelligence. */
+  mana: (itemLevel: number) => 0.7 * (40 + 6 * (itemLevel - 1) + 16),
+  chargesPerKill: { normal: 1, rare: 3, elite: 6, boss: 11 }, // PC1
+  /** GAP: how many flasks a test character carries. */
+  carried: (floor: number) => (floor < 5 ? { life: 1, mana: 1 } : floor < 10 ? { life: 2, mana: 1 } : { life: 3, mana: 2 }),
+};
+
+// ---------- Enemies (combat.md) ----------
+export type EnemyRank = 'normal' | 'rare' | 'elite' | 'boss';
+export const ENEMY = {
+  life: {
+    normal: steps([[1, 12], [10, 70], [20, 260], [30, 800]]),
+    rare: steps([[1, 32], [10, 200], [20, 740], [30, 2300]]),
+    elite: steps([[1, 78], [10, 460], [20, 1750], [30, 5300]]),
+    boss: steps([[1, 120], [10, 2480], [20, 9380], [30, 28600]]),
+  } as Record<EnemyRank, (floor: number) => number>, // BF1
+  /** Share of your expected life per hit, before your defences (EN3). */
+  damage: { normal: 0.02, rare: 0.04, elite: 0.12, boss: 0.15 } as Record<EnemyRank, number>,
+  bossBigHit: 0.35,
+  /** GAP: the boss's big hit comes every 4th action, announced one action ahead. */
+  bossBigHitEvery: 4,
+  damageSpread: 0.2, // GAP
+  levelsAbove: { normal: 0, rare: 0, elite: 2, boss: 3 } as Record<EnemyRank, number>,
+  armour: line([[1, 0], [10, 28], [20, 230], [30, 1160], [70, 8000]]),
+  bossArmour: line([[1, 0], [10, 88], [20, 490], [30, 2090]]),
+  accuracy: line([[1, 14], [10, 23], [20, 37], [30, 59], [50, 140], [70, 314]]), // WE4
+  evasion: line([[1, 34], [10, 130], [20, 280], [30, 500], [50, 1210], [70, 2540]]), // WE3
+  resistance: (level: number) => Math.min(0.4, (0.4 * (level - 1)) / 69), // EN4
+  bossResistance: 0.1,
+  bossSignature: 0.25,
+  /** The boss bonus grows from 0 at floor 1 to full at floor 10 (BF2). */
+  bossBonusShare: (floor: number) => Math.min(1, (floor - 1) / 9),
+  /** GAP: enemies crit 5% of the time for 150%. */
+  crit: 0.05,
+  packSize: (floor: number) => Math.min(5, 3 + Math.floor((floor - 1) / 8)), // ST7
+  packs: (floor: number) => (floor < 10 ? 2 : 3),
+};
+
+/** The build test's suggestions (BT1-BT3), kept for the playtest switch. */
+export const BUILD_TEST = {
+  bossLife: line([[1, 2], [10, 1.7], [20, 1.7], [30, 1.5]]),
+  life: { normal: 2, rare: 1.5, elite: 1.5 },
+  packDamage: 2,
+};
+
+// ---------- Vanguard skills (skills.md) ----------
+export const SKILL = {
+  smite: { share: geo(2.63, 8.31), zeal: 0.06, zealMax: 5 },
+  crushingBlow: { share: geo(2.98, 8.13), speed: 0.85, double: lin(0.2, 0.39), mana: 1.1 },
+  shieldBash: { min: geo(4, 300), max: geo(6, 450), per15Min: lin(3, 8), per15Max: lin(5, 12), devotion: 0.5, stun: lin(0.2, 0.4), area2At: 9 },
+  infernalBlow: { share: geo(3.19, 10.08), time: 120, explosion: 0.25 },
+  iceCrash: { share: geo(2.47, 7.8), time: 130, chill: lin(0.5, 0.8), mana: 1.3, falloff: [1, 0.85, 0.7] },
+  cleave: { area2At: 7 },
+  exsanguinate: { life: geo(5, 150), hit: geo(1.12, 7.48), debuff: geo(1.43, 9.52), turns: 3, stacks: 3, crit: 0.06 },
+  rageVortex: { share: 0.6, perRage: 0.1, maxRage: 10 },
+  totem: { life: 0.6, damageTaken: 0.2, resistance: 0.4, umbra: 0.2, turns: 8 },
+  shockWave: { share: 0.5, every: 200, knockback: 0.6 },
+  devouring: { heal: steps([[1, 30], [5, 61], [9, 102], [10, 115], [20, 299]]) },
+  steelskin: { absorb: steps([[1, 54], [5, 145], [9, 376], [10, 464], [15, 1152], [20, 2209]]), share: 0.7, cooldown: 6 },
+  determination: { armour: lin(0.4, 0.49) },
+  vitality: { regen: steps([[1, 10], [5, 23], [9, 47], [10, 56], [15, 121], [20, 193]]), reserve: geo(28, 233) },
+  enduringCry: { armour: lin(0.2, 0.4), regen: lin(0.02, 0.04), cooldown: 8 },
+  ancestralCry: { resistance: lin(0.1, 0.2), cooldown: 8 },
+  battlecry: { turns: 2, perRank: { normal: 1, rare: 2, elite: 2, boss: 3 } as Record<EnemyRank, number> },
+  berserk: { turns: lin(4, 8) },
+  meatHook: { min: geo(2, 150), max: geo(3, 225), time: 50 },
+  crushingFist: { share: geo(10, 20), time: 140, cooldown: 4, window: 2, area2At: 9 },
+  anger: { min: geo(7, 109), max: geo(10, 155) },
+  moltenShell: { armour: geo(115, 850), pool: 0.1, share: 0.75, explosion: geo(1, 30), cooldown: 6 },
+  auraReserve: 0.5,
+  buffMana: 2,
+};
+export const RAGE = { max: 20, perPoint: 0.01, turnsWithoutAttack: 2 };
+
+// ---------- Supports (skills.md) ----------
+export const SUPPORT = {
+  chanceToBleed: { chance: 0.25, damage: lin(0.1, 0.29) },
+  addedFire: { share: lin(0.25, 0.39) },
+  ruthless: { every: 3, damage: lin(0.7, 0.89) },
+  lifeGainOnHit: { life: geo(6, 44), maxEnemies: 5 },
+  meleeSplash: { share: lin(0.4, 0.6) },
+  flamewood: { share: lin(0.8, 1.37) },
+  bloodMagic: { cost: lin(2, 1.2) },
+  bloodlust: { damage: lin(0.35, 0.49) },
+  cruelty: { hit: lin(0.15, 0.25), dot: lin(0.15, 0.2) },
+  primalAttacks: { damage: lin(0.2, 0.34) },
+};

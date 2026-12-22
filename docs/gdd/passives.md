@@ -73,9 +73,9 @@ The values below are **per rank** (per point spent).
 | Defences | Hardy | Regenerates a share of max life per turn. Increased max life. **Regenerate 2% of max life per turn, 15% increased max life** (NT2 a). |
 | Battlecry | War Chant | Increased damage for each battlecry effect on you. **15% increased damage per battlecry effect** (NT3 a). |
 | Melee | Bloodthirst | Physical attack damage lifesteal. Increased damage while lifestealing. **3% of physical attack damage as lifesteal, 30% increased damage while lifestealing**, and your **lifesteal cap rises to 15% of max life per turn** (NT4 d). |
-| Primal | Thunder Maul | Increased Primal damage with maces or hammers. Increased accuracy with maces or hammers. **30% increased Primal damage and 100% increased accuracy** with maces or hammers (NT5 c). |
+| Primal | Thunder Maul | Increased Primal damage with sceptres or hammers. Increased accuracy with sceptres or hammers. **30% increased Primal damage and 100% increased accuracy** with sceptres or hammers (NT5 c). |
 | Two-handed | Hewer | Increased physical damage with axes. Axes deal more damage over time. **30% increased physical damage with axes; axes deal 30% more damage over time** (NT6). |
-| One-handed | Twin Guard | Increased block chance while dual wielding. Flat maximum block chance. **12% increased block chance while dual wielding, +3% maximum block chance** (NT7). |
+| One-handed | Twin Guard | Flat attack block chance while dual wielding. Flat maximum attack block chance. **+12% attack block chance while dual wielding, +3% maximum attack block chance** (IW2 a, replacing NT7's 12% increased). |
 
 - Blocking rules: [combat.md](combat.md) (base 15% attack block while dual wielding; cap 75%).
 
@@ -85,6 +85,6 @@ The values below are **per rank** (per point spent).
 |---|---|---|
 | Ancestral Host | 10 Battlecry, 5 Defences | **+1 maximum totems.** **You can't deal any damage.** |
 | Blood Pact | 10 Defences, 5 Melee | **Removes all mana.** **More maximum life.** **All skills cost life.** **10% more max life**; skills cost **life equal to their mana cost** (support multipliers still apply); auras reserve life instead of mana, and flat reservations become flat life; **mana flasks do nothing** (KS1). Share-reserving auras reserve 50% of max life, like mana. |
-| Iron Wall | 15 Defences | **Attack block and spell block chances are doubled**, but **blocked hits deal reduced damage** instead of none (VT12 a, VT13 a). Blocked hits deal **50% of their damage**; the block cap stays at 75% (KS2). |
+| Iron Wall | 15 Defences | **Attack block and spell block chances are doubled**, but **blocked hits deal reduced damage** instead of none (VT12 a, VT13 a). Blocked hits deal **50% of their damage**; the block cap stays at 75% (KS2, IW1 a). A blocked hit still counts as a block, and can still cause bleed or burn, based on the reduced hit. |
 | Brute Force | 10 Attributes, 5 Primal | **Strength's bonus damage applies to spells.** Strength's **0.2% increased damage per point** applies to **all spell damage** too, at the full rate (KS3 a). |
 | True Aim | 10 Melee, 5 Two-handed | **Your hits can't miss. You can't crit.** |
