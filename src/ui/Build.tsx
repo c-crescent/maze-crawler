@@ -2,8 +2,9 @@ import { supportSlots } from '../data/builds';
 import { MAX_SKILL_LEVEL, skillXpAt } from '../data/economy';
 import { mainPoints, ravagerPoints, spent } from '../data/passives';
 import { MAIN_SKILLS, SECONDARY_SKILLS, skillInfo, SUPPORTS, supportFits, type SkillId, type SupportId } from '../data/skills';
-import { buy, buyProblem, canAddPassive, canRemovePassive, levelOf, nameOf, priceOf, setPassive, setSkill, statsFor, tierOf, toggleSupport, type GameState, type SkillSlot } from '../rules/game';
-import { Bar, Coin, Head, n } from './common';
+import { buy, buyProblem, canAddPassive, levelOf, nameOf, priceOf, setPassive, setSkill, statsFor, tierOf, toggleSupport, type GameState, type SkillSlot } from '../rules/game';
+import { canRefund, canReset, refundPassive, refundPrice, resetPassives } from '../rules/merchant';
+import { Bar, Coin, Head, n, SureButton } from './common';
 import { Icon } from './icons';
 import { DETAIL } from './NumbersScreen';
 import { PassiveTree } from './PassiveTree';
@@ -44,7 +45,7 @@ function SlotEditor({ g, at, title, commit }: { g: GameState; at: SkillSlot; tit
       <div class="card">
         {slot ? (
           <div class="skill"><Coin icon={skillInfo(slot.skill).icon} size={84} class="on" /><div><div class="line"><h3>{nameOf(slot.skill)}</h3><Progress g={g} id={slot.skill} /></div><p>{skillInfo(slot.skill).text} {DETAIL[slot.skill](levelOf(g, slot.skill))}.</p></div></div>
-        ) : <p>{options.length ? 'Empty. Pick a skill below.' : 'Empty. The shop at the entrance sells skills for this slot.'}</p>}
+        ) : <p>{options.length ? 'Empty. Pick a skill below.' : 'Empty. The merchant at the entrance sells skills for this slot.'}</p>}
         {warn && <p class="problems">{warn} You can still fight with your other skills.</p>}
         {options.length > 0 && (
           <div class="picks" role="group" aria-label={title}>
@@ -75,7 +76,7 @@ export function SkillsScreen({ g, commit, onBack }: Props) {
   return (
     <main class="page skills">
       <Head title="Skills" opener="skills" onBack={onBack} />
-      {!Object.keys(g.owned).length && <p>You own no skills yet. The shop at the entrance sells them.</p>}
+      {!Object.keys(g.owned).length && <p>You own no skills yet. The merchant at the entrance sells them.</p>}
       <div class="slots">
         <SlotEditor g={g} at="main" title="Main skill" commit={commit} />
         <SlotEditor g={g} at={0} title="Secondary skill 1" commit={commit} />
@@ -95,19 +96,21 @@ export function PassivesScreen({ g, commit, onBack }: Props) {
   return (
     <main class="page passives">
       <Head title="Passives" opener="passives" onBack={onBack}><b class="pill">{left.main} point{left.main === 1 ? '' : 's'}{g.ravager ? `, ${left.ravager} Ravager` : ''}</b></Head>
-      <PassiveTree alloc={g.passives} ravager={g.ravager} canAdd={(id) => canAddPassive(g, id)} canRemove={(id) => canRemovePassive(g, id)} onSet={(id, r) => { setPassive(g, id, r); commit(); }} />
-      <footer>{g.delve ? <p class="small">You can take points back at the entrance.</p> : <><button disabled={!Object.keys(g.passives).length} onClick={() => { g.passives = {}; commit(); }}>Take back every point</button><span class="small">Taking points back is free here.</span></>}</footer>
+      <PassiveTree alloc={g.passives} ravager={g.ravager} canAdd={(id) => canAddPassive(g, id)} canRemove={(id) => canRefund(g, id)} refund={g.delve ? undefined : refundPrice(g)}
+        onSet={(id, r) => { if (r < (g.passives[id] ?? 0)) refundPassive(g, id); else setPassive(g, id, r); commit(); }} />
+      <footer>{g.delve ? <p class="small">You can take points back at the entrance.</p> : <>
+        {canReset(g) ? <SureButton sure="Yes, take back every point" onClick={() => { resetPassives(g); commit(); }}>Take back every point: 1 boss material</SureButton> : <button disabled>Take back every point: 1 boss material</button>}
+        <span class="small">One point costs <span class={g.gold < refundPrice(g) ? 'problems' : ''}>{n(refundPrice(g))} Gold</span>, more at higher levels. You have {n(g.gold)} Gold and {g.purse.material} boss material.</span></>}</footer>
     </main>
   );
 }
 
-export function ShopScreen({ g, commit, onBack }: Props) {
+/** The merchant's second tab. */
+export function SkillWares({ g, commit }: Omit<Props, 'onBack'>) {
   const all: (SkillId | SupportId)[] = [...ids(MAIN_SKILLS), ...ids(SECONDARY_SKILLS), ...ids(SUPPORTS)];
   const kind = (id: SkillId | SupportId) => (id in MAIN_SKILLS ? 'Main skill' : id in SECONDARY_SKILLS ? 'Secondary skill' : 'Support');
   return (
-    <main class="page shop">
-      <Head title="Skill shop" opener="shop" onBack={onBack}><b class="pill">{n(g.gold)} Gold</b></Head>
-      <p class="lead">“Everything here has been tested. Not by anyone you could ask.”</p>
+    <div class="shop">
       {[1, 5, 10, 20, 35].map((tier) => (
         <section key={tier}>
           <h2>{tier === 1 ? 'From the start' : `From level ${tier}`}</h2>
@@ -127,6 +130,6 @@ export function ShopScreen({ g, commit, onBack }: Props) {
           })}</div>
         </section>
       ))}
-    </main>
+    </div>
   );
 }

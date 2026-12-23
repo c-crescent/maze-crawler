@@ -150,6 +150,22 @@ Status: **approved** (2026-12-23), GL1 a, GL2 a, CP1 a, CP2 a, CP3 b, CP4 b. Eve
 | Copy | 0.4%, about 1 in 50 runs to floor 30 (CP4 b) |
 | Foresee | 0.4%, the same rarity as Copy (the designer's words) |
 
+## Filled while building (to approve)
+
+Claude's own rules, built on 2026-12-23. The designer hasn't approved them yet.
+
+1. **A hold counts as an affix** for the item's rarity and its places, and it needs at least one affix to hold. Ascend can remove a hold, and isn't stopped by one, because only Reroll, Strip and Wipe are named.
+2. **Which places are free** depends on the rarity the item would have afterwards. A Magic item with 1 prefix can't get a second one; a Magic item with 1 of each can get either, and becomes Rare.
+3. **Sealed affixes:** one per item. Tune doesn't change their numbers. If the sealed affix is the one you chose, it can't be cleared or replaced, and no other can be chosen.
+4. **Ascend** goes one tier up, even past the item level, but never more than one step past the best tier that level drops. Lifesteal has a single tier, so its step starts where it ends: 2.4–2.8%.
+5. **Lifesteal you choose** needs item level 20, like the one that drops.
+6. **Halve:** the negative half is the same number below zero, not doubled. The innate effect stays the same on both. A hold is lost. One half stays where the item was, the other goes to the stash.
+7. **Negative affixes can't push a total below zero:** added damage, life or mana per kill, regeneration, ward, evasion and accuracy stop at 0, and life at 1.
+8. **Copies** go to the stash. Copies and halves can't be copied or halved either, and Foresee doesn't work on them.
+9. **Foresee** stays on the item until something at the bench changes it. Meanwhile you can look at every random action, and each always shows the same result. Actions with nothing random also use it up.
+10. **Names:** an item that becomes Rare, or is rerolled, gets a new name. One that stays Rare keeps its name.
+11. **Flasks** are refilled when they're crafted.
+
 ## Skills and supports
 
 - Skills and supports **can't be crafted**. They can only be **reset to level 1**, for **Gold** (CR9).

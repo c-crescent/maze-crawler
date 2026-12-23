@@ -10,6 +10,8 @@ Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design i
 
 Nothing for step 1 of 0.2. Gaps from the two parts are listed as they're built.
 
+- **Merchant and crafting:** the rules Claude filled in, in [crafting.md](gdd/crafting.md#filled-while-building-to-approve), [entrance.md](gdd/entrance.md#filled-while-building-to-approve) and [screens-0.2.md](gdd/screens-0.2.md).
+
 ### Building 0.2 (from 2026-12-23)
 
 The designer's go-ahead: build it straight on `main`, two parts at once. The design is approved: [crafting.md](gdd/crafting.md), [items.md](gdd/items.md), [entrance.md](gdd/entrance.md), [events.md](gdd/events.md) and [screens-0.2.md](gdd/screens-0.2.md).
@@ -22,6 +24,7 @@ The designer's go-ahead: build it straight on `main`, two parts at once. The des
    - `parseSave` fills in what older saves don't have (`upgrade` in `game.ts`).
    - New keys: bench, sell, walk past.
 2. **Flasks and events**, and **merchant and crafting**: two threads at the same time.
+   - **Merchant and crafting: built.** Rules in `src/rules/merchant.ts` and `src/rules/crafting.ts`, data in `src/data/crafting.ts`, screens in `src/ui/Merchant.tsx` and `src/ui/Bench.tsx`. `change` works out a bench result without touching the item; `craft` pays and applies it.
 3. **The finish:** the bot uses the new systems, the economy is checked, every screen is tried on desktop and phone, and BT1–BT3 are judged.
 
 ### Approved on 2026-12-23: skill and healing animations

@@ -22,8 +22,18 @@ Status: **approved** (2026-12-21), E1–E12. Crafting gets its own sheet (E4).
   | Flask | 8 | 15 | 32 | 70 |
 
 - The merchant also sells **skills and supports** from every unlocked tier (SH1 a). They don't drop in the maze.
-  - In MVP 0.1 only this part of the merchant exists, as the skill shop.
 - **Sell for Gold** at the entrance; **salvage for Scraps anywhere**, including from a full bag in the maze (E3 a).
+
+### Filled while building (to approve)
+
+Claude's own rules, built on 2026-12-23.
+
+1. **Stock levels:** each piece of gear is 0–2 item levels below your deepest beaten floor; flasks are exactly at it. The merchant's flasks are always Common.
+2. **What you buy** goes to the bag, or to the stash when the bag is full. A sold piece isn't replaced until new stock comes, and there's no buying back.
+3. **Salvaging in the maze** also works straight from the loot screen. The Scraps are carried, so they're lost if you die.
+4. **The buttons for all Commons and all Magic items** skip copies and halves.
+5. **A passive point costs its price even right after you placed it.** There's no free undo.
+6. **The crafter has no line yet**, so the bench shows your Scraps and boss material instead.
 
 ## Crafting
 

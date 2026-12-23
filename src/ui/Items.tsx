@@ -1,11 +1,14 @@
 import { useState } from 'preact/hooks';
+import { BULK } from '../data/crafting';
 import { BAG_SIZE, FLASK_SLOTS } from '../data/economy';
 import { FLASKS } from '../data/flasks';
 import { WEAPONS } from '../data/numbers';
 import {
-  attackPower, bagFull, discard, equip, equipFlask, equipProblem, move, statsFor, swapRings, unequip, unequipFlask, withItem, type GameState, type Place,
+  attackPower, bagFull, equip, equipFlask, equipProblem, move, statsFor, swapRings, unequip, unequipFlask, withItem, type GameState, type Place,
 } from '../rules/game';
-import { affixText, baseOf, chargesPerUse, defencesOf, flaskAffixText, flaskName, flaskValue, GEAR_SLOTS, innateText, isFlask, maxCharges, slotsFor, usesLeft, type Equipment, type Flask, type GearSlot, type Item, type Loot } from '../rules/items';
+import { rollText } from '../rules/crafting';
+import { bulkOf, buyLoot, buyLootProblem, partWith, partWithAll, priceOfLoot, worthOf, type Way } from '../rules/merchant';
+import { baseOf, chargesPerUse, defencesOf, flaskName, flaskValue, GEAR_SLOTS, innateText, isFlask, maxCharges, slotsFor, usesLeft, type Equipment, type Flask, type GearSlot, type Item, type Loot } from '../rules/items';
 import type { Stats } from '../rules/character';
 import { Head, n, SureButton } from './common';
 import { Kbd, useHot } from './hotkeys';
@@ -13,7 +16,7 @@ import { Icon } from './icons';
 
 export const SLOT_NAMES: Record<GearSlot, string> = { weapon: 'Weapon', offhand: 'Other hand', helmet: 'Helmet', body: 'Body', gloves: 'Gloves', belt: 'Belt', boots: 'Boots', amulet: 'Amulet', ring1: 'Ring 1', ring2: 'Ring 2' };
 const SLOT_ICONS: Record<GearSlot, string> = { weapon: 'axe', offhand: 'shield', helmet: 'helmet', body: 'body', gloves: 'gloves', boots: 'boots', belt: 'belt', amulet: 'amulet', ring1: 'ring', ring2: 'ring' };
-const KINDS: [string, string, string][] = [
+export const KINDS: [string, string, string][] = [
   ['all', 'All items', 'grid'], ['weapon', 'Weapons', 'sword'], ['helmet', 'Helmets', 'helmet'], ['body', 'Body armour', 'body'], ['gloves', 'Gloves', 'gloves'], ['boots', 'Boots', 'boots'],
   ['shield', 'Shields', 'shield'], ['belt', 'Belts', 'belt'], ['amulet', 'Amulets', 'amulet'], ['ring', 'Rings', 'ring'], ['flask', 'Flasks', 'flask'],
 ];
@@ -47,22 +50,25 @@ function Changes({ g, worn }: { g: GameState; worn: Equipment }) {
 }
 
 // ---------- What an item says ----------
-const lootIcon = (x: Loot) => (isFlask(x) ? 'flask' : baseOf(x).icon);
-const lootName = (x: Loot) => (isFlask(x) ? flaskName(x) : x.name);
+export const lootIcon = (x: Loot) => (isFlask(x) ? 'flask' : baseOf(x).icon);
+export const lootName = (x: Loot) => (isFlask(x) ? flaskName(x) : x.name);
 /** The colour of an item's name. */
-const nameTone = (x: Loot) => `name-${x.rarity}`;
-const lootTone = (x: Loot) => (isFlask(x) ? `${x.rarity} ${FLASKS[x.flask].group === 'utility' ? 'cleanse' : x.flask}` : x.rarity);
+export const nameTone = (x: Loot) => `name-${x.rarity}`;
+export const lootTone = (x: Loot) => (isFlask(x) ? `${x.rarity} ${FLASKS[x.flask].group === 'utility' ? 'cleanse' : x.flask}` : x.rarity);
 const flaskText = (f: Flask) => FLASKS[f.flask].text.replace('{0}', n(flaskValue(f)));
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
-function kindLine(x: Loot): string {
+export function kindLine(x: Loot): string {
   if (isFlask(x)) return `Item level ${x.level}, ${usesLeft(x)} of ${Math.floor(maxCharges(x) / chargesPerUse(x))} uses left`;
   const w = baseOf(x).weapon;
   return `${capital(x.rarity)}. ${baseOf(x).name}${w ? `, ${WEAPONS[w.type].hands === 1 ? 'one-handed' : 'two-handed'} ${WEAPONS[w.type].name.toLowerCase()}` : ''}, level ${x.level}`;
 }
+export const kindOf = (x: Loot) => (isFlask(x) ? 'flask' : baseOf(x).kind);
 /** Everything an item does, one line each. */
-function factLines(x: Loot): string[] {
-  if (isFlask(x)) return [flaskText(x), ...x.affixes.map(flaskAffixText)];
+const factLines = (x: Loot): string[] => [...baseLines(x), ...x.affixes.map((a) => rollText(x, a))];
+/** What the base gives, before affixes. */
+export function baseLines(x: Loot): string[] {
+  if (isFlask(x)) return [flaskText(x)];
   const b = baseOf(x);
   const d = defencesOf(x);
   const s = b.weapon;
@@ -70,7 +76,7 @@ function factLines(x: Loot): string[] {
   if (b.block) def.push(`${b.block}% block`);
   return [
     ...(s ? [`${s.min}–${s.max} physical damage`, `Speed ${s.speed}, crit ${Math.round(s.crit * 1000) / 10}%`] : []), ...(def.length ? [def.join(', ')] : []),
-    innateText(x), ...x.affixes.map((a) => affixText(a, b)),
+    innateText(x),
   ].filter(Boolean);
 }
 const needsOf = (x: Item) => Object.entries(baseOf(x).needs).map(([k, v]) => `${v} ${capital(k)}`).join(', ');
@@ -80,7 +86,7 @@ function inactive(g: GameState, x: Item): boolean {
 }
 
 // ---------- Picking, previewing and moving items ----------
-type Spot = { x: Loot; at: Place } | { x: Item; at: 'worn'; slot: GearSlot } | { x: Flask; at: 'flask'; index: number };
+type Spot = { x: Loot; at: Place | 'stock' } | { x: Item; at: 'worn'; slot: GearSlot } | { x: Flask; at: 'flask'; index: number };
 type Target = { to: 'slot'; slot: GearSlot } | { to: 'flask'; index: number } | { to: 'bag' | 'stash' };
 
 function locate(g: GameState, id: string | null): Spot | null {
@@ -88,13 +94,14 @@ function locate(g: GameState, id: string | null): Spot | null {
   for (const slot of GEAR_SLOTS) if (g.worn[slot]?.id === id) return { x: g.worn[slot], at: 'worn', slot };
   const index = g.flasks.findIndex((f) => f.id === id);
   if (index >= 0) return { x: g.flasks[index]!, at: 'flask', index };
-  for (const [at, list] of [['bag', g.bag], ['stash', g.stash], ['loot', g.result?.loot ?? []]] as const) {
+  for (const [at, list] of [['bag', g.bag], ['stash', g.stash], ['loot', g.result?.loot ?? []], ['stock', g.stock ?? []]] as const) {
     const x = list.find((i) => i.id === id);
     if (x) return { x, at };
   }
   return null;
 }
 function canDrop(g: GameState, s: Spot, t: Target): boolean {
+  if (s.at === 'stock') return false;
   if (t.to === 'slot') {
     if (isFlask(s.x) || s.at === 'flask') return false;
     if (s.at === 'worn') return s.slot !== t.slot && s.slot.startsWith('ring') && t.slot.startsWith('ring');
@@ -106,6 +113,7 @@ function canDrop(g: GameState, s: Spot, t: Target): boolean {
 /** Puts an item where you dropped it. Returns why not, or null. */
 function place(g: GameState, s: Spot, t: Target): string | null {
   const id = s.x.id;
+  if (s.at === 'stock') return 'You haven’t bought it';
   if (t.to === 'slot') {
     if (s.at === 'worn') { swapRings(g); return null; }
     return s.at === 'flask' ? 'That doesn’t go there' : equip(g, s.at, id, t.slot);
@@ -140,7 +148,7 @@ export function useGear(g: GameState, commit: () => void, first: string | null) 
     /** Double-click: equip it, or take it off. */
     quick: (id: string) => {
       const s = locate(g, id);
-      if (!s) return;
+      if (!s || s.at === 'stock') return;
       if (s.at === 'worn' || s.at === 'flask') act(() => place(g, s, { to: g.delve ? 'bag' : 'stash' }), `${lootName(s.x)} is off.`);
       else if (isFlask(s.x)) act(() => equipFlask(g, s.at as Place, id, g.flasks.length), 'You carry this flask.');
       else act(() => equip(g, s.at as Place, id, slotsFor(s.x as Item, g.worn)[0]!), `${lootName(s.x)} is on.`);
@@ -173,12 +181,17 @@ function handlers(gear: Gear, x: Loot) {
     onDragStart: (e: DragEvent) => { e.dataTransfer?.setData('text/plain', lootName(x)); gear.lift(x.id); }, onDragEnd: () => gear.lift(null),
   };
 }
-function Cell({ gear, x, slot, dim, off }: { gear: Gear; x: Loot; slot?: string; dim?: boolean; off?: boolean }) {
+type CellLook = { x: Loot; slot?: string; dim?: boolean; off?: boolean; poor?: boolean };
+function Cell({ gear, ...look }: CellLook & { gear: Gear }) {
+  return <ItemButton {...look} {...handlers(gear, look.x)} />;
+}
+/** An item as a square: its icon, and under it a slot, a place or a price. */
+export function ItemButton({ x, slot, dim, off, poor, ...rest }: CellLook & Record<string, unknown>) {
   return (
-    <button class={`cell ${lootTone(x)} ${dim ? 'dim' : ''} ${off ? 'off' : ''}`} aria-label={`${slot ? `${slot}: ` : ''}${lootName(x)}${off ? ', inactive' : ''}`} {...handlers(gear, x)}>
+    <button class={`cell ${lootTone(x)} ${dim ? 'dim' : ''} ${off ? 'off' : ''}`} aria-label={`${slot ? `${slot}: ` : ''}${lootName(x)}${off ? ', inactive' : ''}`} {...rest}>
       <Icon name={lootIcon(x)} size={30} />
-      {slot && <span class="slot-name">{slot}</span>}
-      {isFlask(x) && <span class="uses">{usesLeft(x)}</span>}
+      {slot && <span class={`slot-name ${poor ? 'problems' : ''}`}>{slot}</span>}
+      {isFlask(x) && !slot && <span class="uses">{usesLeft(x)}</span>}
       {!isFlask(x) && x.rarity === 'rare' && <Leaf />}
     </button>
   );
@@ -186,10 +199,10 @@ function Cell({ gear, x, slot, dim, off }: { gear: Gear; x: Loot; slot?: string;
 /** Marks a Rare item, so rarity doesn't rest on colour alone. */
 const Leaf = () => <svg class="leaf" width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11 Q1 1 11 1 Q11 11 1 11 Z" fill="currentColor" /></svg>;
 
-function Grid({ gear, items, fill, dim }: { gear: Gear; items: Loot[]; fill: number; dim?: (x: Loot) => boolean }) {
+export function Grid({ gear, items, fill = 0, dim, priced }: { gear: Gear; items: Loot[]; fill?: number; dim?: (x: Loot) => boolean; priced?: boolean }) {
   return (
     <div class="grid">
-      {items.map((x) => <Cell key={x.id} gear={gear} x={x} dim={dim?.(x)} />)}
+      {items.map((x) => <Cell key={x.id} gear={gear} x={x} dim={dim?.(x)} {...(priced ? { slot: `${n(priceOfLoot(x))}`, poor: !!buyLootProblem(gear.g, x) } : {})} />)}
       {Array.from({ length: Math.max(0, fill - items.length) }, (_, i) => <i key={i} class="cell-empty" />)}
     </div>
   );
@@ -203,8 +216,30 @@ export function Bag({ gear, dim }: { gear: Gear; dim?: (x: Loot) => boolean }) {
         {!g.delve && g.bag.length > 0 && <button class="link" {...hot('all')} onClick={() => gear.act(() => { g.stash.push(...g.bag.splice(0)); }, 'Your bag is in the stash.')}>Put it all in the stash<Kbd id="all" /></button>}
         <span>{g.bag.length} of {BAG_SIZE}</span></header>
       <Grid gear={gear} items={g.bag} fill={BAG_SIZE} dim={dim} />
+      <Bulk gear={gear} place="bag" />
       {g.delve && g.bag.length > 0 && <p class="small">The maze keeps your bag if you die.</p>}
     </section>
+  );
+}
+
+const GIVES: Record<Way, { verb: string; done: string; money: string }> = { sell: { verb: 'Sell', done: 'sold', money: 'Gold' }, salvage: { verb: 'Salvage', done: 'salvaged', money: 'Scraps' } };
+/** One button for every Common, one for every Magic piece of gear in the bag or the stash. Each asks once. */
+export function Bulk({ gear, place }: { gear: Gear; place: 'bag' | 'stash' }) {
+  const { g } = gear;
+  const [asked, setAsked] = useState<(typeof BULK)[number] | null>(null);
+  const counts = BULK.map((rarity) => ({ rarity, items: bulkOf(g, place, rarity) })).filter((c) => c.items.length);
+  const now = counts.find((c) => c.rarity === asked);
+  if (!counts.length) return null;
+  if (!now) return <div class="bulk"><span>{g.delve ? 'Salvage' : 'Sell or salvage'} all</span>{counts.map(({ rarity, items }) => <button key={rarity} class="small-button" onClick={() => setAsked(rarity)}>{items.length} {capital(rarity)}</button>)}</div>;
+  const total = now.items.reduce((a, x) => a + worthOf(x), 0);
+  const what = `${now.items.length} ${capital(now.rarity)} item${now.items.length === 1 ? '' : 's'}`;
+  return (
+    <div class="bulk asking" role="group" aria-label={`${what} in the ${place}`}><p>{what} in the {place}, gone for good?</p>
+      {(g.delve ? ['salvage'] as const : ['sell', 'salvage'] as const).map((way) => (
+        <button key={way} class="small-button" onClick={() => { setAsked(null); gear.act(() => partWithAll(g, place, now.rarity, way), `${what} ${GIVES[way].done} for ${n(total)} ${GIVES[way].money}.`); }}>{GIVES[way].verb} for {n(total)} {GIVES[way].money}</button>
+      ))}
+      <button class="small-button" onClick={() => setAsked(null)}>Keep</button>
+    </div>
   );
 }
 
@@ -217,6 +252,7 @@ export function Preview({ gear }: { gear: Gear }) {
   const { x, at } = spot;
   const name = lootName(x);
   const gone = () => place(g, spot, { to: g.delve ? 'bag' : 'stash' });
+  const stocked = at === 'stock';
   const slots = !isFlask(x) && at !== 'worn' && at !== 'flask' ? slotsFor(x, g.worn).map((slot) => ({ slot, problem: equipProblem(g, x, slot), ...withItem(g.worn, x, slot) })) : [];
   const rivals = [...new Set(slots.flatMap((s) => s.off))];
   const without = { ...g.worn };
@@ -227,7 +263,7 @@ export function Preview({ gear }: { gear: Gear }) {
         <header><Icon name={lootIcon(x)} size={56} /><div><h2 class={nameTone(x)}>{name}</h2><p>{kindLine(x)}</p></div></header>
         <div class="preview-body">
           <div class="facts">
-            <ul>{factLines(x).map((t, i) => <li key={i}>{t}</li>)}</ul>
+            <ul>{factLines(x).map((t, i) => <li key={i}>{t}</li>)}{x.fixed && <li class="small">Can’t be crafted</li>}</ul>
             {!isFlask(x) && needsOf(x) && <p class="small">Needs {needsOf(x)}</p>}
           </div>
           <div class="versus">
@@ -237,26 +273,29 @@ export function Preview({ gear }: { gear: Gear }) {
             ))}
             {spot.at === 'worn' && <div>{inactive(g, spot.x) && <p class="problems">Inactive: you no longer meet its needs.</p>}<p>If you take it off</p><Changes g={g} worn={without} /></div>}
             {spot.at === 'flask' && <p>You carry this flask.</p>}
-            {isFlask(x) && at !== 'flask' && at !== 'worn' && g.flasks.length > 0 && (
+            {isFlask(x) && at !== 'flask' && at !== 'worn' && at !== 'stock' && g.flasks.length > 0 && (
               <div class="swaps"><p>Swap it with</p>{g.flasks.map((f, i) => <button key={f.id} class="small-button" onClick={() => act(() => equipFlask(g, at, x.id, i), 'Swapped.')}>{flaskName(f)}, {flaskValue(f) === 0 ? `level ${f.level}` : n(flaskValue(f))}</button>)}</div>
             )}
           </div>
         </div>
         <footer>
-          {at !== 'worn' && at !== 'flask' && slots.map(({ slot, problem }, i) => (
+          {at !== 'worn' && at !== 'flask' && at !== 'stock' && slots.map(({ slot, problem }, i) => (
             <button key={slot} class="primary" {...hot(i ? 'equip2' : 'equip')} disabled={!!problem} onClick={() => act(() => equip(g, at, x.id, slot), `${name} is on.`)}>{slots.length > 1 ? <><span class="long">Equip as </span>{SLOT_NAMES[slot].toLowerCase()}</> : 'Equip'}<Kbd id={i ? 'equip2' : 'equip'} /></button>
           ))}
-          {isFlask(x) && at !== 'worn' && at !== 'flask' && g.flasks.length < FLASK_SLOTS && <button class="primary" {...hot('equip')} onClick={() => act(() => equipFlask(g, at, x.id, g.flasks.length), 'You carry this flask.')}>Carry this flask<Kbd id="equip" /></button>}
+          {isFlask(x) && at !== 'worn' && at !== 'flask' && at !== 'stock' && g.flasks.length < FLASK_SLOTS && <button class="primary" {...hot('equip')} onClick={() => act(() => equipFlask(g, at, x.id, g.flasks.length), 'You carry this flask.')}>Carry this flask<Kbd id="equip" /></button>}
           {(at === 'worn' || at === 'flask') && <button {...hot('equip')} onClick={() => act(gone, `${name} is in the ${g.delve ? 'bag' : 'stash'}.`)}>{at === 'worn' ? 'Take off' : 'Put away'}<Kbd id="equip" /></button>}
+          {at === 'stock' && <button class={`primary ${buyLootProblem(g, x) ? 'poor' : ''}`} {...hot('equip')} disabled={!!buyLootProblem(g, x)} onClick={() => act(() => buyLoot(g, x.id), `${name} is yours.`)}>Buy for {n(priceOfLoot(x))} Gold<Kbd id="equip" /></button>}
           {at === 'loot' && <button {...hot('move')} disabled={bagFull(g)} onClick={() => act(() => move(g, 'loot', 'bag', x.id), `${name} is in the bag.`)}>{bagFull(g) ? 'Bag full' : 'Take'}<Kbd id="move" /></button>}
           {at === 'bag' && !g.delve && <button {...hot('move')} onClick={() => act(() => move(g, 'bag', 'stash', x.id), `${name} is in the stash.`)}>Put in the stash<Kbd id="move" /></button>}
           {at === 'stash' && <button {...hot('move')} disabled={bagFull(g)} onClick={() => act(() => move(g, 'stash', 'bag', x.id), `${name} is in the bag.`)}>{bagFull(g) ? 'Bag full' : 'Put in the bag'}<Kbd id="move" /></button>}
-          {(at === 'bag' || at === 'stash') && <SureButton class="bin" hotkey="discard" label="Discard" sure="Destroy it for good?" onClick={() => act(() => discard(g, at, x.id), `${name} is gone.`)}><Icon name="bin" size={22} /></SureButton>}
+          {(at === 'bag' || at === 'stash' || at === 'loot') && (g.delve ? ['salvage'] as const : ['sell', 'salvage'] as const).map((way) => (
+            <SureButton key={way} class="part" hotkey={way} sure={`${GIVES[way].verb} it for good?`} onClick={() => act(() => partWith(g, at, x.id, way), `${name} is ${GIVES[way].done} for ${n(worthOf(x))} ${GIVES[way].money}.`)}>{GIVES[way].verb}: {n(worthOf(x))} {GIVES[way].money}</SureButton>
+          ))}
         </footer>
       </section>
       {rivals.map((r) => <section key={r.id} class="rival"><p class="small">Worn now</p><h3 class={nameTone(r)}>{r.name}</h3><p>{factLines(r).join('; ')}</p></section>)}
       {note}
-      <p class="hint">Hover to preview. Click to keep it here. Double-click to equip, or drag it.</p>
+      <p class="hint">Hover to preview. Click to keep it here.{stocked ? '' : ' Double-click to equip, or drag it.'}</p>
     </div>
   );
 }
@@ -266,6 +305,24 @@ export function LootRow({ gear, x }: { gear: Gear; x: Loot }) {
     <button class={`item ${lootTone(x)}`} {...handlers(gear, x)}>
       <Icon name={lootIcon(x)} size={40} /><span><b class={nameTone(x)}>{lootName(x)}</b><span>{isFlask(x) ? flaskText(x) : kindLine(x)}</span></span>{!isFlask(x) && x.rarity === 'rare' && <Leaf />}
     </button>
+  );
+}
+
+/** What you wear, and your flasks. */
+export function Doll({ gear, dim }: { gear: Gear; dim?: (x: Loot) => boolean }) {
+  const { g } = gear;
+  return (
+    <>
+      <section class="worn"><h2>Worn</h2>
+        <div class="doll">{(Object.keys(SLOT_NAMES) as GearSlot[]).map((slot) => {
+          const x = g.worn[slot];
+          return <div key={slot} class={`at-${slot}`} {...gear.target({ to: 'slot', slot })}>{x ? <Cell gear={gear} x={x} slot={SLOT_NAMES[slot]} dim={dim?.(x)} off={inactive(g, x)} /> : <div class="slot-empty" role="img" aria-label={`${SLOT_NAMES[slot]}: empty`}><Icon name={SLOT_ICONS[slot]} size={30} /><span class="slot-name">{SLOT_NAMES[slot]}</span></div>}</div>;
+        })}</div></section>
+      <section class="belt-flasks" aria-label="Flasks">{Array.from({ length: FLASK_SLOTS }, (_, i) => {
+        const f = g.flasks[i];
+        return <div key={i} {...gear.target({ to: 'flask', index: i })}>{f ? <Cell gear={gear} x={f} dim={dim?.(f)} /> : <div class="slot-empty" role="img" aria-label="Empty flask slot"><Icon name="flask" size={24} /></div>}</div>;
+      })}</section>
+    </>
   );
 }
 
@@ -288,19 +345,12 @@ export function GearScreen({ g, commit, onBack }: { g: GameState; commit: () => 
             <input class="find" type="search" aria-label="Search your items" placeholder="Search names and effects" value={find} onInput={(e) => setFind(e.currentTarget.value)} />
             <div class="kinds" role="group" aria-label="Show">{KINDS.map(([k, name, icon]) => <button key={k} aria-label={name} title={name} aria-pressed={kind === k} onClick={() => setKind(k)}><Icon name={icon} size={20} /></button>)}</div>
             <div class="scroll"><Grid gear={gear} items={stash} fill={48} dim={dim} /></div>
+            <Bulk gear={gear} place="stash" />
           </section>
         )}
         <Preview gear={gear} />
         <div class="tray inventory">
-          <section class="worn"><h2>Worn</h2>
-            <div class="doll">{(Object.keys(SLOT_NAMES) as GearSlot[]).map((slot) => {
-              const x = g.worn[slot];
-              return <div key={slot} class={`at-${slot}`} {...gear.target({ to: 'slot', slot })}>{x ? <Cell gear={gear} x={x} slot={SLOT_NAMES[slot]} dim={dim(x)} off={inactive(g, x)} /> : <div class="slot-empty" role="img" aria-label={`${SLOT_NAMES[slot]}: empty`}><Icon name={SLOT_ICONS[slot]} size={30} /><span class="slot-name">{SLOT_NAMES[slot]}</span></div>}</div>;
-            })}</div></section>
-          <section class="belt-flasks" aria-label="Flasks">{Array.from({ length: FLASK_SLOTS }, (_, i) => {
-            const f = g.flasks[i];
-            return <div key={i} {...gear.target({ to: 'flask', index: i })}>{f ? <Cell gear={gear} x={f} dim={dim(f)} /> : <div class="slot-empty" role="img" aria-label="Empty flask slot"><Icon name="flask" size={24} /></div>}</div>;
-          })}</section>
+          <Doll gear={gear} dim={dim} />
           <Bag gear={gear} dim={dim} />
         </div>
         {!g.delve && <div class="switch" role="group" aria-label="Show">

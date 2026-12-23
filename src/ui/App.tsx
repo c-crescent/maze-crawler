@@ -5,13 +5,16 @@ import type { WeaponType } from '../data/numbers';
 import { characterAt } from '../rules/bot';
 import type { Fight } from '../rules/fight';
 import { enterFloor, finishFight, goTo, leaveMaze, newGame, parseSave, regionOf, resumeFight, SAVE_KEY, type GameState } from '../rules/game';
-import { PassivesScreen, ShopScreen, SkillsScreen } from './Build';
+import { restock } from '../rules/merchant';
+import { BenchScreen } from './Bench';
+import { PassivesScreen, SkillsScreen } from './Build';
 import { FightScreen } from './FightScreen';
 import { GearScreen } from './Items';
 import { KeysContext, useHotkeys } from './hotkeys';
 import { loadKeys, saveKeys, type Keys } from './keys';
 import { HubScreen, type Page } from './Hub';
 import { FloorScreen, LootScreen } from './Maze';
+import { MerchantScreen } from './Merchant';
 import { MemoriesScreen, SettingsScreen, TitleScreen } from './Settings';
 import { TestFights } from './TestFights';
 
@@ -57,7 +60,11 @@ export function App() {
     if (s) save(s);
     scrollTo(0, 0);
   };
-  const open = (p: Page | null) => { setPage(p); scrollTo(0, 0); };
+  const open = (p: Page | null) => {
+    if (p === 'shop' && g && restock(g)) save(g);
+    setPage(p);
+    scrollTo(0, 0);
+  };
   const setKeys = (k: Keys) => { setKeyState(k); saveKeys(k); };
 
   const withKeys = (x: ComponentChildren) => <KeysContext.Provider value={keys}>{x}</KeysContext.Provider>;
@@ -75,7 +82,7 @@ export function App() {
   else {
     const props = { g, commit, onBack: () => open(null) };
     screen = page === 'gear' ? <GearScreen {...props} /> : page === 'skills' ? <SkillsScreen {...props} /> : page === 'passives' ? <PassivesScreen {...props} />
-      : page === 'shop' && !g.delve ? <ShopScreen {...props} /> : page === 'memories' ? <MemoriesScreen g={g} onBack={() => open(null)} />
+      : page === 'shop' && !g.delve ? <MerchantScreen {...props} /> : page === 'bench' && !g.delve ? <BenchScreen {...props} /> : page === 'memories' ? <MemoriesScreen g={g} onBack={() => open(null)} />
       : page === 'settings' ? <SettingsScreen {...props} keys={keys} setKeys={setKeys} onNew={() => start(null)} onTest={() => { setPage('test'); scrollTo(0, 0); }} onJump={(floor: number, build: BuildId) => { const s = characterAt(floor, build, newSeed()); enterFloor(s, floor); start(s); }} />
       : g.delve ? <FloorScreen g={g} commit={commit} open={open} onGo={(id) => { const f = goTo(g, id); setFight(f); commit(); scrollTo(0, 0); }} onLeave={() => { leaveMaze(g); commit(); scrollTo(0, 0); }} />
       : <HubScreen g={g} commit={commit} open={open} />;

@@ -5,9 +5,11 @@ import { Kbd, useHot } from './hotkeys';
 import { CHOICE_KEYS } from './keys';
 
 const ICONS: Record<Branch, string> = { attributes: 'you', melee: 'sword', defences: 'shield', battlecry: 'cry', oneHanded: 'dao', twoHanded: 'axe', primal: 'flame', ravager: 'claw' };
-type Props = { alloc: Allocation; ravager: boolean; canAdd: (id: PassiveId) => boolean; canRemove: (id: PassiveId) => boolean; onSet: (id: PassiveId, ranks: number) => void };
+type Props = { alloc: Allocation; ravager: boolean; canAdd: (id: PassiveId) => boolean; canRemove: (id: PassiveId) => boolean; onSet: (id: PassiveId, ranks: number) => void;
+  /** Gold for taking back a point, where that costs any. */
+  refund?: number };
 
-export function PassiveTree({ alloc, ravager, canAdd, canRemove, onSet }: Props) {
+export function PassiveTree({ alloc, ravager, canAdd, canRemove, onSet, refund }: Props) {
   const hot = useHot();
   const [open, setOpen] = useState<Branch>('attributes');
   const branches = (Object.keys(BRANCHES) as Branch[]).filter((b) => b !== 'ravager' || ravager);
@@ -26,7 +28,7 @@ export function PassiveTree({ alloc, ravager, canAdd, canRemove, onSet }: Props)
           {p.kind === 'rank' && <span class="ranks" aria-hidden="true">{Array.from({ length: p.max }, (_, i) => <i key={i} class={i < r ? 'on' : ''} />)}</span>}
           {needs && <span class="kind">{needs}</span>}</span>
         <span class="stepper">
-          <button aria-label={`Remove a point from ${p.name}`} disabled={!canRemove(id)} onClick={() => onSet(id, r - 1)}>−</button>
+          <button aria-label={`Take back a point from ${p.name}${refund ? ` for ${refund} Gold` : ''}`} disabled={!canRemove(id)} onClick={() => onSet(id, r - 1)}>−{refund && r > 0 && <span class="refund">{refund} Gold</span>}</button>
           <button aria-label={`Add a point to ${p.name}`} disabled={!canAdd(id)} onClick={() => onSet(id, r + 1)}>+</button>
         </span>
       </div>

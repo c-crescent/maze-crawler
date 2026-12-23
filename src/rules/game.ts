@@ -454,6 +454,7 @@ function upgrade(g: GameState): GameState {
   old.restock ??= false;
   if (g.delve) g.delve.purse ??= emptyPurse();
   if (g.result) g.result.purse ??= emptyPurse();
+  if (g.stock && !g.stock.every((x) => isFlask(x) || baseOf(x))) g.stock = null;
   const loot = [...g.bag, ...g.stash, ...(g.result?.loot ?? []), ...g.flasks, ...(g.delve?.fight?.setup.flasks ?? [])];
   for (const f of loot) if (isFlask(f)) { f.rarity ??= 'common'; f.affixes ??= []; }
   // Four affixes have new names (items.md), and Magic items are called after theirs.

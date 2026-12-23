@@ -16,3 +16,14 @@ Status: **approved** (2026-12-23): SR1 a, SR2 b and c, SR3 in the designer's wor
   - **Maze:** 1–4 still pick paths, and Q still drinks a life flask. W walks past an event.
   - **Merchant and gear:** E buys, V sells, X salvages (was discard).
   - **Entrance and bench:** C opens the bench, Enter does the chosen action.
+
+## Filled while building the merchant and the bench (to approve)
+
+1. **Merchant tabs** sit above the three columns, because skills and supports use the full width. A character with no skills starts on that tab.
+2. **On the right at the merchant** a switch shows the bag or the stash, so you can sell from both. On a phone, what you wear isn't shown there.
+3. **Sell** and **Salvage** ask once more for a single item, like Discard did.
+4. **All Commons / all Magic items:** at the entrance, the one question offers both Sell and Salvage, or Keep.
+5. **The bench lists every action** in three groups: "You choose", "Random" and "Rare currencies". A dimmed action says why. Affixes you can choose open under their action.
+6. **On a phone** the item stays at the top of the bench while you scroll through the actions.
+7. **Tags** on an affix: "chosen" for the one you chose, "sealed" for a sealed one. Foreseen results show in a box under the item.
+8. **A Discard key you changed** now salvages.

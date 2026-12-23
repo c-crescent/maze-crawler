@@ -117,14 +117,16 @@ function itemGear(worn: Equipment, flasks: Flask[], own: Attributes): Gear {
   const items = GEAR_SLOTS.flatMap((s) => active[s] ?? []);
   const all = items.map(statsOf);
   const sum = (k: StatKey) => all.reduce((a, s) => a + (s[k] ?? 0), 0);
+  /** Halves carry negative affixes: these totals stop at zero. */
+  const least0 = (k: StatKey) => Math.max(0, sum(k));
   const def = items.map(defencesOf);
   const total = (k: 'armour' | 'evasion' | 'ward') => def.reduce((a, d) => a + d[k], 0) + sum(k);
   const off = active.offhand;
   const shield = off && baseOf(off).kind === 'shield' ? off : undefined;
   const weapons = [active.weapon, off].filter((x): x is Item => !!x && baseOf(x).kind === 'weapon').map(weaponFrom);
   const added: Added[] = [];
-  if (sum('physMax')) added.push({ type: 'physical', min: sum('physMin'), max: sum('physMax') });
-  for (const [tag, min, max] of [['fire', 'fireMin', 'fireMax'], ['cold', 'coldMin', 'coldMax'], ['lightning', 'lightMin', 'lightMax']] as const) if (sum(max)) added.push({ type: 'primal', tag, min: sum(min), max: sum(max) });
+  if (sum('physMax') > 0) added.push({ type: 'physical', min: least0('physMin'), max: sum('physMax') });
+  for (const [tag, min, max] of [['fire', 'fireMin', 'fireMax'], ['cold', 'coldMin', 'coldMax'], ['lightning', 'lightMin', 'lightMax']] as const) if (sum(max) > 0) added.push({ type: 'primal', tag, min: least0(min), max: sum(max) });
   const three = sum('resThree');
   const shieldParts = shield ? defencesOf(shield) : undefined;
   return {
@@ -137,8 +139,8 @@ function itemGear(worn: Equipment, flasks: Flask[], own: Attributes): Gear {
     typeDamage: { physical: 0, primal: sum('primalDamage') / 100, umbra: sum('umbraDamage') / 100, devotion: sum('devotionDamage') / 100, machina: sum('machinaDamage') / 100 },
     block: (shield ? baseOf(shield).block! / 100 : 0) + sum('block') / 100, blockInc: sum('blockInc') / 100, spellBlock: sum('spellBlock') / 100,
     resist: { physical: 0, primal: (sum('resPrimal') + three) / 100, umbra: sum('resUmbra') / 100, devotion: (sum('resDevotion') + three) / 100, machina: (sum('resMachina') + three) / 100 },
-    regen: sum('regen'), stunRecovery: sum('stunRecovery') / 100, manaRegen: sum('manaRegen') / 100, flaskCharges: sum('flaskCharges') / 100,
-    lifeOnKill: sum('lifeOnKill'), manaOnKill: sum('manaOnKill'), added,
+    regen: least0('regen'), stunRecovery: sum('stunRecovery') / 100, manaRegen: Math.max(-1, sum('manaRegen') / 100), flaskCharges: sum('flaskCharges') / 100,
+    lifeOnKill: least0('lifeOnKill'), manaOnKill: least0('manaOnKill'), added,
     flasks: flasks.map((f) => ({ id: f.id, kind: f.flask, value: flaskValue(f), charges: f.charges })),
   };
 }
@@ -178,12 +180,12 @@ export function makeStats(setup: Setup): Stats {
 
   return {
     level, floor,
-    maxLife: Math.round(life * (1 + mods.incLife) * (has('bloodPact') ? 1.1 : 1)),
-    maxMana: has('bloodPact') ? 0 : Math.round(mana),
-    maxWard: Math.round(gear.ward * (1 + gear.incWard + intelligence * CHARACTER.perIntelligence.ward)),
+    maxLife: Math.max(1, Math.round(life * (1 + mods.incLife) * (has('bloodPact') ? 1.1 : 1))),
+    maxMana: has('bloodPact') ? 0 : Math.max(0, Math.round(mana)),
+    maxWard: Math.max(0, Math.round(gear.ward * (1 + gear.incWard + intelligence * CHARACTER.perIntelligence.ward))),
     armour: gear.armour * (1 + mods.armour + gear.incArmour),
-    evasion: (CHARACTER.baseEvasion + gear.evasion) * (1 + dexterity * CHARACTER.perDexterity.evasion + gear.incEvasion),
-    accuracy: accuracy * (maul ? 2 : 1),
+    evasion: Math.max(0, CHARACTER.baseEvasion + gear.evasion) * (1 + dexterity * CHARACTER.perDexterity.evasion + gear.incEvasion),
+    accuracy: Math.max(0, accuracy) * (maul ? 2 : 1),
     block: Math.min(blockCap, block), spellBlock: Math.min(blockCap, gear.spellBlock * double), blockCap,
     hasShield: shield, shieldDefence: gear.shieldDefence,
     resist: { physical: 0, primal: res('primal', mods.resPrimal), umbra: res('umbra', mods.resUmbra), devotion: res('devotion', mods.resDevotion), machina: res('machina', mods.resMachina) },

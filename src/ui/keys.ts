@@ -2,9 +2,9 @@
 export const KEY_NAMES = {
   main: 'Main skill', second1: 'Secondary skill 1', second2: 'Secondary skill 2', attack: 'Attack', advance: 'Advance', wait: 'Wait',
   life: 'Life flask', mana: 'Mana flask', cleanse: 'Cleansing flask', prevTarget: 'Previous enemy', nextTarget: 'Next enemy', totem: 'Totem in front or behind', log: 'Open the log', flee: 'Flee',
-  go: 'Main button: enter, go on', close: 'Close a menu', gear: 'Gear', skills: 'Skills', passives: 'Passives', shop: 'Skill shop', memories: 'Memories', settings: 'Settings', bench: 'Crafting bench',
+  go: 'Main button: enter, go on', close: 'Close a menu', gear: 'Gear', skills: 'Skills', passives: 'Passives', shop: 'Merchant', memories: 'Memories', settings: 'Settings', bench: 'Crafting bench',
   path1: 'Choice 1', path2: 'Choice 2', path3: 'Choice 3', path4: 'Choice 4', path5: 'Choice 5', path6: 'Choice 6', path7: 'Choice 7', path8: 'Choice 8', back: 'Step back', walk: 'Walk past an event', leave: 'Return to the entrance',
-  equip: 'Equip or take off', equip2: 'Equip in the second slot', move: 'Take, or move to bag or stash', all: 'Take or store everything', discard: 'Discard', sell: 'Sell',
+  equip: 'Buy, equip or take off', equip2: 'Equip in the second slot', move: 'Take, or move to bag or stash', all: 'Take or store everything', salvage: 'Salvage', sell: 'Sell',
 };
 export type KeyId = keyof typeof KEY_NAMES;
 export type Keys = Record<KeyId, string>;
@@ -12,7 +12,7 @@ export const DEFAULT_KEYS: Keys = {
   main: '1', second1: '2', second2: '3', attack: '4', advance: 'a', wait: 'w', life: 'q', mana: 'e', cleanse: 'r', prevTarget: 'ArrowLeft', nextTarget: 'ArrowRight', totem: 't', log: 'l', flee: 'f',
   go: 'Enter', close: 'Escape', gear: 'g', skills: 's', passives: 'p', shop: 'h', memories: 'm', settings: 'o', bench: 'c',
   path1: '1', path2: '2', path3: '3', path4: '4', path5: '5', path6: '6', path7: '7', path8: '8', back: 'b', walk: 'w', leave: 'x',
-  equip: 'e', equip2: 'r', move: 't', all: 'a', discard: 'x', sell: 'v',
+  equip: 'e', equip2: 'r', move: 't', all: 'a', salvage: 'x', sell: 'v',
 };
 /** The numbered choices on a screen: paths, passive branches, starting weapons. */
 export const CHOICE_KEYS = ['path1', 'path2', 'path3', 'path4', 'path5', 'path6', 'path7', 'path8'] as const satisfies KeyId[];
@@ -21,7 +21,7 @@ export const KEY_GROUPS: [string, KeyId[]][] = [
   ['Fights', ['main', 'second1', 'second2', 'attack', 'advance', 'wait', 'life', 'mana', 'cleanse', 'prevTarget', 'nextTarget', 'totem', 'log', 'flee']],
   ['Menus', ['go', 'close', 'gear', 'skills', 'passives', 'shop', 'memories', 'settings', 'bench']],
   ['Maze and choices', [...CHOICE_KEYS, 'back', 'walk', 'leave']],
-  ['Items', ['equip', 'equip2', 'move', 'all', 'discard', 'sell']],
+  ['Items', ['equip', 'equip2', 'move', 'all', 'salvage', 'sell']],
 ];
 /** Keys used together on a screen, so they must differ. Others may share a key. */
 const MENUS: KeyId[] = [...KEY_GROUPS[1]![1], ...CHOICE_KEYS];
@@ -57,7 +57,9 @@ export function bind(k: Keys, id: KeyId, pressed: string): Keys {
 const STORE = 'maze-crawler-keys';
 export function loadKeys(): Keys {
   try {
-    return completeKeys(JSON.parse(localStorage.getItem(STORE) ?? '{}') as Partial<Keys>);
+    // Salvage took the place of Discard, and its key.
+    const { discard, ...saved } = JSON.parse(localStorage.getItem(STORE) ?? '{}') as Partial<Keys> & { discard?: string };
+    return completeKeys({ ...(discard ? { salvage: discard } : {}), ...saved });
   } catch {
     return DEFAULT_KEYS;
   }

@@ -83,7 +83,7 @@ Chosen by the designer on 2026-12-23. **Everything added later follows these rul
 - **In the maze** the stash can't be reached, so on desktop your numbers take its place on the left.
 - **Loot** uses the same preview and shows your bag, so you can make room. An item you replace stays with the loot until you take it.
 - **An item whose needs you no longer meet** has a dashed red edge.
-- **Discard** is a bin icon that asks once more.
+- **Sell** and **Salvage** (from 0.2, replacing Discard) show the amount and ask once more.
 
 ## Input, sound, saving
 
@@ -94,10 +94,10 @@ Chosen by the designer on 2026-12-23. **Everything added later follows these rul
   | Where | Keys |
   |---|---|
   | Everywhere | Enter: the main button (begin, enter floor, go on, go down). Esc, or the key that opened it: close a menu |
-  | Entrance and maze | G gear, S skills, P passives; at the entrance also H shop, M memories, O settings |
+  | Entrance and maze | G gear, S skills, P passives; at the entrance also H merchant, C crafting bench, M memories, O settings |
   | Maze | 1-4 paths, B step back, Q life flask, X return to the entrance |
   | Fights | 1 main skill, 2-3 secondary skills, 4 attack, A advance, W wait, Q / E / R life / mana / cleansing flask, ← → pick an enemy, T totem in front or behind, L log, F flee |
-  | Gear and loot | E equip or take off, R equip in the second slot, T take or move between bag and stash, A take or store everything, X discard. They act on the item in the preview, so hovering is enough |
+  | Gear and loot | E buy, equip or take off, R equip in the second slot, T take or move between bag and stash, A take or store everything, V sell, X salvage. They act on the item in the preview, so hovering is enough |
   | Passives, first weapon | 1-8 pick a branch or a weapon |
 
   - Buttons that ask "are you sure?" still ask: the same key or Enter says yes, Esc or doing anything else says no.

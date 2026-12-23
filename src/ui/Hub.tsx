@@ -9,7 +9,7 @@ import { Icon } from './icons';
 import { StatSheet } from './Items';
 import type { KeyId } from './keys';
 
-export type Page = 'gear' | 'skills' | 'passives' | 'shop' | 'settings' | 'memories';
+export type Page = 'gear' | 'skills' | 'passives' | 'shop' | 'bench' | 'settings' | 'memories';
 export type Props = { g: GameState; commit: () => void; open: (p: Page) => void };
 
 function Station({ icon, name, text, badge, hotkey, onClick }: { icon: string; name: string; text?: string; badge?: number; hotkey: KeyId; onClick: () => void }) {
@@ -35,7 +35,8 @@ export function HubScreen({ g, commit, open }: Props) {
       <PurseLine purse={g.purse} />
       <div class="fold">
         <Panel class="stations">
-          <Station icon="shop" name="Skill shop" hotkey="shop" text="“Everything here has been tested.”" onClick={() => open('shop')} />
+          <Station icon="shop" name="Merchant" hotkey="shop" text="“Everything here has been tested.”" onClick={() => open('shop')} />
+          <Station icon="hammer" name="Crafting bench" hotkey="bench" text={`${n(g.purse.scraps)} Scraps, ${g.purse.material} boss material`} onClick={() => open('bench')} />
           <Station icon="body" name="Gear and stash" hotkey="gear" text={`Bag ${g.bag.length} of ${BAG_SIZE}, stash ${g.stash.length}`} onClick={() => open('gear')} />
           <Station icon="smite" name="Skills" hotkey="skills" text={skills || 'None yet'} onClick={() => open('skills')} />
           <Station icon="tree" name="Passives" hotkey="passives" text={points ? `${points} point${points === 1 ? '' : 's'} to spend` : 'All points spent'} badge={points} onClick={() => open('passives')} />
@@ -50,7 +51,7 @@ export function HubScreen({ g, commit, open }: Props) {
               {g.deepest > 0 && <p class="small">You beat this floor’s boss before; beat it again to go deeper.</p>}
             </div>
             <div class="enter">
-              {!g.main && <p class="problems">You have no main skill yet. The shop sells one for less than you’re carrying.</p>}
+              {!g.main && <p class="problems">You have no main skill yet. The merchant sells one for less than you’re carrying.</p>}
               {g.main && skillWarning(g, g.main.skill) && <p class="problems">{nameOf(g.main.skill)}: {skillWarning(g, g.main.skill)}</p>}
               {floors.length > 1 && <label class="slider">Start at floor <output>{chosen}</output><input type="range" min={1} max={floors.length} value={chosen} onInput={(e) => setFloor(+e.currentTarget.value)} /></label>}
               <button class="primary big" {...hot('go')} onClick={() => { enterFloor(g, chosen); commit(); }}>Enter floor {chosen}<Kbd id="go" /></button>

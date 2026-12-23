@@ -17,10 +17,12 @@ export interface Item { id: string; base: string; level: number; rarity: Rarity;
   fixed?: true;
   /** Held prefixes or suffixes (CS6). Each hold takes a place on the other side. */
   holds?: ('prefix' | 'suffix')[];
+  /** Foresee was used on it: decides its next result at the bench. */
+  foreseen?: number;
 }
 export interface FlaskAffixRoll { id: FlaskAffixId; tier: number; values: number[]; crafted?: true; sealed?: true }
 /** Never Rare. */
-export interface Flask { id: string; flask: FlaskKind; level: number; charges: number; rarity: 'common' | 'magic'; affixes: FlaskAffixRoll[]; fixed?: true; holds?: ('prefix' | 'suffix')[] }
+export interface Flask { id: string; flask: FlaskKind; level: number; charges: number; rarity: 'common' | 'magic'; affixes: FlaskAffixRoll[]; fixed?: true; holds?: ('prefix' | 'suffix')[]; foreseen?: number }
 export type Loot = Item | Flask;
 export const isFlask = (x: Loot): x is Flask => 'flask' in x;
 
