@@ -1,4 +1,5 @@
 import type { Setup } from '../data/builds';
+import { FLASKS } from '../data/flasks';
 import { Fight, type FightAction } from './fight';
 import { chargesPerUse, flaskValue, type FlaskKind } from './items';
 
@@ -16,6 +17,8 @@ export function suggest(f: Fight): FightAction {
   if (f.setup.main && f.mana < f.cost(f.setup.main).mana) options.push(flask(f, 'mana'));
   if (f.ailments.burns.length + f.ailments.poisons.length > 1) options.push(flask(f, 'cleanse'));
   const long = f.setup.fight !== 'normal';
+  // Flasks with a bonus are for hard fights, one use at a time.
+  if (long) f.flasks.forEach((x, slot) => { if (FLASKS[x.flask].gives && !f.bonuses.some((b) => b.flask === x.id)) options.push({ kind: 'flask', slot }); });
   f.setup.secondary.forEach((s, index) => {
     const a: FightAction = { kind: 'secondary', index };
     if (['determination', 'anger', 'vitality'].includes(s.skill)) {

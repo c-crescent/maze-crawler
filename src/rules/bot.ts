@@ -1,20 +1,24 @@
 /** A simple player for whole runs: used by the tests, and by the "jump to a floor" test tool. */
 import { allocate, supportSlots, type BuildId } from '../data/builds';
-import { MAX_FLOOR, skillXpAt } from '../data/economy';
+import { FLASK_SLOTS, MAX_FLOOR, skillXpAt } from '../data/economy';
 import { expectedSkillLevel, type WeaponType } from '../data/numbers';
 import { passive, PASSIVE_IDS } from '../data/passives';
 import { MAIN_SKILLS, SECONDARY_SKILLS, SUPPORTS, supportFits, type SkillId, type SupportId } from '../data/skills';
 import { suggest } from './autoplay';
 import {
-  attackPower, buy, buyProblem, choices, currentLife, discard, drinkLife, enterFloor, equip, equipFlask, equipProblem, finishFight, goTo, leaveMaze, newGame, setSkill, statsFor, tierOf,
+  attackPower, buy, buyProblem, choices, currentLife, discard, drinkLife, enterFloor, equip, equipFlask, equipProblem, finishFight, goTo, leaveMaze, move, newGame, priceOf, setSkill, statsFor, tierOf,
   toggleSupport, walkPast, withItem, type GameState, type Place, type SkillSlot,
 } from './game';
+import type { BenchId } from '../data/crafting';
+import { FLASKS, type FlaskKind } from '../data/flasks';
+import { change, chosenPool, choiceProblem, craft, craftCost, craftProblem, payProblem, type AnyAffix } from './crafting';
 import { armourReduction } from './formulas';
-import { baseOf, flaskValue, isFlask, maxCharges, rollLoot, slotsFor, type Equipment } from './items';
+import { baseOf, chargesPerUse, flaskValue, GEAR_SLOTS, isFlask, maxCharges, rollLoot, slotsFor, type Equipment, type Flask, type GearSlot, type Item, type Loot } from './items';
+import { buyLoot, partWith, priceOfLoot, restock, worthOf } from './merchant';
 import { Rng } from './rng';
 
 /** How good a set of gear is: damage times toughness. */
-function worth(g: GameState, worn: Equipment): number {
+export function worth(g: GameState, worn: Equipment): number {
   const s = statsFor(g, worn);
   const hit = s.maxLife * 0.05;
   const resist = (s.resist.primal + s.resist.umbra + s.resist.devotion + s.resist.machina) / 4;
@@ -22,27 +26,127 @@ function worth(g: GameState, worn: Equipment): number {
   return attackPower(s) * ((s.maxLife + s.maxWard + s.lifeRegen * 4) / taken) ** 0.8;
 }
 
+/** How much better your gear gets with this item in its best slot, and which slot that is. Null if it can't be worn. */
+function bestSlot(g: GameState, x: Item): { slot: GearSlot; gain: number } | null {
+  const now = worth(g, g.worn);
+  let best: { slot: GearSlot; gain: number } | null = null;
+  for (const slot of slotsFor(x, g.worn)) {
+    if (equipProblem(g, x, slot)) continue;
+    const gain = worth(g, withItem(g.worn, x, slot).worn) / now - 1;
+    if (!best || gain > best.gain) best = { slot, gain };
+  }
+  return best;
+}
+const wearable = (x: Item, weapons: readonly WeaponType[]) => {
+  const b = baseOf(x);
+  return b.kind !== 'shield' && (!b.weapon || weapons.includes(b.weapon.type));
+};
+
+/** Utility flasks for hard fights, best first. */
+const UTILITY: FlaskKind[] = ['pepper', 'hornet', 'razor', 'pangolin', 'raincoat', 'turtle', 'glass', 'daylight', 'monsoon', 'incense', 'grease', 'smoke', 'fog', 'mountain'];
+/** Everything a full flask restores, or how good its bonus is. */
+const flaskWorth = (f: Flask) => (FLASKS[f.flask].group === 'utility' ? UTILITY.length - UTILITY.indexOf(f.flask) + f.affixes.length / 10 : flaskValue(f) * Math.floor(maxCharges(f) / chargesPerUse(f)));
+/** Two life, one mana and two different utility flasks; more life and mana while there are no utility flasks. */
+function carryFlask(g: GameState, place: Place, x: Flask) {
+  const group = FLASKS[x.flask].group;
+  if (group === 'utility' && !UTILITY.includes(x.flask)) return;
+  const wanted = { life: 2, mana: 1, utility: 2 }[group];
+  const all = g.flasks.map((f, i) => ({ f, i }));
+  const same = all.filter(({ f }) => FLASKS[f.flask].group === group).sort((a, b) => flaskWorth(a.f) - flaskWorth(b.f));
+  const twin = group === 'utility' ? same.find(({ f }) => f.flask === x.flask) : undefined;
+  const rival = twin ?? same[0];
+  if (!twin && g.flasks.length < FLASK_SLOTS) equipFlask(g, place, x.id, g.flasks.length);
+  else if (!twin && same.length < wanted) {
+    const spare = (['life', 'mana', 'utility'] as const).flatMap((k) => { const of = all.filter(({ f }) => FLASKS[f.flask].group === k); return of.length > { life: 2, mana: 1, utility: 2 }[k] ? of : []; });
+    const out = spare.sort((a, b) => flaskWorth(a.f) - flaskWorth(b.f))[0];
+    if (out) equipFlask(g, place, x.id, out.i);
+  } else if (rival && flaskWorth(x) > flaskWorth(rival.f)) equipFlask(g, place, x.id, rival.i);
+}
+
 export function wearBest(g: GameState, place: Place, weapons: readonly WeaponType[]) {
   const source = place === 'bag' ? g.bag : place === 'stash' ? g.stash : g.result!.loot;
   for (const x of [...source]) {
-    if (isFlask(x)) {
-      const wanted = x.flask === 'life' ? 3 : x.flask === 'mana' ? 2 : 0;
-      const same = g.flasks.map((f, i) => ({ f, i })).filter(({ f }) => f.flask === x.flask);
-      const worst = same.sort((a, b) => flaskValue(a.f) - flaskValue(b.f))[0];
-      if (same.length < wanted) equipFlask(g, place, x.id, g.flasks.length);
-      else if (worst && flaskValue(worst.f) < flaskValue(x)) equipFlask(g, place, x.id, worst.i);
-      continue;
+    if (!source.includes(x)) continue; // a Ritual takes the rest away once you've picked
+    if (isFlask(x)) carryFlask(g, place, x);
+    else if (wearable(x, weapons)) {
+      const best = bestSlot(g, x);
+      if (best && best.gain > 0.01) equip(g, place, x.id, best.slot);
     }
-    const b = baseOf(x);
-    if (b.kind === 'shield' || (b.weapon && !weapons.includes(b.weapon.type))) continue;
-    let best: { slot: ReturnType<typeof slotsFor>[number]; worth: number } | null = null;
-    for (const slot of slotsFor(x, g.worn)) {
-      if (equipProblem(g, x, slot)) continue;
-      const w = worth(g, withItem(g.worn, x, slot).worn);
-      if (w > worth(g, g.worn) * 1.01 && (!best || w > best.worth)) best = { slot, worth: w };
-    }
-    if (best) equip(g, place, x.id, best.slot);
   }
+}
+
+// ---------- Spending ----------
+export interface Spending { sold: number; salvaged: number; merchant: number; bench: number; scraps: number; crafts: number; bought: number }
+/** Bench actions worth trying, and how many results to imagine for each. */
+const TRIED: BenchId[] = ['reroll', 'kindle', 'fill', 'promote', 'forge', 'extend'];
+const SAMPLES = 6;
+
+/**
+ * Sells what it won't wear, then buys and crafts whatever improves its gear most for the money.
+ * Random actions are judged by imagined results from its own dice, so it never knows the real one.
+ */
+export function spend(g: GameState, weapons: readonly WeaponType[], log: Spending, reserve = 0) {
+  const dice = new Rng(g.seed ^ Math.imul(g.rolls + 1, 0x2545f491));
+  const usable = (x: Loot): x is Item => !isFlask(x) && !x.fixed && wearable(x, weapons) && x.level >= g.deepest - 4;
+  const newest = g.stash.filter(usable).sort((a, b) => baseOf(b).at - baseOf(a).at || b.level - a.level);
+  const keep = new Set<Loot>([...newest.filter((x) => baseOf(x).weapon).slice(0, 3), ...newest.filter((x) => !baseOf(x).weapon).slice(0, 5)]);
+  const clear = () => {
+    for (const x of g.stash.filter((y) => !keep.has(y))) {
+      const way = g.gold > g.purse.scraps ? 'salvage' : 'sell';
+      log[way === 'sell' ? 'sold' : 'salvaged'] += worthOf(x);
+      partWith(g, 'stash', x.id, way);
+    }
+  };
+  clear();
+  restock(g);
+  const gainOf = (x: Item, slot?: GearSlot) => (slot ? worth(g, { ...g.worn, [slot]: x }) / worth(g, g.worn) - 1 : Math.max(0, bestSlot(g, x)?.gain ?? 0));
+  for (let step = 0; step < 80; step++) {
+    let best: { rate: number; run: () => void } | null = null;
+    const offer = (gain: number, cost: number, run: () => void) => { if (gain > 0.002 && (!best || gain / cost > best.rate)) best = { rate: gain / cost, run }; };
+    for (const x of g.stock ?? []) {
+      const cost = priceOfLoot(x);
+      if (g.gold - cost < reserve) continue;
+      const pay = () => { buyLoot(g, x.id); log.merchant += cost; log.bought++; if (g.bag.some((y) => y.id === x.id)) move(g, 'bag', 'stash', x.id); };
+      if (!isFlask(x) && wearable(x, weapons)) offer(gainOf(x), cost, () => { pay(); wearBest(g, 'stash', weapons); });
+    }
+    const targets: { x: Item; slot?: GearSlot }[] = [...GEAR_SLOTS.flatMap((slot) => (g.worn[slot] ? [{ x: g.worn[slot], slot }] : [])), ...g.stash.filter(usable).map((x) => ({ x }))];
+    for (const { x, slot } of targets) {
+      const afford = (id: BenchId) => !craftProblem(x, id) && !payProblem(g, x, id) && g.gold - (craftCost(x, id).gold ?? 0) >= reserve;
+      const cost = (id: BenchId) => { const c = craftCost(x, id); return (c.gold ?? 0) + (c.scraps ?? 0); };
+      const run = (id: BenchId, choice?: AnyAffix) => () => {
+        const c = craftCost(x, id);
+        if (craft(g, x.id, id, choice)) return;
+        log.bench += c.gold ?? 0;
+        log.scraps += c.scraps ?? 0;
+        log.crafts++;
+        wearBest(g, 'stash', weapons);
+      };
+      for (const id of TRIED) if (afford(id)) {
+        let total = 0;
+        for (let i = 0; i < SAMPLES; i++) total += gainOf(change(x, id, dice).item as Item, slot);
+        offer(total / SAMPLES, cost(id), run(id));
+      }
+      if (afford('add') && !x.affixes.some((a) => a.crafted)) for (const id of chosenPool(x)) if (!choiceProblem(x, id)) offer(gainOf(change(x, 'add', dice, id).item as Item, slot), cost('add'), run('add', id));
+    }
+    if (!best) break;
+    (best as { run: () => void }).run();
+  }
+  // Whatever Gold is left goes into rerolling spare Rares, since a better one may turn up.
+  for (let left = 200; left > 0;) {
+    const spares = g.stash.filter((x): x is Item => usable(x) && x.rarity === 'rare' && !craftProblem(x, 'reroll') && g.gold - craftCost(x, 'reroll').gold! >= reserve);
+    if (!spares.length) break;
+    for (const { id } of spares) {
+      const x = g.stash.find((y) => y.id === id) as Item | undefined;
+      const price = x && craftCost(x, 'reroll').gold!;
+      if (!x || g.gold - price! < reserve || !left--) break;
+      craft(g, id, 'reroll');
+      log.bench += price!;
+      log.crafts++;
+      wearBest(g, 'stash', weapons);
+    }
+  }
+  keep.clear();
+  clear();
 }
 
 const WANTED: Record<BuildId, { weapons: WeaponType[]; main: SkillId[]; secondary: SkillId[]; supports: SupportId[] }> = {
@@ -70,18 +174,27 @@ export function prepare(g: GameState, build: BuildId) {
   g.passives = plan;
 }
 
+/** Gold it keeps back for the skills and supports of the next few levels. */
+const savings = (g: GameState, build: BuildId) => {
+  const { main, secondary, supports } = WANTED[build];
+  return [...main, ...secondary, ...supports].filter((id) => g.owned[id] === undefined && tierOf(id) <= g.level + 3).reduce((a, id) => a + priceOf(id), 0);
+};
+
 export interface FloorLog { floor: number; tries: number; deaths: number; level: number; normal: number[]; elite: number[]; boss: number[]; lost: number[]; gold: number; life: number }
-/** Plays from a new character to the last floor, or until it runs out of tries. */
-export function playThrough(seed: number, build: BuildId, options: { tries?: number; lastFloor?: number; buildTest?: boolean } = {}): { g: GameState; log: FloorLog[] } {
+/** Plays from a new character to the last floor, or until it runs out of tries. `thrifty`: it never sells, buys gear or crafts. */
+export function playThrough(seed: number, build: BuildId, options: { tries?: number; lastFloor?: number; buildTest?: boolean; thrifty?: boolean } = {}): { g: GameState; log: FloorLog[]; spent: Spending } {
   const g = newGame(seed, build === 'rage' ? 'axe' : 'hammer');
   if (options.buildTest) g.tuning = { ...g.tuning, buildTest: true };
   const log: FloorLog[] = [];
+  const spent: Spending = { sold: 0, salvaged: 0, merchant: 0, bench: 0, scraps: 0, crafts: 0, bought: 0 };
   const { weapons } = WANTED[build];
   let left = options.tries ?? 150;
   const last = options.lastFloor ?? MAX_FLOOR;
   while (left-- > 0 && g.deepest < last) {
     prepare(g, build);
+    for (const x of [...g.bag]) move(g, 'bag', 'stash', x.id);
     wearBest(g, 'stash', weapons);
+    if (!options.thrifty) spend(g, weapons, spent, savings(g, build));
     g.stash.length = 0;
     const from = Math.max(1, g.deepest);
     enterFloor(g, from);
@@ -98,11 +211,11 @@ export function playThrough(seed: number, build: BuildId, options: { tries?: num
         continue;
       }
       if (currentLife(g) < 0.35 * statsFor(g).maxLife) { leaveMaze(g); break; }
-      const options = choices(g.delve);
-      // Events: it fights for a Lockbox or a Shrine, and walks past the ones that ask something of it.
-      const simple = options.find((n) => n.event?.kind === 'lockbox' || n.event?.kind === 'shrine');
-      const node = simple ?? options.find((n) => n.type === 'fight') ?? options[0]!;
-      if (node.event && !simple && !node.cleared) { walkPast(g, node.id); continue; }
+      const ways = choices(g.delve);
+      // Events: a Ritual first, then a Lockbox, then a Shrine. It never gambles.
+      const events = (['ritual', 'lockbox', 'shrine'] as const).flatMap((kind) => ways.filter((n) => n.event?.kind === kind));
+      const node = events[0] ?? ways.find((n) => n.type === 'fight') ?? ways[0]!;
+      if (node.event && !events.length && !node.cleared) { walkPast(g, node.id); continue; }
       const f = goTo(g, node.id);
       if (!f) continue;
       for (let i = 0; i < 500 && !f.outcome; i++) f.act(suggest(f));
@@ -113,12 +226,13 @@ export function playThrough(seed: number, build: BuildId, options: { tries?: num
       if (r.node === 'fight') row.lost.push(r.lifeLost / f.stats.maxLife);
       row.gold += r.gold;
       wearBest(g, 'loot', weapons);
+      if (!options.thrifty) for (const x of [...g.result!.loot].sort((a, b) => worthOf(b) - worthOf(a))) if (g.result!.loot.includes(x) && move(g, 'loot', 'bag', x.id)) partWith(g, 'loot', x.id, 'salvage');
       if (r.levels) prepare(g, build);
       g.result = null;
     }
     g.result = null;
   }
-  return { g, log };
+  return { g, log, spent };
 }
 
 /** Test tool: a character who could plausibly stand at this floor. */

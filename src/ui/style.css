@@ -347,6 +347,7 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
   .preview-body { overflow: visible; font-size: 15px; margin: 12px 0; } .facts { border: 0; padding: 0; } .facts li { display: block; border-top: 1px solid var(--rule); padding: 5px 0; } .facts li:not(:last-child)::after { content: none; }
   .versus { order: 0; background: var(--jet); border-radius: 13px; padding: 10px 14px; margin-top: 8px; } .versus p { font-size: 14px; } .changes { font-size: 16px; }
   .preview footer { flex-wrap: wrap; gap: 8px; } .preview footer button { font-size: 15px; } .preview footer .primary { flex-basis: 40%; min-height: 50px; font-size: 19px; } .preview footer .primary:first-child:has(+ button:not(.primary) + .bin) { flex-basis: 100%; } .preview footer .long { display: inline; }
+  .gear .preview footer, .bench .preview footer { position: sticky; bottom: 0; background: var(--black); margin: 0 -8px -12px; padding: 8px 8px 12px; border-radius: 13px; }
   .rival { display: block; border: 1.5px solid var(--rim); border-radius: 17px; background: var(--black); padding: 12px 20px 14px; font-size: 14px; font-weight: 600; } .rival h3 { margin: 1px 0 3px; }
   .hint { display: block; margin-top: auto; text-align: center; font-size: 14px; font-weight: 600; }
 

@@ -27,7 +27,12 @@ The designer's go-ahead: build it straight on `main`, two parts at once. The des
 2. **Flasks and events**, and **merchant and crafting**: two threads at the same time.
    - **Flasks and events: built.** Flask bonuses are in `src/rules/flasks.ts`, events in `src/rules/events.ts` and `src/data/events.ts`. Raise `REPLAY_VERSION` in `src/rules/fight.ts` when fights change; `parseSave` then drops a saved fight, not the save.
    - **Merchant and crafting: built.** Rules in `src/rules/merchant.ts` and `src/rules/crafting.ts`, data in `src/data/crafting.ts`, screens in `src/ui/Merchant.tsx` and `src/ui/Bench.tsx`. `change` works out a bench result without touching the item; `craft` pays and applies it.
-3. **The finish:** the bot uses the new systems, the economy is checked, every screen is tried on desktop and phone, and BT1–BT3 are judged.
+3. **The finish: done.** The bot in `src/rules/bot.ts` now wears flasks, fights events (never the Gambler) and buys, sells and crafts. Every screen was tried at 1280×800 and 390×844. Fixed:
+   - The buttons of a long item preview fell off the bottom of the window. They now stay in view.
+   - At the Gambler, "Take off" and a double click took your gear off. There you can now only pick.
+   - Auto (and the bot) drinks bonus flasks in rare, elite and boss fights.
+
+   **Still open:** BT1–BT3 as the default (measurements below), and the gaps marked "to approve" in crafting.md, entrance.md, items.md, events.md and screens-0.2.md.
 
 ### Approved on 2026-12-23: skill and healing animations
 
@@ -54,29 +59,39 @@ All answered (RE1 c, RE2-RE4 a; EB1-EB6, IT1-IT6, EC1-EC3, MZ1-MZ4, FR1-FR6 and 
 
 ## For the playtest
 
-**Guardians, before and after** the changes of 2026-12-23. The simple bot reaches each guardian in 20 runs per build, then fights it 30 times at full life and flasks. Share of fights won:
+Measured on 2026-12-23 with 0.2's systems. A simple bot plays 20 runs per build. It crafts at the bench but uses no rare currencies, no Gambler, and avoids elites, so a careful player may do better. Every run reached floor 30.
 
-| Enemy numbers | Floor | Rage: before | Rage: after | Pure: before | Pure: after |
-|---|---|---|---|---|---|
-| Today | 10 | 17% | 48% | 24% | 63% |
-| Today | 20 | 29% | 36% | 22% | 45% |
-| Today | 30 | 14% | 38% | 11% | 53% |
-| BT1-BT3 | 10 | 15% | 39% | 31% | 63% |
-| BT1-BT3 | 20 | 20% | 46% | 42% | 58% |
-| BT1-BT3 | 30 | 8% | 60% | 22% | 67% |
+**Whole runs.** Median actions at about floors 10 / 20 / 30 (targets: normal 4–8, bosses 15–25), life lost per normal fight on floors 1–10 / 11–20 / 21–30, and deaths per run:
 
-The bot barely gears for resistance, so a player may do better. The whole-run table below was measured **before** these changes.
+| Enemy numbers | Build | Normal | Boss | Floor 1 boss | Life lost per normal fight | Deaths |
+|---|---|---|---|---|---|---|
+| Today | Rage | 3 / 2 / 2 | 15 / 13 / 18 | 4 | 0 / 1 / 2% | 2.9 |
+| Today | Pure | 4 / 3 / 3 | 10 / 7 / 12 | 4 | 1 / 1 / 2% | 1.4 |
+| BT1–BT3 | Rage | 3 / 2 / 3 | 26 / 22 / 25 | 7 | 1 / 10 / 28% | 5.1 |
+| BT1–BT3 | Pure | 6 / 4 / 3 | 16 / 12 / 17 | 10 | 7 / 21 / 26% | 1.3 |
+| BT1–BT3, normal life ×3 | Rage | 4 / 3 / 3 | 26 / 22 / 26 | 8 | 2 / 21 / 44% | 3.9 |
+| BT1–BT3, normal life ×3 | Pure | 7 / 5 / 4 | 17 / 15 / 16 | 10 | 10 / 36 / 39% | 2.9 |
 
-**Whole runs** (2026-12-23): a simple bot finishes the game with both builds, reaching level 33-35. Median actions with real gear, floors 10 / 20 / 30:
+Deaths vary a lot between runs, so small differences mean little.
 
-| | Rage: normal | Rage: boss | Pure: normal | Pure: boss |
-|---|---|---|---|---|
-| Today's numbers | 3 / 2 / 2 | 17 / 12 / 18 | 4 / 3 / 3 | 9 / 7 / 12 |
-| BT1-BT3 | 4 / 2 / 2 | 30 / 19 / 30 | 7 / 4 / 4 | 18 / 13 / 17 |
+**Guardians.** Share of 30 fights won per run, at full life and flasks, and median actions in the fights won:
 
-The targets are 4-8 and 15-25. The guardians are walls: at today's numbers the bot died 8 times (rage) and 3 times (pure) on floor 30, on average. BT1-BT3 are still **off by default**, as decided; switch them on in Settings -> Test tools.
+| Enemy numbers | Floor | Rage | Pure |
+|---|---|---|---|
+| Today | 10 | 88%, 18 | 85%, 11 |
+| Today | 20 | 68%, 18 | 68%, 11 |
+| Today | 30 | 64%, 18 | 86%, 11 |
+| BT1–BT3 | 10 | 85%, 31 | 82%, 17 |
+| BT1–BT3 | 20 | 81%, 28 | 68%, 18 |
+| BT1–BT3 | 30 | 45%, 24 | 88%, 18 |
 
-**Full build test** (BT1-BT3). Simulated whole floors (1, 10, 20, 30) for both builds. Fights are too short: bosses 7-13 actions against 15-25, normal fights 2-3 against 4-8. Normal packs barely hurt (1-7% of life per fight). The floor 1 boss hits for 29% and 68% of life, because its damage uses level 4 expected life. Mana and healing hold up. **The designer will playtest first, so no numbers changed.** Fixes to consider after the playtest:
+**What the merchant and bench do.** With BT1–BT3, the bot dies 5.1 (rage) and 1.3 (pure) times a run when it buys and crafts, and 17.9 and 8.6 times when it doesn't.
+
+**Gold.** A run earns about 15,000–18,000. The bot spends about 10,000 and ends with about 4,000. Nearly all of it goes to Reroll; without rerolling spare Rares, about 10,000 stays unspent. The Gold of one floor 30 still improves the character by about 2–3%. So Gold keeps a use at floor 30, but Reroll is almost the only one.
+
+BT1–BT3 are still **off by default**; switch them on in Settings -> Test tools.
+
+**Full build test** (BT1-BT3), before 0.2. Simulated whole floors (1, 10, 20, 30) for both builds. Fights are too short: bosses 7-13 actions against 15-25, normal fights 2-3 against 4-8. Normal packs barely hurt (1-7% of life per fight). The floor 1 boss hits for 29% and 68% of life, because its damage uses level 4 expected life. Mana and healing hold up. **The designer will playtest first, so no numbers changed.** Fixes to consider after the playtest:
 
 - **BT1:** boss life x2 / x1.7 / x1.7 / x1.5 at floors 1 / 10 / 20 / 30: 240 / 4,200 / 16,000 / 43,000.
 - **BT2:** normal members' life and pack damage x2, rare and elite life x1.5.

@@ -41,7 +41,9 @@ function doorOf(x: FloorNode, floor: number, passing: boolean): { icon: string; 
 function StakeScreen({ g, commit, onStake, onBack }: { g: GameState; commit: () => void; onStake: (slot: GearSlot) => void; onBack: () => void }) {
   const hot = useHot();
   const slots = GEAR_SLOTS.filter((s) => canGamble(g.worn[s]));
-  const gear = useGear(g, commit, null); // nothing is picked for you: a stray key mustn’t stake your weapon
+  // Nothing is picked for you, since a stray key mustn’t stake your weapon; and a double click only picks, it doesn’t take the item off.
+  const worn = useGear(g, commit, null);
+  const gear = { ...worn, quick: () => {} };
   const slot = slots.find((s) => g.worn[s]!.id === gear.pin);
   return (
     <main class="page stake">
@@ -51,7 +53,7 @@ function StakeScreen({ g, commit, onStake, onBack }: { g: GameState; commit: () 
         {slots.map((s) => <LootRow key={s} gear={gear} x={g.worn[s]!} />)}
         {!slots.length && <p>You wear nothing the Gambler wants.</p>}
       </section>
-      <Preview gear={gear} />
+      <Preview gear={gear} look />
       <button class="primary big" {...hot('go')} disabled={!slot} onClick={() => slot && onStake(slot)}>{slot ? `Stake ${g.worn[slot]!.name} and fight` : 'Pick something you wear'}<Kbd id="go" /></button>
     </main>
   );

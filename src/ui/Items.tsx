@@ -36,7 +36,7 @@ const COMPARED: typeof SHEET = [
   ...SHEET, ['Spell damage', (s) => s.spellInc, '%'], ['Cast speed', (s) => s.castSpeedInc, '%'], ['Primal damage', (s) => s.typeInc.primal, '%'], ['Devotion damage', (s) => s.typeInc.devotion, '%'],
   ['Machina damage', (s) => s.typeInc.machina, '%'], ['Umbra damage', (s) => s.typeInc.umbra, '%'],
 ];
-const show = (x: number, f: 'n' | '%' | '1') => (f === '%' ? `${Math.round(x * 100)}%` : f === '1' ? (Math.round(x * 10) / 10).toLocaleString('en') : n(x));
+const show = (x: number, f: 'n' | '%' | '1') => (x < 0 ? '−' : '') + (f === '%' ? `${Math.round(Math.abs(x) * 100)}%` : f === '1' ? (Math.round(Math.abs(x) * 10) / 10).toLocaleString('en') : n(Math.abs(x)));
 
 export function StatSheet({ g }: { g: GameState }) {
   const s = statsFor(g);
@@ -244,7 +244,8 @@ export function Bulk({ gear, place }: { gear: Gear; place: 'bag' | 'stash' }) {
 }
 
 /** The item you're looking at, what it would change, and what you can do with it. */
-export function Preview({ gear }: { gear: Gear }) {
+/** `look`: only what the item is, with no buttons to move or sell it. */
+export function Preview({ gear, look }: { gear: Gear; look?: boolean }) {
   const { g, spot, said, act } = gear;
   const hot = useHot();
   const note = said && <p class={`said ${said.bad ? 'problems' : ''}`} role="status">{said.text}</p>;
@@ -278,7 +279,7 @@ export function Preview({ gear }: { gear: Gear }) {
             )}
           </div>
         </div>
-        <footer>
+        {!look && <footer>
           {at !== 'worn' && at !== 'flask' && at !== 'stock' && slots.map(({ slot, problem }, i) => (
             <button key={slot} class="primary" {...hot(i ? 'equip2' : 'equip')} disabled={!!problem} onClick={() => act(() => equip(g, at, x.id, slot), `${name} is on.`)}>{slots.length > 1 ? <><span class="long">Equip as </span>{SLOT_NAMES[slot].toLowerCase()}</> : 'Equip'}<Kbd id={i ? 'equip2' : 'equip'} /></button>
           ))}
@@ -291,11 +292,11 @@ export function Preview({ gear }: { gear: Gear }) {
           {(at === 'bag' || at === 'stash' || at === 'loot') && (g.delve ? ['salvage'] as const : ['sell', 'salvage'] as const).map((way) => (
             <SureButton key={way} class="part" hotkey={way} sure={`${GIVES[way].verb} it for good?`} onClick={() => act(() => partWith(g, at, x.id, way), `${name} is ${GIVES[way].done} for ${n(worthOf(x))} ${GIVES[way].money}.`)}>{GIVES[way].verb}: {n(worthOf(x))} {GIVES[way].money}</SureButton>
           ))}
-        </footer>
+        </footer>}
       </section>
       {rivals.map((r) => <section key={r.id} class="rival"><p class="small">Worn now</p><h3 class={nameTone(r)}>{r.name}</h3><p>{factLines(r).join('; ')}</p></section>)}
       {note}
-      <p class="hint">Hover to preview. Click to keep it here.{stocked ? '' : ' Double-click to equip, or drag it.'}</p>
+      <p class="hint">Hover to preview. Click to keep it here.{stocked || look ? '' : ' Double-click to equip, or drag it.'}</p>
     </div>
   );
 }
