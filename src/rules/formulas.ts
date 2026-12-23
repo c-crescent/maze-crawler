@@ -17,3 +17,9 @@ export function stunChance(lifeShare: number, melee: boolean): number {
   const c = lifeShare * RULES.stunPerLifeShare * (melee ? RULES.stunMelee : 1);
   return c <= RULES.stunMinimum ? 0 : Math.min(1, c);
 }
+
+/** How strong a shock is, from the share of max life the lightning damage takes: nothing below 5%, at most 50% (SH). */
+export function shockSize(lifeShare: number): number {
+  const size = 0.5 * Math.max(0, lifeShare) ** 0.4;
+  return size < 0.05 ? 0 : Math.min(0.5, size);
+}

@@ -1,3 +1,5 @@
+import type { Equipment, Flask } from '../rules/items';
+import type { RegionId } from './enemies';
 import { CHARACTER, expectedSkillLevel, type DefenceLine, type GearQuality, type WeaponType } from './numbers';
 import { canAdd, mainPoints, type Allocation, type PassiveId } from './passives';
 import { SUPPORTS, supportFits, type MainSkillId, type SecondarySkillId, type SkillId, type SupportId } from './skills';
@@ -16,10 +18,23 @@ export interface Setup {
   defence: DefenceLine;
   weapon: WeaponType;
   offhand: 'none' | 'shield' | WeaponType;
-  main: Slot<MainSkillId>;
+  main: Slot<MainSkillId> | null;
   secondary: Slot<SecondarySkillId>[];
   passives: Allocation;
   tuning: Tuning;
+  // Only in the real game; the test screen leaves these out.
+  worn?: Equipment;
+  flasks?: Flask[];
+  /** Levels of skills and supports. Anything missing uses skillLevel. */
+  levels?: Partial<Record<SkillId | SupportId, number>>;
+  /** Life you start the fight with. */
+  life?: number;
+  /** Auras you turned off. */
+  aurasOff?: SkillId[];
+  region?: RegionId;
+  /** Which elite or boss waits here; -1 is the region's guardian. */
+  foe?: number;
+  regionsBeaten?: number;
 }
 export type BuildId = 'rage' | 'pure';
 export const BUILDS: Record<BuildId, { name: string; text: string }> = {
@@ -39,7 +54,7 @@ const PLANS: Record<BuildId, { main: Plan; ravager: PassiveId[] }> = {
   },
 };
 
-function allocate(build: BuildId, level: number): Allocation {
+export function allocate(build: BuildId, level: number): Allocation {
   const out: Allocation = {};
   let left = mainPoints(level);
   for (const [id, n] of PLANS[build].main) for (let i = 0; i < n && left > 0; i++, left--) out[id] = (out[id] ?? 0) + 1;

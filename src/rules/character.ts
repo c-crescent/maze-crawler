@@ -1,24 +1,48 @@
 import { CHARACTER, DEFENCE_ITEM_LEVELS, DEFENCES, FLASK, GEAR_AFFIXES, GEAR_QUALITY, RULES, SHIELD_BLOCK, WEAPONS, WEAPON_DAMAGE, type WeaponType } from '../data/numbers';
 import { totalMods, type Mods, type PassiveId } from '../data/passives';
 import type { Setup } from '../data/builds';
+import type { Attributes, StatKey } from '../data/items';
 import { line } from '../data/curves';
+import { activeGear, baseOf, defencesOf, flaskValue, GEAR_SLOTS, statsOf, type Equipment, type Flask, type FlaskKind, type Item } from './items';
 
 export type DamageType = 'physical' | 'primal' | 'umbra' | 'devotion' | 'machina';
-export interface Weapon { type: WeaponType; min: number; max: number; speed: number; crit: number }
+export type SubTag = 'fire' | 'cold' | 'lightning';
+export interface Added { type: DamageType; tag?: SubTag; min: number; max: number }
+export interface Weapon {
+  type: WeaponType; min: number; max: number; speed: number; crit: number;
+  /** The weapon's own affixes: they count for this weapon's hits only. */
+  added: Added[]; accuracy: number; critDamage: number; lifeOnHit: number; leech: number; bleed: number; stun: number;
+}
+export interface FlaskCharge { kind: FlaskKind; value: number; charges: number; id: string }
+
+/** What your gear gives, whether it comes from real items or a test preset. */
+export interface Gear {
+  weapons: Weapon[]; shield: boolean;
+  armour: number; evasion: number; ward: number; shieldDefence: number;
+  incArmour: number; incEvasion: number; incWard: number;
+  strength: number; dexterity: number; intelligence: number; life: number; mana: number; accuracy: number;
+  attackSpeed: number; critChance: number; critDamage: number; primalDamage: number;
+  block: number; blockInc: number; spellBlock: number;
+  resist: Record<DamageType, number>;
+  regen: number; stunRecovery: number; manaRegen: number; flaskCharges: number; lifeOnKill: number; manaOnKill: number;
+  added: Added[];
+  flasks: FlaskCharge[];
+}
 
 /** Everything about your character that a fight needs, worked out once from the setup. */
 export interface Stats {
-  level: number; floor: number; skillLevel: number;
+  level: number; floor: number;
   maxLife: number; maxMana: number; maxWard: number;
   armour: number; evasion: number; accuracy: number;
-  block: number; blockCap: number; hasShield: boolean; shieldDefence: number;
+  block: number; spellBlock: number; blockCap: number; hasShield: boolean; shieldDefence: number;
   resist: Record<DamageType, number>;
-  strength: number; strengthDamage: number;
-  lifeRegen: number; lifeRegenShare: number; stunRecovery: number;
-  weapons: Weapon[]; attackSpeedInc: number;
+  strength: number; dexterity: number; intelligence: number; strengthDamage: number;
+  lifeRegen: number; lifeRegenShare: number; stunRecovery: number; manaRefill: number;
+  weapons: Weapon[]; attackSpeedInc: number; critInc: number; critDamage: number; primalInc: number;
+  added: Added[]; lifeOnKill: number; manaOnKill: number; chargeInc: number;
   mods: Mods;
   has: (id: PassiveId) => boolean;
-  flasks: { life: number; mana: number; lifeValue: number; manaValue: number };
+  flasks: FlaskCharge[];
 }
 
 const ZERO: Mods = {
@@ -27,6 +51,11 @@ const ZERO: Mods = {
   meleeCrit: 0, oneHandCrit: 0, twoHandCrit: 0, primalCrit: 0, meleeCritDamage: 0, oneHandCritDamage: 0, twoHandCritDamage: 0, primalCritDamage: 0,
   meleeSpeed: 0, oneHandSpeed: 0, twoHandSpeed: 0, primalSpeed: 0, cryCooldown: 0, cryEffect: 0,
 };
+export const plainWeapon = (type: WeaponType, min: number, max: number): Weapon => ({
+  type, min, max, speed: WEAPONS[type].speed, crit: WEAPONS[type].crit, added: [], accuracy: 0, critDamage: 0, lifeOnHit: 0, leech: 0, bleed: 0, stun: 0,
+});
+/** GAP: with no weapon you fight with your fists: weak, and they never crit (NU). */
+const FISTS: Weapon = { ...plainWeapon('dao', 2, 4), speed: 100, crit: 0 };
 
 function defence(setup: Setup, kind: 'armour' | 'evasion' | 'ward', pieces: number[]): number {
   const rows = DEFENCES[setup.defence][kind];
@@ -40,59 +69,125 @@ export function hands(setup: Setup): { dual: boolean; shield: boolean } {
   return { shield, dual: one && !shield && setup.offhand !== 'none' };
 }
 
+/** The test screen's stand-in gear. */
+function presetGear(setup: Setup): Gear {
+  const { floor } = setup;
+  const affix = (k: keyof typeof GEAR_AFFIXES) => GEAR_AFFIXES[k](floor) * GEAR_QUALITY[setup.gear];
+  const { dual, shield } = hands(setup);
+  const inc = 1 + affix('defences');
+  const pieces = shield ? [0, 1, 2, 3, 4] : [0, 1, 2, 3];
+  const weapon = (type: WeaponType) => {
+    const d = WEAPON_DAMAGE[WEAPONS[type].hands];
+    return plainWeapon(type, d.min(floor) * (1 + affix('weaponPhysical')), d.max(floor) * (1 + affix('weaponPhysical')));
+  };
+  const carried = FLASK.carried(floor);
+  const res = affix('resistance');
+  const flask = (kind: 'life' | 'mana') => (_: unknown, i: number): FlaskCharge => ({ id: `${kind}${i}`, kind, value: Math.round(FLASK[kind](floor)), charges: FLASK.charges });
+  return {
+    weapons: dual ? [weapon(setup.weapon), weapon(setup.offhand as WeaponType)] : [weapon(setup.weapon)], shield,
+    armour: defence(setup, 'armour', pieces) * inc, evasion: defence(setup, 'evasion', pieces) * inc, ward: defence(setup, 'ward', pieces) * inc,
+    shieldDefence: shield ? (defence(setup, 'armour', [4]) + defence(setup, 'evasion', [4])) * inc : 0,
+    incArmour: 0, incEvasion: 0, incWard: 0, strength: affix('strength'), dexterity: 0, intelligence: 0, life: affix('life'), mana: affix('mana'), accuracy: affix('accuracy'),
+    attackSpeed: affix('attackSpeed'), critChance: 0, critDamage: 0, primalDamage: 0, block: shield ? SHIELD_BLOCK : 0, blockInc: 0, spellBlock: 0,
+    resist: { physical: 0, primal: res, umbra: res, devotion: res, machina: res },
+    regen: affix('lifeRegen'), stunRecovery: affix('stunRecovery'), manaRegen: 0, flaskCharges: 0, lifeOnKill: 0, manaOnKill: 0, added: [],
+    flasks: [...Array.from({ length: carried.life }, flask('life')), ...Array.from({ length: carried.mana }, flask('mana'))],
+  };
+}
+
+function weaponFrom(item: Item): Weapon {
+  const b = baseOf(item).weapon!;
+  const s = statsOf(item);
+  const inc = 1 + (s.wPhysInc ?? 0) / 100;
+  const added: Added[] = [];
+  if (s.wFireMax) added.push({ type: 'primal', tag: 'fire', min: s.wFireMin!, max: s.wFireMax });
+  if (s.wColdMax) added.push({ type: 'primal', tag: 'cold', min: s.wColdMin!, max: s.wColdMax });
+  if (s.wLightMax) added.push({ type: 'primal', tag: 'lightning', min: s.wLightMin!, max: s.wLightMax });
+  return {
+    type: b.type, min: (b.min + (s.wPhysMin ?? 0)) * inc, max: (b.max + (s.wPhysMax ?? 0)) * inc, speed: b.speed * (1 + (s.wSpeed ?? 0) / 100), crit: b.crit * (1 + (s.wCrit ?? 0) / 100),
+    added, accuracy: s.wAccuracy ?? 0, critDamage: (s.wCritDamage ?? 0) / 100, lifeOnHit: s.wLifeOnHit ?? 0, leech: (s.wLeech ?? 0) / 100, bleed: (s.wBleed ?? 0) / 100, stun: (s.wStun ?? 0) / 100,
+  };
+}
+
+/** Real items. Inactive ones give nothing. */
+function itemGear(worn: Equipment, flasks: Flask[], own: Attributes): Gear {
+  const { active, attributes } = activeGear(worn, own);
+  const items = GEAR_SLOTS.flatMap((s) => active[s] ?? []);
+  const all = items.map(statsOf);
+  const sum = (k: StatKey) => all.reduce((a, s) => a + (s[k] ?? 0), 0);
+  const def = items.map(defencesOf);
+  const total = (k: 'armour' | 'evasion' | 'ward') => def.reduce((a, d) => a + d[k], 0) + sum(k);
+  const off = active.offhand;
+  const shield = off && baseOf(off).kind === 'shield' ? off : undefined;
+  const weapons = [active.weapon, off].filter((x): x is Item => !!x && baseOf(x).kind === 'weapon').map(weaponFrom);
+  const added: Added[] = [];
+  if (sum('physMax')) added.push({ type: 'physical', min: sum('physMin'), max: sum('physMax') });
+  for (const [tag, min, max] of [['fire', 'fireMin', 'fireMax'], ['cold', 'coldMin', 'coldMax'], ['lightning', 'lightMin', 'lightMax']] as const) if (sum(max)) added.push({ type: 'primal', tag, min: sum(min), max: sum(max) });
+  const three = sum('resThree');
+  const shieldParts = shield ? defencesOf(shield) : undefined;
+  return {
+    weapons: weapons.length ? weapons : [FISTS], shield: !!shield,
+    armour: total('armour'), evasion: total('evasion'), ward: total('ward'), shieldDefence: shieldParts ? shieldParts.armour + shieldParts.evasion : 0,
+    incArmour: sum('armourInc') / 100, incEvasion: sum('evasionInc') / 100, incWard: sum('wardInc') / 100,
+    strength: attributes.strength - own.strength, dexterity: attributes.dexterity - own.dexterity, intelligence: attributes.intelligence - own.intelligence,
+    life: sum('life'), mana: sum('mana'), accuracy: sum('accuracy'), attackSpeed: sum('attackSpeed') / 100, critChance: sum('critChance') / 100, critDamage: sum('critDamage') / 100,
+    primalDamage: sum('primalDamage') / 100, block: (shield ? baseOf(shield).block! / 100 : 0) + sum('block') / 100, blockInc: sum('blockInc') / 100, spellBlock: sum('spellBlock') / 100,
+    resist: { physical: 0, primal: (sum('resPrimal') + three) / 100, umbra: sum('resUmbra') / 100, devotion: (sum('resDevotion') + three) / 100, machina: (sum('resMachina') + three) / 100 },
+    regen: sum('regen'), stunRecovery: sum('stunRecovery') / 100, manaRegen: sum('manaRegen') / 100, flaskCharges: sum('flaskCharges') / 100,
+    lifeOnKill: sum('lifeOnKill'), manaOnKill: sum('manaOnKill'), added,
+    flasks: flasks.map((f) => ({ id: f.id, kind: f.flask, value: flaskValue(f), charges: f.charges })),
+  };
+}
+
+/** Your attributes from class and passives, before gear. */
+export function ownAttributes(passives: Setup['passives']): Attributes {
+  const m = totalMods(passives);
+  const a = CHARACTER.attributes;
+  return { strength: a.strength + (m.strength ?? 0), dexterity: a.dexterity + (m.dexterity ?? 0), intelligence: a.intelligence + (m.intelligence ?? 0) };
+}
+
 export function makeStats(setup: Setup): Stats {
   const { floor, level } = setup;
   const mods: Mods = { ...ZERO, ...totalMods(setup.passives) };
   const has = (id: PassiveId) => (setup.passives[id] ?? 0) > 0;
-  const affix = (k: keyof typeof GEAR_AFFIXES) => GEAR_AFFIXES[k](floor) * GEAR_QUALITY[setup.gear];
-  const { dual, shield } = hands(setup);
+  const own = ownAttributes(setup.passives);
+  const gear = setup.worn ? itemGear(setup.worn, setup.flasks ?? [], own) : presetGear(setup);
+  const { shield } = gear;
+  const dual = gear.weapons.length > 1;
 
-  const strength = CHARACTER.attributes.strength + mods.strength + affix('strength');
-  const dexterity = CHARACTER.attributes.dexterity + mods.dexterity;
-  const intelligence = CHARACTER.attributes.intelligence + mods.intelligence;
+  const strength = own.strength + gear.strength;
+  const dexterity = own.dexterity + gear.dexterity;
+  const intelligence = own.intelligence + gear.intelligence;
+  const life = CHARACTER.baseLife + CHARACTER.lifePerLevel * (level - 1) + strength * CHARACTER.perStrength.life + mods.flatLife + gear.life;
+  const mana = CHARACTER.baseMana + CHARACTER.manaPerLevel * (level - 1) + intelligence * CHARACTER.perIntelligence.mana + gear.mana;
 
-  const life = CHARACTER.baseLife + CHARACTER.lifePerLevel * (level - 1) + strength * CHARACTER.perStrength.life + mods.flatLife + affix('life');
-  const mana = CHARACTER.baseMana + CHARACTER.manaPerLevel * (level - 1) + intelligence * CHARACTER.perIntelligence.mana + affix('mana');
-
-  const pieces = shield ? [0, 1, 2, 3, 4] : [0, 1, 2, 3];
-  const gearDefence = 1 + affix('defences');
-  const weapon = (type: WeaponType): Weapon => {
-    const w = WEAPONS[type];
-    const inc = 1 + affix('weaponPhysical');
-    return { type, speed: w.speed, crit: w.crit, min: WEAPON_DAMAGE[w.hands].min(floor) * inc, max: WEAPON_DAMAGE[w.hands].max(floor) * inc };
-  };
-  const weapons = [weapon(setup.weapon)];
-  if (dual) weapons.push(weapon(setup.offhand as WeaponType));
-
-  const flatBlock = mods.block + (shield ? SHIELD_BLOCK : 0) + (dual ? RULES.dualWieldBlock : 0)
-    + (shield && has('shieldbearer') ? 0.08 : 0) + (dual && has('twinGuard') ? 0.12 : 0);
-  const canBlock = shield || dual || mods.block > 0;
+  const flatBlock = mods.block + gear.block + (dual ? RULES.dualWieldBlock : 0) + (shield && has('shieldbearer') ? 0.08 : 0) + (dual && has('twinGuard') ? 0.12 : 0);
   const blockCap = Math.min(RULES.blockCapLimit, RULES.blockCap + (has('twinGuard') ? 0.03 : 0));
-  const block = canBlock ? flatBlock * (shield && has('shieldbearer') ? 1.3 : 1) * (has('ironWall') ? 2 : 1) : 0;
+  const double = has('ironWall') ? 2 : 1;
+  const block = flatBlock * (1 + gear.blockInc + (shield && has('shieldbearer') ? 0.3 : 0)) * double;
 
-  const penalty = CHARACTER.resistancePenaltyPerRegion * Math.min(6, Math.floor((floor - 1) / 10));
-  const res = (own: number) => Math.min(RULES.resistanceCap, affix('resistance') + mods.resAll + own - penalty);
-  const carried = FLASK.carried(floor);
-  const accuracy = CHARACTER.accuracyPerLevel * level + dexterity * CHARACTER.perDexterity.accuracy + affix('accuracy');
-  const maul = has('thunderMaul') && (setup.weapon === 'sceptre' || setup.weapon === 'hammer');
+  const beaten = setup.regionsBeaten ?? Math.floor((floor - 1) / 10);
+  const penalty = CHARACTER.resistancePenaltyPerRegion * Math.min(6, beaten);
+  const res = (type: DamageType, passive: number) => Math.min(RULES.resistanceCap, gear.resist[type] + mods.resAll + passive - penalty);
+  const accuracy = CHARACTER.accuracyPerLevel * level + dexterity * CHARACTER.perDexterity.accuracy + gear.accuracy;
+  const maul = has('thunderMaul') && ['sceptre', 'hammer'].includes(gear.weapons[0]!.type);
 
   return {
-    level, floor, skillLevel: setup.skillLevel,
+    level, floor,
     maxLife: Math.round(life * (1 + mods.incLife) * (has('bloodPact') ? 1.1 : 1)),
     maxMana: has('bloodPact') ? 0 : Math.round(mana),
-    maxWard: Math.round(defence(setup, 'ward', pieces) * gearDefence * (1 + intelligence * CHARACTER.perIntelligence.ward)),
-    armour: defence(setup, 'armour', pieces) * gearDefence * (1 + mods.armour),
-    evasion: (CHARACTER.baseEvasion + defence(setup, 'evasion', pieces) * gearDefence) * (1 + dexterity * CHARACTER.perDexterity.evasion),
+    maxWard: Math.round(gear.ward * (1 + gear.incWard + intelligence * CHARACTER.perIntelligence.ward)),
+    armour: gear.armour * (1 + mods.armour + gear.incArmour),
+    evasion: (CHARACTER.baseEvasion + gear.evasion) * (1 + dexterity * CHARACTER.perDexterity.evasion + gear.incEvasion),
     accuracy: accuracy * (maul ? 2 : 1),
-    block: Math.min(blockCap, block), blockCap,
-    hasShield: shield,
-    shieldDefence: shield ? (defence(setup, 'armour', [4]) + defence(setup, 'evasion', [4])) * gearDefence : 0,
-    resist: { physical: 0, primal: res(mods.resPrimal), umbra: res(mods.resUmbra), devotion: res(mods.resDevotion), machina: res(mods.resMachina) },
-    strength, strengthDamage: strength * CHARACTER.perStrength.meleePhysical,
-    lifeRegen: affix('lifeRegen'), lifeRegenShare: has('hardy') ? 0.02 : 0,
-    stunRecovery: affix('stunRecovery'),
-    weapons, attackSpeedInc: affix('attackSpeed'),
-    mods, has,
-    flasks: { ...carried, lifeValue: Math.round(FLASK.life(floor)), manaValue: Math.round(FLASK.mana(floor)) },
+    block: Math.min(blockCap, block), spellBlock: Math.min(blockCap, gear.spellBlock * double), blockCap,
+    hasShield: shield, shieldDefence: gear.shieldDefence,
+    resist: { physical: 0, primal: res('primal', mods.resPrimal), umbra: res('umbra', mods.resUmbra), devotion: res('devotion', mods.resDevotion), machina: res('machina', mods.resMachina) },
+    strength, dexterity, intelligence, strengthDamage: strength * CHARACTER.perStrength.meleePhysical,
+    lifeRegen: gear.regen, lifeRegenShare: has('hardy') ? 0.02 : 0,
+    stunRecovery: gear.stunRecovery, manaRefill: RULES.manaRefill * (1 + gear.manaRegen),
+    weapons: gear.weapons, attackSpeedInc: gear.attackSpeed, critInc: gear.critChance, critDamage: gear.critDamage, primalInc: gear.primalDamage,
+    added: gear.added, lifeOnKill: gear.lifeOnKill, manaOnKill: gear.manaOnKill, chargeInc: gear.flaskCharges,
+    mods, has, flasks: gear.flasks,
   };
 }

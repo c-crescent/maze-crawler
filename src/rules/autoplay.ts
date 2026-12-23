@@ -6,7 +6,8 @@ export function suggest(f: Fight): FightAction {
   const ok = (a: FightAction) => f.blockedReason(a) === null;
   const options: FightAction[] = [];
   if (f.life < 0.6 * f.lifeCap) options.push({ kind: 'flask', which: 'life' });
-  if (f.mana < f.cost(f.setup.main).mana) options.push({ kind: 'flask', which: 'mana' });
+  if (f.setup.main && f.mana < f.cost(f.setup.main).mana) options.push({ kind: 'flask', which: 'mana' });
+  if (f.ailments.burns.length + f.ailments.poisons.length > 1) options.push({ kind: 'flask', which: 'cleanse' });
   const long = f.setup.fight !== 'normal';
   f.setup.secondary.forEach((s, index) => {
     const a: FightAction = { kind: 'secondary', index };
@@ -16,7 +17,7 @@ export function suggest(f: Fight): FightAction {
       if (long) options.push(a);
     } else options.push(a);
   });
-  const totem = f.setup.main.skill === 'devouringTotem' || f.setup.main.skill === 'shockWaveTotem';
+  const totem = f.setup.main?.skill === 'devouringTotem' || f.setup.main?.skill === 'shockWaveTotem';
   if (!totem || !f.totems.length) options.push({ kind: 'main' });
   options.push({ kind: 'attack' }, { kind: 'advance' }, { kind: 'wait' }, { kind: 'main' }, { kind: 'flee' });
   return options.find(ok) ?? { kind: 'wait' };

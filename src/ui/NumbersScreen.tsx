@@ -8,7 +8,7 @@ const n = (x: number) => (x < 10 ? Math.round(x * 10) / 10 : Math.round(x)).toLo
 const pc = (x: number) => `${Math.round(x * 100)}%`;
 
 /** What each skill does at a level, in the words of the docs. */
-const DETAIL: Record<SkillId, (l: number) => string> = {
+export const DETAIL: Record<SkillId, (l: number) => string> = {
   cleave: (l) => `${pc(attackShare(l))} of weapon damage, ${pc(RULES.dualCleaveShare)} each when dual wielding`,
   smite: (l) => `${pc(SKILL.smite.share(l))} of weapon damage`,
   crushingBlow: (l) => `${pc(SKILL.crushingBlow.share(l))}, ${pc(SKILL.crushingBlow.double(l))} chance to double`,

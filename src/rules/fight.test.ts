@@ -68,7 +68,7 @@ describe('builds and passives', () => {
       expect(problems(s.passives, s.level)).toEqual([]);
       expect(spent(s.passives).main).toBe(mainPoints(s.level));
       expect(spent(s.passives).ravager).toBe(ravagerPoints(s.level));
-      for (const sup of s.main.supports) expect(supportFits(sup, s.main.skill)).toBe(true);
+      for (const sup of s.main!.supports) expect(supportFits(sup, s.main!.skill)).toBe(true);
     }
   });
   it('20 Melee points unlock two notables, or one keystone with 5 left', () => {

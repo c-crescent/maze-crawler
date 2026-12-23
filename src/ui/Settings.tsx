@@ -1,0 +1,84 @@
+import { useEffect, useState } from 'preact/hooks';
+import { BUILDS, type BuildId } from '../data/builds';
+import { REGION_IDS, REGIONS } from '../data/enemies';
+import { NO_TUNING, STARTING_WEAPONS, type GameState } from '../rules/game';
+import { WEAPONS, type WeaponType } from '../data/numbers';
+import { Head, SureButton } from './common';
+import { bind, DEFAULT_KEYS, KEY_NAMES, type KeyId, type Keys } from './keys';
+import { TEST_TOOLS } from './testTools';
+
+export function SettingsScreen({ g, commit, keys, setKeys, onBack, onNew, onJump, onTest }: { g: GameState; commit: () => void; keys: Keys; setKeys: (k: Keys) => void; onBack: () => void; onNew: () => void; onJump: (floor: number, build: BuildId) => void; onTest: () => void }) {
+  const [wait, setWait] = useState<KeyId | null>(null);
+  const [floor, setFloor] = useState(10);
+  useEffect(() => {
+    if (!wait) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return;
+      e.preventDefault();
+      if (e.key !== 'Escape') setKeys(bind(keys, wait, e.key));
+      setWait(null);
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [wait, keys]);
+  const tune = (over: Partial<GameState['tuning']>) => { g.tuning = { ...g.tuning, ...over }; commit(); };
+  return (
+    <main class="page">
+      <Head title="Settings" onBack={onBack} />
+      <p class="small">The game saves by itself, in this browser only.</p>
+      <details>
+        <summary>Keyboard</summary>
+        {(Object.keys(KEY_NAMES) as KeyId[]).map((id) => (
+          <div key={id} class="node"><span>{KEY_NAMES[id]}</span><button aria-label={`Change the key for ${KEY_NAMES[id]}`} onClick={() => setWait(id)}>{wait === id ? 'Press a key…' : keys[id] === ' ' ? 'Space' : keys[id]}</button></div>
+        ))}
+        <button onClick={() => setKeys(DEFAULT_KEYS)}>Reset the keys</button>
+      </details>
+      {TEST_TOOLS && (
+        <details open>
+          <summary>Test tools</summary>
+          <div class="choice" role="group" aria-label="Enemy numbers"><span class="legend">Enemy numbers, from the next fight on</span>
+            <div>{([[false, 'Today’s'], [true, 'Build test (BT1–BT3)']] as const).map(([v, t]) => <button key={t} aria-pressed={g.tuning.buildTest === v} onClick={() => tune({ buildTest: v })}>{t}</button>)}</div></div>
+          <label class="slider">Enemy life <output>{Math.round(g.tuning.life * 100)}%</output><input type="range" min={25} max={400} step={5} value={g.tuning.life * 100} onInput={(e) => tune({ life: +e.currentTarget.value / 100 })} /></label>
+          <label class="slider">Enemy damage <output>{Math.round(g.tuning.damage * 100)}%</output><input type="range" min={25} max={400} step={5} value={g.tuning.damage * 100} onInput={(e) => tune({ damage: +e.currentTarget.value / 100 })} /></label>
+          <button onClick={() => { g.tuning = NO_TUNING; commit(); }}>Reset to today’s numbers</button>
+          <label class="slider">Jump to floor <output>{floor}</output><input type="range" min={2} max={30} value={floor} onInput={(e) => setFloor(+e.currentTarget.value)} /></label>
+          <p class="small">Replaces this character with one ready for that floor.</p>
+          {(Object.keys(BUILDS) as BuildId[]).map((b) => <SureButton key={b} sure="Replace your character?" onClick={() => onJump(floor, b)}>{BUILDS[b].name} build</SureButton>)}
+          <p><button onClick={onTest}>Test a single fight</button></p>
+        </details>
+      )}
+      <details>
+        <summary>Start over</summary>
+        <p class="small">Deletes this character, their gear, Gold, stash and memories. There’s no way back.</p>
+        <SureButton sure="Delete everything and start over?" onClick={onNew}>Start over</SureButton>
+      </details>
+    </main>
+  );
+}
+
+export function MemoriesScreen({ g, onBack }: { g: GameState; onBack: () => void }) {
+  const known = new Set(g.memories);
+  return (
+    <main class="page">
+      <Head title="Memories" onBack={onBack} />
+      {!known.size && <p>Nothing yet. Every floor’s boss is keeping one.</p>}
+      {REGION_IDS.filter((r) => REGIONS[r].memories.some((m) => known.has(m))).map((r) => (
+        <section key={r}><h2>{REGIONS[r].name}</h2><ol class="memories">{REGIONS[r].memories.map((m, i) => <li key={i}>{known.has(m) ? <i>{m}</i> : '…'}</li>)}</ol></section>
+      ))}
+    </main>
+  );
+}
+
+export function TitleScreen({ broken, onStart }: { broken: boolean; onStart: (w: WeaponType) => void }) {
+  const [weapon, setWeapon] = useState<WeaponType>('axe');
+  return (
+    <main class="page title">
+      <h1>Maze Crawler</h1>
+      <p>You don’t know your name. You’re holding something heavy. There is a door, and it goes down.</p>
+      {broken && <p class="problems">Your save couldn’t be read by this version. It’s kept in the browser, but this starts a new game.</p>}
+      <div class="choice" role="group" aria-label="What are you holding?"><span class="legend">What are you holding?</span>
+        <div>{STARTING_WEAPONS.map((w) => <button key={w} aria-pressed={w === weapon} onClick={() => setWeapon(w)}>{WEAPONS[w].name}<span class="small block">{WEAPONS[w].hands === 1 ? 'One hand' : 'Two hands'}</span></button>)}</div></div>
+      <button class="primary start" onClick={() => onStart(weapon)}>Begin</button>
+    </main>
+  );
+}

@@ -3,22 +3,14 @@ import { FLASK, RAGE, SKILL } from '../data/numbers';
 import { skillInfo, type SkillId } from '../data/skills';
 import { suggest } from '../rules/autoplay';
 import type { Fight, FightAction, FightEvent, Pack } from '../rules/fight';
+import { MOVE, MOVES, type Boss } from '../data/enemies';
+import { Bar, n, SureButton } from './common';
 import { Icon } from './icons';
+import type { KeyId, Keys } from './keys';
 import { TEST_TOOLS } from './testTools';
 
-const n = (x: number) => Math.round(x).toLocaleString('en');
 const RESISTS = [['primal', 'Primal'], ['devotion', 'Devotion'], ['umbra', 'Umbra'], ['machina', 'Machina']] as const;
 const LANE_NAMES = ['Left', 'Middle', 'Right'];
-
-function Bar({ value, max, kind, label, held = 0 }: { value: number; max: number; kind: string; label: string; held?: number }) {
-  const w = (x: number) => `${max > 0 ? Math.max(0, Math.min(100, (x / max) * 100)) : 0}%`;
-  return (
-    <div class={`bar ${kind}`} role="meter" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={Math.round(max)}>
-      <i style={{ width: w(value) }} />
-      {held > 0 && <b style={{ width: w(held) }} />}
-    </div>
-  );
-}
 
 /** Damage and messages from the last action, added up per card. */
 function Floats({ events, ids }: { events: FightEvent[]; ids: string[] }) {
@@ -36,21 +28,28 @@ function Floats({ events, ids }: { events: FightEvent[]; ids: string[] }) {
 
 function intentText(f: Fight, p: Pack): string {
   if (p.members.every((m) => m.stunned)) return 'Stunned';
+  if (p.intent.hidden) return '?';
   if (p.intent.kind === 'approach') return 'Comes closer';
+  if (p.intent.kind === 'guard') return `Guard: ${MOVE.guard * 100}% less damage`;
+  if (p.intent.kind === 'mend') return 'Mend';
+  if (p.intent.kind === 'summon') return 'Call for help';
   const who = p.intent.target === 'totem' ? ' → totem' : '';
   const alive = p.members.filter((m) => !m.stunned).length;
-  const each = f.estimate(p) / Math.max(1, alive);
-  const amount = alive > 1 ? `${alive} × ${n(Math.max(1, each))}` : `~${n(each)}`;
-  return `${p.intent.kind === 'big' ? 'Big hit' : p.ranged ? 'Shoot' : 'Attack'} ${amount}${who}`;
+  const { hits, label } = MOVES[p.intent.kind];
+  const count = alive * hits;
+  const each = f.estimate(p) / Math.max(1, count);
+  const amount = count > 1 ? `${count} × ${n(Math.max(1, each))}` : `~${n(each)}`;
+  const verb = p.intent.kind === 'attack' ? (p.enemy.spell ? 'Cast' : p.ranged ? 'Shoot' : 'Attack') : label;
+  return `${verb} ${amount}${who}`;
 }
 
 function PackCard({ f, p, selected, onPick }: { f: Fight; p: Pack; selected: boolean; onPick: () => void }) {
   const has = (t: (m: Pack['members'][number]) => boolean) => p.members.filter(t).length;
   const status = [
     [has((m) => m.bleeds.length > 0), 'Bleeding'], [has((m) => m.burns.length > 0), 'Burning'], [has((m) => m.debuffs.length > 0), 'Exsanguinate'],
-    [has((m) => m.chill > 0), 'Chilled'], [has((m) => m.stunned), 'Stunned'],
+    [has((m) => m.chill > 0), 'Chilled'], [has((m) => m.stunned), 'Stunned'], [has((m) => !!m.shock), 'Shocked'], [p.guarding ? 1 : 0, 'Guarding'],
   ].filter(([c]) => c) as [number, string][];
-  const big = p.intent.kind === 'big';
+  const big = p.intent.kind === 'big' && !p.intent.hidden;
   const single = p.rank === 'elite' || p.rank === 'boss';
   const at = Math.max(0, Math.round(p.nextAt - f.now));
   return (
@@ -69,7 +68,7 @@ function PackCard({ f, p, selected, onPick }: { f: Fight; p: Pack; selected: boo
   );
 }
 
-export function FightScreen({ fight: f, onEnd, onQuit }: { fight: Fight; onEnd: () => void; onQuit: () => void }) {
+export function FightScreen({ fight: f, keys, onAct, onEnd, onQuit }: { fight: Fight; keys: Keys; onAct?: () => void; onEnd: () => void; onQuit?: () => void }) {
   const [, redraw] = useState(0);
   const [target, setTarget] = useState<string | undefined>();
   const [front, setFront] = useState(true);
@@ -81,20 +80,20 @@ export function FightScreen({ fight: f, onEnd, onQuit }: { fight: Fight; onEnd: 
     if (!f.act(a)) return;
     for (const e of f.events) log.current.unshift({ turn: e.turn + 1, text: e.log });
     log.current.length = Math.min(log.current.length, 80);
+    onAct?.();
     redraw((x) => x + 1);
   };
 
   const s = f.setup;
   const chosen = f.packs.find((p) => p.id === target) ?? f.packs[0];
-  const isTotem = skillInfo(s.main.skill).tags.includes('totem');
+  const isTotem = !!s.main && skillInfo(s.main.skill).tags.includes('totem');
   const actions = useMemo(() => {
-    const list: { key: string; label: string; icon: string; action: FightAction; skill?: SkillId; note?: string }[] = [
-      { key: '1', label: skillInfo(s.main.skill).name, icon: skillInfo(s.main.skill).icon, skill: s.main.skill, action: { kind: 'main' } },
-    ];
-    s.secondary.forEach((x, index) => list.push({ key: String(index + 2), label: skillInfo(x.skill).name, icon: skillInfo(x.skill).icon, skill: x.skill, action: { kind: 'secondary', index } }));
-    list.push({ key: String(s.secondary.length + 2), label: 'Attack', icon: 'sword', action: { kind: 'attack' } });
+    const list: { key: string; label: string; icon: string; action: FightAction; skill?: SkillId }[] = [];
+    if (s.main) list.push({ key: keys.main, label: skillInfo(s.main.skill).name, icon: skillInfo(s.main.skill).icon, skill: s.main.skill, action: { kind: 'main' } });
+    s.secondary.forEach((x, index) => list.push({ key: index ? keys.second2 : keys.second1, label: skillInfo(x.skill).name, icon: skillInfo(x.skill).icon, skill: x.skill, action: { kind: 'secondary', index } }));
+    list.push({ key: keys.attack, label: 'Attack', icon: 'sword', action: { kind: 'attack' } });
     return list;
-  }, [f]);
+  }, [f, keys]);
   const withTarget = (a: FightAction): FightAction =>
     a.kind === 'main' ? { ...a, target: chosen?.id, ...(isTotem ? { front, lane: chosen?.lane ?? 1 } : {}) } : a.kind === 'secondary' || a.kind === 'attack' ? { ...a, target: chosen?.id } : a;
 
@@ -109,10 +108,11 @@ export function FightScreen({ fight: f, onEnd, onQuit }: { fight: Fight; onEnd: 
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const hit = actions.find((a) => a.key === e.key);
       if (hit) act(withTarget(hit.action));
-      else if (e.key === 'q') act({ kind: 'flask', which: 'life' });
-      else if (e.key === 'e') act({ kind: 'flask', which: 'mana' });
-      else if (e.key === 'a') act({ kind: 'advance', target: chosen?.id });
-      else if (e.key === 'w') act({ kind: 'wait' });
+      else if (e.key === keys.life) act({ kind: 'flask', which: 'life' });
+      else if (e.key === keys.mana) act({ kind: 'flask', which: 'mana' });
+      else if (e.key === keys.cleanse) act({ kind: 'flask', which: 'cleanse' });
+      else if (e.key === keys.advance) act({ kind: 'advance', target: chosen?.id });
+      else if (e.key === keys.wait) act({ kind: 'wait' });
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
@@ -126,7 +126,7 @@ export function FightScreen({ fight: f, onEnd, onQuit }: { fight: Fight; onEnd: 
   const cost = (skill: SkillId | undefined, a: FightAction) => {
     if (!skill) return 'Free';
     if (skillInfo(skill).tags.includes('aura')) return f.auras[skill] ? 'On' : 'Off';
-    const c = f.cost(a.kind === 'main' ? s.main : s.secondary[(a as { index: number }).index]!);
+    const c = f.cost(a.kind === 'main' ? s.main! : s.secondary[(a as { index: number }).index]!);
     return [c.mana ? `${n(c.mana)} mana` : '', c.life ? `${n(c.life)} life` : ''].filter(Boolean).join(', ') || 'Free';
   };
   const uses = (list: number[]) => list.reduce((a, c) => a + Math.floor(c / FLASK.perUse), 0);
@@ -136,6 +136,13 @@ export function FightScreen({ fight: f, onEnd, onQuit }: { fight: Fight; onEnd: 
     ...(f.rage ? [`Rage ${f.rage}/${RAGE.max}`] : []), ...(f.zeal ? [`Zeal ${f.zeal}/${SKILL.smite.zealMax}`] : []),
     ...(f.lifesteal.length ? ['Lifesteal'] : []), ...(f.fistWindow > 0 && s.secondary.some((x) => x.skill === 'crushingFist') ? ['Crushing Fist ready'] : []),
   ];
+  const a = f.ailments;
+  const ailments = [
+    ...(a.bleeds.length ? ['Bleeding'] : []), ...(a.burns.length ? ['Burning'] : []), ...(a.poisons.length ? [`Poison ${a.poisons.length}`] : []), ...(a.chill ? [`Chilled ${a.chill}`] : []),
+    ...(a.shock ? [`Shocked: ${n(a.shock.size * 100)}% more damage taken`] : []), ...(a.dread.length ? [`Dread ${a.dread.length}`] : []),
+  ];
+  const boss = f.packs.find((p) => p.rank === 'boss');
+  const flaskKey: Record<string, KeyId> = { life: 'life', mana: 'mana', cleanse: 'cleanse' };
   const reserved = { life: f.stats.maxLife - f.lifeCap, mana: f.stats.maxMana - f.manaCap };
   const canAdvance = f.blockedReason({ kind: 'advance' }) === null;
   const canWait = f.blockedReason({ kind: 'wait' }) === null;
@@ -150,6 +157,8 @@ export function FightScreen({ fight: f, onEnd, onQuit }: { fight: Fight; onEnd: 
           </li>
         ))}
       </ol>
+
+      {boss && f.tally.turns === 0 && <p class="speech"><b>{boss.name}</b> “{(boss.enemy as Boss).line}”</p>}
 
       <section class="lanes" aria-label="Enemies">
         {f.outcome && <p class="ending" role="status">{f.outcome === 'won' ? 'You won' : f.outcome === 'fled' ? 'You fled' : 'You died'}</p>}
@@ -188,16 +197,16 @@ export function FightScreen({ fight: f, onEnd, onQuit }: { fight: Fight; onEnd: 
           <Bar value={f.life} max={f.stats.maxLife} kind="life" label="Your life" held={reserved.life} />
           {f.stats.maxWard > 0 && <><div class="line"><span>Ward</span><span>{n(f.ward)} / {n(f.stats.maxWard)}</span></div><Bar value={f.ward} max={f.stats.maxWard} kind="ward" label="Your ward" /></>}
           {f.stats.maxMana > 0 && <><div class="line"><span>Mana</span><span>{n(f.mana)} / {n(f.manaCap)}{reserved.mana ? ` (${n(reserved.mana)} reserved)` : ''}</span></div><Bar value={f.mana} max={f.stats.maxMana} kind="mana" label="Your mana" held={reserved.mana} /></>}
-          <div class="chips">{buffs.map((b) => <span key={b} class="chip">{b}</span>)}</div>
+          <div class="chips">{buffs.map((b) => <span key={b} class="chip">{b}</span>)}{ailments.map((b) => <span key={b} class="chip bad">{b}</span>)}</div>
           <Floats key={`f${f.actions.length}`} events={f.events} ids={['you']} />
         </div>
         <div class="flasks">
-          {(['life', 'mana'] as const).map((which) => {
+          {(['life', 'mana', 'cleanse'] as const).map((which) => {
             const why = f.blockedReason({ kind: 'flask', which });
-            const list = which === 'life' ? f.lifeFlasks : f.manaFlasks;
+            const list = which === 'life' ? f.lifeFlasks : which === 'mana' ? f.manaFlasks : f.cleanseFlasks;
             if (!list.length) return null;
             return (
-              <button key={which} class={`flask ${which}`} disabled={!!why} title={why ?? `Restore ${which} (${which === 'life' ? 'Q' : 'E'})`} onClick={() => act({ kind: 'flask', which })}>
+              <button key={which} class={`flask ${which}`} disabled={!!why} title={why ?? `${which === 'cleanse' ? 'Remove every status' : `Restore ${which}`} (${keys[flaskKey[which]!]})`} onClick={() => act({ kind: 'flask', which })}>
                 <Icon name="flask" size={24} /><span>{uses(list)}</span><span class="sr">{which} flask uses</span>
               </button>
             );
@@ -211,7 +220,7 @@ export function FightScreen({ fight: f, onEnd, onQuit }: { fight: Fight; onEnd: 
           const why = f.blockedReason(action);
           const t = f.time(a.skill ?? 'attack');
           return (
-            <button key={a.key} class={a.key === '1' ? 'primary' : ''} disabled={!!why} onClick={() => act(action)}>
+            <button key={a.key} class={a.action.kind === 'main' ? 'primary' : ''} disabled={!!why} onClick={() => act(action)}>
               <Icon name={a.icon} size={26} />
               <span class="label">{a.label}</span>
               <span class="small">{why ?? `${cost(a.skill, a.action)} · ${t ? `${n(t)} time` : 'instant'}`}</span>
@@ -219,16 +228,16 @@ export function FightScreen({ fight: f, onEnd, onQuit }: { fight: Fight; onEnd: 
             </button>
           );
         })}
-        {canAdvance && <button onClick={() => act({ kind: 'advance', target: chosen?.id })}><Icon name="advance" size={26} /><span class="label">Advance</span><span class="small">Reach the {f.advanceTargets()[0]!.name} · 100 time</span><kbd>A</kbd></button>}
-        {canWait && <button onClick={() => act({ kind: 'wait' })}><Icon name="wait" size={26} /><span class="label">Wait</span><span class="small">No enemy in reach</span><kbd>W</kbd></button>}
+        {canAdvance && <button onClick={() => act({ kind: 'advance', target: chosen?.id })}><Icon name="advance" size={26} /><span class="label">Advance</span><span class="small">Reach the {f.advanceTargets()[0]!.name} · 100 time</span><kbd>{keys.advance}</kbd></button>}
+        {canWait && <button onClick={() => act({ kind: 'wait' })}><Icon name="wait" size={26} /><span class="label">Wait</span><span class="small">No enemy in reach</span><kbd>{keys.wait}</kbd></button>}
       </section>
 
       <div class="tools">
         {isTotem && <button onClick={() => setFront(!front)}>Totem {front ? 'in front' : 'behind'}</button>}
         {TEST_TOOLS && <button onClick={() => setAuto(!auto)} aria-pressed={auto}>{auto ? 'Stop auto' : 'Auto'}</button>}
-        {TEST_TOOLS && <button onClick={onQuit}>Quit</button>}
+        {TEST_TOOLS && onQuit && <button onClick={onQuit}>Quit</button>}
         <button onClick={() => setShowLog(!showLog)} aria-expanded={showLog}>Log</button>
-        {s.fight === 'normal' && <button onClick={() => act({ kind: 'flee' })}>Flee</button>}
+        {s.fight === 'normal' && <SureButton sure="End the delve?" onClick={() => act({ kind: 'flee' })}>Flee</SureButton>}
       </div>
       {showLog && <ol class="log">{log.current.length ? log.current.map((l, i) => <li key={i}><span>{l.turn}</span>{l.text}</li>) : <li>Nothing has happened yet.</li>}</ol>}
     </main>

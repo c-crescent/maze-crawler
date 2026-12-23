@@ -1,10 +1,11 @@
 import { useState } from 'preact/hooks';
 import { BUILDS, makeBuild, supportSlots, type BuildId, type FightType, type Setup, type Slot } from '../data/builds';
 import { WEAPONS, expectedSkillLevel, type DefenceLine, type GearQuality, type WeaponType } from '../data/numbers';
-import { BRANCHES, canAdd, canRemove, mainPoints, passive, PASSIVE_IDS, problems, ravagerPoints, spent, type Branch } from '../data/passives';
+import { canAdd, canRemove, mainPoints, problems, ravagerPoints, spent } from '../data/passives';
 import { MAIN_SKILLS, SECONDARY_SKILLS, skillInfo, supportFits, SUPPORTS, type MainSkillId, type SecondarySkillId, type SkillId, type SupportId } from '../data/skills';
 import { makeStats } from '../rules/character';
 import type { Replay } from '../rules/fight';
+import { PassiveTree } from './PassiveTree';
 import { TEST_TOOLS } from './testTools';
 
 const FIGHTS: Record<FightType, string> = { normal: 'Normal', rare: 'Rare', elite: 'Elite', boss: 'Boss' };
@@ -65,15 +66,16 @@ export function SetupScreen({ setup, custom, onChange, onStart, onNumbers, onRep
   };
   const tune = (over: Partial<Setup['tuning']>) => onChange({ ...setup, tuning: { ...setup.tuning, ...over } }, custom);
 
+  const main = setup.main!; // the test screen always has one
   const stats = makeStats(setup);
   const used = spent(setup.passives);
   const wrong = [...problems(setup.passives, setup.level)];
-  for (const s of [setup.main, ...setup.secondary]) {
+  for (const s of [main, ...setup.secondary]) {
     if (skillInfo(s.skill).tier > setup.level) wrong.push(`${skillInfo(s.skill).name} needs level ${skillInfo(s.skill).tier}`);
     if (s.supports.length > supportSlots(setup.level)) wrong.push(`${skillInfo(s.skill).name} has too many supports`);
     for (const x of s.supports) if (SUPPORTS[x].tier > setup.level) wrong.push(`Support: ${SUPPORTS[x].name} needs level ${SUPPORTS[x].tier}`);
   }
-  const info = skillInfo(setup.main.skill);
+  const info = skillInfo(main.skill);
   const warn = info.needsShield && !stats.hasShield ? `${info.name} needs a shield. You can fight, but only with your other skills.`
     : info.weapons && !stats.weapons.every((w) => info.weapons!.includes(w.type)) ? `${info.name} doesn’t work with this weapon. You can fight, but only with your other skills.` : null;
   const one = (Object.keys(WEAPONS) as WeaponType[]).filter((w) => WEAPONS[w].hands === 1);
@@ -85,7 +87,7 @@ export function SetupScreen({ setup, custom, onChange, onStart, onNumbers, onRep
   const loadReplay = () => {
     try {
       const r = JSON.parse(decodeURIComponent(escape(atob(code.trim())))) as Replay;
-      if (r.v !== 3 || !r.setup || !Array.isArray(r.actions)) throw new Error('bad replay');
+      if (r.v !== 4 || !r.setup || !Array.isArray(r.actions)) throw new Error('bad replay');
       onReplay(r);
     } catch {
       setCodeError(true);
@@ -116,7 +118,7 @@ export function SetupScreen({ setup, custom, onChange, onStart, onNumbers, onRep
       <details>
         <summary>Skills and supports</summary>
         <label class="slider">Skill and support level <output>{setup.skillLevel}</output><input type="range" min={1} max={20} value={setup.skillLevel} onInput={(e) => edit({ skillLevel: +e.currentTarget.value })} /></label>
-        <SlotEditor title="Main skill" slot={setup.main} options={Object.keys(MAIN_SKILLS) as MainSkillId[]} level={setup.level} skillLevel={setup.skillLevel} onChange={(s) => s && edit({ main: s })} />
+        <SlotEditor title="Main skill" slot={main} options={Object.keys(MAIN_SKILLS) as MainSkillId[]} level={setup.level} skillLevel={setup.skillLevel} onChange={(s) => s && edit({ main: s })} />
         {[0, 1].map((i) => (
           <SlotEditor key={i} title={`Secondary skill ${i + 1}`} slot={setup.secondary[i]} level={setup.level} skillLevel={setup.skillLevel}
             options={(Object.keys(SECONDARY_SKILLS) as SecondarySkillId[]).filter((id) => setup.secondary[1 - i]?.skill !== id)} onChange={(s) => secondary(i, s)} />
@@ -141,27 +143,8 @@ export function SetupScreen({ setup, custom, onChange, onStart, onNumbers, onRep
         <summary>Passives: {used.main} of {mainPoints(setup.level)}{ravagerPoints(setup.level) ? `, Ravager ${used.ravager} of ${ravagerPoints(setup.level)}` : ''}</summary>
         <label class="slider">Character level <output>{setup.level}</output><input type="range" min={1} max={35} value={setup.level} onInput={(e) => edit({ level: +e.currentTarget.value })} /></label>
         <button onClick={() => edit({ passives: {} })}>Clear all points</button>
-        {(Object.keys(BRANCHES) as Branch[]).filter((b) => b !== 'ravager' || setup.level >= 20).map((b) => (
-          <section key={b} class="branch">
-            <h2>{BRANCHES[b]}</h2>
-            {PASSIVE_IDS.filter((id) => passive(id).branch === b).map((id) => {
-              const p = passive(id);
-              const r = setup.passives[id] ?? 0;
-              const set = (v: number) => { const next = { ...setup.passives, [id]: v }; if (!v) delete next[id]; edit({ passives: next }); };
-              const needs = p.kind === 'rank' ? '' : p.kind === 'ravager' ? (p.requires ? ` Needs ${passive(p.requires as typeof id).name}.` : '') : ` Needs ${Object.entries(p.needs).map(([k, v]) => `${v} free points in ${BRANCHES[k as Branch]}`).join(' and ')}.`;
-              return (
-                <div key={id} class={`node ${p.kind} ${r ? 'on' : ''}`}>
-                  <span><b>{p.name}</b><span class="small">{p.text}.{needs}</span></span>
-                  <span class="stepper">
-                    <button aria-label={`Remove a point from ${p.name}`} disabled={!canRemove(setup.passives, id, setup.level)} onClick={() => set(r - 1)}>−</button>
-                    <output>{r}{p.kind === 'rank' ? `/${p.max}` : ''}</output>
-                    <button aria-label={`Add a point to ${p.name}`} disabled={!canAdd(setup.passives, id, setup.level)} onClick={() => set(r + 1)}>+</button>
-                  </span>
-                </div>
-              );
-            })}
-          </section>
-        ))}
+        <PassiveTree alloc={setup.passives} ravager={setup.level >= 20} canAdd={(id) => canAdd(setup.passives, id, setup.level)} canRemove={(id) => canRemove(setup.passives, id, setup.level)}
+          onSet={(id, r) => { const next = { ...setup.passives, [id]: r }; if (!r) delete next[id]; edit({ passives: next }); }} />
       </details>
 
       {TEST_TOOLS && (

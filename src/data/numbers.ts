@@ -51,6 +51,11 @@ export const RULES = {
   bleed: { perTurn: 0.7, turns: 5, approaching: 3 },
   burn: { perTurn: 1.25, turns: 4 },
   dotCritBonus: 1.5,
+  poison: { perTurn: 0.3, turns: 2 },
+  shockTurns: 2,
+  dread: 0.06, dreadStacks: 15, dreadTurns: 2,
+  /** What enemies' damage over time keeps on you: burn 72% less, bleed 86% less, poison 50% less (BU, SH). */
+  enemyDots: { burn: 0.28, bleed: 0.14, poison: 0.5 },
   regenTurnsAfterFight: 5, // SR3
   /** GAP: the docs only call the normal attack "weak". */
   normalAttackShare: 1,
