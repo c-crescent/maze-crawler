@@ -2,28 +2,32 @@
 import { supportSlots, type Setup, type Slot, type Tuning } from '../data/builds';
 import { BAG_SIZE, DEATH_XP, FLASK_SLOTS, goldForUnits, MAP, MAX_FLOOR, PRICES, skillLevel, STARTING_GOLD, UNITS, xpForUnits, xpShare, xpToNext } from '../data/economy';
 import { REGION_IDS, REGIONS, type Region, type RegionId } from '../data/enemies';
-import { CHARACTER, FLASK, type WeaponType } from '../data/numbers';
+import { CHARACTER, type WeaponType } from '../data/numbers';
 import { canAdd, canRemove, passive, type Allocation, type PassiveId } from '../data/passives';
 import { MAIN_SKILLS, SECONDARY_SKILLS, skillInfo, SUPPORTS, supportFits, type MainSkillId, type SecondarySkillId, type SkillId, type SupportId } from '../data/skills';
 import { makeStats, ownAttributes, type Stats } from './character';
 import { Fight, type FightAction, type Outcome } from './fight';
-import { activeGear, baseOf, GEAR_SLOTS, isFlask, newFlask, rollItem, rollLoot, slotsFor, twoHanded, type Equipment, type Flask, type GearSlot, type Item, type Loot } from './items';
+import { activeGear, baseOf, chargesPerUse, flaskValue, GEAR_SLOTS, isFlask, itemName, maxCharges, newFlask, rollItem, rollLoot, slotsFor, twoHanded, type Equipment, type Flask, type GearSlot, type Item, type Loot } from './items';
+import { addPurse, emptyPurse, rollPurse, type Purse } from './purse';
 import { Rng } from './rng';
 
 export type NodeType = 'fight' | 'elite' | 'boss';
 export interface FloorNode { id: number; layer: number; lane: number; type: NodeType; next: number[]; seed: number; cleared: boolean }
 export interface FightResult {
   outcome: Outcome; node: NodeType; xp: number; gold: number; levels: number; skillUps: { id: SkillId | SupportId; level: number }[];
-  loot: Loot[]; memory?: string; aspect?: boolean; turns: number; lifeLost: number;
+  loot: Loot[]; purse: Purse; memory?: string; aspect?: boolean; turns: number; lifeLost: number;
   /** On death: what the maze kept. */
-  lostItems?: number; lostGold?: number; lostXp?: number;
+  lostItems?: number; lostGold?: number; lostXp?: number; lostPurse?: Purse;
 }
 export interface Delve {
   floor: number; nodes: FloorNode[];
   /** Nodes you walked through, oldest first. Empty while you stand on the stairs. */
   path: number[];
   /** Null means full. */
-  life: number | null; gold: number; bossBeaten: boolean;
+  life: number | null; gold: number;
+  /** Found on this delve. Yours once you're back at the entrance, gone if you die. */
+  purse: Purse;
+  bossBeaten: boolean;
   fight: { node: number; seed: number; setup: Setup; actions: FightAction[] } | null;
 }
 export interface GameState {
@@ -40,6 +44,11 @@ export interface GameState {
   start: 0 | 2;
   passives: Allocation;
   worn: Equipment; flasks: Flask[]; bag: Loot[]; stash: Loot[];
+  purse: Purse;
+  /** The merchant's gear and flasks. Null means new stock is due. */
+  stock: Loot[] | null;
+  /** You beat a floor boss on this delve, so the merchant restocks when you're back (GL4 a). */
+  restock: boolean;
   memories: string[];
   delve: Delve | null;
   /** The last fight's result, until you leave the loot screen. */
@@ -56,7 +65,7 @@ export const STARTING_WEAPONS: WeaponType[] = ['axe', 'hammer', 'sceptre', 'dao'
 export function newGame(seed: number, weapon: WeaponType = 'axe'): GameState {
   const g: GameState = {
     v: 1, seed, rolls: 0, level: 1, xp: 0, gold: STARTING_GOLD, deepest: 0, ravager: false, finished: false, regions: [], owned: {}, main: null, secondary: [null, null],
-    aurasOff: [], start: 0, passives: {}, worn: {}, flasks: [], bag: [], stash: [], memories: [], delve: null, result: null, tuning: NO_TUNING,
+    aurasOff: [], start: 0, passives: {}, worn: {}, flasks: [], bag: [], stash: [], purse: emptyPurse(), stock: null, restock: false, memories: [], delve: null, result: null, tuning: NO_TUNING,
   };
   const rng = rngFor(g);
   const left = [...REGION_IDS];
@@ -287,8 +296,8 @@ export function makeFloor(rng: Rng): FloorNode[] {
 }
 
 export function enterFloor(g: GameState, floor: number) {
-  const { life, gold } = g.delve ?? { life: null, gold: 0 };
-  g.delve = { floor, nodes: makeFloor(rngFor(g)), path: [], life, gold, bossBeaten: false, fight: null };
+  const { life, gold, purse } = g.delve ?? { life: null, gold: 0, purse: emptyPurse() };
+  g.delve = { floor, nodes: makeFloor(rngFor(g)), path: [], life, gold, purse, bossBeaten: false, fight: null };
 }
 export const hereId = (d: Delve): number | null => d.path[d.path.length - 1] ?? null;
 export function choices(d: Delve): FloorNode[] {
@@ -331,11 +340,13 @@ export function resumeFight(g: GameState): Fight | null {
   return f ? Fight.replay({ v: 4, seed: f.seed, setup: f.setup, actions: f.actions }) : null;
 }
 
-const refill = (g: GameState) => { for (const f of g.flasks) f.charges = FLASK.charges; };
+const refill = (g: GameState) => { for (const f of g.flasks) f.charges = maxCharges(f); };
 /** Back at the entrance: full life, full flasks, and the Ravager from level 20 (MV3 a). Returns whether the Ravager just unlocked. */
 function arrive(g: GameState): boolean {
   g.delve = null;
   refill(g);
+  if (g.restock) g.stock = null;
+  g.restock = false;
   if (g.ravager || g.level < 20) return false;
   g.ravager = true;
   return true;
@@ -344,6 +355,7 @@ function arrive(g: GameState): boolean {
 export function leaveMaze(g: GameState): boolean {
   if (!g.delve) return false;
   g.gold += g.delve.gold;
+  addPurse(g.purse, g.delve.purse);
   return arrive(g);
 }
 
@@ -360,7 +372,7 @@ function gainXp(g: GameState, amount: number): number {
 export function finishFight(g: GameState, f: Fight): FightResult {
   const d = g.delve!;
   const node = d.nodes[d.fight!.node]!;
-  const result: FightResult = { outcome: f.outcome!, node: node.type, xp: 0, gold: 0, levels: 0, skillUps: [], loot: [], turns: f.tally.turns, lifeLost: f.tally.taken };
+  const result: FightResult = { outcome: f.outcome!, node: node.type, xp: 0, gold: 0, levels: 0, skillUps: [], loot: [], purse: emptyPurse(), turns: f.tally.turns, lifeLost: f.tally.taken };
   d.fight = null;
   g.result = result;
   for (const flask of g.flasks) flask.charges = f.flasks.find((x) => x.id === flask.id)?.charges ?? flask.charges;
@@ -369,6 +381,7 @@ export function finishFight(g: GameState, f: Fight): FightResult {
   if (f.outcome === 'lost') {
     result.lostItems = g.bag.length;
     result.lostGold = Math.round(d.gold);
+    result.lostPurse = d.purse;
     result.lostXp = g.level >= CHARACTER.maxLevel ? 0 : Math.round(Math.min(g.xp, xpToNext(g.level) * DEATH_XP));
     g.xp -= result.lostXp;
     g.bag = [];
@@ -399,8 +412,11 @@ export function finishFight(g: GameState, f: Fight): FightResult {
   d.path.push(node.id);
   const kind = node.type === 'fight' ? 'normal' : node.type;
   result.loot = rollLoot(rngFor(g), kind, d.floor, f.spoils.length);
+  result.purse = rollPurse(rngFor(g), node.type === 'boss' && d.floor % 10 === 0 ? 'guardian' : kind, d.floor, g.deepest);
+  addPurse(d.purse, result.purse);
   if (node.type === 'boss') {
     d.bossBeaten = true;
+    g.restock = true;
     if (f.setup.foe !== undefined && f.setup.foe >= 0) g.lastBoss = regionOf(g, d.floor).bosses[f.setup.foe]!.name;
     d.life = null; // beating a boss heals you fully (M12 a)
     refill(g);
@@ -416,21 +432,34 @@ export function finishFight(g: GameState, f: Fight): FightResult {
 
 /** Drinking between fights. Mana is always full there, so only life flasks matter. */
 export function drinkProblem(g: GameState): string | null {
-  if (!g.flasks.some((f) => f.flask === 'life' && f.charges >= FLASK.perUse)) return 'No charges';
+  if (!g.flasks.some((f) => f.flask === 'life' && f.charges >= chargesPerUse(f))) return 'No charges';
   return currentLife(g) >= statsFor(g).maxLife ? 'Already full' : null;
 }
 export function drinkLife(g: GameState): boolean {
   if (!g.delve || drinkProblem(g)) return false;
-  const value = (f: Flask) => FLASK.life(f.level);
-  const flask = g.flasks.filter((f) => f.flask === 'life' && f.charges >= FLASK.perUse).sort((a, b) => value(b) - value(a) || a.charges - b.charges)[0]!;
+  const flask = g.flasks.filter((f) => f.flask === 'life' && f.charges >= chargesPerUse(f)).sort((a, b) => flaskValue(b) - flaskValue(a) || a.charges - b.charges)[0]!;
   const max = statsFor(g).maxLife;
-  g.delve.life = Math.min(max, currentLife(g) + Math.round(value(flask)));
-  flask.charges -= FLASK.perUse;
+  g.delve.life = Math.min(max, currentLife(g) + flaskValue(flask));
+  flask.charges -= chargesPerUse(flask);
   return true;
 }
 
 // ---------- Saving ----------
 export const SAVE_KEY = 'maze-crawler-mvp-save';
+/** Fills in what saves from before 0.2 don't have. */
+function upgrade(g: GameState): GameState {
+  const old = g as Partial<GameState>;
+  old.purse ??= emptyPurse();
+  old.stock ??= null;
+  old.restock ??= false;
+  if (g.delve) g.delve.purse ??= emptyPurse();
+  if (g.result) g.result.purse ??= emptyPurse();
+  const loot = [...g.bag, ...g.stash, ...(g.result?.loot ?? []), ...g.flasks, ...(g.delve?.fight?.setup.flasks ?? [])];
+  for (const f of loot) if (isFlask(f)) { f.rarity ??= 'common'; f.affixes ??= []; }
+  // Four affixes have new names (items.md), and Magic items are called after theirs.
+  for (const x of [...loot, ...GEAR_SLOTS.flatMap((s) => g.worn[s] ?? [])]) if (!isFlask(x) && x.rarity === 'magic') x.name = itemName(new Rng(0), baseOf(x), x.rarity, x.affixes);
+  return g;
+}
 export function parseSave(text: string): GameState | null {
   try {
     const g = JSON.parse(text) as GameState;
@@ -438,7 +467,7 @@ export function parseSave(text: string): GameState | null {
     // Anything from an older build that no longer exists would break the screens.
     const known = (x: Loot) => isFlask(x) || !!baseOf(x);
     if (![...g.bag, ...g.stash, ...GEAR_SLOTS.flatMap((s) => g.worn[s] ?? [])].every(known)) return null;
-    return g;
+    return upgrade(g);
   } catch {
     return null;
   }

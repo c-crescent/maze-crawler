@@ -21,7 +21,7 @@ export interface Gear {
   armour: number; evasion: number; ward: number; shieldDefence: number;
   incArmour: number; incEvasion: number; incWard: number;
   strength: number; dexterity: number; intelligence: number; life: number; mana: number; accuracy: number;
-  attackSpeed: number; critChance: number; critDamage: number; primalDamage: number;
+  attackSpeed: number; critChance: number; critDamage: number; spellDamage: number; castSpeed: number; typeDamage: Record<DamageType, number>;
   block: number; blockInc: number; spellBlock: number;
   resist: Record<DamageType, number>;
   regen: number; stunRecovery: number; manaRegen: number; flaskCharges: number; lifeOnKill: number; manaOnKill: number;
@@ -38,7 +38,9 @@ export interface Stats {
   resist: Record<DamageType, number>;
   strength: number; dexterity: number; intelligence: number; strengthDamage: number;
   lifeRegen: number; lifeRegenShare: number; stunRecovery: number; manaRefill: number;
-  weapons: Weapon[]; attackSpeedInc: number; critInc: number; critDamage: number; primalInc: number;
+  weapons: Weapon[]; attackSpeedInc: number; critInc: number; critDamage: number; spellInc: number; castSpeedInc: number;
+  /** Increased damage of one type, from gear. */
+  typeInc: Record<DamageType, number>;
   added: Added[]; lifeOnKill: number; manaOnKill: number; chargeInc: number;
   mods: Mods;
   has: (id: PassiveId) => boolean;
@@ -88,7 +90,7 @@ function presetGear(setup: Setup): Gear {
     armour: defence(setup, 'armour', pieces) * inc, evasion: defence(setup, 'evasion', pieces) * inc, ward: defence(setup, 'ward', pieces) * inc,
     shieldDefence: shield ? (defence(setup, 'armour', [4]) + defence(setup, 'evasion', [4])) * inc : 0,
     incArmour: 0, incEvasion: 0, incWard: 0, strength: affix('strength'), dexterity: 0, intelligence: 0, life: affix('life'), mana: affix('mana'), accuracy: affix('accuracy'),
-    attackSpeed: affix('attackSpeed'), critChance: 0, critDamage: 0, primalDamage: 0, block: shield ? SHIELD_BLOCK : 0, blockInc: 0, spellBlock: 0,
+    attackSpeed: affix('attackSpeed'), critChance: 0, critDamage: 0, spellDamage: 0, castSpeed: 0, typeDamage: { physical: 0, primal: 0, umbra: 0, devotion: 0, machina: 0 }, block: shield ? SHIELD_BLOCK : 0, blockInc: 0, spellBlock: 0,
     resist: { physical: 0, primal: res, umbra: res, devotion: res, machina: res },
     regen: affix('lifeRegen'), stunRecovery: affix('stunRecovery'), manaRegen: 0, flaskCharges: 0, lifeOnKill: 0, manaOnKill: 0, added: [],
     flasks: [...Array.from({ length: carried.life }, flask('life')), ...Array.from({ length: carried.mana }, flask('mana'))],
@@ -131,7 +133,9 @@ function itemGear(worn: Equipment, flasks: Flask[], own: Attributes): Gear {
     incArmour: sum('armourInc') / 100, incEvasion: sum('evasionInc') / 100, incWard: sum('wardInc') / 100,
     strength: attributes.strength - own.strength, dexterity: attributes.dexterity - own.dexterity, intelligence: attributes.intelligence - own.intelligence,
     life: sum('life'), mana: sum('mana'), accuracy: sum('accuracy'), attackSpeed: sum('attackSpeed') / 100, critChance: sum('critChance') / 100, critDamage: sum('critDamage') / 100,
-    primalDamage: sum('primalDamage') / 100, block: (shield ? baseOf(shield).block! / 100 : 0) + sum('block') / 100, blockInc: sum('blockInc') / 100, spellBlock: sum('spellBlock') / 100,
+    spellDamage: sum('spellDamage') / 100, castSpeed: sum('castSpeed') / 100,
+    typeDamage: { physical: 0, primal: sum('primalDamage') / 100, umbra: sum('umbraDamage') / 100, devotion: sum('devotionDamage') / 100, machina: sum('machinaDamage') / 100 },
+    block: (shield ? baseOf(shield).block! / 100 : 0) + sum('block') / 100, blockInc: sum('blockInc') / 100, spellBlock: sum('spellBlock') / 100,
     resist: { physical: 0, primal: (sum('resPrimal') + three) / 100, umbra: sum('resUmbra') / 100, devotion: (sum('resDevotion') + three) / 100, machina: (sum('resMachina') + three) / 100 },
     regen: sum('regen'), stunRecovery: sum('stunRecovery') / 100, manaRegen: sum('manaRegen') / 100, flaskCharges: sum('flaskCharges') / 100,
     lifeOnKill: sum('lifeOnKill'), manaOnKill: sum('manaOnKill'), added,
@@ -186,7 +190,7 @@ export function makeStats(setup: Setup): Stats {
     strength, dexterity, intelligence, strengthDamage: strength * CHARACTER.perStrength.meleePhysical,
     lifeRegen: gear.regen, lifeRegenShare: has('hardy') ? 0.02 : 0,
     stunRecovery: gear.stunRecovery, manaRefill: RULES.manaRefill * (1 + gear.manaRegen),
-    weapons: gear.weapons, attackSpeedInc: gear.attackSpeed, critInc: gear.critChance, critDamage: gear.critDamage, primalInc: gear.primalDamage,
+    weapons: gear.weapons, attackSpeedInc: gear.attackSpeed, critInc: gear.critChance, critDamage: gear.critDamage, spellInc: gear.spellDamage, castSpeedInc: gear.castSpeed, typeInc: gear.typeDamage,
     added: gear.added, lifeOnKill: gear.lifeOnKill, manaOnKill: gear.manaOnKill, chargeInc: gear.flaskCharges,
     mods, has, flasks: gear.flasks,
   };

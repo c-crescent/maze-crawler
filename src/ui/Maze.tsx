@@ -1,74 +1,14 @@
-import { useState } from 'preact/hooks';
-import { BAG_SIZE, MAX_FLOOR, xpToNext } from '../data/economy';
-import { CHARACTER, FLASK } from '../data/numbers';
-import { choices, currentLife, drinkLife, drinkProblem, enterFloor, hereId, isRare, bagFull, move, nameOf, regionOf, startingFloors, statsFor, stepBack, type FloorNode, type GameState } from '../rules/game';
-import { Arch, Meter, n, Panel, SureButton, Willow } from './common';
-import { pointsLeft, skillWarning } from './Build';
+import { BAG_SIZE, MAX_FLOOR } from '../data/economy';
+import { choices, currentLife, drinkLife, drinkProblem, enterFloor, hereId, isRare, bagFull, move, nameOf, regionOf, statsFor, stepBack, type FloorNode, type GameState } from '../rules/game';
+import { CURRENCIES, CURRENCY_IDS } from '../data/currencies';
+import { purseEmpty, type Purse } from '../rules/purse';
+import { usesLeft } from '../rules/items';
+import { Meter, n, Panel, PurseLine, purseText, SureButton, Willow } from './common';
+import { LevelLine, pointsToSpend, type Props } from './Hub';
 import { Icon } from './icons';
-import { Bag, LootRow, Preview, StatSheet, useGear } from './Items';
+import { Bag, LootRow, Preview, useGear } from './Items';
 import { Kbd, useHot } from './hotkeys';
-import { CHOICE_KEYS, type KeyId } from './keys';
-
-export type Page = 'gear' | 'skills' | 'passives' | 'shop' | 'settings' | 'memories';
-type Props = { g: GameState; commit: () => void; open: (p: Page) => void };
-
-function Station({ icon, name, text, badge, hotkey, onClick }: { icon: string; name: string; text?: string; badge?: number; hotkey: KeyId; onClick: () => void }) {
-  const hot = useHot();
-  return <button class="station" {...hot(hotkey)} onClick={onClick}><Icon name={icon} size={30} /><span><b>{name}</b>{text && <span class="station-text">{text}</span>}</span>{!!badge && <b class="badge" aria-label={`${badge} points to spend`}>{badge}</b>}<Kbd id={hotkey} /></button>;
-}
-function LevelLine({ g }: { g: GameState }) {
-  const top = g.level >= CHARACTER.maxLevel;
-  return <Meter class="level" name={`Level ${g.level}${g.ravager ? ' Vanguard, Ravager' : ' Vanguard'}`} text={top ? 'Highest level' : `${n(g.xp)} / ${n(xpToNext(g.level))} XP`} value={top ? 1 : g.xp} max={top ? 1 : xpToNext(g.level)} kind="xp" label="XP" />;
-}
-const pointsToSpend = (g: GameState) => { const left = pointsLeft(g); return left.main + left.ravager; };
-
-export function HubScreen({ g, commit, open }: Props) {
-  const hot = useHot();
-  const floors = startingFloors(g);
-  const [floor, setFloor] = useState(floors[floors.length - 1]!);
-  const chosen = Math.min(floor, floors.length);
-  const points = pointsToSpend(g);
-  const skills = [g.main, ...g.secondary].flatMap((s) => (s ? [nameOf(s.skill)] : [])).join(', ');
-  return (
-    <main class="page hub">
-      <header class="head"><h1>The entrance</h1><LevelLine g={g} /><b class="pill">{n(g.gold)} Gold</b></header>
-      <div class="fold">
-        <Panel class="stations">
-          <Station icon="shop" name="Skill shop" hotkey="shop" text="“Everything here has been tested.”" onClick={() => open('shop')} />
-          <Station icon="body" name="Gear and stash" hotkey="gear" text={`Bag ${g.bag.length} of ${BAG_SIZE}, stash ${g.stash.length}`} onClick={() => open('gear')} />
-          <Station icon="smite" name="Skills" hotkey="skills" text={skills || 'None yet'} onClick={() => open('skills')} />
-          <Station icon="tree" name="Passives" hotkey="passives" text={points ? `${points} point${points === 1 ? '' : 's'} to spend` : 'All points spent'} badge={points} onClick={() => open('passives')} />
-        </Panel>
-        <Panel class="gate">
-          <section class="card">
-            <Arch />
-            <div>
-              <h2>The gate</h2>
-              <p>{g.finished ? '“You reached the bottom of what’s dug. They’re still digging.”' : g.deepest === 0 ? '“First time? They all say that. Down is that way.”' : '“Back again. The maze missed you. It said so, in its way.”'}</p>
-              <p><b>{regionOf(g, chosen).name}</b></p>
-              {g.deepest > 0 && <p class="small">You beat this floor’s boss before; beat it again to go deeper.</p>}
-            </div>
-            <div class="enter">
-              {!g.main && <p class="problems">You have no main skill yet. The shop sells one for less than you’re carrying.</p>}
-              {g.main && skillWarning(g, g.main.skill) && <p class="problems">{nameOf(g.main.skill)}: {skillWarning(g, g.main.skill)}</p>}
-              {floors.length > 1 && <label class="slider">Start at floor <output>{chosen}</output><input type="range" min={1} max={floors.length} value={chosen} onInput={(e) => setFloor(+e.currentTarget.value)} /></label>}
-              <button class="primary big" {...hot('go')} onClick={() => { enterFloor(g, chosen); commit(); }}>Enter floor {chosen}<Kbd id="go" /></button>
-            </div>
-          </section>
-        </Panel>
-        <Panel class="more">
-          <section class="card shrine">
-            <Icon name="bear" size={46} />
-            <p>{g.ravager ? 'The shrine of Artio is warm. You are a Ravager: your second passive tree is open.' : 'A shrine to Artio, cold for now. Return here at level 20 for the Ravager’s blessing.'}</p>
-          </section>
-          <Station icon="scroll" name="Memories" hotkey="memories" text={`${g.memories.length} of ${MAX_FLOOR} returned`} onClick={() => open('memories')} />
-          <Station icon="cog" name="Settings" hotkey="settings" onClick={() => open('settings')} />
-        </Panel>
-      </div>
-      <section class="card strip"><h2>Your numbers</h2><StatSheet g={g} /></section>
-    </main>
-  );
-}
+import { CHOICE_KEYS } from './keys';
 
 const NODE: Record<FloorNode['type'], { icon: string; name: string; text: string }> = {
   fight: { icon: 'fang', name: 'Fight', text: 'A few packs. You can flee.' },
@@ -85,12 +25,13 @@ export function FloorScreen({ g, commit, open, onGo, onLeave }: Props & { onGo: 
   const here = hereId(d);
   const next = d.bossBeaten ? [] : choices(d);
   const why = drinkProblem(g);
-  const uses = g.flasks.filter((f) => f.flask === 'life').reduce((a, f) => a + Math.floor(f.charges / FLASK.perUse), 0);
+  const uses = g.flasks.filter((f) => f.flask === 'life').reduce((a, f) => a + usesLeft(f), 0);
   const back = () => { stepBack(g); commit(); };
   const points = pointsToSpend(g);
   return (
     <main class="page floor">
       <header class="head"><div><h1>Floor {d.floor}</h1><p>{region.name}</p></div><b class="pill">{n(d.gold)} Gold carried</b></header>
+      <PurseLine purse={d.purse} carried />
       <section class="body-line" aria-label="You">
         <div>
           <Meter name="Life" text={`${n(life)} / ${n(s.maxLife)}`} value={life} max={s.maxLife} kind="life tall" label="Your life" />
@@ -134,6 +75,16 @@ export function FloorScreen({ g, commit, open, onGo, onLeave }: Props & { onGo: 
   );
 }
 
+/** Boss material and rare currencies from the fight. They need no picking up. */
+function Found({ purse }: { purse: Purse }) {
+  return (
+    <>
+      {purse.material > 0 && <p class="card found"><b>{purse.material} boss material</b>For holding affixes at the bench, and for taking back every passive at once.</p>}
+      {CURRENCY_IDS.filter((id) => purse.currencies[id]).map((id) => <p key={id} class="card found"><b>{CURRENCIES[id].name}</b>{CURRENCIES[id].text}</p>)}
+    </>
+  );
+}
+
 export function LootScreen({ g, commit, onDone }: { g: GameState; commit: () => void; onDone: () => void }) {
   const hot = useHot();
   const r = g.result!;
@@ -148,6 +99,7 @@ export function LootScreen({ g, commit, onDone }: { g: GameState; commit: () => 
         {r.outcome === 'lost' && <dl class="card">
           <div class="row"><dt>Items lost from your bag</dt><dd>{r.lostItems}</dd></div>
           <div class="row"><dt>Gold lost</dt><dd>{n(r.lostGold ?? 0)}</dd></div>
+          {r.lostPurse && !purseEmpty(r.lostPurse) && <div class="row"><dt>Also lost</dt><dd>{purseText(r.lostPurse)}</dd></div>}
           <div class="row"><dt>XP lost</dt><dd>{n(r.lostXp ?? 0)}</dd></div>
         </dl>}
         {r.aspect && <p class="card">The shrine is warm. Artio’s blessing makes you a <b>Ravager</b>: a second passive tree is open.</p>}
@@ -161,6 +113,7 @@ export function LootScreen({ g, commit, onDone }: { g: GameState; commit: () => 
         <h1>{r.node === 'boss' ? 'The boss is beaten' : 'You won'}</h1>
         <p>In {r.turns} turn{r.turns === 1 ? '' : 's'}</p>
         <p class="gains"><b class="pill">{n(r.xp)} XP</b><b class="pill">{n(r.gold)} Gold</b></p>
+        <Found purse={r.purse} />
         <LevelLine g={g} />
         {r.levels > 0 && <p class="card up">Level {g.level}! {r.levels === 1 ? 'A new passive point' : `${r.levels} new passive points`} to spend.</p>}
         {r.skillUps.length > 0 && <p class="small">Improved: {r.skillUps.map((s) => `${nameOf(s.id)} ${s.level}`).join(', ')}</p>}

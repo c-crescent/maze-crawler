@@ -1,5 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { CURRENCIES, CURRENCY_IDS } from '../data/currencies';
+import { purseEmpty, type Purse } from '../rules/purse';
 import { Kbd, useHot } from './hotkeys';
 import { Icon } from './icons';
 import type { KeyId } from './keys';
@@ -33,6 +35,12 @@ export function SureButton({ children, sure, onClick, class: c, label, hotkey }:
   }, [asked]);
   return <button ref={self} {...hot(hotkey)} data-asked={asked ? '' : undefined} class={`${c ?? ''} ${asked ? 'warn' : ''}`} aria-label={asked ? undefined : label} title={asked ? undefined : label} onBlur={() => setAsked(false)} onClick={() => { if (asked) { setAsked(false); onClick(); } else setAsked(true); }}>{asked ? sure : children}<Kbd id={hotkey} /></button>;
 }
+
+/** "12 Scraps, 1 boss material, 2 Seal". Empty when there's nothing. */
+export const purseText = (p: Purse) => [
+  ...(p.scraps ? [`${n(p.scraps)} Scraps`] : []), ...(p.material ? [`${p.material} boss material`] : []), ...CURRENCY_IDS.flatMap((id) => (p.currencies[id] ? [`${p.currencies[id]} ${CURRENCIES[id].name}`] : [])),
+].join(', ');
+export const PurseLine = ({ purse, carried }: { purse: Purse; carried?: boolean }) => (purseEmpty(purse) ? null : <p class="purse">{purseText(purse)}{carried ? ' carried' : ''}</p>);
 
 /** A menu's title and back button. The key that opened the menu closes it too. */
 export function Head({ title, onBack, opener, children }: { title: string; onBack: () => void; opener?: KeyId; children?: ComponentChildren }) {

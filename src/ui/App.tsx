@@ -10,7 +10,8 @@ import { FightScreen } from './FightScreen';
 import { GearScreen } from './Items';
 import { KeysContext, useHotkeys } from './hotkeys';
 import { loadKeys, saveKeys, type Keys } from './keys';
-import { FloorScreen, HubScreen, LootScreen, type Page } from './Maze';
+import { HubScreen, type Page } from './Hub';
+import { FloorScreen, LootScreen } from './Maze';
 import { MemoriesScreen, SettingsScreen, TitleScreen } from './Settings';
 import { TestFights } from './TestFights';
 

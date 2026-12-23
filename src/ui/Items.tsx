@@ -1,10 +1,11 @@
 import { useState } from 'preact/hooks';
 import { BAG_SIZE, FLASK_SLOTS } from '../data/economy';
-import { FLASK, WEAPONS } from '../data/numbers';
+import { FLASKS } from '../data/flasks';
+import { WEAPONS } from '../data/numbers';
 import {
   attackPower, bagFull, discard, equip, equipFlask, equipProblem, move, statsFor, swapRings, unequip, unequipFlask, withItem, type GameState, type Place,
 } from '../rules/game';
-import { affixText, baseOf, defencesOf, FLASK_NAMES, flaskValue, GEAR_SLOTS, innateText, isFlask, slotsFor, type Equipment, type Flask, type GearSlot, type Item, type Loot } from '../rules/items';
+import { affixText, baseOf, chargesPerUse, defencesOf, flaskAffixText, flaskName, flaskValue, GEAR_SLOTS, innateText, isFlask, maxCharges, slotsFor, usesLeft, type Equipment, type Flask, type GearSlot, type Item, type Loot } from '../rules/items';
 import type { Stats } from '../rules/character';
 import { Head, n, SureButton } from './common';
 import { Kbd, useHot } from './hotkeys';
@@ -18,13 +19,18 @@ const KINDS: [string, string, string][] = [
 ];
 
 // ---------- Your numbers ----------
-/** The numbers on your character sheet; items are compared through these. */
+/** The numbers on your character sheet. */
 const SHEET: [string, (s: Stats) => number, 'n' | '%' | '1'][] = [
   ['Attack damage per 100 time', attackPower, '1'], ['Life', (s) => s.maxLife, 'n'], ['Mana', (s) => s.maxMana, 'n'], ['Ward', (s) => s.maxWard, 'n'],
   ['Armour', (s) => s.armour, 'n'], ['Evasion', (s) => s.evasion, 'n'], ['Block', (s) => s.block, '%'], ['Spell block', (s) => s.spellBlock, '%'],
   ['Accuracy', (s) => s.accuracy + s.weapons[0]!.accuracy, 'n'], ['Life per turn', (s) => s.lifeRegen + s.lifeRegenShare * s.maxLife, 'n'],
   ['Primal resistance', (s) => s.resist.primal, '%'], ['Devotion resistance', (s) => s.resist.devotion, '%'], ['Machina resistance', (s) => s.resist.machina, '%'], ['Umbra resistance', (s) => s.resist.umbra, '%'],
   ['Strength', (s) => s.strength, 'n'], ['Dexterity', (s) => s.dexterity, 'n'], ['Intelligence', (s) => s.intelligence, 'n'],
+];
+/** Not on the sheet, but shown when an item changes them. */
+const COMPARED: typeof SHEET = [
+  ...SHEET, ['Spell damage', (s) => s.spellInc, '%'], ['Cast speed', (s) => s.castSpeedInc, '%'], ['Primal damage', (s) => s.typeInc.primal, '%'], ['Devotion damage', (s) => s.typeInc.devotion, '%'],
+  ['Machina damage', (s) => s.typeInc.machina, '%'], ['Umbra damage', (s) => s.typeInc.umbra, '%'],
 ];
 const show = (x: number, f: 'n' | '%' | '1') => (f === '%' ? `${Math.round(x * 100)}%` : f === '1' ? (Math.round(x * 10) / 10).toLocaleString('en') : n(x));
 
@@ -35,27 +41,28 @@ export function StatSheet({ g }: { g: GameState }) {
 function Changes({ g, worn }: { g: GameState; worn: Equipment }) {
   const a = statsFor(g);
   const b = statsFor(g, worn);
-  const rows = SHEET.map(([label, get, f]) => ({ label, f, d: get(b) - get(a) })).filter((r) => Math.abs(r.d) >= (r.f === '%' ? 0.005 : r.f === '1' ? 0.05 : 0.5));
+  const rows = COMPARED.map(([label, get, f]) => ({ label, f, d: get(b) - get(a) })).filter((r) => Math.abs(r.d) >= (r.f === '%' ? 0.005 : r.f === '1' ? 0.05 : 0.5));
   if (!rows.length) return <p class="small">No change to your numbers.</p>;
-  return <ul class="changes">{rows.map((r) => <li key={r.label} class={r.d > 0 ? 'up' : 'down'}>{r.d > 0 ? '+' : '−'}{show(Math.abs(r.d), r.f)} {/resistance|Strength|Dexterity|Intelligence/.test(r.label) ? r.label : r.label.toLowerCase()}</li>)}</ul>;
+  return <ul class="changes">{rows.map((r) => <li key={r.label} class={r.d > 0 ? 'up' : 'down'}>{r.d > 0 ? '+' : '−'}{show(Math.abs(r.d), r.f)} {/resistance|Primal|Devotion|Machina|Umbra|Strength|Dexterity|Intelligence/.test(r.label) ? r.label : r.label.toLowerCase()}</li>)}</ul>;
 }
 
 // ---------- What an item says ----------
 const lootIcon = (x: Loot) => (isFlask(x) ? 'flask' : baseOf(x).icon);
-const lootName = (x: Loot) => (isFlask(x) ? FLASK_NAMES[x.flask] : x.name);
-const lootTone = (x: Loot) => (isFlask(x) ? `common ${x.flask}` : x.rarity);
-const uses = (f: Flask) => Math.floor(f.charges / FLASK.perUse);
-const flaskText = (f: Flask) => (f.flask === 'cleanse' ? 'Removes every burn, bleed, poison, chill, shock and dread.' : `Restores ${n(flaskValue(f))} ${f.flask}.`);
+const lootName = (x: Loot) => (isFlask(x) ? flaskName(x) : x.name);
+/** The colour of an item's name. */
+const nameTone = (x: Loot) => `name-${x.rarity}`;
+const lootTone = (x: Loot) => (isFlask(x) ? `${x.rarity} ${FLASKS[x.flask].group === 'utility' ? 'cleanse' : x.flask}` : x.rarity);
+const flaskText = (f: Flask) => FLASKS[f.flask].text.replace('{0}', n(flaskValue(f)));
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 function kindLine(x: Loot): string {
-  if (isFlask(x)) return `Item level ${x.level}, ${uses(x)} of ${FLASK.charges / FLASK.perUse} uses left`;
+  if (isFlask(x)) return `Item level ${x.level}, ${usesLeft(x)} of ${Math.floor(maxCharges(x) / chargesPerUse(x))} uses left`;
   const w = baseOf(x).weapon;
   return `${capital(x.rarity)}. ${baseOf(x).name}${w ? `, ${WEAPONS[w.type].hands === 1 ? 'one-handed' : 'two-handed'} ${WEAPONS[w.type].name.toLowerCase()}` : ''}, level ${x.level}`;
 }
 /** Everything an item does, one line each. */
 function factLines(x: Loot): string[] {
-  if (isFlask(x)) return [flaskText(x)];
+  if (isFlask(x)) return [flaskText(x), ...x.affixes.map(flaskAffixText)];
   const b = baseOf(x);
   const d = defencesOf(x);
   const s = b.weapon;
@@ -171,7 +178,7 @@ function Cell({ gear, x, slot, dim, off }: { gear: Gear; x: Loot; slot?: string;
     <button class={`cell ${lootTone(x)} ${dim ? 'dim' : ''} ${off ? 'off' : ''}`} aria-label={`${slot ? `${slot}: ` : ''}${lootName(x)}${off ? ', inactive' : ''}`} {...handlers(gear, x)}>
       <Icon name={lootIcon(x)} size={30} />
       {slot && <span class="slot-name">{slot}</span>}
-      {isFlask(x) && <span class="uses">{uses(x)}</span>}
+      {isFlask(x) && <span class="uses">{usesLeft(x)}</span>}
       {!isFlask(x) && x.rarity === 'rare' && <Leaf />}
     </button>
   );
@@ -217,7 +224,7 @@ export function Preview({ gear }: { gear: Gear }) {
   return (
     <div class="preview-col">
       <section class={`preview ${lootTone(x)}`} aria-label={name} key={x.id}>
-        <header><Icon name={lootIcon(x)} size={56} /><div><h2>{name}</h2><p>{kindLine(x)}</p></div></header>
+        <header><Icon name={lootIcon(x)} size={56} /><div><h2 class={nameTone(x)}>{name}</h2><p>{kindLine(x)}</p></div></header>
         <div class="preview-body">
           <div class="facts">
             <ul>{factLines(x).map((t, i) => <li key={i}>{t}</li>)}</ul>
@@ -225,13 +232,13 @@ export function Preview({ gear }: { gear: Gear }) {
           </div>
           <div class="versus">
             {slots.map(({ slot, problem, worn, off }) => (
-              <div key={slot}><p>{off.length ? `Instead of ${off.map((o) => o.name).join(' and ')}` : `${SLOT_NAMES[slot]} is empty`}</p>
+              <div key={slot}><p>{off.length ? <>Instead of {off.map((o, i) => <>{i > 0 && ' and '}<b class={nameTone(o)}>{o.name}</b></>)}</> : `${SLOT_NAMES[slot]} is empty`}</p>
                 {problem ? <p class="problems">{problem}.</p> : <Changes g={g} worn={worn} />}</div>
             ))}
             {spot.at === 'worn' && <div>{inactive(g, spot.x) && <p class="problems">Inactive: you no longer meet its needs.</p>}<p>If you take it off</p><Changes g={g} worn={without} /></div>}
             {spot.at === 'flask' && <p>You carry this flask.</p>}
             {isFlask(x) && at !== 'flask' && at !== 'worn' && g.flasks.length > 0 && (
-              <div class="swaps"><p>Swap it with</p>{g.flasks.map((f, i) => <button key={f.id} class="small-button" onClick={() => act(() => equipFlask(g, at, x.id, i), 'Swapped.')}>{FLASK_NAMES[f.flask]}, {f.flask === 'cleanse' ? `level ${f.level}` : n(flaskValue(f))}</button>)}</div>
+              <div class="swaps"><p>Swap it with</p>{g.flasks.map((f, i) => <button key={f.id} class="small-button" onClick={() => act(() => equipFlask(g, at, x.id, i), 'Swapped.')}>{flaskName(f)}, {flaskValue(f) === 0 ? `level ${f.level}` : n(flaskValue(f))}</button>)}</div>
             )}
           </div>
         </div>
@@ -247,7 +254,7 @@ export function Preview({ gear }: { gear: Gear }) {
           {(at === 'bag' || at === 'stash') && <SureButton class="bin" hotkey="discard" label="Discard" sure="Destroy it for good?" onClick={() => act(() => discard(g, at, x.id), `${name} is gone.`)}><Icon name="bin" size={22} /></SureButton>}
         </footer>
       </section>
-      {rivals.map((r) => <section key={r.id} class="rival"><p class="small">Worn now</p><h3>{r.name}</h3><p>{factLines(r).join('; ')}</p></section>)}
+      {rivals.map((r) => <section key={r.id} class="rival"><p class="small">Worn now</p><h3 class={nameTone(r)}>{r.name}</h3><p>{factLines(r).join('; ')}</p></section>)}
       {note}
       <p class="hint">Hover to preview. Click to keep it here. Double-click to equip, or drag it.</p>
     </div>
@@ -257,7 +264,7 @@ export function Preview({ gear }: { gear: Gear }) {
 export function LootRow({ gear, x }: { gear: Gear; x: Loot }) {
   return (
     <button class={`item ${lootTone(x)}`} {...handlers(gear, x)}>
-      <Icon name={lootIcon(x)} size={40} /><span><b>{lootName(x)}</b><span>{isFlask(x) ? flaskText(x) : kindLine(x)}</span></span>{!isFlask(x) && x.rarity === 'rare' && <Leaf />}
+      <Icon name={lootIcon(x)} size={40} /><span><b class={nameTone(x)}>{lootName(x)}</b><span>{isFlask(x) ? flaskText(x) : kindLine(x)}</span></span>{!isFlask(x) && x.rarity === 'rare' && <Leaf />}
     </button>
   );
 }

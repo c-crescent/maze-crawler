@@ -8,7 +8,21 @@ Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design i
 
 ## Waiting for the designer
 
-1. **The go-ahead to build 0.2** ([roadmap.md](roadmap.md)). Its design is finished and approved (2026-12-23), but the designer said not to build yet: [crafting.md](gdd/crafting.md), [items.md](gdd/items.md) (names, flask affixes, utility flasks), [entrance.md](gdd/entrance.md) (merchant, refunds), [events.md](gdd/events.md) and [screens-0.2.md](gdd/screens-0.2.md). The playtest says the game is fun; BT1–BT3 are judged once 0.2 is built (BT4 a).
+1. The names marked "to approve" in [items.md](gdd/items.md#names).
+
+### Building 0.2 (from 2026-12-23)
+
+The designer's go-ahead: build it straight on `main`, two parts at once. The design is approved: [crafting.md](gdd/crafting.md), [items.md](gdd/items.md), [entrance.md](gdd/entrance.md), [events.md](gdd/events.md) and [screens-0.2.md](gdd/screens-0.2.md).
+
+1. **Shared pieces: done.** They're tested in `src/rules/shared.test.ts`.
+   - `src/rules/purse.ts`, `src/data/currencies.ts`: Scraps, boss material and rare currencies. They drop already; `g.purse` is yours, `g.delve.purse` is lost if you die.
+   - `src/data/flasks.ts`: the utility flasks and flask affixes. **`NEW_FLASKS` is off**, so they don't drop until fights know what they do.
+   - `src/rules/items.ts`: `affixOptions`, `rollAffix`, `openTiers`, `itemName`, and the same for flasks. Items can carry `crafted`, `sealed`, `holds` and `fixed`.
+   - `src/data/economy.ts`: `priceAt`, `MERCHANT`, `resale`. `g.stock` is null when the merchant is due new stock.
+   - `parseSave` fills in what older saves don't have (`upgrade` in `game.ts`).
+   - New keys: bench, sell, walk past.
+2. **Flasks and events**, and **merchant and crafting**: two threads at the same time.
+3. **The finish:** the bot uses the new systems, the economy is checked, every screen is tried on desktop and phone, and BT1–BT3 are judged.
 
 ### Approved on 2026-12-23: skill and healing animations
 

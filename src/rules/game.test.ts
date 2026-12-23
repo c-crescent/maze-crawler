@@ -12,6 +12,7 @@ import {
   setSkill, setupFor, statsFor, stepBack, swapRings, toggleSupport, withItem, type GameState,
 } from './game';
 import { baseOf, defencesOf, fits, isFlask, rollItem, rollLoot, statsOf, type Item } from './items';
+import { emptyPurse } from './purse';
 import { Rng } from './rng';
 
 const item = (base: string, over: Partial<Item> = {}): Item => ({ id: `${base}-${Math.random()}`, base, level: 30, rarity: 'common', name: BASES[base]!.name, innate: 0, affixes: [], ...over });
@@ -30,10 +31,10 @@ describe('items', () => {
     for (const b of Object.values(BASES)) if (b.weapon && b.at === 30 && b.weapon.type === 'axe') expect(b.weapon.max / WEAPON_DAMAGE[2].max(30)).toBeCloseTo(1.05, 1);
     expect(BASES['armour-body3']!.defence!.armour).toBe(DEFENCES.armour.armour![3]![0]);
   });
-  it('2,000 random items keep every rule', () => {
+  it('5,000 random items keep every rule', () => {
     const rng = new Rng(5);
     const seen = new Set<AffixId>();
-    for (let i = 0; i < 2000; i++) {
+    for (let i = 0; i < 5000; i++) {
       const level = rng.int(1, 30);
       const rarity = (['common', 'magic', 'rare'] as const)[i % 3]!;
       const x = rollItem(rng, level, rarity);
@@ -99,7 +100,7 @@ describe('wearing things', () => {
     const g = newGame(1);
     enterFloor(g, 1);
     const axe = item('axe0');
-    g.result = { outcome: 'won', node: 'fight', xp: 0, gold: 0, levels: 0, skillUps: [], loot: [axe], turns: 1, lifeLost: 0 };
+    g.result = { outcome: 'won', node: 'fight', xp: 0, gold: 0, levels: 0, skillUps: [], purse: emptyPurse(), loot: [axe], turns: 1, lifeLost: 0 };
     const old = g.worn.weapon!;
     expect(equip(g, 'loot', axe.id, 'weapon')).toBeNull();
     expect(g.worn.weapon).toBe(axe);

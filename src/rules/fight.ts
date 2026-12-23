@@ -4,7 +4,7 @@ import { MOVE, MOVES, REGIONS, type Ailment, type Boss, type Elite, type Enemy, 
 import { skillInfo, SUPPORTS, type SecondarySkillId, type SkillId, type SupportId, type Tag } from '../data/skills';
 import { makeStats, type Added, type DamageType, type FlaskCharge, type Stats, type SubTag, type Weapon } from './character';
 import { armourReduction, evadeChance, hitChance, shockSize, stunChance } from './formulas';
-import { FLASK_NAMES, type FlaskKind } from './items';
+import { FLASKS, type FlaskKind } from '../data/flasks';
 import { Rng } from './rng';
 
 export interface Dot { damage: number; turns: number }
@@ -274,7 +274,7 @@ export class Fight {
     if (skill === 'iceCrash') base = SKILL.iceCrash.time;
     if (skill === 'crushingFist') base = SKILL.crushingFist.time;
     if (skill === 'meatHook') base = SKILL.meatHook.time;
-    if (!tags.includes('attack')) return base;
+    if (!tags.includes('attack')) return base / (1 + this.stats.castSpeedInc);
     const usesWeapon = skill !== 'shieldBash' && skill !== 'meatHook';
     const m = this.stats.mods;
     let inc = this.stats.attackSpeedInc + (this.stats.has('bloodshotFocus') ? this.rageEffect : 0);
@@ -433,7 +433,7 @@ export class Fight {
       this.event('you', `+${flask.value} mana`, 'info', 'You drink a mana flask.');
     } else {
       this.ailments = { burns: [], bleeds: [], poisons: [], chill: 0, shock: null, dread: [] };
-      this.event('you', 'cleansed', 'info', `You drink a ${FLASK_NAMES.cleanse.toLowerCase()}.`);
+      this.event('you', 'cleansed', 'info', `You drink a ${FLASKS.cleanse.name.toLowerCase()}.`);
     }
   }
 
@@ -646,14 +646,15 @@ export class Fight {
     const attack = strike.tags.includes('attack');
     let inc = this.genericIncrease();
     const maul = this.stats.has('thunderMaul') && ['sceptre', 'hammer'].includes(this.stats.weapons[0]!.type);
-    if (part.type === 'primal') inc += m.primalDamage + this.stats.primalInc + (maul ? 0.3 : 0);
+    inc += this.stats.typeInc[part.type];
+    if (part.type === 'primal') inc += m.primalDamage + (maul ? 0.3 : 0);
     if (attack) {
       if (strike.weapon) inc += this.twoHanded ? m.twoHandDamage : m.oneHandDamage;
       if (part.type === 'physical' || part.fromPhysical) {
         if (strike.tags.includes('melee')) inc += m.meleePhysical + this.stats.strengthDamage;
         if (this.stats.has('hewer') && strike.weapon?.type === 'axe') inc += 0.3;
       }
-    } else if (this.stats.has('bruteForce')) inc += this.stats.strengthDamage;
+    } else inc += this.stats.spellInc + (this.stats.has('bruteForce') ? this.stats.strengthDamage : 0);
     return inc;
   }
   private genericIncrease() {
@@ -750,7 +751,7 @@ export class Fight {
       member.bleeds.push({ damage: d, turns: RULES.bleed.turns });
     }
     if (crit && baseFire > 0) {
-      const inc = this.genericIncrease() + this.stats.mods.primalDamage + this.stats.primalInc;
+      const inc = this.genericIncrease() + this.stats.mods.primalDamage + this.stats.typeInc.primal;
       const d = baseFire * RULES.burn.perTurn * critDot * dotMore * (1 + inc) * (attack && has('primalAttacks') ? 1 + SUPPORT.primalAttacks.damage(this.level('primalAttacks')) : 1);
       member.burns.push({ damage: d, turns: RULES.burn.turns });
     }
@@ -1168,7 +1169,7 @@ export class Fight {
     this.step(t.id, t.skill === 'devouringTotem' ? 'devour' : 'pound');
     const l = this.level(t.skill);
     if (t.skill === 'devouringTotem') {
-      t.nextAt = this.now + RULES.actionTime;
+      t.nextAt = this.now + RULES.actionTime / (1 + this.stats.castSpeedInc);
       const lane = [t.lane, 0, 1, 2].find((x) => this.corpses[x]! > 0);
       if (lane === undefined) return;
       this.corpses[lane]!--;
@@ -1176,7 +1177,7 @@ export class Fight {
       this.event(t.id, 'devours', 'heal', 'Your totem devours a corpse.');
       return;
     }
-    t.nextAt = this.now + SKILL.shockWave.every;
+    t.nextAt = this.now + SKILL.shockWave.every / (1 + this.stats.castSpeedInc);
     const target = [...this.packs].sort((a, b) => b.members.length - a.members.length)[0];
     if (!target) return;
     const b = spellBenchmark(l) * SKILL.shockWave.share;

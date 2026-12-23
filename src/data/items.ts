@@ -15,12 +15,13 @@ export type StatKey =
   | 'life' | 'mana' | 'strength' | 'dexterity' | 'intelligence' | 'allAttributes' | 'resPrimal' | 'resUmbra' | 'resDevotion' | 'resMachina' | 'resThree'
   | 'regen' | 'stunRecovery' | 'accuracy' | 'attackSpeed' | 'flaskCharges' | 'lifeOnKill' | 'manaOnKill' | 'manaRegen' | 'critChance' | 'critDamage'
   | 'physMin' | 'physMax' | 'fireMin' | 'fireMax' | 'coldMin' | 'coldMax' | 'lightMin' | 'lightMax'
-  | 'armour' | 'evasion' | 'ward' | 'armourInc' | 'evasionInc' | 'wardInc' | 'primalDamage' | 'block';
+  | 'armour' | 'evasion' | 'ward' | 'armourInc' | 'evasionInc' | 'wardInc' | 'block'
+  | 'spellDamage' | 'castSpeed' | 'primalDamage' | 'devotionDamage' | 'machinaDamage' | 'umbraDamage';
 export type StatRoll = Partial<Record<StatKey, number>>;
 type Range = readonly [number, number];
 
 export interface Affix {
-  name: string; kind: 'prefix' | 'suffix'; on: readonly (Kind | 'one' | 'two')[];
+  name: string; kind: 'prefix' | 'suffix'; on: readonly (Kind | 'one' | 'two' | WeaponType)[];
   /** Two affixes of the same family can't be on one item. */
   family: string;
   stats: readonly StatKey[];
@@ -69,7 +70,7 @@ export const AFFIXES = {
   defInc: add('prefix', PIECES, 'Tempered', 'defInc', '{0}% increased {defence}', [[3, 15, 26], [17, 27, 42], [29, 43, 55]]),
   defStun: add('prefix', PIECES, 'Braced', ['defInc', 'stunRecovery'], '{0}% increased {defence}, {1}% stun recovery', [[1, 6, 13, 6, 7], [17, 14, 20, 8, 9], [29, 21, 26, 10, 11]], 'defStun'),
   addPhys: add('prefix', ATTACKERS, 'Barbed', ['physMin', 'physMax'], 'Adds {0}–{1} physical damage to attacks', [[5, 1, 1, 2, 2], [13, 2, 3, 4, 5], [19, 3, 4, 6, 7], [28, 4, 6, 9, 10]]),
-  addFire: add('prefix', ATTACKERS, 'Ember', ['fireMin', 'fireMax'], 'Adds {0}–{1} fire damage to attacks', [[1, 1, 1, 2, 2], [12, 3, 5, 7, 8], [20, 5, 7, 11, 13], [28, 7, 10, 15, 18]]),
+  addFire: add('prefix', ATTACKERS, 'Scorching', ['fireMin', 'fireMax'], 'Adds {0}–{1} fire damage to attacks', [[1, 1, 1, 2, 2], [12, 3, 5, 7, 8], [20, 5, 7, 11, 13], [28, 7, 10, 15, 18]]),
   mana: add('prefix', ['belt', 'ring', 'amulet'], 'Deep', 'mana', '+{0} max mana', [[1, 15, 19], [11, 20, 24], [17, 25, 29], [23, 30, 34], [29, 35, 39]]),
   armourInc: add('prefix', ['amulet'], 'Granite', 'armourInc', '{0}% increased armour', [[2, 4, 8], [18, 9, 13], [30, 14, 18]]),
   evasionInc: add('prefix', ['amulet'], 'Fleet', 'evasionInc', '{0}% increased evasion', [[2, 4, 8], [19, 9, 13], [30, 14, 18]]),
@@ -79,9 +80,9 @@ export const AFFIXES = {
   blockInc: add('prefix', ['shield'], 'Stubborn', 'blockInc', '{0}% increased block chance', [[2, 40, 45], [15, 46, 51]]),
   spellBlock: add('prefix', ['shield'], 'Silent', 'spellBlock', '+{0}% spell block chance', [[16, 4, 5], [28, 6, 7]]),
   // Armour and jewellery suffixes
-  strength: add('suffix', EVERY, 'of the Bear', 'strength', '+{0} Strength', ATTRIBUTE),
-  dexterity: add('suffix', EVERY, 'of the Heron', 'dexterity', '+{0} Dexterity', ATTRIBUTE),
-  intelligence: add('suffix', EVERY, 'of the Owl', 'intelligence', '+{0} Intelligence', ATTRIBUTE),
+  strength: add('suffix', EVERY, 'of the Buffalo', 'strength', '+{0} Strength', ATTRIBUTE),
+  dexterity: add('suffix', EVERY, 'of the Swallow', 'dexterity', '+{0} Dexterity', ATTRIBUTE),
+  intelligence: add('suffix', EVERY, 'of the Tortoise', 'intelligence', '+{0} Intelligence', ATTRIBUTE),
   resPrimal: add('suffix', EVERY, 'of Rain', 'resPrimal', '+{0}% Primal resistance', RES),
   resDevotion: add('suffix', EVERY, 'of Doubt', 'resDevotion', '+{0}% Devotion resistance', RES),
   resMachina: add('suffix', EVERY, 'of Rust', 'resMachina', '+{0}% Machina resistance', RES),
@@ -98,6 +99,24 @@ export const AFFIXES = {
   critDamage: add('suffix', ['amulet'], 'of Spite', 'critDamage', '+{0}% crit damage', [[8, 8, 12], [21, 13, 19]]),
   allAttributes: add('suffix', JEWELLERY, 'of the Menagerie', 'allAttributes', '+{0} to all attributes', [[1, 1, 4], [11, 5, 8], [22, 9, 12]]),
   resThree: add('suffix', ['shield', 'ring', 'amulet'], 'of Shelter', 'resThree', '+{0}% Primal, Devotion and Machina resistance', [[12, 3, 5], [24, 6, 8]]),
+  // Spell power and damage of one type (RC6 b), on sceptres, staves and jewellery. All four types use poedb's fire numbers.
+  spellSceptre: add('prefix', ['sceptre'], 'Chanting', 'spellDamage', '{0}% increased spell damage', [[2, 10, 19], [11, 20, 29], [23, 30, 39]]),
+  spellStaff: add('prefix', ['staff'], 'Chanting', 'spellDamage', '{0}% increased spell damage', [[2, 18, 34], [11, 35, 52], [23, 53, 69]]),
+  spellAmulet: add('prefix', ['amulet'], 'Chanting', 'spellDamage', '{0}% increased spell damage', [[5, 3, 7], [20, 8, 12]]),
+  castSpeed: add('suffix', ['sceptre', ...JEWELLERY], 'of Swift Tongues', 'castSpeed', '{0}% increased cast speed', [[2, 5, 8], [15, 9, 12], [30, 13, 16]]),
+  castSpeedStaff: add('suffix', ['staff'], 'of Swift Tongues', 'castSpeed', '{0}% increased cast speed', [[2, 8, 13], [15, 14, 19], [30, 20, 25]]),
+  primalSceptre: add('prefix', ['sceptre'], 'Feral', 'primalDamage', '{0}% increased Primal damage', [[2, 10, 19], [11, 20, 29], [23, 30, 39]]),
+  primalStaff: add('prefix', ['staff'], 'Feral', 'primalDamage', '{0}% increased Primal damage', [[2, 18, 34], [11, 35, 52], [23, 53, 69]]),
+  primalJewel: add('suffix', JEWELLERY, 'of the Wild', 'primalDamage', '{0}% increased Primal damage', [[8, 10, 12], [22, 13, 15]]),
+  devotionSceptre: add('prefix', ['sceptre'], 'Hallowed', 'devotionDamage', '{0}% increased Devotion damage', [[2, 10, 19], [11, 20, 29], [23, 30, 39]]),
+  devotionStaff: add('prefix', ['staff'], 'Hallowed', 'devotionDamage', '{0}% increased Devotion damage', [[2, 18, 34], [11, 35, 52], [23, 53, 69]]),
+  devotionJewel: add('suffix', JEWELLERY, 'of Hymns', 'devotionDamage', '{0}% increased Devotion damage', [[8, 10, 12], [22, 13, 15]]),
+  machinaSceptre: add('prefix', ['sceptre'], 'Geared', 'machinaDamage', '{0}% increased Machina damage', [[2, 10, 19], [11, 20, 29], [23, 30, 39]]),
+  machinaStaff: add('prefix', ['staff'], 'Geared', 'machinaDamage', '{0}% increased Machina damage', [[2, 18, 34], [11, 35, 52], [23, 53, 69]]),
+  machinaJewel: add('suffix', JEWELLERY, 'of Levers', 'machinaDamage', '{0}% increased Machina damage', [[8, 10, 12], [22, 13, 15]]),
+  umbraSceptre: add('prefix', ['sceptre'], 'Gloaming', 'umbraDamage', '{0}% increased Umbra damage', [[2, 10, 19], [11, 20, 29], [23, 30, 39]]),
+  umbraStaff: add('prefix', ['staff'], 'Gloaming', 'umbraDamage', '{0}% increased Umbra damage', [[2, 18, 34], [11, 35, 52], [23, 53, 69]]),
+  umbraJewel: add('suffix', JEWELLERY, 'of Midnight', 'umbraDamage', '{0}% increased Umbra damage', [[8, 10, 12], [22, 13, 15]]),
 } satisfies Record<string, Affix>;
 export type AffixId = keyof typeof AFFIXES;
 export const affix = (id: AffixId): Affix => AFFIXES[id];
@@ -215,10 +234,17 @@ export const DROPS = {
   /** Affixes on a Rare item: 3 to 6. */
   rareAffixes: [3, 3, 4, 4, 4, 5, 5, 6],
   flaskPerPack: 0.04,
-  /** What a dropped flask is. */
-  flaskKinds: { life: 50, mana: 35, cleanse: 15 },
 };
+/** 60 words each, so 3,600 names. */
 export const RARE_NAMES = {
-  first: ['Ash', 'Monsoon', 'Bone', 'Crane', 'Hollow', 'Iron', 'Jackal', 'Kiln', 'Lotus', 'Marrow', 'Night', 'Ox', 'Pine', 'Quarry', 'Raven', 'Salt', 'Thorn', 'Tiger', 'Vulture', 'Wolf'],
-  second: ['Oath', 'Tongue', 'Verdict', 'Lament', 'Bargain', 'Debt', 'Knuckle', 'Lantern', 'Mercy', 'Omen', 'Promise', 'Rest', 'Sorrow', 'Toll', 'Vow', 'Whisper', 'Heirloom', 'Regret', 'Excuse', 'Errand'],
+  first: [
+    'Ash', 'Monsoon', 'Bone', 'Crane', 'Hollow', 'Iron', 'Jackal', 'Kiln', 'Lotus', 'Marrow', 'Night', 'Ox', 'Pine', 'Quarry', 'Raven', 'Salt', 'Thorn', 'Tiger', 'Vulture', 'Wolf',
+    'Amber', 'Bamboo', 'Barrow', 'Bitter', 'Brine', 'Cinder', 'Clay', 'Copper', 'Crow', 'Dusk', 'Dust', 'Eel', 'Famine', 'Fever', 'Flint', 'Frost', 'Gallows', 'Ginger', 'Grave', 'Heron',
+    'Hornet', 'Indigo', 'Ivory', 'Jade', 'Lacquer', 'Lead', 'Locust', 'Magpie', 'Mercury', 'Mildew', 'Moth', 'Mud', 'Nettle', 'Oyster', 'Plum', 'Rust', 'Saffron', 'Smoke', 'Soot', 'Tallow',
+  ],
+  second: [
+    'Oath', 'Tongue', 'Verdict', 'Lament', 'Bargain', 'Debt', 'Knuckle', 'Lantern', 'Mercy', 'Omen', 'Promise', 'Rest', 'Sorrow', 'Toll', 'Vow', 'Whisper', 'Heirloom', 'Regret', 'Excuse', 'Errand',
+    'Alibi', 'Apology', 'Appetite', 'Argument', 'Audit', 'Bruise', 'Burden', 'Chorus', 'Confession', 'Consequence', 'Courtesy', 'Curfew', 'Custom', 'Dowry', 'Echo', 'Encore', 'Envy', 'Farewell', 'Favour', 'Fee',
+    'Feud', 'Grudge', 'Gossip', 'Habit', 'Hunger', 'Inheritance', 'Insult', 'Invoice', 'Lesson', 'Lullaby', 'Memory', 'Nuisance', 'Pardon', 'Pledge', 'Receipt', 'Remedy', 'Reply', 'Rumour', 'Secret', 'Warning',
+  ],
 };

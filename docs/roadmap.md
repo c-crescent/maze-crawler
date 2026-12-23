@@ -33,7 +33,7 @@ The systems around the fights, on the 30 floors that already exist.
   - The playtest: **the game is fun** (2026-12-23).
   - What Gold and spare loot are for. Simulated runs end floor 30 with 7,500–12,600 Gold unspent.
 - **Adds:** the merchant, selling, salvage, all of crafting, paid passive refunds, and four [events](gdd/events.md): Lockbox, Ritual, Shrine and Gambler.
-- **Design first:** flask affixes, all prices, the list of events and the [screens](gdd/screens-0.2.md): **all approved** (2026-12-23). **Building waits for the designer's go-ahead.**
+- **Design first:** flask affixes, all prices, the list of events and the [screens](gdd/screens-0.2.md): **all approved** (2026-12-23). **Being built**, see [HANDOFF.md](HANDOFF.md).
 - **Judge last:** whether the tougher enemy numbers (BT1–BT3) become the default, once 0.2's systems are built (BT4 a).
 - **Done when:** the next node is a real choice, Gold is still worth having at floor 30, and the enemy numbers are settled.
 

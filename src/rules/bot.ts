@@ -1,7 +1,7 @@
 /** A simple player for whole runs: used by the tests, and by the "jump to a floor" test tool. */
 import { allocate, supportSlots, type BuildId } from '../data/builds';
 import { MAX_FLOOR, skillXpAt } from '../data/economy';
-import { expectedSkillLevel, FLASK, type WeaponType } from '../data/numbers';
+import { expectedSkillLevel, type WeaponType } from '../data/numbers';
 import { passive, PASSIVE_IDS } from '../data/passives';
 import { MAIN_SKILLS, SECONDARY_SKILLS, SUPPORTS, supportFits, type SkillId, type SupportId } from '../data/skills';
 import { suggest } from './autoplay';
@@ -10,7 +10,7 @@ import {
   toggleSupport, withItem, type GameState, type Place, type SkillSlot,
 } from './game';
 import { armourReduction } from './formulas';
-import { baseOf, flaskValue, isFlask, rollLoot, slotsFor, type Equipment } from './items';
+import { baseOf, flaskValue, isFlask, maxCharges, rollLoot, slotsFor, type Equipment } from './items';
 import { Rng } from './rng';
 
 /** How good a set of gear is: damage times toughness. */
@@ -26,7 +26,7 @@ export function wearBest(g: GameState, place: Place, weapons: readonly WeaponTyp
   const source = place === 'bag' ? g.bag : place === 'stash' ? g.stash : g.result!.loot;
   for (const x of [...source]) {
     if (isFlask(x)) {
-      const wanted = { life: 3, mana: 2, cleanse: 0 }[x.flask];
+      const wanted = x.flask === 'life' ? 3 : x.flask === 'mana' ? 2 : 0;
       const same = g.flasks.map((f, i) => ({ f, i })).filter(({ f }) => f.flask === x.flask);
       const worst = same.sort((a, b) => flaskValue(a.f) - flaskValue(b.f))[0];
       if (same.length < wanted) equipFlask(g, place, x.id, g.flasks.length);
@@ -135,6 +135,6 @@ export function characterAt(floor: number, build: BuildId, seed: number): GameSt
     for (const x of [...g.stash]) if (isFlask(x) || x.level < floor - 8 || x.rarity === 'common') discard(g, 'stash', x.id);
   }
   g.stash.splice(0, Math.max(0, g.stash.length - 30));
-  for (const f of g.flasks) f.charges = FLASK.charges;
+  for (const f of g.flasks) f.charges = maxCharges(f);
   return g;
 }

@@ -37,5 +37,13 @@ export const skillXpAt = (level: number) => SKILL_XP[level - 1] ?? Infinity;
 export const goldForUnits = (units: number, enemyLevel: number) => units * 2.2 * unitAt(enemyLevel);
 export const PRICES: Record<number, number> = { 1: 20, 5: 27, 10: 40, 20: 85, 35: 180 };
 
+/** Prices and sale values rise 8% per item level, like Gold drops (GL5 b, CP1 a). */
+export const priceAt = (atLevel1: number, itemLevel: number) => Math.round(atLevel1 * unitAt(itemLevel));
+/** What the merchant asks at item level 1 (GL5 b). */
+export const MERCHANT = { magic: 12.5, rare: 50, flask: 7.5 };
+/** Selling gives this much Gold, salvaging this many Scraps. Flasks count as Common. */
+const RESALE = { common: 1, magic: 3, rare: 10 };
+export const resale = (kind: keyof typeof RESALE | 'flask', itemLevel: number) => priceAt(RESALE[kind === 'flask' ? 'common' : kind], itemLevel);
+
 /** The floor map. 8-10 nodes from start to boss, across 3-4 lanes (M2 a allows 8-12). */
 export const MAP = { minLength: 8, maxLength: 10, lanes: 4, eliteChance: 0.17, firstEliteLayer: 2, rareChance: 0.2 };
