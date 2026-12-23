@@ -9,9 +9,16 @@ import { baseOf, isFlask, type GearSlot, type Item } from './items';
 import { Rng } from './rng';
 
 const eventStep = (nodes: FloorNode[]) => [...new Set(nodes.filter((n) => n.event).map((n) => n.layer))];
+/** Making a character is slow, so each one is made once and copied. */
+const made = new Map<string, GameState>();
+const character = (floor: number, seed: number): GameState => {
+  const key = `${floor} ${seed}`;
+  if (!made.has(key)) made.set(key, characterAt(floor, 'pure', seed));
+  return structuredClone(made.get(key)!);
+};
 /** Standing in front of a floor's event step. */
 function atEvents(seed = 1, floor = 12): { g: GameState; events: FloorNode[] } {
-  const g = characterAt(floor, 'pure', seed);
+  const g = character(floor, seed);
   enterFloor(g, floor);
   const d = g.delve!;
   const layer = eventStep(d.nodes)[0]!;
@@ -153,7 +160,7 @@ describe('what events give', () => {
     }
     expect(copies).toBeGreaterThan(18);
     expect(copies).toBeLessThan(42);
-  });
+  }, 30000); // 60 characters, too slow for the usual limit on GitHub
   it('Gambler: the item is safe if you flee or die', () => {
     for (const outcome of ['fled', 'lost'] as const) {
       const { g, events } = atEvents();
