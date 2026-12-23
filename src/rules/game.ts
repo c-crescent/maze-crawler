@@ -1,7 +1,7 @@
 /** The whole game outside a fight: your character, the maze, the entrance. Everything in GameState can be saved as text. */
 import { supportSlots, type Setup, type Slot, type Tuning } from '../data/builds';
 import { BAG_SIZE, DEATH_XP, FLASK_SLOTS, goldForUnits, MAP, MAX_FLOOR, PRICES, skillLevel, STARTING_GOLD, UNITS, xpForUnits, xpShare, xpToNext } from '../data/economy';
-import { REGION_IDS, REGIONS, type RegionId } from '../data/enemies';
+import { REGION_IDS, REGIONS, type Region, type RegionId } from '../data/enemies';
 import { CHARACTER, FLASK, type WeaponType } from '../data/numbers';
 import { canAdd, canRemove, passive, type Allocation, type PassiveId } from '../data/passives';
 import { MAIN_SKILLS, SECONDARY_SKILLS, skillInfo, SUPPORTS, supportFits, type MainSkillId, type SecondarySkillId, type SkillId, type SupportId } from '../data/skills';
@@ -29,6 +29,8 @@ export interface Delve {
 export interface GameState {
   v: 1; seed: number; rolls: number;
   level: number; xp: number; gold: number; deepest: number; ravager: boolean; finished: boolean;
+  /** The last floor boss you beat, so the next floor brings another one (EB5 a). */
+  lastBoss?: string;
   regions: RegionId[];
   /** XP of every skill and support you own. */
   owned: Partial<Record<SkillId | SupportId, number>>;
@@ -232,7 +234,7 @@ export function setSkill(g: GameState, at: SkillSlot, skill: SkillId | null) {
     g.secondary[at] = skill ? { skill: skill as SecondarySkillId, supports } : null;
   }
 }
-/** GAP: you own one copy of each support, so it sits in one skill at a time. */
+/** You own one copy of each support, so it sits in one skill at a time. */
 export function toggleSupport(g: GameState, at: SkillSlot, id: SupportId) {
   const slot = slotOf(g, at);
   if (!slot || g.owned[id] === undefined) return;
@@ -297,6 +299,8 @@ export function choices(d: Delve): FloorNode[] {
 export function stepBack(g: GameState) {
   g.delve?.path.pop();
 }
+/** A rare fight is a kind of fight node, and the node shows it (MZ2 a). */
+export const isRare = (n: FloorNode) => n.type === 'fight' && new Rng(n.seed).chance(MAP.rareChance);
 /** Walks to a node: a cleared one is free, any other starts its fight. */
 export function goTo(g: GameState, id: number): Fight | null {
   const d = g.delve!;
@@ -309,13 +313,18 @@ export function goTo(g: GameState, id: number): Fight | null {
   const rng = new Rng(node.seed);
   const region = regionOf(g, d.floor);
   const setup = setupFor(g, {
-    fight: node.type === 'fight' ? (rng.chance(MAP.rareChance) ? 'rare' : 'normal') : node.type,
-    foe: node.type === 'boss' ? (d.floor % 10 === 0 ? -1 : rng.int(0, region.bosses.length - 1)) : rng.int(0, region.elites.length - 1),
+    fight: isRare(node) ? 'rare' : node.type === 'fight' ? 'normal' : node.type,
+    foe: node.type === 'boss' ? (d.floor % 10 === 0 ? -1 : pickBoss(rng, region, g.lastBoss)) : rng.int(0, region.elites.length - 1),
     ...(d.life === null ? {} : { life: d.life }),
   });
   // A copy, so nothing you change later can alter a saved fight.
   d.fight = { node: id, seed: node.seed, setup: JSON.parse(JSON.stringify(setup)) as Setup, actions: [] };
   return resumeFight(g);
+}
+/** Never the floor boss you beat last (EB5 a). */
+function pickBoss(rng: Rng, region: Region, last?: string): number {
+  const open = region.bosses.flatMap((b, i) => (b.name === last ? [] : [i]));
+  return open[rng.int(0, open.length - 1)]!;
 }
 export function resumeFight(g: GameState): Fight | null {
   const f = g.delve?.fight;
@@ -392,6 +401,7 @@ export function finishFight(g: GameState, f: Fight): FightResult {
   result.loot = rollLoot(rngFor(g), kind, d.floor, f.spoils.length);
   if (node.type === 'boss') {
     d.bossBeaten = true;
+    if (f.setup.foe !== undefined && f.setup.foe >= 0) g.lastBoss = regionOf(g, d.floor).bosses[f.setup.foe]!.name;
     d.life = null; // beating a boss heals you fully (M12 a)
     refill(g);
     if (d.floor > g.deepest) {

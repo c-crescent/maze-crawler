@@ -1,6 +1,6 @@
 import { expectedSkillLevel } from './numbers';
 
-/** XP, Gold and prices. XP1-XP7, PC2 and SH fix the shape; the exact amounts are GAP. */
+/** XP, Gold and prices. XP1-XP7, PC2 and SH fix the shape; the exact amounts are EC1-EC3 (mvp.md). */
 export const MAX_FLOOR = 30;
 export const BAG_SIZE = 20;
 export const FLASK_SLOTS = 5;
@@ -37,5 +37,5 @@ export const skillXpAt = (level: number) => SKILL_XP[level - 1] ?? Infinity;
 export const goldForUnits = (units: number, enemyLevel: number) => units * 2.2 * unitAt(enemyLevel);
 export const PRICES: Record<number, number> = { 1: 20, 5: 27, 10: 40, 20: 85, 35: 180 };
 
-/** GAP: the floor map. 8-10 nodes from start to boss, across 3-4 lanes (M2 a allows 8-12). */
+/** The floor map. 8-10 nodes from start to boss, across 3-4 lanes (M2 a allows 8-12). */
 export const MAP = { minLength: 8, maxLength: 10, lanes: 4, eliteChance: 0.17, firstEliteLayer: 2, rareChance: 0.2 };

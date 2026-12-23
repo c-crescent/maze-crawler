@@ -32,3 +32,28 @@ The MVP exists to find out quickly **whether the game is fun**, before building 
 - **Gold is the only currency** (SH1 a, replacing MV7 a's "no currencies"): it drops from fights and is spent only at the skill shop.
   - Gold is **generous**: a floor at matching depth gives enough to buy **about 5 skills or supports**. Prices rise with the tier.
   - Every fight drops Gold, scaled by enemy level (elites ×4, bosses ×15, like XP). Items are equipped, stashed or discarded. Passive refunds are free. Changing god isn't possible, with only one blessing.
+
+## Economy and levels
+
+Status: **approved** (2026-12-23), EC1–EC3, all a. The data is in `src/data/economy.ts`.
+
+- **Prices** for a skill or support, by unlock level 1 / 5 / 10 / 20 / 35: **20 / 27 / 40 / 85 / 180 Gold** (EC1 a).
+- **You start with 80 Gold**, enough for the four level 1 skills but not the supports too.
+- **Gold drops:** 2.2 per XP unit, ×1.08 per enemy level: about 97 Gold on floor 1, 190 on floor 10, 420 on floor 20 and 900 on floor 30.
+- **Levels:** going from 1 to 2 takes 440 XP, then ×1.08 per level.
+- **XP comes only from fights you win** (EC2 a). Fleeing or dying gives none.
+- **Dying** costs 10% of the XP the current level needs, never below 0. Skills and supports lose nothing. Gold found on this delve is lost; Gold at the entrance is safe.
+- **You own one copy of each support** (EC3 a), so it sits in one skill at a time.
+- **Skill levels** follow the expected pace (WD4): 3 at floor 10, 6 at 20, 9 at 30.
+
+## Floors and the entrance
+
+Status: **approved** (2026-12-23), MZ1–MZ4, all a.
+
+- **A floor** has 8–10 nodes from start to boss, across 3–4 lanes (MZ1 a, within M2's 8–12).
+- **Elites** are 17% of nodes from the third step on, with at least one per floor.
+- **One fight node in five is a rare fight**, and **the node shows it** as "Rare fight" (MZ2 a).
+- **A new game asks which weapon you hold:** axe, hammer, sceptre or dao (MZ3 a).
+- **Passive points** can be spent anywhere outside fights, but taken back only at the entrance (MZ4 a). It's free in MVP 0.1.
+- **Reloading the page in a fight** resumes it exactly, so it can't be used to escape.
+- **After floor 30**, a short note says this is as deep as the maze goes for now, and you can replay any floor.

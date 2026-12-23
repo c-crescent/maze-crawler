@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { BAG_SIZE, MAX_FLOOR, xpToNext } from '../data/economy';
 import { CHARACTER, FLASK } from '../data/numbers';
-import { choices, currentLife, drinkLife, drinkProblem, enterFloor, hereId, bagFull, move, nameOf, regionOf, startingFloors, statsFor, stepBack, type FloorNode, type GameState } from '../rules/game';
+import { choices, currentLife, drinkLife, drinkProblem, enterFloor, hereId, isRare, bagFull, move, nameOf, regionOf, startingFloors, statsFor, stepBack, type FloorNode, type GameState } from '../rules/game';
 import { Arch, Meter, n, Panel, SureButton, Willow } from './common';
 import { pointsLeft, skillWarning } from './Build';
 import { Icon } from './icons';
@@ -120,7 +120,7 @@ export function FloorScreen({ g, commit, open, keys, onGo, onLeave }: Props & { 
             {next.map((x, i) => (
               <Panel key={x.id}>
                 <button class={`door to-${x.type} ${x.cleared ? 'cleared' : ''}`} onClick={() => onGo(x.id)}>
-                  <Willow /><Icon name={x.cleared ? 'check' : NODE[x.type].icon} size={60} /><b>{NODE[x.type].name}</b><span>{x.cleared ? 'Cleared. Walk through.' : NODE[x.type].text}</span><kbd>{keys[(['path1', 'path2', 'path3', 'path4'] as const)[i]!]}</kbd>
+                  <Willow /><Icon name={x.cleared ? 'check' : NODE[x.type].icon} size={60} /><b>{isRare(x) ? 'Rare fight' : NODE[x.type].name}</b><span>{x.cleared ? 'Cleared. Walk through.' : isRare(x) ? 'A tougher group and a pack. You can flee.' : NODE[x.type].text}</span><kbd>{keys[(['path1', 'path2', 'path3', 'path4'] as const)[i]!]}</kbd>
                 </button>
               </Panel>
             ))}

@@ -211,3 +211,28 @@ Status: **approved** (2026-12-22), ST1 a, ST2 a, ST3 e, ST4 a, ST5 a, ST6 c (cha
 
 - When your HP reaches 0, the delve **ends at once**: you're back at the entrance, the next delve starts at any floor whose boss you've beaten (M7), and you lose what you picked up and didn't equip (Q1).
 - No last chance, unless a skill or item gives one.
+
+## Fight details (FR)
+
+Status: **approved** (2026-12-23), FR1–FR6, all a.
+
+**Enemies**
+
+- **Pack size** (FR1 a): 3 members, 4 from floor 9, 5 from floor 17. From 4 up, a pack has a 40% chance to be one smaller.
+- **Packs per normal fight:** 2, or 3 from floor 10, where 40% of fights still have only 2.
+- **Ranged packs** appear from floor 10, in 40% of normal fights, one at most.
+- **Speed:** every enemy acts once per 100 time. Its first action comes at a random 20–100.
+- **Hits** vary by 20% either way, and crit 5% of the time for 150% (FR2 a).
+- **Totems:** a pack facing a totem placed in front attacks it half the time (FR3 a).
+- Enemy lists, moves, ward and guardians: [enemies.md](enemies.md).
+
+**You**
+
+- **Normal attack:** 100% of weapon damage (FR5 a).
+- **Wait:** 100 time, offered only when nothing is in reach.
+- **Converted damage** (Smite, Infernal Blow, Ice Crash, the Devotion half of Shield Bash) gets increases to both its old and new type (FR4 a).
+- **Anger's added damage:** 100% on Exsanguinate, Shield Bash and Meat Hook, 60% on Rage Vortex, 50% on Shock Wave Totem and Flamewood.
+- **Buffs:** a buff's turns include the action you take right after it.
+- **Stuns:** damage absorbed by Steelskin and Molten Shell counts toward stunning you, like ward. A boss's stun makes you immune for your next 3 actions (EB3 a, enemies.md).
+- **Life costs** (FR6 a): Last One Standing can't kill you, and you can't use a skill whose life cost would.
+- **Auras** start each fight already on.

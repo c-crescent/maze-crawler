@@ -14,7 +14,7 @@ The test tools show in development, in a local file, or with `?test` in the addr
 
 ## Where things are
 
-- `src/data/`: every number, skill, support, passive, item, enemy and price. Entries marked `GAP` aren't in the docs.
+- `src/data/`: every number, skill, support, passive, item, enemy and price. Entries marked `GAP` only serve the test screens.
 - `src/rules/`: the fight (`fight.ts`), everything around it (`game.ts`), items, and a bot, with no screen code. The same seed and actions always give the same fight.
 - `src/ui/`: the screens.
 

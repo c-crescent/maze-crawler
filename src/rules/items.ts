@@ -69,7 +69,7 @@ export function rollItem(rng: Rng, level: number, rarity: Rarity, baseId?: strin
   if (!base) {
     const kind = pickWeighted<Kind>(rng, DROPS.kinds);
     const pool = Object.values(BASES).filter((b) => b.kind === kind && b.at <= level);
-    // GAP: newer bases drop more often than old ones.
+    // Newer bases drop more often than old ones.
     const top = Math.max(...pool.map((b) => b.at));
     const recent = pool.filter((b) => (['belt', 'ring', 'amulet'].includes(kind) ? true : b.at >= top - 10));
     base = one(rng, rng.chance(0.85) ? recent.filter((b) => b.at === top || rng.chance(0.4)).concat(recent.filter((b) => b.at === top)) : pool);

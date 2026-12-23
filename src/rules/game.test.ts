@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { BAG_SIZE, skillLevel, xpForUnits, xpToNext } from '../data/economy';
-import { MOVE, REGIONS, REGION_IDS, type Boss } from '../data/enemies';
+import { MOVE, MOVES, REGIONS, REGION_IDS, type Boss } from '../data/enemies';
 import { AFFIXES, affix, BASES, type AffixId } from '../data/items';
-import { DEFENCES, WEAPON_DAMAGE } from '../data/numbers';
+import { DEFENCES, RULES, WEAPON_DAMAGE } from '../data/numbers';
 import { suggest } from './autoplay';
 import { characterAt, playThrough } from './bot';
 import { Fight } from './fight';
 import { shockSize } from './formulas';
 import {
-  bagFull, buy, buyProblem, canAddPassive, choices, currentLife, enterFloor, equip, equipProblem, finishFight, goTo, leaveMaze, makeFloor, move, newGame, parseSave, resumeFight,
+  bagFull, buy, buyProblem, canAddPassive, choices, currentLife, enterFloor, equip, equipProblem, finishFight, goTo, isRare, leaveMaze, makeFloor, move, newGame, parseSave, resumeFight,
   setSkill, setupFor, statsFor, stepBack, swapRings, toggleSupport, withItem, type GameState,
 } from './game';
 import { baseOf, defencesOf, fits, isFlask, rollItem, rollLoot, statsOf, type Item } from './items';
@@ -305,6 +305,90 @@ describe('enemies', () => {
     expect(shockSize(0.0179)).toBeCloseTo(0.1, 2);
     expect(shockSize(0.2789)).toBeCloseTo(0.3, 2);
     expect(shockSize(0.001)).toBe(0);
+  });
+});
+
+describe('approved enemy rules (enemies.md)', () => {
+  it('nine of the 18 pack types are physical, three per region (RE2)', () => {
+    for (const id of REGION_IDS) expect(REGIONS[id].normal.filter((e) => e.type === 'physical')).toHaveLength(3);
+  });
+  it('Machina packs give 10% ward to their side every 3rd action; it refills and never stacks (RE1)', () => {
+    for (const id of REGION_IDS) for (const e of REGIONS[id].normal) expect(e.pattern).toEqual(e.type === 'machina' ? ['attack', 'attack', 'ward'] : undefined);
+    const f = new Fight(setupFor(characterAt(20, 'pure', 4), { fight: 'elite', region: 'ledger', foe: 0 }), 8); // Bronze Auditor
+    f.life = f.stats.maxLife = 1e9;
+    f.stats.accuracy = 0;
+    const elite = f.packs.find((p) => p.rank === 'elite')!;
+    let given = 0;
+    for (let i = 0; i < 30; i++) {
+      f.act({ kind: f.blockedReason({ kind: 'attack' }) ? 'wait' : 'attack', target: elite.id });
+      given += f.events.filter((e) => e.target === elite.id && e.text === 'gives ward').length;
+      for (const p of f.packs) for (const m of p.members) expect(m.ward).toBeLessThanOrEqual(m.maxLife * MOVE.ward + 1e-9);
+    }
+    expect(given).toBeGreaterThan(2);
+    expect(f.packs.every((p) => p.members.every((m) => m.ward > 0))).toBe(true);
+  });
+  it('ward soaks damage before life', () => {
+    const f = new Fight(setupFor(characterAt(20, 'pure', 4), { fight: 'boss', region: 'kiln', foe: 1 }), 8);
+    f.stats.accuracy = 1e9;
+    const m = f.packs[0]!.members[0]!;
+    m.ward = 1e9;
+    for (let i = 0; i < 3; i++) f.act({ kind: 'attack' });
+    expect(m.life).toBe(m.maxLife);
+    expect(m.ward).toBeLessThan(1e9);
+  });
+  it('guardians: Attack and Flurry are physical, other hits their own type (EB2)', () => {
+    for (const region of REGION_IDS) {
+      const f = new Fight(setupFor(characterAt(20, 'pure', 4), { fight: 'boss', region, foe: -1 }), 8);
+      const p = f.packs[0]!;
+      for (const move of Object.keys(MOVES) as (keyof typeof MOVES)[]) expect(f.damageType(p, move)).toBe(move === 'attack' || move === 'flurry' ? 'physical' : p.type);
+    }
+  });
+  it('after a boss stuns you, you act at least 3 times before the next stun (EB3)', () => {
+    const f = new Fight(setupFor(characterAt(20, 'pure', 4), { fight: 'boss', region: 'shore', foe: -1 }), 8);
+    f.stats.evasion = 0;
+    f.stats.block = 0;
+    let last = -Infinity;
+    let stuns = 0;
+    for (let i = 0; i < 300; i++) {
+      f.life = f.stats.maxLife;
+      for (const p of f.packs) for (const m of p.members) m.life = m.maxLife;
+      const before = f.tally.stuns;
+      f.act({ kind: f.blockedReason({ kind: 'attack' }) ? 'wait' : 'attack' });
+      if (f.tally.stuns === before) continue;
+      expect(f.tally.stuns - before).toBe(1);
+      expect(i - last).toBeGreaterThanOrEqual(RULES.stunImmunityFromBoss);
+      last = i;
+      stuns++;
+    }
+    expect(stuns).toBeGreaterThan(5);
+  });
+  it('the floor boss is never the one you beat last (EB5)', () => {
+    const g = characterAt(12, 'pure', 3);
+    let last = '';
+    const met = new Set<string>();
+    for (let i = 0; i < 40; i++) {
+      enterFloor(g, 12);
+      const boss = g.delve!.nodes[g.delve!.nodes.length - 1]!;
+      g.delve!.path = [g.delve!.nodes.find((n) => n.next.includes(boss.id))!.id];
+      const name = goTo(g, boss.id)!.packs[0]!.name;
+      expect(name).not.toBe(last);
+      win(g, boss.id);
+      expect(g.lastBoss).toBe(name);
+      met.add((last = name));
+      g.result = null;
+    }
+    expect(met.size).toBe(3);
+  });
+  it('a node says beforehand whether it is a rare fight (MZ2)', () => {
+    const g = characterAt(12, 'pure', 3);
+    let rare = 0;
+    for (let i = 0; i < 60; i++) {
+      enterFloor(g, 12);
+      const node = choices(g.delve!)[0]!;
+      expect(goTo(g, node.id)!.setup.fight).toBe(isRare(node) ? 'rare' : 'normal');
+      rare += +isRare(node);
+    }
+    expect(rare).toBeGreaterThan(3);
   });
 });
 

@@ -54,7 +54,7 @@ const ZERO: Mods = {
 export const plainWeapon = (type: WeaponType, min: number, max: number): Weapon => ({
   type, min, max, speed: WEAPONS[type].speed, crit: WEAPONS[type].crit, added: [], accuracy: 0, critDamage: 0, lifeOnHit: 0, leech: 0, bleed: 0, stun: 0,
 });
-/** GAP: with no weapon you fight with your fists: weak, and they never crit (NU). */
+/** With no weapon you fight with your fists: weak, and they never crit (NU). */
 const FISTS: Weapon = { ...plainWeapon('dao', 2, 4), speed: 100, crit: 0 };
 
 function defence(setup: Setup, kind: 'armour' | 'evasion' | 'ward', pieces: number[]): number {

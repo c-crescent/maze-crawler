@@ -274,6 +274,7 @@ export function GearScreen({ g, commit, onBack }: { g: GameState; commit: () => 
         {g.delve ? <section class="tray numbers"><h2>Your numbers</h2><StatSheet g={g} /><p class="small">Your stash is at the entrance.</p></section> : (
           <section class="tray stash" {...gear.target({ to: 'stash' })}>
             <header class="line"><h2>Stash</h2><span>{g.stash.length} item{g.stash.length === 1 ? '' : 's'}</span></header>
+            <p class="small">“Everything you left is here. I only tried on the hat.”</p>
             <input class="find" type="search" aria-label="Search your items" placeholder="Search names and effects" value={find} onInput={(e) => setFind(e.currentTarget.value)} />
             <div class="kinds" role="group" aria-label="Show">{KINDS.map(([k, name, icon]) => <button key={k} aria-label={name} title={name} aria-pressed={kind === k} onClick={() => setKind(k)}><Icon name={icon} size={20} /></button>)}</div>
             <div class="scroll"><Grid gear={gear} items={stash} fill={48} dim={dim} /></div>

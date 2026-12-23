@@ -1,6 +1,6 @@
 /**
  * Item bases, innate effects and affixes (gear.md). Affix values and item levels are the docs' AF list.
- * GAP entries were filled in by Claude and are listed in docs/HANDOFF.md.
+ * Bases, innate effects and drop weights: docs/gdd/items.md.
  */
 import { DEFENCES, DEFENCE_ITEM_LEVELS, WEAPONS, WEAPON_DAMAGE, type DefenceLine, type WeaponType } from './numbers';
 import { line } from './curves';
@@ -114,7 +114,7 @@ export interface Base {
   innate: { stat: StatKey; range: Range; text: string };
 }
 
-/** GAP: attributes a base asks for, by item level. Bases that lean two ways ask for 60% of each. */
+/** Attributes a base asks for, by item level. Bases that lean two ways ask for 60% of each. */
 const need = line([[1, 10], [10, 26], [20, 42], [30, 56]]);
 const needs = (at: number, lean: string): Partial<Attributes> => {
   const n = Math.round(need(at) * (lean.length > 1 ? 0.6 : 1));
@@ -126,7 +126,7 @@ const needs = (at: number, lean: string): Partial<Attributes> => {
 };
 const grow = (at: number, [a, b]: Range, [c, d]: Range): Range => [Math.round(line([[1, a], [30, c]])(at)), Math.round(line([[1, b], [30, d]])(at))];
 
-/** GAP: seven bases per weapon type, one innate effect per type. */
+/** Seven bases per weapon type, one innate effect per type. */
 const WEAPON_TIERS = [1, 5, 10, 15, 20, 25, 30];
 interface WeaponLine { lean: string; share?: number; crit?: [number, number]; names: string[]; innate: [StatKey, Range, Range, string] }
 const WEAPON_LINES: Record<WeaponType, WeaponLine> = {
@@ -143,7 +143,7 @@ const WEAPON_LINES: Record<WeaponType, WeaponLine> = {
 const weaponBases: Base[] = (Object.keys(WEAPON_LINES) as WeaponType[]).flatMap((type) => WEAPON_TIERS.map((at, i): Base => {
   const l = WEAPON_LINES[type];
   const w = WEAPONS[type];
-  // GAP: bases take turns being quick (5 faster, 5% less damage) and heavy (the other way round).
+  // Bases take turns being quick (5 faster, 5% less damage) and heavy (the other way round).
   const quick = i === 0 ? 0 : i % 2 ? 1 : -1;
   const share = (l.share ?? 1) * (1 - 0.05 * quick);
   return {
@@ -179,7 +179,7 @@ const armourBases: Base[] = (Object.keys(ARMOUR_LINES) as DefenceLine[]).flatMap
   };
 })));
 
-/** GAP: belts, rings and amulets ask for no attributes; their innate effect is their identity. */
+/** Belts, rings and amulets ask for no attributes; their innate effect is their identity. */
 const trinket = (kind: 'belt' | 'ring' | 'amulet', id: string, name: string, at: number, stat: StatKey, range: Range, text: string): Base => ({ id, name, kind, at, icon: kind, needs: {}, innate: { stat, range, text } });
 const trinkets: Base[] = [
   trinket('belt', 'hideBelt', 'Hide Belt', 1, 'life', [8, 14], '+{0} max life'),
@@ -207,15 +207,15 @@ export const BASES: Record<string, Base> = Object.fromEntries([...weaponBases, .
 
 // ---------- Drops (DR) ----------
 export const DROPS = {
-  /** GAP: how often each kind of item drops. */
+  /** How often each kind of item drops. */
   kinds: { weapon: 24, body: 11, helmet: 11, gloves: 11, boots: 11, shield: 7, belt: 8, ring: 11, amulet: 6 } as Record<Kind, number>,
   normalChance: 0.6,
   /** Common, Magic, Rare; the Unique chance is added to Rare in MVP 0.1 (DQ2 a). */
   rarity: { normal: [0.69, 0.25, 0.06], elite: [0.38, 0.5, 0.12], boss: [0, 0.76, 0.24] } as Record<'normal' | 'elite' | 'boss', [number, number, number]>,
-  /** GAP: affixes on a Rare item: 3 to 6. */
+  /** Affixes on a Rare item: 3 to 6. */
   rareAffixes: [3, 3, 4, 4, 4, 5, 5, 6],
   flaskPerPack: 0.04,
-  /** GAP: what a dropped flask is. */
+  /** What a dropped flask is. */
   flaskKinds: { life: 50, mana: 35, cleanse: 15 },
 };
 export const RARE_NAMES = {

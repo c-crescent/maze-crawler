@@ -9,7 +9,7 @@ Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design i
 ## Waiting for the designer
 
 1. Playtest (see "For the playtest").
-2. Approve or change the gaps below. **All of them are Claude's, to approve.**
+2. Approve or change the gaps for the new look, below. They're Claude's.
 
 ### Gaps filled for the new look (to approve)
 
@@ -24,69 +24,35 @@ The style and the item screen in `docs/gdd/ui.md` are approved. These details ar
 - **Title, death, memories, settings,** and the desktop skills, shop and loot screens weren't drawn first; they follow the same style.
 - The fonts are packed inside the built file, so it works offline.
 
-### Gaps filled for the full build (to approve)
+### Approved on 2026-12-23: the gaps of the full build and the fight build
 
-Data is in `src/data/items.ts`, `enemies.ts` and `economy.ts`; rules in `src/rules/game.ts` and `items.ts`.
+All answered (RE1 c, RE2-RE4 a; EB1-EB6, IT1-IT6, EC1-EC3, MZ1-MZ4, FR1-FR6 and TX1-TX3, all a) and written into the design docs: [enemies.md](gdd/enemies.md), [items.md](gdd/items.md), [mvp.md](gdd/mvp.md) (economy, floors, the entrance), [combat.md](gdd/combat.md) (fight details) and [narrative.md](gdd/narrative.md) (texts).
 
-**Enemies and bosses**
+**What changed in the game:**
 
-- 3 regions: **The Kiln Below**, **The Ten Ledgers**, **The Quiet Shore** (echoes of Naraka, Diyu and Yomi), in an order rolled per save. Each has 4 melee and 2 ranged pack types, 1 rare group, 2 elites, 3 bosses and a guardian on its 10th floor.
-- Each type has its own life and damage, within 30% of the approved averages, and its own damage type: 11 of the 18 pack types are physical.
-- Enemies now put burn, bleed, poison, chill, shock and dread on you, with the docs' numbers. No confusion or blind.
-- Elites and bosses follow a fixed pattern. Moves besides Attack and Big hit: Flurry (3 hits of 45%), Afflict (80%, sure effect), Guard (50% less damage until its next action), Mend (5% life, only below 70%), Drain mana (60%, and 20% of your mana), Call for help (a pack of 3; one at a time, three per fight; no XP, Gold or loot).
-- **Hidden boss moves** (HB1 a): each boss hides 1-2 moves as "?" until it has used them once. The big hit is never hidden.
-- An elite's big hit is 1.8x its ordinary one.
-
-**Items**
-
-- 7 bases per weapon type (item levels 1-30), alternating quick (+5 speed, 5% less damage) and heavy (the reverse). Daggers deal 10% less, sceptres 5% more. 4 bases per armour line and slot, from the docs' tables. 5 belts, 9 rings, 6 amulets.
-- One innate effect per weapon type (axe: bleed; hammer: stun; sceptre: Primal damage; dao: attack speed; sword: accuracy; dagger: crit chance; flail and spear: crit damage; staff: block) and per armour slot (body: life; helmet: mana; gloves: accuracy; boots: life per turn; shield: stun recovery).
-- Requirements: 10 / 26 / 42 / 56 of one attribute at item levels 1 / 10 / 20 / 30, or 60% of that in two. None on belts, rings and amulets.
-- Only gear the Vanguard can use drops: no bows, guns, wands, quivers or focuses.
-- A flat defence affix is split on pieces with two defences. A Rare has 4 affixes on average.
-- A third flask: **Cleansing Flask**, removes every status. Dropped flasks are 50% life, 35% mana, 15% cleansing.
-- With no weapon you deal 2-4 and can't crit.
-
-**Economy and levels**
-
-- Prices by tier 1 / 5 / 10 / 20 / 35: **20 / 27 / 40 / 85 / 180 Gold**. You start with 80, enough for the four level 1 skills but not the supports too.
-- Level 1 to 2 takes 440 XP, x1.08 per level. XP comes only from fights you win.
-- Dying costs 10% of the XP the current level needs, never below 0. Gold picked up on the delve is lost too; Gold at the entrance is safe.
-- You own one copy of each support, so it sits in one skill at a time.
-- Skill levels follow the expected pace (3 at floor 10, 6 at 20, 9 at 30).
-
-**The maze and the entrance**
-
-- 8-10 nodes from start to boss, 3-4 lanes, 17% elites from the third step on, at least one per floor. One fight node in five is a rare fight; you don't see which.
-- A new game asks which weapon you hold: axe, hammer, sceptre or dao.
-- You can take passive points anywhere outside fights, but give them back only at the entrance.
-- Reloading the page in a fight resumes it exactly, so it can't be used to escape.
-- After floor 30 there's a short "this is as deep as it goes" note, and you can replay any floor.
-
-**Texts:** the 30 memories, boss lines, region lines and two keepers' lines are drafts.
-
-### Rules from the fight build (to approve)
-
-**Decided and approved** (in combat.md and the build): ranged packs stay back, and a new **Advance** action (100 time), offered to every build, brings one into reach until it dies (RP1 a, RP2 b, RP3 a). You choose whether melee enemies start close or far (SD1 a). "Main skill" is a design concept, never a mechanical one.
-
-**Rules the docs don't have**
-
-- Normal attack: 100% of weapon damage. A Wait action (100 time) when nothing is in reach.
-- Boss big hit: every 4th action, shown one action ahead.
-- Enemy hits vary by 20% either way, and crit 5% of the time for 150%.
-- Ranged packs appear from floor 10, in about 2 of 5 normal fights, and differ by region (see above).
-- Packs: size 3, 4 from floor 9, 5 from floor 17; 2 packs, 3 from floor 10 (sometimes 2).
-- A pack facing a totem in front attacks it half the time.
-- Converted damage (Smite, Infernal Blow, Ice Crash, Shield Bash's Devotion half) gets increases to both its old and new type.
-- Added damage (Anger): 100% effect on Exsanguinate, Shield Bash and Meat Hook, 60% on Rage Vortex, 50% on Shock Wave Totem and Flamewood.
-- A buff's turns include the action you take right after it.
-- Damage absorbed by Steelskin and Molten Shell counts toward stuns, like ward.
-- Last One Standing can't kill you. A skill can't be used if its life cost would kill you.
-- Auras start each fight already on.
+- Machina packs give their whole side 10% ward every 3rd action; Bronze Auditor does it instead of guarding.
+- Slag Imps are Primal and Grave Crabs Machina, so 9 of 18 pack types are physical.
+- Guardians' Attack and Flurry are physical, and they have titles only.
+- After a boss stuns you, you're immune for your next 3 actions.
+- A floor never brings the boss you beat last.
+- The maze shows rare fights. The stash keeper has a line.
 
 **Not built:** sound and export/import (out of MVP 0.1). The single-fight test screen still uses stand-in gear.
 
 ## For the playtest
+
+**Guardians, before and after** the changes of 2026-12-23. The simple bot reaches each guardian in 20 runs per build, then fights it 30 times at full life and flasks. Share of fights won:
+
+| Enemy numbers | Floor | Rage: before | Rage: after | Pure: before | Pure: after |
+|---|---|---|---|---|---|
+| Today | 10 | 17% | 48% | 24% | 63% |
+| Today | 20 | 29% | 36% | 22% | 45% |
+| Today | 30 | 14% | 38% | 11% | 53% |
+| BT1-BT3 | 10 | 15% | 39% | 31% | 63% |
+| BT1-BT3 | 20 | 20% | 46% | 42% | 58% |
+| BT1-BT3 | 30 | 8% | 60% | 22% | 67% |
+
+The bot barely gears for resistance, so a player may do better. The whole-run table below was measured **before** these changes.
 
 **Whole runs** (2026-12-23): a simple bot finishes the game with both builds, reaching level 33-35. Median actions with real gear, floors 10 / 20 / 30:
 

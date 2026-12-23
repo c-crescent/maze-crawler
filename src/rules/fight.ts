@@ -9,7 +9,7 @@ import { Rng } from './rng';
 
 export interface Dot { damage: number; turns: number }
 export interface Shock { size: number; turns: number }
-export interface Member { id: string; life: number; maxLife: number; bleeds: Dot[]; burns: Dot[]; debuffs: Dot[]; chill: number; stunned: boolean; shock: Shock | null }
+export interface Member { id: string; life: number; maxLife: number; ward: number; bleeds: Dot[]; burns: Dot[]; debuffs: Dot[]; chill: number; stunned: boolean; shock: Shock | null }
 export interface Intent { kind: Move | 'approach'; target: 'you' | 'totem'; hidden: boolean }
 export interface Pack {
   id: string; rank: EnemyRank; name: string; icon: string; lane: number; ranged: boolean; distance: number;
@@ -88,7 +88,8 @@ export class Fight {
   };
 
   private moltenAbsorbed = 0;
-  private stunImmune = false;
+  /** You can't be stunned again until this many of your actions have passed. */
+  private stunImmune = 0;
   private idleTurns = 0;
   private attackCount = 0;
   private offhandNext = false;
@@ -160,7 +161,7 @@ export class Fight {
       const n = ENEMY.packs(floor) - (floor >= 10 && this.rng.chance(0.4) ? 1 : 0);
       const lanes = n === 2 ? [0, 1] : [1, 0, 2];
       for (let i = 0; i < n; i++) {
-        // GAP: about 2 in 5 normal fights bring one ranged pack, from floor 10 (when Meat Hook unlocks).
+        // About 2 in 5 normal fights bring one ranged pack, from floor 10 (when Meat Hook unlocks).
         const ranged = i === n - 1 && floor >= 10 && this.rng.chance(0.4);
         this.packs.push(this.makePack('normal', pick(ranged), lanes[i]!, size - (this.rng.chance(0.4) && size > 3 ? 1 : 0)));
       }
@@ -175,7 +176,7 @@ export class Fight {
     let life = ENEMY.life[rank](floor) * tuning.life * enemy.life;
     if (tuning.buildTest) life *= rank === 'boss' ? BUILD_TEST.bossLife(floor) : BUILD_TEST.life[rank];
     life = Math.max(1, Math.round(life));
-    const members = Array.from({ length: n }, (): Member => ({ id: this.id('m'), life, maxLife: life, bleeds: [], burns: [], debuffs: [], chill: 0, stunned: false, shock: null }));
+    const members = Array.from({ length: n }, (): Member => ({ id: this.id('m'), life, maxLife: life, ward: 0, bleeds: [], burns: [], debuffs: [], chill: 0, stunned: false, shock: null }));
     const ranged = !!enemy.ranged;
     const pack: Pack = {
       id: this.id('p'), rank, name: enemy.name, icon: enemy.icon, lane, ranged, reached: false, distance: ranged ? 2 : this.setup.start, members, size: n,
@@ -742,8 +743,11 @@ export class Fight {
 
   private damage(pack: Pack, member: Member, amount: number, source: DamageSource, tone: 'hit' | 'crit' | 'dot', name: string): number {
     amount *= (1 + (member.shock?.size ?? 0)) * (pack.guarding ? 1 - MOVE.guard : 1);
-    const dealt = Math.min(member.life, amount);
-    member.life -= amount;
+    // Ward soaks damage before life; it still counts toward stuns and what you leech.
+    const soaked = Math.min(member.ward, amount);
+    member.ward -= soaked;
+    const dealt = Math.min(member.life + soaked, amount);
+    member.life -= amount - soaked;
     this.tally.dealt[source] += dealt;
     this.event(member.id, `${Math.round(amount)}`, tone, `${name} deals ${Math.round(amount)} to ${pack.name}${tone === 'crit' ? ' (crit)' : ''}.`);
     if (member.life <= 0) {
@@ -792,8 +796,13 @@ export class Fight {
   estimate(p: Pack): number {
     if (p.intent.kind === 'approach') return 0;
     const base = this.enemyDamage(p) * this.moveScale(p, p.intent.kind);
-    const after = p.type === 'physical' ? base * (1 - armourReduction(this.armour, base)) : base * (1 - this.resistance(p.type));
-    return after * this.takenFactor(p.type) * MOVES[p.intent.kind].hits * p.members.filter((m) => !m.stunned).length;
+    const type = this.damageType(p, p.intent.kind);
+    const after = type === 'physical' ? base * (1 - armourReduction(this.armour, base)) : base * (1 - this.resistance(type));
+    return after * this.takenFactor(type) * MOVES[p.intent.kind].hits * p.members.filter((m) => !m.stunned).length;
+  }
+  /** A guardian's Attack and Flurry are physical (EB2 a); everything else deals the enemy's own type. */
+  damageType(p: Pack, move: Move): DamageType {
+    return (p.enemy as Partial<Boss>).guardian && (move === 'attack' || move === 'flurry') ? 'physical' : p.type;
   }
   private moveScale(p: Pack, move: Move) {
     if (move === 'big') return p.rank === 'boss' ? ENEMY.bossBigHit / ENEMY.damage.boss : MOVE.eliteBig;
@@ -811,7 +820,8 @@ export class Fight {
     return f;
   }
 
-  private hurtYou(p: Pack, raw: number, name: string, sure = false) {
+  private hurtYou(p: Pack, raw: number, name: string, move: Move) {
+    const type = this.damageType(p, move);
     const spell = !!p.enemy.spell;
     if (!spell && this.rng.chance(evadeChance(ENEMY.accuracy(this.enemyLevel(p)), this.stats.evasion))) {
       this.tally.evaded++;
@@ -829,8 +839,8 @@ export class Fight {
       d *= 0.5;
     }
     const landed = d;
-    d *= p.type === 'physical' ? 1 - armourReduction(this.armour, d) : 1 - this.resistance(p.type);
-    d *= this.takenFactor(p.type);
+    d *= type === 'physical' ? 1 - armourReduction(this.armour, d) : 1 - this.resistance(type);
+    d *= this.takenFactor(type);
     const full = d;
     if (this.steelskin > 0) {
       const a = Math.min(this.steelskin, d * SKILL.steelskin.share);
@@ -869,11 +879,13 @@ export class Fight {
       this.outcome = 'lost';
       return;
     }
-    if (p.enemy.effect && (sure || this.rng.chance(p.enemy.chance ?? 0))) this.afflict(p.enemy.effect, landed, full);
-    if (!this.stunImmune && this.rng.chance(stunChance(full / this.stats.maxLife, !p.ranged))) {
+    // Burn is based on fire damage, so a guardian's physical hits can't cause it.
+    const effect = p.enemy.effect === 'burn' && type === 'physical' ? undefined : p.enemy.effect;
+    if (effect && (move === 'inflict' || this.rng.chance(p.enemy.chance ?? 0))) this.afflict(effect, landed, full);
+    if (this.stunImmune === 0 && this.rng.chance(stunChance(full / this.stats.maxLife, !p.ranged))) {
       const time = RULES.stunTime / (1 + this.stats.stunRecovery);
       this.nextAt += time;
-      this.stunImmune = true;
+      this.stunImmune = p.rank === 'boss' ? RULES.stunImmunityFromBoss : 1;
       this.tally.stuns++;
       this.tally.timeStunned += time;
       this.event('you', 'stunned', 'info', `${name} stuns you: your next action comes ${Math.round(time)} later.`);
@@ -966,7 +978,7 @@ export class Fight {
 
   private startTurn() {
     this.tally.time = this.now;
-    this.stunImmune = false;
+    if (this.stunImmune > 0) this.stunImmune--;
     for (const k of Object.keys(this.cooldowns) as SkillId[]) if (--this.cooldowns[k]! <= 0) delete this.cooldowns[k];
     if (this.tally.turns === 0) return;
     if (this.rage > 0 && this.stats.has('lastOneStanding')) this.life = Math.max(1, this.life - this.rage * 0.001 * this.stats.maxLife);
@@ -992,7 +1004,7 @@ export class Fight {
       p.intent = { kind: 'approach', target: 'you', hidden: false };
       return;
     }
-    const pattern = (p.enemy as Partial<Elite>).pattern;
+    const { pattern } = p.enemy;
     let kind: Move = pattern ? pattern[p.actions % pattern.length]! : 'attack';
     if (kind === 'summon' && !this.canSummon()) kind = 'attack';
     if (kind === 'mend' && p.members[0]!.life > MOVE.mendBelow * p.members[0]!.maxLife) kind = 'attack';
@@ -1010,6 +1022,9 @@ export class Fight {
     if (kind === 'guard') {
       p.guarding = true;
       this.event(p.id, 'guards', 'info', `${p.name} guards: ${Math.round(MOVE.guard * 100)}% less damage until its next action.`);
+    } else if (kind === 'ward') {
+      for (const x of this.packs) for (const m of x.members) m.ward = Math.max(m.ward, m.maxLife * MOVE.ward);
+      this.event(p.id, 'gives ward', 'info', `${p.name}: ward for everyone on their side.`);
     } else if (kind === 'mend') {
       const m = p.members[0]!;
       m.life = Math.min(m.maxLife, m.life + m.maxLife * MOVE.mend);
@@ -1049,8 +1064,8 @@ export class Fight {
         if (this.outcome) return;
         if (m.life <= 0) break;
         const raw = this.enemyDamage(p) * scale * this.rng.range(1 - ENEMY.damageSpread, 1 + ENEMY.damageSpread);
-        if (totem && totem.life > 0) this.hurtTotem(totem, p, raw);
-        else this.hurtYou(p, raw, label, kind === 'inflict');
+        if (totem && totem.life > 0) this.hurtTotem(totem, p, raw, this.damageType(p, kind));
+        else this.hurtYou(p, raw, label, kind);
       }
       if (kind === 'drain' && !totem && !this.outcome) {
         const lost = this.mana * MOVE.drain;
@@ -1088,8 +1103,8 @@ export class Fight {
   private totemStrike(name: string, parts: Part[]): Strike {
     return { source: 'totem', name, parts, tags: ['spell', 'totem', 'area'], crit: NO_WEAPON_CRIT, more: 1, supports: [] };
   }
-  private hurtTotem(t: Totem, p: Pack, raw: number) {
-    t.life -= raw * SKILL.totem.damageTaken * (p.type === 'physical' ? 1 : 1 - SKILL.totem.resistance);
+  private hurtTotem(t: Totem, p: Pack, raw: number, type: DamageType) {
+    t.life -= raw * SKILL.totem.damageTaken * (type === 'physical' ? 1 : 1 - SKILL.totem.resistance);
     this.event(t.id, 'hit', 'info', `${p.name} hits your totem.`);
     if (t.flamewoodReady && t.supports.includes('flamewood')) {
       t.flamewoodReady = false;

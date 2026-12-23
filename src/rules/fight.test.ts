@@ -232,5 +232,5 @@ describe('fight length (information)', () => {
       });
       console.log(buildTest ? 'BT1-3' : 'today', build, floor, '|', cells.join(' | '));
     }
-  });
+  }, 30000);
 });

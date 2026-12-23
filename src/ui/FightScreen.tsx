@@ -31,6 +31,7 @@ function intentText(f: Fight, p: Pack): string {
   if (p.intent.hidden) return '?';
   if (p.intent.kind === 'approach') return 'Comes closer';
   if (p.intent.kind === 'guard') return `Guard: ${MOVE.guard * 100}% less damage`;
+  if (p.intent.kind === 'ward') return 'Ward for all';
   if (p.intent.kind === 'mend') return 'Mend';
   if (p.intent.kind === 'summon') return 'Call for help';
   const who = p.intent.target === 'totem' ? ' → totem' : '';
@@ -49,6 +50,7 @@ function PackCard({ f, p, selected, onPick }: { f: Fight; p: Pack; selected: boo
     [has((m) => m.bleeds.length > 0), 'Bleeding'], [has((m) => m.burns.length > 0), 'Burning'], [has((m) => m.debuffs.length > 0), 'Exsanguinate'],
     [has((m) => m.chill > 0), 'Chilled'], [has((m) => m.stunned), 'Stunned'], [has((m) => !!m.shock), 'Shocked'], [p.guarding ? 1 : 0, 'Guarding'],
   ].filter(([c]) => c) as [number, string][];
+  const ward = p.members.reduce((a, m) => a + m.ward, 0);
   const big = p.intent.kind === 'big' && !p.intent.hidden;
   const single = p.rank === 'elite' || p.rank === 'boss';
   const at = Math.max(0, Math.round(p.nextAt - f.now));
@@ -62,6 +64,7 @@ function PackCard({ f, p, selected, onPick }: { f: Fight; p: Pack; selected: boo
         {p.members.map((m) => <Bar key={m.id} value={m.life} max={m.maxLife} kind="foe" label={`${p.name} life`} />)}
       </span>
       {single && <span class="life-text">{n(p.members[0]!.life)} / {n(p.members[0]!.maxLife)}</span>}
+      {ward >= 1 && <span class="chip">Ward {n(ward)}</span>}
       {status.map(([c, t]) => <span key={t} class="chip">{t}{p.members.length > 1 ? ` ${c}` : ''}</span>)}
       <Floats key={`f${f.actions.length}`} events={f.events} ids={[p.id, ...p.members.map((m) => m.id)]} />
     </button>

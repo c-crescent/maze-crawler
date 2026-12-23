@@ -1,6 +1,6 @@
 /**
  * Every MVP 0.1 combat number, from docs/gdd. Codes such as "AR2" name the decision in the docs.
- * Entries marked GAP aren't in the docs: they were filled in to make fights playable.
+ * Entries marked GAP belong to the test screens and aren't in the docs.
  */
 import { geo, lin, line, steps } from './curves';
 
@@ -45,6 +45,8 @@ export const RULES = {
   stunMinimum: 0.2,
   bossStunFactor: 0.5,
   bossStunImmunity: 3, // BO3
+  /** After a boss stuns you, no enemy can for this many of your actions (EB3). */
+  stunImmunityFromBoss: 3,
   chillSlow: 0.3,
   chillSlowBoss: 0.15, // BO2
   chillActions: 3,
@@ -57,9 +59,9 @@ export const RULES = {
   /** What enemies' damage over time keeps on you: burn 72% less, bleed 86% less, poison 50% less (BU, SH). */
   enemyDots: { burn: 0.28, bleed: 0.14, poison: 0.5 },
   regenTurnsAfterFight: 5, // SR3
-  /** GAP: the docs only call the normal attack "weak". */
+  /** FR5 a */
   normalAttackShare: 1,
-  /** GAP: a pack facing a totem in front goes for it this often. */
+  /** A pack facing a totem in front goes for it this often (FR3 a). */
   totemTauntChance: 0.5,
 };
 
@@ -159,9 +161,9 @@ export const ENEMY = {
   /** Share of your expected life per hit, before your defences (EN3). */
   damage: { normal: 0.02, rare: 0.04, elite: 0.12, boss: 0.15 } as Record<EnemyRank, number>,
   bossBigHit: 0.35,
-  /** GAP: the boss's big hit comes every 4th action, announced one action ahead. */
+  /** The boss's big hit comes every 4th action, announced one action ahead (EB4 a). */
   bossBigHitEvery: 4,
-  damageSpread: 0.2, // GAP
+  damageSpread: 0.2, // FR2
   levelsAbove: { normal: 0, rare: 0, elite: 2, boss: 3 } as Record<EnemyRank, number>,
   armour: line([[1, 0], [10, 28], [20, 230], [30, 1160], [70, 8000]]),
   bossArmour: line([[1, 0], [10, 88], [20, 490], [30, 2090]]),
@@ -172,7 +174,7 @@ export const ENEMY = {
   bossSignature: 0.25,
   /** The boss bonus grows from 0 at floor 1 to full at floor 10 (BF2). */
   bossBonusShare: (floor: number) => Math.min(1, (floor - 1) / 9),
-  /** GAP: enemies crit 5% of the time for 150%. */
+  /** Enemies crit 5% of the time for 150% (FR2 a). */
   crit: 0.05,
   packSize: (floor: number) => Math.min(5, 3 + Math.floor((floor - 1) / 8)), // ST7
   packs: (floor: number) => (floor < 10 ? 2 : 3),
