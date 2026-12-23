@@ -137,3 +137,22 @@ Status: **approved** (2026-12-23), UF1 a, UF2 b, UF3 a, UF4 a. The designer aske
 - **Before floor 8**, the Cleansing Flask is the only utility flask, so the old split stays: 50% life, 35% mana, 15% Cleansing.
 - **The merchant** stocks a life, a mana and a utility flask (UF4 a).
 - **Left out:** Quicksilver (movement speed), Quartz (spell suppression), Aquamarine (freezing) and Gold (item rarity).
+
+## Gaps Claude filled while building flasks (to approve)
+
+Built 2026-12-23 in `src/data/flasks.ts`, `src/rules/flasks.ts` and `src/rules/fight.ts`.
+
+- **A turn** is your action plus everything until your next one, so a bonus covers 3 of your actions and the enemies' answers to them. Drinking takes no time.
+- **"The same bonus"** means the same kind of flask or the same suffix. Different ones add up: a Raincoat Flask and "of Umbrellas" both count.
+- **Hasty and Thin** change the flask's own bonus and its suffix. An immunity gets no stronger, only shorter.
+- **+1,500 armour or evasion and +200 ward** are raised by your increased armour, evasion and ward, like the same numbers on gear. "More" multiplies everything at the end.
+- **Resistance above the cap isn't wasted:** a higher cap uses it.
+- **Harder to stun** makes a hit count as that much smaller when it rolls to stun you.
+- **Flasks with a bonus can be drunk at full life or mana**, but not twice in one turn when nothing is missing.
+- **Draining and Bloodstained** take their share of what the flask restores, even if part of it is wasted. Bloodstained always leaves you 1 life. Between fights Draining costs nothing, because mana refills.
+- **of Leftovers** counts what the flask restored, "more" included. Between fights it comes at once.
+- **Surgical** rolls once for each enemy you crit, not for totems. **Bruising** counts hits you didn't evade or fully block. Increased charges gained counts for both.
+- **of the Mosquito** counts all damage of your attacks, not only physical.
+- **Each utility flask has its own icon.** Drinking uses the shared animations: Guard for the ones that protect you, Pulse for Razor, Pepper and Hornet.
+- **A fight saved before this version starts over**, because flasks and keys work differently now. The rest of the save is kept.
+- **Your changed keys are kept;** the others move to the new layout.

@@ -4,7 +4,7 @@ import { WEAPONS, expectedSkillLevel, type DefenceLine, type GearQuality, type W
 import { canAdd, canRemove, mainPoints, problems, ravagerPoints, spent } from '../data/passives';
 import { MAIN_SKILLS, SECONDARY_SKILLS, skillInfo, supportFits, SUPPORTS, type MainSkillId, type SecondarySkillId, type SkillId, type SupportId } from '../data/skills';
 import { makeStats } from '../rules/character';
-import type { Replay } from '../rules/fight';
+import { REPLAY_VERSION, type Replay } from '../rules/fight';
 import { PassiveTree } from './PassiveTree';
 import { TEST_TOOLS } from './testTools';
 
@@ -87,7 +87,7 @@ export function SetupScreen({ setup, custom, onChange, onStart, onNumbers, onRep
   const loadReplay = () => {
     try {
       const r = JSON.parse(decodeURIComponent(escape(atob(code.trim())))) as Replay;
-      if (r.v !== 4 || !r.setup || !Array.isArray(r.actions)) throw new Error('bad replay');
+      if (r.v !== REPLAY_VERSION || !r.setup || !Array.isArray(r.actions)) throw new Error('bad replay');
       onReplay(r);
     } catch {
       setCodeError(true);

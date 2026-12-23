@@ -74,7 +74,7 @@ export function App() {
   let screen: ComponentChildren;
   if (fight) {
     screen = (
-      <FightScreen key={fight.seed} fight={fight} place={regionOf(g, g.delve!.floor).name}
+      <FightScreen key={fight.seed} fight={fight} place={regionOf(g, g.delve!.floor).name} shrineLeft={g.delve!.shrine?.left}
         onAct={() => { g.delve!.fight!.actions = [...fight.actions]; save(g); }}
         onEnd={() => { finishFight(g, fight); setFight(null); commit(); scrollTo(0, 0); }} />
     );
@@ -84,7 +84,7 @@ export function App() {
     screen = page === 'gear' ? <GearScreen {...props} /> : page === 'skills' ? <SkillsScreen {...props} /> : page === 'passives' ? <PassivesScreen {...props} />
       : page === 'shop' && !g.delve ? <MerchantScreen {...props} /> : page === 'bench' && !g.delve ? <BenchScreen {...props} /> : page === 'memories' ? <MemoriesScreen g={g} onBack={() => open(null)} />
       : page === 'settings' ? <SettingsScreen {...props} keys={keys} setKeys={setKeys} onNew={() => start(null)} onTest={() => { setPage('test'); scrollTo(0, 0); }} onJump={(floor: number, build: BuildId) => { const s = characterAt(floor, build, newSeed()); enterFloor(s, floor); start(s); }} />
-      : g.delve ? <FloorScreen g={g} commit={commit} open={open} onGo={(id) => { const f = goTo(g, id); setFight(f); commit(); scrollTo(0, 0); }} onLeave={() => { leaveMaze(g); commit(); scrollTo(0, 0); }} />
+      : g.delve ? <FloorScreen g={g} commit={commit} open={open} onGo={(id, stake) => { const f = goTo(g, id, stake); setFight(f); commit(); scrollTo(0, 0); }} onLeave={() => { leaveMaze(g); commit(); scrollTo(0, 0); }} />
       : <HubScreen g={g} commit={commit} open={open} />;
   }
   return withKeys(

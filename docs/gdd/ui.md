@@ -95,8 +95,8 @@ Chosen by the designer on 2026-12-23. **Everything added later follows these rul
   |---|---|
   | Everywhere | Enter: the main button (begin, enter floor, go on, go down). Esc, or the key that opened it: close a menu |
   | Entrance and maze | G gear, S skills, P passives; at the entrance also H merchant, C crafting bench, M memories, O settings |
-  | Maze | 1-4 paths, B step back, Q life flask, X return to the entrance |
-  | Fights | 1 main skill, 2-3 secondary skills, 4 attack, A advance, W wait, Q / E / R life / mana / cleansing flask, ← → pick an enemy, T totem in front or behind, L log, F flee |
+  | Maze | 1-4 paths, W walk past an event, B step back, Q life flask, X return to the entrance |
+  | Fights | 1-5 flasks in belt order, Q main skill, E and R secondary skills, T attack, A advance, W wait, ← → pick an enemy, Z totem in front or behind, L log, F flee |
   | Gear and loot | E buy, equip or take off, R equip in the second slot, T take or move between bag and stash, A take or store everything, V sell, X salvage. They act on the item in the preview, so hovering is enough |
   | Passives, first weapon | 1-8 pick a branch or a weapon |
 

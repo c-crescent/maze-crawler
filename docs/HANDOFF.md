@@ -11,6 +11,7 @@ Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design i
 Nothing for step 1 of 0.2. Gaps from the two parts are listed as they're built.
 
 - **Merchant and crafting:** the rules Claude filled in, in [crafting.md](gdd/crafting.md#filled-while-building-to-approve), [entrance.md](gdd/entrance.md#filled-while-building-to-approve) and [screens-0.2.md](gdd/screens-0.2.md).
+- **Flasks and events:** the rules Claude filled in, in [items.md](gdd/items.md#gaps-claude-filled-while-building-flasks-to-approve) and [events.md](gdd/events.md#gaps-claude-filled-while-building-to-approve).
 
 ### Building 0.2 (from 2026-12-23)
 
@@ -18,12 +19,13 @@ The designer's go-ahead: build it straight on `main`, two parts at once. The des
 
 1. **Shared pieces: done.** They're tested in `src/rules/shared.test.ts`.
    - `src/rules/purse.ts`, `src/data/currencies.ts`: Scraps, boss material and rare currencies. They drop already; `g.purse` is yours, `g.delve.purse` is lost if you die.
-   - `src/data/flasks.ts`: the utility flasks and flask affixes. **`NEW_FLASKS` is off**, so they don't drop until fights know what they do.
+   - `src/data/flasks.ts`: the utility flasks and flask affixes. `NEW_FLASKS` is on, so they drop and the merchant sells them.
    - `src/rules/items.ts`: `affixOptions`, `rollAffix`, `openTiers`, `itemName`, and the same for flasks. Items can carry `crafted`, `sealed`, `holds` and `fixed`.
    - `src/data/economy.ts`: `priceAt`, `MERCHANT`, `resale`. `g.stock` is null when the merchant is due new stock.
    - `parseSave` fills in what older saves don't have (`upgrade` in `game.ts`).
    - New keys: bench, sell, walk past.
 2. **Flasks and events**, and **merchant and crafting**: two threads at the same time.
+   - **Flasks and events: built.** Flask bonuses are in `src/rules/flasks.ts`, events in `src/rules/events.ts` and `src/data/events.ts`. Raise `REPLAY_VERSION` in `src/rules/fight.ts` when fights change; `parseSave` then drops a saved fight, not the save.
    - **Merchant and crafting: built.** Rules in `src/rules/merchant.ts` and `src/rules/crafting.ts`, data in `src/data/crafting.ts`, screens in `src/ui/Merchant.tsx` and `src/ui/Bench.tsx`. `change` works out a bench result without touching the item; `craft` pays and applies it.
 3. **The finish:** the bot uses the new systems, the economy is checked, every screen is tried on desktop and phone, and BT1–BT3 are judged.
 

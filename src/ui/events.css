@@ -1,0 +1,16 @@
+/* Events in the maze (docs/gdd/events.md) */
+.door.to-event > .icon { color: var(--pink); }
+.door.to-event.cleared > .icon { color: var(--mint); }
+.walk { justify-self: center; min-width: min(260px, 100%); }
+
+@media (max-width: 999px) { .door.to-event > .icon { width: 44px; height: 44px; } }
+
+/* The Gambler */
+.page.stake { display: grid; gap: 12px; align-content: start; }
+.stake .terms { font-weight: 600; max-width: 720px; }
+.stake .items { display: grid; gap: 8px; align-content: start; }
+.stake > .primary { position: sticky; bottom: 8px; z-index: 1; }
+@media (min-width: 1000px) {
+  .page.stake { grid-template: 'head head' auto 'terms terms' auto 'items look' 1fr 'items go' auto / 1fr 1.2fr; gap: 16px 32px; }
+  .stake .head { grid-area: head; } .stake .terms { grid-area: terms; } .stake .items { grid-area: items; } .stake .preview-col { grid-area: look; } .stake > .primary { grid-area: go; position: static; }
+}

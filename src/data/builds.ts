@@ -1,5 +1,6 @@
 import type { Equipment, Flask } from '../rules/items';
 import type { RegionId } from './enemies';
+import type { ShrineId } from './events';
 import { CHARACTER, expectedSkillLevel, type DefenceLine, type GearQuality, type WeaponType } from './numbers';
 import { canAdd, mainPoints, type Allocation, type PassiveId } from './passives';
 import { SUPPORTS, supportFits, type MainSkillId, type SecondarySkillId, type SkillId, type SupportId } from './skills';
@@ -35,6 +36,8 @@ export interface Setup {
   /** Which elite or boss waits here; -1 is the region's guardian. */
   foe?: number;
   regionsBeaten?: number;
+  /** The Shrine bonus you carry into this fight. */
+  shrine?: ShrineId;
 }
 export type BuildId = 'rage' | 'pure';
 export const BUILDS: Record<BuildId, { name: string; text: string }> = {

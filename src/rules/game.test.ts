@@ -5,7 +5,7 @@ import { AFFIXES, affix, BASES, type AffixId } from '../data/items';
 import { DEFENCES, RULES, WEAPON_DAMAGE } from '../data/numbers';
 import { suggest } from './autoplay';
 import { characterAt, playThrough } from './bot';
-import { Fight } from './fight';
+import { Fight, type FightAction } from './fight';
 import { shockSize } from './formulas';
 import {
   bagFull, buy, buyProblem, canAddPassive, choices, currentLife, enterFloor, equip, equipProblem, finishFight, goTo, isRare, leaveMaze, makeFloor, move, newGame, parseSave, resumeFight,
@@ -212,7 +212,7 @@ describe('dying, fleeing and leaving', () => {
     g.flasks[0]!.charges = 9;
     const f = goTo(g, choices(g.delve!)[0]!.id)!;
     expect(f.life).toBe(30);
-    expect(f.lifeFlasks).toEqual([9]);
+    expect(f.flasks[0]!.charges).toBe(9);
   });
 });
 
@@ -296,7 +296,7 @@ describe('enemies', () => {
     let calls = 0;
     for (let i = 0; i < 150 && !f.outcome; i++) {
       f.packs.find((p) => p.rank === 'boss')!.members[0]!.life = 1e6;
-      f.act(suggest(f));
+      f.act({ ...suggest(f), target: f.packs.find((p) => p.summoned)?.id } as FightAction);
       calls += f.events.filter((e) => e.text === 'calls').length;
     }
     expect(calls).toBe(MOVE.summonLimit);

@@ -3,7 +3,7 @@ import { totalMods, type Mods, type PassiveId } from '../data/passives';
 import type { Setup } from '../data/builds';
 import type { Attributes, StatKey } from '../data/items';
 import { line } from '../data/curves';
-import { activeGear, baseOf, defencesOf, flaskValue, GEAR_SLOTS, statsOf, type Equipment, type Flask, type FlaskKind, type Item } from './items';
+import { activeGear, baseOf, defencesOf, GEAR_SLOTS, statsOf, type Equipment, type Flask, type Item } from './items';
 
 export type DamageType = 'physical' | 'primal' | 'umbra' | 'devotion' | 'machina';
 export type SubTag = 'fire' | 'cold' | 'lightning';
@@ -13,7 +13,6 @@ export interface Weapon {
   /** The weapon's own affixes: they count for this weapon's hits only. */
   added: Added[]; accuracy: number; critDamage: number; lifeOnHit: number; leech: number; bleed: number; stun: number;
 }
-export interface FlaskCharge { kind: FlaskKind; value: number; charges: number; id: string }
 
 /** What your gear gives, whether it comes from real items or a test preset. */
 export interface Gear {
@@ -26,7 +25,8 @@ export interface Gear {
   resist: Record<DamageType, number>;
   regen: number; stunRecovery: number; manaRegen: number; flaskCharges: number; lifeOnKill: number; manaOnKill: number;
   added: Added[];
-  flasks: FlaskCharge[];
+  /** Your belt, in order. */
+  flasks: Flask[];
 }
 
 /** Everything about your character that a fight needs, worked out once from the setup. */
@@ -44,7 +44,9 @@ export interface Stats {
   added: Added[]; lifeOnKill: number; manaOnKill: number; chargeInc: number;
   mods: Mods;
   has: (id: PassiveId) => boolean;
-  flasks: FlaskCharge[];
+  flasks: Flask[];
+  /** What a flask's bonus builds on: defences before increases, and resistances before the cap. */
+  base: { armour: number; armourInc: number; evasion: number; evasionInc: number; wardInc: number; resist: Record<DamageType, number> };
 }
 
 const ZERO: Mods = {
@@ -84,7 +86,7 @@ function presetGear(setup: Setup): Gear {
   };
   const carried = FLASK.carried(floor);
   const res = affix('resistance');
-  const flask = (kind: 'life' | 'mana') => (_: unknown, i: number): FlaskCharge => ({ id: `${kind}${i}`, kind, value: Math.round(FLASK[kind](floor)), charges: FLASK.charges });
+  const flask = (kind: 'life' | 'mana') => (_: unknown, i: number): Flask => ({ id: `${kind}${i}`, flask: kind, level: floor, charges: FLASK.charges, rarity: 'common', affixes: [] });
   return {
     weapons: dual ? [weapon(setup.weapon), weapon(setup.offhand as WeaponType)] : [weapon(setup.weapon)], shield,
     armour: defence(setup, 'armour', pieces) * inc, evasion: defence(setup, 'evasion', pieces) * inc, ward: defence(setup, 'ward', pieces) * inc,
@@ -141,7 +143,7 @@ function itemGear(worn: Equipment, flasks: Flask[], own: Attributes): Gear {
     resist: { physical: 0, primal: (sum('resPrimal') + three) / 100, umbra: sum('resUmbra') / 100, devotion: (sum('resDevotion') + three) / 100, machina: (sum('resMachina') + three) / 100 },
     regen: least0('regen'), stunRecovery: sum('stunRecovery') / 100, manaRegen: Math.max(-1, sum('manaRegen') / 100), flaskCharges: sum('flaskCharges') / 100,
     lifeOnKill: least0('lifeOnKill'), manaOnKill: least0('manaOnKill'), added,
-    flasks: flasks.map((f) => ({ id: f.id, kind: f.flask, value: flaskValue(f), charges: f.charges })),
+    flasks,
   };
 }
 
@@ -174,7 +176,13 @@ export function makeStats(setup: Setup): Stats {
 
   const beaten = setup.regionsBeaten ?? Math.floor((floor - 1) / 10);
   const penalty = CHARACTER.resistancePenaltyPerRegion * Math.min(6, beaten);
-  const res = (type: DamageType, passive: number) => Math.min(RULES.resistanceCap, gear.resist[type] + mods.resAll + passive - penalty);
+  const res = (type: DamageType, passive: number) => gear.resist[type] + mods.resAll + passive - penalty;
+  const capped = (x: number) => Math.min(RULES.resistanceCap, x);
+  const base: Stats['base'] = {
+    armour: gear.armour, armourInc: mods.armour + gear.incArmour, evasion: Math.max(0, CHARACTER.baseEvasion + gear.evasion), evasionInc: dexterity * CHARACTER.perDexterity.evasion + gear.incEvasion,
+    wardInc: gear.incWard + intelligence * CHARACTER.perIntelligence.ward,
+    resist: { physical: 0, primal: res('primal', mods.resPrimal), umbra: res('umbra', mods.resUmbra), devotion: res('devotion', mods.resDevotion), machina: res('machina', mods.resMachina) },
+  };
   const accuracy = CHARACTER.accuracyPerLevel * level + dexterity * CHARACTER.perDexterity.accuracy + gear.accuracy;
   const maul = has('thunderMaul') && ['sceptre', 'hammer'].includes(gear.weapons[0]!.type);
 
@@ -182,18 +190,18 @@ export function makeStats(setup: Setup): Stats {
     level, floor,
     maxLife: Math.max(1, Math.round(life * (1 + mods.incLife) * (has('bloodPact') ? 1.1 : 1))),
     maxMana: has('bloodPact') ? 0 : Math.max(0, Math.round(mana)),
-    maxWard: Math.max(0, Math.round(gear.ward * (1 + gear.incWard + intelligence * CHARACTER.perIntelligence.ward))),
-    armour: gear.armour * (1 + mods.armour + gear.incArmour),
-    evasion: Math.max(0, CHARACTER.baseEvasion + gear.evasion) * (1 + dexterity * CHARACTER.perDexterity.evasion + gear.incEvasion),
+    maxWard: Math.max(0, Math.round(gear.ward * (1 + base.wardInc))),
+    armour: base.armour * (1 + base.armourInc),
+    evasion: base.evasion * (1 + base.evasionInc),
     accuracy: Math.max(0, accuracy) * (maul ? 2 : 1),
     block: Math.min(blockCap, block), spellBlock: Math.min(blockCap, gear.spellBlock * double), blockCap,
     hasShield: shield, shieldDefence: gear.shieldDefence,
-    resist: { physical: 0, primal: res('primal', mods.resPrimal), umbra: res('umbra', mods.resUmbra), devotion: res('devotion', mods.resDevotion), machina: res('machina', mods.resMachina) },
+    resist: { physical: 0, primal: capped(base.resist.primal), umbra: capped(base.resist.umbra), devotion: capped(base.resist.devotion), machina: capped(base.resist.machina) },
     strength, dexterity, intelligence, strengthDamage: strength * CHARACTER.perStrength.meleePhysical,
     lifeRegen: gear.regen, lifeRegenShare: has('hardy') ? 0.02 : 0,
     stunRecovery: gear.stunRecovery, manaRefill: RULES.manaRefill * (1 + gear.manaRegen),
     weapons: gear.weapons, attackSpeedInc: gear.attackSpeed, critInc: gear.critChance, critDamage: gear.critDamage, spellInc: gear.spellDamage, castSpeedInc: gear.castSpeed, typeInc: gear.typeDamage,
     added: gear.added, lifeOnKill: gear.lifeOnKill, manaOnKill: gear.manaOnKill, chargeInc: gear.flaskCharges,
-    mods, has, flasks: gear.flasks,
+    mods, has, flasks: gear.flasks, base,
   };
 }

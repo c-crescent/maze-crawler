@@ -244,7 +244,7 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
 /* Fights */
 .fight {
   position: relative; display: grid; gap: 7px 12px; width: 100%; max-width: 560px; min-height: 100dvh; margin: 0 auto; padding: 8px 8px max(6px, env(safe-area-inset-bottom));
-  grid-template: 'time time' auto 'speech speech' auto 'lanes lanes' minmax(270px, 1fr) 'foe foe' auto 'life mana' auto 'chips chips' auto 'fan fan' auto / 1fr 1fr;
+  grid-template: 'time time' auto 'speech speech' auto 'lanes lanes' minmax(270px, 1fr) 'foe foe' auto 'life mana' auto 'flasks flasks' auto 'chips chips' auto 'fan fan' auto / 1fr 1fr;
 }
 .fight-title { display: none; }
 .timeline { grid-area: time; display: flex; gap: 4px; }
@@ -286,7 +286,7 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
 .disc .label.tight { font-size: 12.5px; } .disc.main .label.tight { font-size: 18px; }
 .disc.main .icon { color: var(--pink); } .disc.main .label { font-size: 21px; } .disc.main .line2 { font-size: 13px; }
 .disc:not(.main) { position: absolute; top: calc(var(--drop) * 40px); left: calc(50% + var(--i) * (var(--size) + 5px) - var(--size) / 2); }
-.flasks { grid-area: fan; align-self: end; margin-bottom: 48px; display: flex; gap: 4px; z-index: 1; } .flasks .flask { width: 54px; height: 54px; }
+.flasks { grid-area: flasks; display: flex; justify-content: center; gap: 8px; min-height: 52px; } .flasks .flask { width: 52px; height: 52px; } .flask.utility { color: var(--mint); } .flask.on { box-shadow: 0 0 0 3px var(--jet), 0 0 0 5px var(--pink); }
 .tools { grid-area: fan; align-self: end; display: flex; z-index: 1; white-space: nowrap; font-size: 14px; } .left { justify-self: start; } .right { justify-self: end; }
 .effects { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 .pack.gone { opacity: 0.12; filter: grayscale(1); transition: opacity 0.35s, filter 0.35s; }
@@ -295,7 +295,7 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
 .floats .crit { font-size: 25px; color: var(--pink); } .floats .dot { color: #FFC08F; } .floats .hurt { color: #FF9A92; } .floats .heal { color: var(--good); } .floats .info { font-size: 13px; }
 @keyframes float { from { opacity: 0; transform: translateY(8px); } 20% { opacity: 1; } 70% { opacity: 1; } to { opacity: 0; transform: translateY(-18px); } }
 @media (prefers-reduced-motion: reduce) { .floats span { animation: fade 1.1s both; } .spot, .bar i { transition: none; } @keyframes fade { from { opacity: 1; } to { opacity: 0; } } }
-@media (max-width: 385px) { .flasks .flask { width: 47px; height: 47px; } .pack .intent { font-size: 12px; padding: 2px 4px; letter-spacing: -0.2px; } }
+@media (max-width: 385px) { .pack .intent { font-size: 12px; padding: 2px 4px; letter-spacing: -0.2px; } }
 
 /* Desktop: the full width */
 @media (min-width: 1000px) {
@@ -360,7 +360,7 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
   .passives .rank-nodes { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; padding: 10px 20px; } .passives .rank-nodes .node { padding: 18px 0; } .rank-nodes .node:nth-child(2) { border-top: 0; }
   .passives .big-nodes .node { padding: 18px 0; } .passives footer { justify-items: start; width: 236px; text-align: center; } .passives footer button { width: 100%; }
 
-  .fight { max-width: 1440px; padding: 12px 34px 24px; gap: 10px 30px; grid-template: 'title time log' auto 'speech speech speech' auto 'lanes lanes lanes' minmax(300px, 1fr) 'chips fan foe' auto 'life fan mana' auto 'fl fan fr' auto / 300px minmax(0, 1fr) 300px; }
+  .fight { max-width: 1440px; padding: 12px 34px 24px; gap: 10px 30px; grid-template: 'title time log' auto 'speech speech speech' auto 'lanes lanes lanes' minmax(300px, 1fr) 'chips fan foe' auto 'life fan mana' auto 'flasks fan .' auto / 300px minmax(0, 1fr) 300px; }
   .fight-title { grid-area: title; display: block; } .fight-title h1 { font-size: 30px; } .fight-title p { font-weight: 700; }
   .timeline { gap: 8px; } .timeline li { justify-content: center; }
   .lanes { justify-self: center; width: 100%; max-width: 1020px; margin: 14px 0; } .lanes .panel { --lean: -1.6deg; border-width: 4px; } .lanes .panel:nth-child(even) { --lean: 1.6deg; }
@@ -373,7 +373,7 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
   .disc:not(.main) .label { font-size: clamp(12.5px, calc(var(--size) * 0.14), 18px); } .disc:not(.main) .label.tight { font-size: clamp(11.5px, calc(var(--size) * 0.12), 16px); } .disc.main .label.tight { font-size: 24px; }
   .disc:not(.main) .line2 { font-size: clamp(11px, calc(var(--size) * 0.1), 13px); } .disc:not(.main) > .icon { width: calc(var(--size) * 0.23); height: calc(var(--size) * 0.23); }
   .disc:not(.main) { --size: min(134px, calc((100cqw - 190px) / var(--half) / 2 - 6px)); top: calc(8px + var(--out) * 66px); left: calc(50% + var(--side) * (var(--size) + 6px) + var(--way) * (88px - var(--size) / 2) - var(--size) / 2); }
-  .flasks { margin: 0; align-self: center; } .flasks.left { grid-area: fl; } .flasks.right { grid-area: fr; } .flasks .flask { width: 62px; height: 62px; }
+  .flasks { justify-content: flex-start; align-self: center; gap: 6px; } .flasks .flask { flex: 0 1 55px; width: auto; min-width: 0; height: auto; aspect-ratio: 1; }
   .tools { grid-area: log; align-self: center; } .log { justify-self: end; width: 380px; max-height: 100%; margin-top: 14px; }
 }
 @media (min-width: 1000px) and (hover: hover) {

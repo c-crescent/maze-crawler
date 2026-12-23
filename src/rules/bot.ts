@@ -7,7 +7,7 @@ import { MAIN_SKILLS, SECONDARY_SKILLS, SUPPORTS, supportFits, type SkillId, typ
 import { suggest } from './autoplay';
 import {
   attackPower, buy, buyProblem, choices, currentLife, discard, drinkLife, enterFloor, equip, equipFlask, equipProblem, finishFight, goTo, leaveMaze, newGame, setSkill, statsFor, tierOf,
-  toggleSupport, withItem, type GameState, type Place, type SkillSlot,
+  toggleSupport, walkPast, withItem, type GameState, type Place, type SkillSlot,
 } from './game';
 import { armourReduction } from './formulas';
 import { baseOf, flaskValue, isFlask, maxCharges, rollLoot, slotsFor, type Equipment } from './items';
@@ -99,7 +99,10 @@ export function playThrough(seed: number, build: BuildId, options: { tries?: num
       }
       if (currentLife(g) < 0.35 * statsFor(g).maxLife) { leaveMaze(g); break; }
       const options = choices(g.delve);
-      const node = options.find((n) => n.type === 'fight') ?? options[0]!;
+      // Events: it fights for a Lockbox or a Shrine, and walks past the ones that ask something of it.
+      const simple = options.find((n) => n.event?.kind === 'lockbox' || n.event?.kind === 'shrine');
+      const node = simple ?? options.find((n) => n.type === 'fight') ?? options[0]!;
+      if (node.event && !simple && !node.cleared) { walkPast(g, node.id); continue; }
       const f = goTo(g, node.id);
       if (!f) continue;
       for (let i = 0; i < 500 && !f.outcome; i++) f.act(suggest(f));

@@ -1,4 +1,5 @@
 /** The shared animations (UI doc, "Skill and healing animations"). A skill is one move, one colour and a weight; add new skills to RECIPES. */
+import type { UtilityFlask } from '../data/flasks';
 import type { SkillId } from '../data/skills';
 
 export type Shape = 'swing' | 'front' | 'drop' | 'wave' | 'spin' | 'reach' | 'pull' | 'rise' | 'guard' | 'pulse';
@@ -32,6 +33,24 @@ export const RECIPES: Record<SkillId | 'attack', Recipe> = {
   determination: { move: 'pulse', color: COLORS.physical, weight: 0.4 },
   vitality: { move: 'pulse', color: COLORS.life, weight: 0.4 },
   anger: { move: 'pulse', color: COLORS.primal, weight: 0.4 },
+};
+/** Flasks with a bonus: Guard for what protects you, Pulse for what makes you hit harder. */
+export const FLASK_RECIPES: Record<UtilityFlask | 'cleanse', Recipe> = {
+  cleanse: { move: 'guard', color: COLORS.physical, weight: 0.4 },
+  raincoat: { move: 'guard', color: COLORS.mana, weight: 0.4 },
+  monsoon: { move: 'guard', color: COLORS.primal, weight: 0.4 },
+  incense: { move: 'guard', color: COLORS.devotion, weight: 0.4 },
+  grease: { move: 'guard', color: COLORS.physical, weight: 0.4 },
+  daylight: { move: 'guard', color: COLORS.devotion, weight: 0.4 },
+  pangolin: { move: 'guard', color: COLORS.physical, weight: 0.6 },
+  turtle: { move: 'guard', color: COLORS.physical, weight: 0.6 },
+  smoke: { move: 'guard', color: COLORS.cold, weight: 0.4 },
+  fog: { move: 'guard', color: COLORS.cold, weight: 0.4 },
+  glass: { move: 'guard', color: COLORS.cold, weight: 0.6 },
+  mountain: { move: 'guard', color: COLORS.physical, weight: 0.8 },
+  razor: { move: 'pulse', color: COLORS.physical, weight: 0.4 },
+  pepper: { move: 'pulse', color: COLORS.primal, weight: 0.4 },
+  hornet: { move: 'pulse', color: COLORS.devotion, weight: 0.4 },
 };
 /** What totems and enemies use: the same moves. */
 export const POUND: Recipe = { move: 'wave', color: COLORS.physical, weight: 0.5 };

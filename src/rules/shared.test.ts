@@ -112,7 +112,11 @@ it('a save from 0.1 opens with everything 0.2 needs', () => {
   const old = JSON.parse(JSON.stringify(g));
   for (const k of ['purse', 'stock', 'restock']) delete old[k];
   delete old.delve.purse;
-  for (const f of [...old.flasks, ...old.delve.fight.setup.flasks]) { delete f.rarity; delete f.affixes; }
+  delete old.delve.shrine;
+  for (const f of old.flasks) { delete f.rarity; delete f.affixes; }
+  // Fights play by new rules, so a fight from before starts over.
+  delete old.delve.fight.v;
+  g.delve!.fight = null;
   old.bag = [{ id: 'x', base: 'ironBand', level: 5, rarity: 'magic', name: 'Iron Band of the Bear', innate: 20, affixes: [{ id: 'strength', tier: 0, values: [9] }] }];
   const now = parseSave(JSON.stringify(old))!;
   expect(now.bag[0]).toMatchObject({ name: 'Iron Band of the Buffalo' });

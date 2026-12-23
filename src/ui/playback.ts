@@ -2,7 +2,7 @@ import type { RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Fight, FightEvent, Look, Pack, Step } from '../rules/fight';
 import { n } from './common';
-import { COLORS, FOE_CALL, FOE_GUARD, LANDS, middle, POUND, RECIPES, Stage, type Box, type Point, type Recipe } from './effects';
+import { COLORS, FLASK_RECIPES, FOE_CALL, FOE_GUARD, LANDS, middle, POUND, RECIPES, Stage, type Box, type Point, type Recipe } from './effects';
 
 /** The turn's pace, in milliseconds (UI doc, AN2 a): your move, the pause after it lands, one enemy's move, the time between enemies. */
 const PACE = { mine: 480, pause: 330, each: 240, gap: 170, most: 700 };
@@ -98,7 +98,7 @@ export function usePlayback(f: Fight, root: RefObject<HTMLElement | null>, canva
     const { who, what, events } = step;
     // Turning an aura off shows nothing.
     const skill = who === 'you' && what in RECIPES ? (what as keyof typeof RECIPES) : null;
-    const recipe: Recipe | null = skill && !(skill !== 'attack' && f.auras[skill] === false) ? RECIPES[skill] : what === 'pound' && events.length ? POUND : null;
+    const recipe: Recipe | null = skill && !(skill !== 'attack' && f.auras[skill] === false) ? RECIPES[skill] : who === 'you' && what in FLASK_RECIPES ? FLASK_RECIPES[what as keyof typeof FLASK_RECIPES] : what === 'pound' && events.length ? POUND : null;
     const lands = still() ? 0 : recipe ? PACE.mine * LANDS[recipe.move] : who === 'you' ? 0 : what === 'devour' ? 0 : PACE.each * 0.4;
     const packOf = (id: string): Pack | undefined => s.shown?.packs.find((p) => p.id === id || p.members.some((m) => m.id === id)) ?? step.after.packs.find((p) => p.id === id || p.members.some((m) => m.id === id));
 
@@ -148,7 +148,7 @@ export function usePlayback(f: Fight, root: RefObject<HTMLElement | null>, canva
       }
       if (who !== 'you' && events.some((e) => e.tone === 'hurt')) move('.life-side .meter', [{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], PACE.each);
       for (const e of events) if (e.text === 'hit' && after.totems.concat(prev.totems).some((x) => x.id === e.target)) shake(card(e.target), 0.5);
-      if (!still()) heals(step, prev);
+      if (!still()) heals(step, prev, source);
       // Whoever just died stays, empty, until the turn has played.
       const dead = prev.packs.filter((p) => !after.packs.some((x) => x.id === p.id));
       s.shown = { ...after, packs: [...after.packs, ...dead.map((p) => ({ ...p, members: p.members.map((m) => ({ ...m, life: 0, ward: 0 })) }))], gone: new Set(dead.map((p) => p.id)) };
@@ -156,7 +156,7 @@ export function usePlayback(f: Fight, root: RefObject<HTMLElement | null>, canva
     return lands;
   };
 
-  const heals = ({ who, what, events, after }: Step, prev: Look) => {
+  const heals = ({ who, what, events, after }: Step, prev: Look, source: string) => {
     const bar = box('.life-side .bar');
     const list = events.filter((e) => e.target === 'you' && e.tone === 'heal');
     const got = list.reduce((a, e) => a + (parseFloat(e.text.replace('+', '')) || 0), 0);
@@ -165,7 +165,7 @@ export function usePlayback(f: Fight, root: RefObject<HTMLElement | null>, canva
       const from: Point[] = [];
       const add = (b: Box | null) => { if (b) from.push(middle(b)); };
       for (const e of list) {
-        if (e.from === 'flask') add(box('.flask.life'));
+        if (e.from === 'flask') add(box(`[data-act="flask${e.slot}"]`));
         else if (e.from === 'hit' || e.from === 'kill') for (const p of prev.packs) { if (events.some((x) => hurts(x) && (x.target === p.id || p.members.some((m) => m.id === x.target)))) add(box(card(p.id))); }
         else if (e.from === 'steal') add(box(card(prev.packs[0]?.id ?? '')));
       }
@@ -173,9 +173,8 @@ export function usePlayback(f: Fight, root: RefObject<HTMLElement | null>, canva
       s.stage?.heal(bar, now - share, now, from.length ? from : [middle(bar)], share * 2.4, COLORS.life);
     }
     const mana = box('.mana-side .bar');
-    const flask = box('.flask.mana');
-    if (what === 'mana' && mana && flask) s.stage?.heal(mana, prev.mana / f.stats.maxMana, after.mana / f.stats.maxMana, [middle(flask)], 0.5, COLORS.mana);
-    if (what === 'cleanse') { const b = box('.life-side'); if (b) s.stage?.play({ move: 'guard', color: COLORS.physical, weight: 0.4 }, b, [], PACE.mine); }
+    const flask = box(source);
+    if (what === 'mana' && mana && flask && after.mana > prev.mana) s.stage?.heal(mana, prev.mana / f.stats.maxMana, after.mana / f.stats.maxMana, [middle(flask)], 0.5, COLORS.mana);
     if (what === 'mend' && events.some((e) => e.text === 'mends')) {
       const b = box(`${card(who)} .members`);
       const [old, m] = [prev.packs.find((p) => p.id === who)?.members[0], after.packs.find((p) => p.id === who)?.members[0]];

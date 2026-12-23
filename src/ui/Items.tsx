@@ -7,6 +7,7 @@ import {
   attackPower, bagFull, equip, equipFlask, equipProblem, move, statsFor, swapRings, unequip, unequipFlask, withItem, type GameState, type Place,
 } from '../rules/game';
 import { rollText } from '../rules/crafting';
+import { flaskAffixLines, flaskText } from '../rules/flasks';
 import { bulkOf, buyLoot, buyLootProblem, partWith, partWithAll, priceOfLoot, worthOf, type Way } from '../rules/merchant';
 import { baseOf, chargesPerUse, defencesOf, flaskName, flaskValue, GEAR_SLOTS, innateText, isFlask, maxCharges, slotsFor, usesLeft, type Equipment, type Flask, type GearSlot, type Item, type Loot } from '../rules/items';
 import type { Stats } from '../rules/character';
@@ -50,12 +51,11 @@ function Changes({ g, worn }: { g: GameState; worn: Equipment }) {
 }
 
 // ---------- What an item says ----------
-export const lootIcon = (x: Loot) => (isFlask(x) ? 'flask' : baseOf(x).icon);
+export const lootIcon = (x: Loot) => (isFlask(x) ? FLASKS[x.flask].icon : baseOf(x).icon);
 export const lootName = (x: Loot) => (isFlask(x) ? flaskName(x) : x.name);
 /** The colour of an item's name. */
 export const nameTone = (x: Loot) => `name-${x.rarity}`;
 export const lootTone = (x: Loot) => (isFlask(x) ? `${x.rarity} ${FLASKS[x.flask].group === 'utility' ? 'cleanse' : x.flask}` : x.rarity);
-const flaskText = (f: Flask) => FLASKS[f.flask].text.replace('{0}', n(flaskValue(f)));
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 export function kindLine(x: Loot): string {
@@ -65,7 +65,7 @@ export function kindLine(x: Loot): string {
 }
 export const kindOf = (x: Loot) => (isFlask(x) ? 'flask' : baseOf(x).kind);
 /** Everything an item does, one line each. */
-const factLines = (x: Loot): string[] => [...baseLines(x), ...x.affixes.map((a) => rollText(x, a))];
+const factLines = (x: Loot): string[] => [...baseLines(x), ...(isFlask(x) ? flaskAffixLines(x) : x.affixes.map((a) => rollText(x, a)))];
 /** What the base gives, before affixes. */
 export function baseLines(x: Loot): string[] {
   if (isFlask(x)) return [flaskText(x)];

@@ -1,13 +1,20 @@
 import type { Setup } from '../data/builds';
 import { Fight, type FightAction } from './fight';
+import { chargesPerUse, flaskValue, type FlaskKind } from './items';
+
+/** The strongest flask of a kind that still has a use in it. */
+function flask(f: Fight, kind: FlaskKind): FightAction {
+  const ready = f.flasks.map((x, slot) => ({ x, slot })).filter(({ x }) => x.flask === kind && x.charges >= chargesPerUse(x));
+  return { kind: 'flask', slot: ready.sort((a, b) => flaskValue(b.x) - flaskValue(a.x) || a.x.charges - b.x.charges)[0]?.slot ?? -1 };
+}
 
 /** A simple, sensible player, used by the tests and the "Auto" button. */
 export function suggest(f: Fight): FightAction {
   const ok = (a: FightAction) => f.blockedReason(a) === null;
   const options: FightAction[] = [];
-  if (f.life < 0.6 * f.lifeCap) options.push({ kind: 'flask', which: 'life' });
-  if (f.setup.main && f.mana < f.cost(f.setup.main).mana) options.push({ kind: 'flask', which: 'mana' });
-  if (f.ailments.burns.length + f.ailments.poisons.length > 1) options.push({ kind: 'flask', which: 'cleanse' });
+  if (f.life < 0.6 * f.lifeCap) options.push(flask(f, 'life'));
+  if (f.setup.main && f.mana < f.cost(f.setup.main).mana) options.push(flask(f, 'mana'));
+  if (f.ailments.burns.length + f.ailments.poisons.length > 1) options.push(flask(f, 'cleanse'));
   const long = f.setup.fight !== 'normal';
   f.setup.secondary.forEach((s, index) => {
     const a: FightAction = { kind: 'secondary', index };

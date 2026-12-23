@@ -2,9 +2,12 @@ import { BUILD_TEST, ENEMY, FLASK, NO_WEAPON_CRIT, RAGE, RULES, SKILL, SUPPORT, 
 import type { Setup, Slot } from '../data/builds';
 import { MOVE, MOVES, REGIONS, type Ailment, type Boss, type Elite, type Enemy, type Move } from '../data/enemies';
 import { skillInfo, SUPPORTS, type SecondarySkillId, type SkillId, type SupportId, type Tag } from '../data/skills';
-import { makeStats, type Added, type DamageType, type FlaskCharge, type Stats, type SubTag, type Weapon } from './character';
+import { makeStats, type Added, type DamageType, type Stats, type SubTag, type Weapon } from './character';
 import { armourReduction, evadeChance, hitChance, shockSize, stunChance } from './formulas';
-import { FLASKS, type FlaskKind } from '../data/flasks';
+import { SHRINES } from '../data/events';
+import { FLASKS, LOW_LIFE, type BonusStat, type FlaskKind } from '../data/flasks';
+import { bonusesOf, bonusTotal, gainCharges, removes, restores, type Bonus } from './flasks';
+import { chargesPerUse, flaskName, flaskStat, type Flask } from './items';
 import { Rng } from './rng';
 
 export interface Dot { damage: number; turns: number }
@@ -30,7 +33,7 @@ export type FightAction =
   | { kind: 'main'; target?: string; front?: boolean; lane?: number }
   | { kind: 'secondary'; index: number; target?: string }
   | { kind: 'attack'; target?: string }
-  | { kind: 'flask'; which: FlaskKind }
+  | { kind: 'flask'; slot: number }
   | { kind: 'advance'; target?: string }
   | { kind: 'wait' }
   | { kind: 'flee' };
@@ -40,11 +43,13 @@ export type HealSource = 'flask' | 'hit' | 'kill' | 'steal' | 'regen';
 export interface FightEvent {
   turn: number; target: string; text: string; tone: 'hit' | 'crit' | 'dot' | 'hurt' | 'heal' | 'info'; log: string;
   from?: HealSource;
+  /** The belt slot a flask's healing comes from. */
+  slot?: number;
   /** Hurt by an explosion, not by the skill itself. */
   splash?: boolean;
 }
 /** What the screen shows of a fight at one moment. */
-export interface Look { now: number; packs: Pack[]; totems: Totem[]; life: number; ward: number; mana: number }
+export interface Look { now: number; packs: Pack[]; totems: Totem[]; life: number; ward: number; maxWard: number; mana: number }
 export type Doing = SkillId | 'attack' | 'advance' | 'wait' | FlaskKind | Intent['kind'] | 'pound' | 'devour' | 'turn';
 /** One part of a turn, in the order it happened: your action, one pack's, one totem's, or the start of your next turn. */
 export interface Step { who: string; what: Doing; events: FightEvent[]; after: Look }
@@ -54,7 +59,9 @@ export interface Tally {
   taken: number; absorbed: number; blocked: number; evaded: number; healed: number; lifeFlasks: number; manaFlasks: number; manaSpent: number;
   lifeSpent: number; stuns: number; timeStunned: number; normalAttacks: number; lowestLife: number;
 }
-export interface Replay { v: 4; seed: number; setup: Setup; actions: FightAction[] }
+/** Raise this whenever old actions would play out differently: saved fights and replays from before are then dropped. */
+export const REPLAY_VERSION = 5;
+export interface Replay { v: typeof REPLAY_VERSION; seed: number; setup: Setup; actions: FightAction[] }
 
 interface Part { type: DamageType; min: number; max: number; tag?: SubTag; fromPhysical?: boolean }
 interface Strike {
@@ -92,7 +99,10 @@ export class Fight {
   buffs: Partial<Record<SkillId, number>> = {};
   cooldowns: Partial<Record<SkillId, number>> = {};
   auras: Partial<Record<SkillId, boolean>> = {};
-  flasks: FlaskCharge[];
+  /** Your belt, in order, with the charges as they are now. */
+  flasks: Flask[];
+  /** Flask bonuses that are still running. */
+  bonuses: Bonus[] = [];
   ailments: Ailments = { burns: [], bleeds: [], poisons: [], chill: 0, shock: null, dread: [] };
   readonly spoils: Spoil[] = [];
   /** Hidden boss moves you've already seen (C2 d). */
@@ -106,6 +116,8 @@ export class Fight {
   private moltenAbsorbed = 0;
   /** You can't be stunned again until this many of your actions have passed. */
   private stunImmune = 0;
+  /** A Mountain Flask lets one stun through, then none while it lasts. */
+  private stunnedOnce = false;
   private idleTurns = 0;
   private attackCount = 0;
   private offhandNext = false;
@@ -134,24 +146,12 @@ export class Fight {
     for (const a of r.actions) if (!f.outcome) f.act(a);
     return f;
   }
-  private flaskCharges(kind: FlaskKind) {
-    return this.flasks.filter((f) => f.kind === kind).map((f) => f.charges);
-  }
-  get lifeFlasks() {
-    return this.flaskCharges('life');
-  }
-  get manaFlasks() {
-    return this.stats.has('bloodPact') ? [] : this.flaskCharges('mana');
-  }
-  get cleanseFlasks() {
-    return this.flaskCharges('cleanse');
-  }
   /** The level of one skill or support. */
   level(id: SkillId | SupportId) {
     return this.setup.levels?.[id] ?? this.setup.skillLevel;
   }
   toReplay(): Replay {
-    return { v: 4, seed: this.seed, setup: this.setup, actions: this.actions };
+    return { v: REPLAY_VERSION, seed: this.seed, setup: this.setup, actions: this.actions };
   }
 
   // ---------- Setting up ----------
@@ -232,18 +232,45 @@ export class Fight {
     return 1 + this.stats.mods.cryEffect;
   }
   get armour() {
-    let a = this.stats.armour + (this.molten > 0 ? SKILL.moltenShell.armour(this.level('moltenShell')) : 0);
+    const { armour, armourInc } = this.stats.base;
+    const flasks = this.bonus('armour') || this.bonus('armourInc') ? (armour + this.bonus('armour')) * (1 + armourInc + this.bonus('armourInc') / 100) : this.stats.armour;
+    let a = flasks + (this.molten > 0 ? SKILL.moltenShell.armour(this.level('moltenShell')) : 0);
     if (this.auras.determination) a *= 1 + SKILL.determination.armour(this.level('determination'));
     if (this.buffs.enduringCry) a *= 1 + SKILL.enduringCry.armour(this.level('enduringCry')) * this.cryPower;
-    return a;
+    return a * (1 + this.bonus('armourMore') / 100);
+  }
+  get evasion() {
+    const { evasion, evasionInc } = this.stats.base;
+    const e = this.bonus('evasion') || this.bonus('evasionInc') ? (evasion + this.bonus('evasion')) * (1 + evasionInc + this.bonus('evasionInc') / 100) : this.stats.evasion;
+    return e * (1 + this.bonus('evasionMore') / 100);
+  }
+  get maxWard() {
+    return this.stats.maxWard + Math.round(this.bonus('ward') * (1 + this.stats.base.wardInc));
+  }
+  /** What your running flask bonuses add up to. */
+  bonus(stat: BonusStat) {
+    return this.bonuses.length ? bonusTotal(this.bonuses, stat) : 0;
+  }
+  private get shrine() {
+    return this.setup.shrine ? SHRINES[this.setup.shrine].gives : {};
+  }
+  /** Attack and cast speed from flasks and a Shrine. */
+  private get extraSpeed() {
+    return (this.bonus('speed') + (this.shrine.speed ?? 0)) / 100;
+  }
+  private get castSpeed() {
+    return this.stats.castSpeedInc + this.extraSpeed;
   }
   resistance(type: DamageType) {
     if (type === 'physical') return 0;
     const cry = this.buffs.ancestralCry ? SKILL.ancestralCry.resistance(this.level('ancestralCry')) * this.cryPower : 0;
-    return Math.min(RULES.resistanceCap, this.stats.resist[type] + cry);
+    const three = type === 'umbra' ? 0 : this.bonus('resThree');
+    const own = type === 'primal' ? this.bonus('resPrimal') : type === 'devotion' ? this.bonus('resDevotion') : type === 'machina' ? this.bonus('resMachina') : this.bonus('resUmbra');
+    const cap = type === 'primal' ? this.bonus('capPrimal') : type === 'devotion' ? this.bonus('capDevotion') : type === 'machina' ? this.bonus('capMachina') : 0;
+    return Math.min(RULES.resistanceCap + cap / 100, this.stats.base.resist[type] + cry + (three + own) / 100);
   }
   get regenPerTurn() {
-    const share = this.stats.lifeRegenShare + (this.buffs.enduringCry ? SKILL.enduringCry.regen(this.level('enduringCry')) * this.cryPower : 0);
+    const share = this.stats.lifeRegenShare + (this.buffs.enduringCry ? SKILL.enduringCry.regen(this.level('enduringCry')) * this.cryPower : 0) + (this.shrine.lifePerTurn ?? 0) / 100;
     return this.stats.lifeRegen + (this.auras.vitality ? SKILL.vitality.regen(this.level('vitality')) : 0) + share * this.stats.maxLife;
   }
   private get rageEffect() {
@@ -274,10 +301,10 @@ export class Fight {
     if (skill === 'iceCrash') base = SKILL.iceCrash.time;
     if (skill === 'crushingFist') base = SKILL.crushingFist.time;
     if (skill === 'meatHook') base = SKILL.meatHook.time;
-    if (!tags.includes('attack')) return base / (1 + this.stats.castSpeedInc);
+    if (!tags.includes('attack')) return base / (1 + this.castSpeed);
     const usesWeapon = skill !== 'shieldBash' && skill !== 'meatHook';
     const m = this.stats.mods;
-    let inc = this.stats.attackSpeedInc + (this.stats.has('bloodshotFocus') ? this.rageEffect : 0);
+    let inc = this.stats.attackSpeedInc + this.extraSpeed + (this.stats.has('bloodshotFocus') ? this.rageEffect : 0);
     if (tags.includes('melee')) inc += m.meleeSpeed;
     if (tags.includes('primal')) inc += m.primalSpeed;
     if (usesWeapon) inc += this.twoHanded ? m.twoHandSpeed : m.oneHandSpeed;
@@ -308,13 +335,15 @@ export class Fight {
   /** Why an action can't be used now, or null when it can. */
   blockedReason(action: FightAction): string | null {
     if (this.outcome) return 'The fight is over';
-    if (action.kind === 'flee') return this.setup.fight === 'normal' ? null : 'You can only flee normal fights';
+    if (action.kind === 'flee') return this.canFlee ? null : 'You can’t flee elites or bosses';
     if (action.kind === 'flask') {
-      const list = action.which === 'life' ? this.lifeFlasks : action.which === 'mana' ? this.manaFlasks : this.cleanseFlasks;
-      if (!list.some((c) => c >= FLASK.perUse)) return 'No charges';
-      if (action.which === 'cleanse') return this.ailing ? null : 'Nothing to cleanse';
-      if (action.which === 'life' ? this.life >= this.lifeCap : this.mana >= this.manaCap) return 'Already full';
-      return null;
+      const f = this.flasks[action.slot];
+      if (!f) return 'Empty slot';
+      if (f.charges < chargesPerUse(f)) return 'No charges';
+      if (f.flask === 'cleanse' ? this.ailing : f.flask === 'life' ? this.life < this.lifeCap : f.flask === 'mana' && this.mana < this.manaCap) return null;
+      // A flask with a bonus is worth drinking for that alone, but not twice in one turn.
+      if (bonusesOf(f).length) return this.bonuses.some((b) => b.flask === f.id && b.fresh) ? 'Just drunk' : null;
+      return f.flask === 'cleanse' ? 'Nothing to cleanse' : 'Already full';
     }
     if (action.kind === 'advance') return this.advanceTargets().length ? null : 'No ranged pack out of reach';
     if (action.kind === 'wait') return this.targets('attack').length ? 'Enemies are in reach' : null;
@@ -336,6 +365,10 @@ export class Fight {
     return null;
   }
 
+  /** Never elites or bosses (C6 d). */
+  get canFlee() {
+    return this.setup.fight === 'normal' || this.setup.fight === 'rare';
+  }
   get ailing() {
     const a = this.ailments;
     return a.burns.length + a.bleeds.length + a.poisons.length + a.dread.length + a.chill > 0 || !!a.shock;
@@ -357,7 +390,7 @@ export class Fight {
     return {
       now: this.now,
       packs: this.packs.map((p) => ({ ...p, intent: { ...p.intent }, members: p.members.map((m) => ({ ...m, shock: m.shock && { ...m.shock }, bleeds: [...m.bleeds], burns: [...m.burns], debuffs: [...m.debuffs] })) })),
-      totems: this.totems.map((t) => ({ ...t })), life: this.life, ward: this.ward, mana: this.mana,
+      totems: this.totems.map((t) => ({ ...t })), life: this.life, ward: this.ward, maxWard: this.maxWard, mana: this.mana,
     };
   }
   private step(who: string, what: Doing) {
@@ -374,8 +407,8 @@ export class Fight {
 
   private take(action: FightAction) {
     if (action.kind === 'flask') {
-      this.step('you', action.which);
-      this.drink(action.which);
+      this.step('you', this.flasks[action.slot]!.flask);
+      this.drink(this.flasks[action.slot]!, action.slot);
       return;
     }
     if (action.kind === 'flee') {
@@ -420,21 +453,50 @@ export class Fight {
     this.tally.lifeSpent += c.life;
   }
 
-  private drink(which: FlaskKind) {
-    // The strongest flask of the kind that still has a use in it.
-    const flask = this.flasks.filter((f) => f.kind === which && f.charges >= FLASK.perUse).sort((a, b) => b.value - a.value || a.charges - b.charges)[0]!;
-    flask.charges -= FLASK.perUse;
-    if (which === 'life') {
-      this.tally.lifeFlasks++;
-      this.heal(flask.value, 'flask', 'Life flask');
-    } else if (which === 'mana') {
-      this.tally.manaFlasks++;
-      this.mana = Math.min(this.manaCap, this.mana + flask.value);
-      this.event('you', `+${flask.value} mana`, 'info', 'You drink a mana flask.');
-    } else {
-      this.ailments = { burns: [], bleeds: [], poisons: [], chill: 0, shock: null, dread: [] };
-      this.event('you', 'cleansed', 'info', `You drink a ${FLASKS.cleanse.name.toLowerCase()}.`);
+  private drink(f: Flask, slot: number) {
+    const name = flaskName(f);
+    const from = { from: 'flask', slot } as const;
+    f.charges -= chargesPerUse(f);
+    const amount = restores(f, this.life <= LOW_LIFE * this.stats.maxLife);
+    const gone = removes(f);
+    if (gone.length) {
+      const a = this.ailments;
+      if (gone.includes('burn')) a.burns = [];
+      if (gone.includes('bleed')) a.bleeds = [];
+      if (gone.includes('poison')) a.poisons = [];
+      if (gone.includes('chill')) a.chill = 0;
+      if (gone.includes('shock')) a.shock = null;
+      if (gone.includes('dread')) a.dread = [];
     }
+    if (f.flask === 'life') {
+      this.tally.lifeFlasks++;
+      this.mana = Math.max(0, this.mana - (amount * flaskStat(f, 'fromMana')) / 100);
+      this.heal(amount, 'flask', name, slot);
+    } else if (f.flask === 'mana') {
+      this.tally.manaFlasks++;
+      const got = Math.min(amount, this.manaCap - this.mana);
+      this.mana += got;
+      this.event('you', `+${Math.round(got)} mana`, 'info', `${name}: ${Math.round(got)} mana.`, from);
+      const price = Math.min(this.life - 1, (amount * flaskStat(f, 'fromLife')) / 100);
+      if (price > 0) {
+        this.life -= price;
+        this.tally.lifeSpent += price;
+      }
+    } else this.event('you', f.flask === 'cleanse' ? 'cleansed' : FLASKS[f.flask].name.replace(' Flask', ''), 'info', `You drink a ${name}.`, from);
+    this.bonuses = [...this.bonuses.filter((b) => b.flask !== f.id), ...bonusesOf(f, amount).map((b) => ({ ...b, slot }))];
+    if (f.flask === 'glass') this.ward = this.maxWard;
+  }
+
+  /** A turn of every flask bonus has passed. */
+  private ageBonuses() {
+    if (!this.bonuses.length) return;
+    for (const id of new Set(this.bonuses.filter((b) => b.heals).map((b) => b.id))) {
+      const best = this.bonuses.filter((b) => b.id === id).sort((a, b) => b.heals! - a.heals!)[0]!;
+      this.heal(best.heals!, 'flask', undefined, best.slot);
+    }
+    this.bonuses = this.bonuses.map((b) => ({ ...b, turns: b.turns - 1, fresh: false })).filter((b) => b.turns > 0);
+    if (!this.bonus('stunHarder')) this.stunnedOnce = false;
+    this.ward = Math.min(this.ward, this.maxWard);
   }
 
   private useInstant(slot: Slot<SecondarySkillId>) {
@@ -658,7 +720,7 @@ export class Fight {
     return inc;
   }
   private genericIncrease() {
-    let inc = 0;
+    let inc = (this.bonus('damage') + (this.shrine.damage ?? 0)) / 100;
     if (this.stats.has('shieldbearer') && this.stats.hasShield) inc += 0.3;
     if (this.stats.has('bloodthirst') && this.lifesteal.length) inc += 0.3;
     if (this.stats.has('warChant')) inc += 0.15 * ((this.buffs.enduringCry ? 1 : 0) + (this.buffs.ancestralCry ? 1 : 0));
@@ -667,7 +729,7 @@ export class Fight {
   critChance(tags: readonly Tag[], base: number, weapon: boolean): number {
     if (this.stats.has('trueAim')) return 0;
     const m = this.stats.mods;
-    let inc = this.stats.critInc;
+    let inc = this.stats.critInc + this.bonus('critChance') / 100;
     if (tags.includes('melee')) inc += m.meleeCrit;
     if (tags.includes('primal')) inc += m.primalCrit;
     if (weapon) inc += this.twoHanded ? m.twoHandCrit : m.oneHandCrit;
@@ -734,10 +796,12 @@ export class Fight {
     const dealt = this.damage(pack, member, total, strike.source, crit ? 'crit' : 'hit', strike.name);
     this.tally.hits++;
     if (crit) this.tally.crits++;
+    if (crit && !totem) for (const f of this.flasks) if (this.rng.chance(flaskStat(f, 'critCharge') / 100)) this.charge(f, 1);
     this.tally.biggestHit = Math.max(this.tally.biggestHit, total);
     if (!totem) {
       const physicalShare = attack && total > 0 ? dealt * (landedPhysical / total) : 0;
       this.leech(dealt, physicalShare);
+      if (attack) this.leechOver((dealt * this.bonus('leech')) / 100);
       if (strike.weapon?.leech) this.leechOver(physicalShare * strike.weapon.leech);
       if (strike.weapon?.lifeOnHit && more > 0) this.heal(strike.weapon.lifeOnHit, 'hit');
     }
@@ -798,14 +862,17 @@ export class Fight {
     if (member.life <= 0) {
       member.life = 0;
       this.corpses[pack.lane]!++;
-      const charges = FLASK.chargesPerKill[pack.rank] * (1 + this.stats.chargeInc);
-      for (const f of this.flasks) f.charges = Math.min(FLASK.charges, f.charges + charges);
+      for (const f of this.flasks) this.charge(f, FLASK.chargesPerKill[pack.rank]);
       if (source !== 'totem') {
         this.heal(this.stats.lifeOnKill, 'kill');
         this.mana = Math.min(this.manaCap, this.mana + this.stats.manaOnKill);
       }
     }
     return dealt;
+  }
+
+  private charge(f: Flask, amount: number) {
+    gainCharges(f, amount * (1 + this.stats.chargeInc) * (1 + (this.shrine.charges ?? 0) / 100));
   }
 
   /** Clears the dead away and ends the fight when nobody is left. */
@@ -829,13 +896,13 @@ export class Fight {
   }
 
   // ---------- Healing and hurting you ----------
-  private heal(amount: number, from: HealSource, label?: string) {
+  private heal(amount: number, from: HealSource, label?: string, slot?: number) {
     const got = Math.min(amount, this.lifeCap - this.life);
     if (got <= 0) return;
     this.life += got;
     this.tally.healed += got;
     // Small heals every turn show on the life bar but would fill the log.
-    if (label || Math.round(got) > 0) this.event('you', `+${Math.round(got)}`, 'heal', label ? `${label}: ${Math.round(got)} life.` : '', { from });
+    if (label || Math.round(got) > 0) this.event('you', `+${Math.round(got)}`, 'heal', label ? `${label}: ${Math.round(got)} life.` : '', { from, ...(slot === undefined ? {} : { slot }) });
   }
 
   /** Average damage of a pack's next attack after your armour and resistances. */
@@ -862,6 +929,7 @@ export class Fight {
   }
   private takenFactor(type: DamageType) {
     let f = 1 + (this.stats.has('oneAfterAnother') ? 0.1 : 0) + (this.ailments.shock?.size ?? 0) + (type === 'umbra' ? RULES.dread * this.ailments.dread.length : 0);
+    f *= 1 - (this.shrine.lessTaken ?? 0) / 100;
     if (this.stats.has('makeshiftArmour')) f *= 1 - Math.min(0.2, Math.floor(((1 - this.life / this.stats.maxLife) * 100) / 5) / 100);
     return f;
   }
@@ -869,7 +937,7 @@ export class Fight {
   private hurtYou(p: Pack, raw: number, name: string, move: Move) {
     const type = this.damageType(p, move);
     const spell = !!p.enemy.spell;
-    if (!spell && this.rng.chance(evadeChance(ENEMY.accuracy(this.enemyLevel(p)), this.stats.evasion))) {
+    if (!spell && this.rng.chance(evadeChance(ENEMY.accuracy(this.enemyLevel(p)), this.evasion))) {
       this.tally.evaded++;
       this.event('you', 'evaded', 'info', `You evade ${name}.`);
       return;
@@ -925,11 +993,14 @@ export class Fight {
       this.outcome = 'lost';
       return;
     }
+    for (const f of this.flasks) if (flaskStat(f, 'hitCharge')) this.charge(f, flaskStat(f, 'hitCharge'));
     // Burn is based on fire damage, so a guardian's physical hits can't cause it.
     const effect = p.enemy.effect === 'burn' && type === 'physical' ? undefined : p.enemy.effect;
     if (effect && (move === 'inflict' || this.rng.chance(p.enemy.chance ?? 0))) this.afflict(effect, landed, full);
-    if (this.stunImmune === 0 && this.rng.chance(stunChance(full / this.stats.maxLife, !p.ranged))) {
-      const time = RULES.stunTime / (1 + this.stats.stunRecovery);
+    const harder = this.bonus('stunHarder');
+    if (this.stunImmune === 0 && !(harder && this.stunnedOnce) && this.rng.chance(stunChance(full / this.stats.maxLife / (1 + harder / 100), !p.ranged)) && !this.rng.chance(this.bonus('avoidStun') / 100)) {
+      if (harder) this.stunnedOnce = true;
+      const time = RULES.stunTime / (1 + this.stats.stunRecovery + this.bonus('stunRecovery') / 100);
       this.nextAt += time;
       this.stunImmune = p.rank === 'boss' ? RULES.stunImmunityFromBoss : 1;
       this.tally.stuns++;
@@ -940,6 +1011,10 @@ export class Fight {
 
   /** An enemy's hit leaves its effect on you. `base` is the hit before your defences, `full` after them. */
   private afflict(effect: Ailment, base: number, full: number) {
+    if (effect !== 'dread' && this.bonus(effect)) {
+      this.event('you', 'immune', 'info', '');
+      return;
+    }
     const a = this.ailments;
     if (effect === 'burn') a.burns.push({ damage: base * RULES.burn.perTurn * RULES.enemyDots.burn, turns: RULES.burn.turns });
     else if (effect === 'bleed') a.bleeds.push({ damage: base * RULES.bleed.perTurn * RULES.enemyDots.bleed, turns: RULES.bleed.turns });
@@ -1033,9 +1108,10 @@ export class Fight {
     this.heal(this.regenPerTurn, 'regen');
     this.heal(Math.min(this.lifestealCap * this.stats.maxLife, sum(this.lifesteal.map((x) => x.damage))), 'steal');
     this.lifesteal = this.lifesteal.map((x) => ({ ...x, turns: x.turns - 1 })).filter((x) => x.turns > 0);
+    this.ageBonuses();
     this.quietTurns = this.hurtSinceTurn ? 0 : this.quietTurns + 1;
     this.hurtSinceTurn = false;
-    if (this.quietTurns >= RULES.wardRechargeDelay) this.ward = Math.min(this.stats.maxWard, this.ward + this.stats.maxWard * RULES.wardRecharge);
+    if (this.quietTurns >= RULES.wardRechargeDelay) this.ward = Math.min(this.maxWard, this.ward + this.maxWard * RULES.wardRecharge);
     this.sufferDots();
     if (this.outcome) return;
     for (const t of this.totems) {
@@ -1169,7 +1245,7 @@ export class Fight {
     this.step(t.id, t.skill === 'devouringTotem' ? 'devour' : 'pound');
     const l = this.level(t.skill);
     if (t.skill === 'devouringTotem') {
-      t.nextAt = this.now + RULES.actionTime / (1 + this.stats.castSpeedInc);
+      t.nextAt = this.now + RULES.actionTime / (1 + this.castSpeed);
       const lane = [t.lane, 0, 1, 2].find((x) => this.corpses[x]! > 0);
       if (lane === undefined) return;
       this.corpses[lane]!--;
@@ -1177,7 +1253,7 @@ export class Fight {
       this.event(t.id, 'devours', 'heal', 'Your totem devours a corpse.');
       return;
     }
-    t.nextAt = this.now + SKILL.shockWave.every / (1 + this.stats.castSpeedInc);
+    t.nextAt = this.now + SKILL.shockWave.every / (1 + this.castSpeed);
     const target = [...this.packs].sort((a, b) => b.members.length - a.members.length)[0];
     if (!target) return;
     const b = spellBenchmark(l) * SKILL.shockWave.share;
@@ -1205,7 +1281,7 @@ export class Fight {
     return out.sort((a, b) => a.at - b.at).slice(0, count);
   }
 
-  private event(target: string, text: string, tone: FightEvent['tone'], log: string, more?: Pick<FightEvent, 'from' | 'splash'>) {
+  private event(target: string, text: string, tone: FightEvent['tone'], log: string, more?: Pick<FightEvent, 'from' | 'slot' | 'splash'>) {
     this.events.push({ turn: this.tally.turns, target, text, tone, log, ...more });
   }
 }

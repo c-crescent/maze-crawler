@@ -2,20 +2,32 @@
 import { supportSlots, type Setup, type Slot, type Tuning } from '../data/builds';
 import { BAG_SIZE, DEATH_XP, FLASK_SLOTS, goldForUnits, MAP, MAX_FLOOR, PRICES, skillLevel, STARTING_GOLD, UNITS, xpForUnits, xpShare, xpToNext } from '../data/economy';
 import { REGION_IDS, REGIONS, type Region, type RegionId } from '../data/enemies';
+import { LOW_LIFE } from '../data/flasks';
 import { CHARACTER, type WeaponType } from '../data/numbers';
 import { canAdd, canRemove, passive, type Allocation, type PassiveId } from '../data/passives';
 import { MAIN_SKILLS, SECONDARY_SKILLS, skillInfo, SUPPORTS, supportFits, type MainSkillId, type SecondarySkillId, type SkillId, type SupportId } from '../data/skills';
 import { makeStats, ownAttributes, type Stats } from './character';
-import { Fight, type FightAction, type Outcome } from './fight';
-import { activeGear, baseOf, chargesPerUse, flaskValue, GEAR_SLOTS, isFlask, itemName, maxCharges, newFlask, rollItem, rollLoot, slotsFor, twoHanded, type Equipment, type Flask, type GearSlot, type Item, type Loot } from './items';
+import type { FloorEvent, ShrineId } from '../data/events';
+import { canGamble, eventLoot, rollEvents } from './events';
+import { Fight, REPLAY_VERSION, type FightAction, type Outcome } from './fight';
+import { restores } from './flasks';
+import { activeGear, baseOf, chargesPerUse, flaskStat, GEAR_SLOTS, isFlask, itemName, maxCharges, newFlask, rollItem, rollLoot, slotsFor, twoHanded, type Equipment, type Flask, type GearSlot, type Item, type Loot } from './items';
 import { addPurse, emptyPurse, rollPurse, type Purse } from './purse';
 import { Rng } from './rng';
 
 export type NodeType = 'fight' | 'elite' | 'boss';
-export interface FloorNode { id: number; layer: number; lane: number; type: NodeType; next: number[]; seed: number; cleared: boolean }
+export interface FloorNode { id: number; layer: number; lane: number; type: NodeType; next: number[]; seed: number; cleared: boolean;
+  /** On the floor's event step. The fight itself is a rare one (LG4 a). */
+  event?: FloorEvent;
+}
 export interface FightResult {
   outcome: Outcome; node: NodeType; xp: number; gold: number; levels: number; skillUps: { id: SkillId | SupportId; level: number }[];
   loot: Loot[]; purse: Purse; memory?: string; aspect?: boolean; turns: number; lifeLost: number;
+  event?: FloorEvent;
+  /** Ids of a Ritual's items while you may still take one. */
+  offers?: string[];
+  /** What the Gambler did with your item. */
+  gamble?: { item: Item; copied: boolean };
   /** On death: what the maze kept. */
   lostItems?: number; lostGold?: number; lostXp?: number; lostPurse?: Purse;
 }
@@ -28,7 +40,10 @@ export interface Delve {
   /** Found on this delve. Yours once you're back at the entrance, gone if you die. */
   purse: Purse;
   bossBeaten: boolean;
-  fight: { node: number; seed: number; setup: Setup; actions: FightAction[] } | null;
+  /** The Shrine bonus you carry on this floor, and how many fights it still lasts. */
+  shrine: { id: ShrineId; left: number } | null;
+  /** `v` is the replay version it was started with; `gamble` is the worn item at stake. */
+  fight: { v: number; node: number; seed: number; setup: Setup; actions: FightAction[]; gamble?: GearSlot } | null;
 }
 export interface GameState {
   v: 1; seed: number; rolls: number;
@@ -286,10 +301,12 @@ export function makeFloor(rng: Rng): FloorNode[] {
   layers.forEach((row, i) => {
     for (const n of row) n.next = i === length - 1 ? [boss.id] : n.next.map((lane) => layers[i + 1]!.find((m) => m.lane === lane)!.id);
   });
+  // One step of every floor is all events, so each path crosses exactly one (LG2 d).
+  const eventLayer = rollEvents(rng, layers);
   // Every floor has at least one elite to find.
   const all = layers.flat();
   if (!all.some((n) => n.type === 'elite')) {
-    const late = all.filter((n) => n.layer >= MAP.firstEliteLayer);
+    const late = all.filter((n) => n.layer >= MAP.firstEliteLayer && n.layer !== eventLayer);
     late[rng.int(0, late.length - 1)]!.type = 'elite';
   }
   return [...all, boss];
@@ -297,7 +314,7 @@ export function makeFloor(rng: Rng): FloorNode[] {
 
 export function enterFloor(g: GameState, floor: number) {
   const { life, gold, purse } = g.delve ?? { life: null, gold: 0, purse: emptyPurse() };
-  g.delve = { floor, nodes: makeFloor(rngFor(g)), path: [], life, gold, purse, bossBeaten: false, fight: null };
+  g.delve = { floor, nodes: makeFloor(rngFor(g)), path: [], life, gold, purse, bossBeaten: false, shrine: null, fight: null };
 }
 export const hereId = (d: Delve): number | null => d.path[d.path.length - 1] ?? null;
 export function choices(d: Delve): FloorNode[] {
@@ -309,9 +326,16 @@ export function stepBack(g: GameState) {
   g.delve?.path.pop();
 }
 /** A rare fight is a kind of fight node, and the node shows it (MZ2 a). */
-export const isRare = (n: FloorNode) => n.type === 'fight' && new Rng(n.seed).chance(MAP.rareChance);
-/** Walks to a node: a cleared one is free, any other starts its fight. */
-export function goTo(g: GameState, id: number): Fight | null {
+export const isRare = (n: FloorNode) => n.type === 'fight' && !n.event && new Rng(n.seed).chance(MAP.rareChance);
+/** Refuses an event: you walk past it, with no fight and no reward (LG3 b). It stays there until you win one. */
+export function walkPast(g: GameState, id: number): boolean {
+  const node = g.delve!.nodes[id];
+  if (!node?.event || !choices(g.delve!).includes(node)) return false;
+  g.delve!.path.push(id);
+  return true;
+}
+/** Walks to a node: a cleared one is free, any other starts its fight. The Gambler also needs to know which worn item is at stake. */
+export function goTo(g: GameState, id: number, gamble?: GearSlot): Fight | null {
   const d = g.delve!;
   const node = d.nodes[id];
   if (!node || !choices(d).includes(node)) return null;
@@ -319,15 +343,16 @@ export function goTo(g: GameState, id: number): Fight | null {
     d.path.push(id);
     return null;
   }
+  if (node.event?.kind === 'gambler' && !(gamble && canGamble(g.worn[gamble]))) return null;
   const rng = new Rng(node.seed);
   const region = regionOf(g, d.floor);
   const setup = setupFor(g, {
-    fight: isRare(node) ? 'rare' : node.type === 'fight' ? 'normal' : node.type,
+    fight: node.event || isRare(node) ? 'rare' : node.type === 'fight' ? 'normal' : node.type,
     foe: node.type === 'boss' ? (d.floor % 10 === 0 ? -1 : pickBoss(rng, region, g.lastBoss)) : rng.int(0, region.elites.length - 1),
-    ...(d.life === null ? {} : { life: d.life }),
+    ...(d.life === null ? {} : { life: d.life }), ...(d.shrine ? { shrine: d.shrine.id } : {}),
   });
   // A copy, so nothing you change later can alter a saved fight.
-  d.fight = { node: id, seed: node.seed, setup: JSON.parse(JSON.stringify(setup)) as Setup, actions: [] };
+  d.fight = { v: REPLAY_VERSION, node: id, seed: node.seed, setup: JSON.parse(JSON.stringify(setup)) as Setup, actions: [], ...(node.event?.kind === 'gambler' ? { gamble } : {}) };
   return resumeFight(g);
 }
 /** Never the floor boss you beat last (EB5 a). */
@@ -337,7 +362,7 @@ function pickBoss(rng: Rng, region: Region, last?: string): number {
 }
 export function resumeFight(g: GameState): Fight | null {
   const f = g.delve?.fight;
-  return f ? Fight.replay({ v: 4, seed: f.seed, setup: f.setup, actions: f.actions }) : null;
+  return f ? Fight.replay({ v: REPLAY_VERSION, seed: f.seed, setup: f.setup, actions: f.actions }) : null;
 }
 
 const refill = (g: GameState) => { for (const f of g.flasks) f.charges = maxCharges(f); };
@@ -372,7 +397,8 @@ function gainXp(g: GameState, amount: number): number {
 export function finishFight(g: GameState, f: Fight): FightResult {
   const d = g.delve!;
   const node = d.nodes[d.fight!.node]!;
-  const result: FightResult = { outcome: f.outcome!, node: node.type, xp: 0, gold: 0, levels: 0, skillUps: [], loot: [], purse: emptyPurse(), turns: f.tally.turns, lifeLost: f.tally.taken };
+  const { gamble } = d.fight!;
+  const result: FightResult = { outcome: f.outcome!, node: node.type, xp: 0, gold: 0, levels: 0, skillUps: [], loot: [], purse: emptyPurse(), turns: f.tally.turns, lifeLost: f.tally.taken, ...(node.event ? { event: node.event } : {}) };
   d.fight = null;
   g.result = result;
   for (const flask of g.flasks) flask.charges = f.flasks.find((x) => x.id === flask.id)?.charges ?? flask.charges;
@@ -411,8 +437,12 @@ export function finishFight(g: GameState, f: Fight): FightResult {
   node.cleared = true;
   d.path.push(node.id);
   const kind = node.type === 'fight' ? 'normal' : node.type;
-  result.loot = rollLoot(rngFor(g), kind, d.floor, f.spoils.length);
+  const loot = () => rollLoot(rngFor(g), kind, d.floor, f.spoils.length);
+  if (node.event?.kind !== 'lockbox' && node.event?.kind !== 'ritual') result.loot = loot();
+  if (f.setup.shrine === 'drops') result.loot.push(...loot());
   result.purse = rollPurse(rngFor(g), node.type === 'boss' && d.floor % 10 === 0 ? 'guardian' : kind, d.floor, g.deepest);
+  if (d.shrine && --d.shrine.left <= 0) d.shrine = null;
+  if (node.event) eventLoot(g, rngFor(g), node.event, result, gamble);
   addPurse(d.purse, result.purse);
   if (node.type === 'boss') {
     d.bossBeaten = true;
@@ -435,11 +465,16 @@ export function drinkProblem(g: GameState): string | null {
   if (!g.flasks.some((f) => f.flask === 'life' && f.charges >= chargesPerUse(f))) return 'No charges';
   return currentLife(g) >= statsFor(g).maxLife ? 'Already full' : null;
 }
+/** Between fights there are no turns, so "of Leftovers" comes at once. */
+function drinkable(g: GameState, f: Flask): number {
+  const now = restores(f, currentLife(g) <= LOW_LIFE * statsFor(g).maxLife);
+  return now * (1 + flaskStat(f, 'leftovers') / 100);
+}
 export function drinkLife(g: GameState): boolean {
   if (!g.delve || drinkProblem(g)) return false;
-  const flask = g.flasks.filter((f) => f.flask === 'life' && f.charges >= chargesPerUse(f)).sort((a, b) => flaskValue(b) - flaskValue(a) || a.charges - b.charges)[0]!;
+  const flask = g.flasks.filter((f) => f.flask === 'life' && f.charges >= chargesPerUse(f)).sort((a, b) => drinkable(g, b) - drinkable(g, a) || a.charges - b.charges)[0]!;
   const max = statsFor(g).maxLife;
-  g.delve.life = Math.min(max, currentLife(g) + flaskValue(flask));
+  g.delve.life = Math.min(max, currentLife(g) + drinkable(g, flask));
   flask.charges -= chargesPerUse(flask);
   return true;
 }
@@ -452,7 +487,12 @@ function upgrade(g: GameState): GameState {
   old.purse ??= emptyPurse();
   old.stock ??= null;
   old.restock ??= false;
-  if (g.delve) g.delve.purse ??= emptyPurse();
+  if (g.delve) {
+    g.delve.purse ??= emptyPurse();
+    g.delve.shrine ??= null;
+    // A fight saved by an older build would play out differently: you're back in front of it instead.
+    if (g.delve.fight?.v !== REPLAY_VERSION) g.delve.fight = null;
+  }
   if (g.result) g.result.purse ??= emptyPurse();
   if (g.stock && !g.stock.every((x) => isFlask(x) || baseOf(x))) g.stock = null;
   const loot = [...g.bag, ...g.stash, ...(g.result?.loot ?? []), ...g.flasks, ...(g.delve?.fight?.setup.flasks ?? [])];

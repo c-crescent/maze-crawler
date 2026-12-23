@@ -14,12 +14,17 @@ describe('keys', () => {
     expect(bind(DEFAULT_KEYS, 'main', 'g').gear).toBe('g');
   });
   it('finds another key when a swap would clash elsewhere', () => {
-    // The life flask is used in fights and in the maze, where 1 is the first path.
-    const k = bind(DEFAULT_KEYS, 'main', 'q');
-    expect(k.main).toBe('q');
-    expect(k.path1).toBe('1');
+    // Closing a menu works in fights and in the maze, where Q drinks a life flask.
+    const k = bind(DEFAULT_KEYS, 'main', 'Escape');
+    expect(k.main).toBe('Escape');
+    expect(k.life).toBe('q');
     expect(completeKeys(k)).toEqual(k);
-    expect(['1', 'q']).not.toContain(k.life);
+    expect(['q', 'Escape']).not.toContain(k.close);
+  });
+  it('moves keys saved before 0.2 to the new layout, except the ones you changed', () => {
+    const k = completeKeys({ main: '1', second1: '2', second2: 'y', attack: '4', totem: 't', life: 'q' });
+    expect([k.main, k.second1, k.second2, k.attack, k.totem, k.flask1, k.life]).toEqual(['q', 'e', 'y', 't', 'z', '1', 'q']);
+    expect(completeKeys({ ...DEFAULT_KEYS, main: '1', flask1: 'q' }).main).toBe('1');
   });
   it('keeps saved keys when a new button has the same default', () => {
     const k = completeKeys({ back: 'g' });

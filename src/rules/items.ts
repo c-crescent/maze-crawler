@@ -136,7 +136,7 @@ export function newFlask(rng: Rng, flask: FlaskKind, level: number, rarity: Flas
 export const rollUtility = (rng: Rng, level: number): FlaskKind =>
   NEW_FLASKS && level >= FLASKS.raincoat.at ? one(rng, FLASK_KINDS.filter((k) => FLASKS[k].group === 'utility' && FLASKS[k].at <= level)) : 'cleanse';
 /** A dropped flask. Magic ones drop at gear's odds, Rares counted as Magic (FA3 a). */
-function rollFlask(rng: Rng, kind: 'normal' | 'elite' | 'boss', level: number): Flask {
+export function rollFlask(rng: Rng, kind: 'normal' | 'elite' | 'boss', level: number): Flask {
   const group = pickWeighted<FlaskGroup>(rng, NEW_FLASKS && level >= FLASKS.raincoat.at ? FLASK_SPLIT.later : FLASK_SPLIT.early);
   return newFlask(rng, group === 'utility' ? rollUtility(rng, level) : group, level, NEW_FLASKS && !rng.chance(DROPS.rarity[kind][0]) ? 'magic' : 'common');
 }

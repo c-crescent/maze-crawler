@@ -4,35 +4,48 @@ import type { Affix } from './items';
 export type UtilityFlask = 'raincoat' | 'monsoon' | 'incense' | 'grease' | 'daylight' | 'razor' | 'pangolin' | 'smoke' | 'turtle' | 'fog' | 'glass' | 'pepper' | 'hornet' | 'mountain';
 export type FlaskKind = 'life' | 'mana' | 'cleanse' | UtilityFlask;
 export type FlaskGroup = 'life' | 'mana' | 'utility';
-export interface FlaskBase { name: string; group: FlaskGroup; at: number; perUse: number; max: number; text: string }
+/** What a bonus changes while it lasts. In percent, except armour, evasion and ward. The five statuses mean you're immune to them. */
+export type BonusStat =
+  | 'resThree' | 'resPrimal' | 'resDevotion' | 'resMachina' | 'resUmbra' | 'capPrimal' | 'capDevotion' | 'capMachina'
+  | 'armour' | 'evasion' | 'ward' | 'armourMore' | 'evasionMore' | 'armourInc' | 'evasionInc' | 'critChance' | 'damage' | 'speed' | 'stunHarder' | 'stunRecovery' | 'avoidStun' | 'leech'
+  | 'burn' | 'chill' | 'shock' | 'bleed' | 'poison';
+export type BonusStats = Partial<Record<BonusStat, number>>;
+export interface FlaskBase {
+  name: string; group: FlaskGroup; at: number; perUse: number; max: number; icon: string;
+  /** {turns} and the names of its bonuses are filled in by `flaskText` (rules/flasks.ts). */
+  text: string;
+  gives?: BonusStats;
+}
 
-/**
- * Magic flasks, flask affixes and the 14 utility flasks drop only once fights know what they do.
- * Turn this on together with the fight rules for them.
- */
-export const NEW_FLASKS = false;
+/** Magic flasks, flask affixes and the 14 utility flasks drop, and the merchant sells them. */
+export const NEW_FLASKS: boolean = true;
 /** A flask's bonus lasts your next 3 turns (FA1 a, UF). */
 export const FLASK_TURNS = 3;
+/** A Hasty flask's lasts 2. */
+export const HASTY_TURNS = 2;
+/** At this share of your max life or less, you're on low life. */
+export const LOW_LIFE = 0.5;
 
-const utility = (name: string, at: number, perUse: number, max: number, text: string): FlaskBase => ({ name: `${name} Flask`, group: 'utility', at, perUse, max, text });
+const utility = (name: string, at: number, perUse: number, max: number, gives: BonusStats, text: string): FlaskBase =>
+  ({ name: `${name} Flask`, group: 'utility', at, perUse, max, gives, icon: name.toLowerCase(), text: `${text} for {turns} turns` });
 export const FLASKS: Record<FlaskKind, FlaskBase> = {
-  life: { name: 'Life Flask', group: 'life', at: 1, perUse: 8, max: 24, text: 'Restores {0} life.' },
-  mana: { name: 'Mana Flask', group: 'mana', at: 1, perUse: 8, max: 24, text: 'Restores {0} mana.' },
-  cleanse: { name: 'Cleansing Flask', group: 'utility', at: 1, perUse: 8, max: 24, text: 'Removes every burn, bleed, poison, chill, shock and dread.' },
-  raincoat: utility('Raincoat', 8, 15, 40, '+35% Primal, Devotion and Machina resistance'),
-  monsoon: utility('Monsoon', 18, 20, 50, '+40% Primal resistance, and +5% to its cap'),
-  incense: utility('Incense', 18, 20, 50, '+40% Devotion resistance, and +5% to its cap'),
-  grease: utility('Grease', 18, 20, 50, '+40% Machina resistance, and +5% to its cap'),
-  daylight: utility('Daylight', 18, 35, 65, '+35% Umbra resistance'),
-  razor: utility('Razor', 27, 20, 40, '100% increased crit chance'),
-  pangolin: utility('Pangolin', 27, 30, 60, '+1,500 armour'),
-  smoke: utility('Smoke', 27, 30, 60, '+1,500 evasion'),
-  turtle: utility('Turtle', 27, 40, 60, '20% more armour'),
-  fog: utility('Fog', 27, 40, 60, '20% more evasion'),
-  glass: utility('Glass', 27, 40, 60, '+200 ward, and refills your ward'),
-  pepper: utility('Pepper', 27, 40, 60, '40% increased damage'),
-  hornet: utility('Hornet', 27, 40, 60, '20% increased attack and cast speed'),
-  mountain: utility('Mountain', 27, 20, 50, '30% harder to stun; once stunned, you can’t be stunned again while it lasts'),
+  life: { name: 'Life Flask', group: 'life', at: 1, perUse: 8, max: 24, icon: 'flask', text: 'Restores {0} life' },
+  mana: { name: 'Mana Flask', group: 'mana', at: 1, perUse: 8, max: 24, icon: 'flask', text: 'Restores {0} mana' },
+  cleanse: { name: 'Cleansing Flask', group: 'utility', at: 1, perUse: 8, max: 24, icon: 'cleanse', text: 'Removes every burn, bleed, poison, chill, shock and dread' },
+  raincoat: utility('Raincoat', 8, 15, 40, { resThree: 35 }, '+{resThree}% Primal, Devotion and Machina resistance'),
+  monsoon: utility('Monsoon', 18, 20, 50, { resPrimal: 40, capPrimal: 5 }, '+{resPrimal}% Primal resistance, and +{capPrimal}% to its cap,'),
+  incense: utility('Incense', 18, 20, 50, { resDevotion: 40, capDevotion: 5 }, '+{resDevotion}% Devotion resistance, and +{capDevotion}% to its cap,'),
+  grease: utility('Grease', 18, 20, 50, { resMachina: 40, capMachina: 5 }, '+{resMachina}% Machina resistance, and +{capMachina}% to its cap,'),
+  daylight: utility('Daylight', 18, 35, 65, { resUmbra: 35 }, '+{resUmbra}% Umbra resistance'),
+  razor: utility('Razor', 27, 20, 40, { critChance: 100 }, '{critChance}% increased crit chance'),
+  pangolin: utility('Pangolin', 27, 30, 60, { armour: 1500 }, '+{armour} armour'),
+  smoke: utility('Smoke', 27, 30, 60, { evasion: 1500 }, '+{evasion} evasion'),
+  turtle: utility('Turtle', 27, 40, 60, { armourMore: 20 }, '{armourMore}% more armour'),
+  fog: utility('Fog', 27, 40, 60, { evasionMore: 20 }, '{evasionMore}% more evasion'),
+  glass: utility('Glass', 27, 40, 60, { ward: 200 }, 'Refills your ward, and +{ward} ward'),
+  pepper: utility('Pepper', 27, 40, 60, { damage: 40 }, '{damage}% increased damage'),
+  hornet: utility('Hornet', 27, 40, 60, { speed: 20 }, '{speed}% increased attack and cast speed'),
+  mountain: utility('Mountain', 27, 20, 50, { stunHarder: 30 }, '{stunHarder}% harder to stun, and at most one stun,'),
 };
 export const FLASK_KINDS = Object.keys(FLASKS) as FlaskKind[];
 
@@ -67,7 +80,7 @@ export const FLASK_AFFIXES = {
   desperate: add('prefix', 'Desperate', ['life'], ['moreLow'], 'Restores {0}% more while your life is at 50% or less', [[6, 101, 106], [25, 107, 112]]),
   draining: add('prefix', 'Draining', ['life'], ['more', 'fromMana'], 'Restores {0}% more life, and takes {1}% of it from your mana', [[13, 35, 39, 10, 10], [30, 40, 44, 10, 10]]),
   bloodstained: add('prefix', 'Bloodstained', ['mana'], ['more', 'fromLife'], 'Restores {0}% more mana, and takes {1}% of it from your life', [[13, 41, 46, 15, 15], [30, 47, 52, 15, 15]]),
-  hasty: add('prefix', 'Hasty', ['utility'], ['stronger'], 'Its bonus is {0}% stronger, but lasts 2 turns', [[20, 25, 25]]),
+  hasty: add('prefix', 'Hasty', ['utility'], ['stronger'], `Its bonus is {0}% stronger, but lasts ${HASTY_TURNS} turns`, [[20, 25, 25]]),
   thin: add('prefix', 'Thin', ['utility'], ['chargesGained', 'weaker'], '{0}% more charges gained, but its bonus is {1}% weaker', [[20, 37, 42, 25, 25]]),
   dousing: status('burn', 'of Dousing', 6, 'burns'),
   blankets: status('chill', 'of Blankets', 4, 'chill'),

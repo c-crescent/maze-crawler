@@ -120,9 +120,9 @@ describe('fights', () => {
     const f = new Fight(makeBuild('rage', 30, 'boss', 'normal', TUNING), 5);
     while (f.life >= f.lifeCap && !f.outcome) f.act({ kind: 'attack' });
     const before = f.now;
-    expect(f.act({ kind: 'flask', which: 'life' })).toBe(true);
+    expect(f.act({ kind: 'flask', slot: 0 })).toBe(true);
     expect(f.now).toBe(before);
-    expect(Math.min(...f.lifeFlasks)).toBe(16);
+    expect(f.flasks[0]!.charges).toBe(16);
   });
   it('dual-wielded attacks alternate and Cleave uses both', () => {
     const s = setup({ weapon: 'dao', offhand: 'dao', main: { skill: 'cleave', supports: [] } }, 20, 'boss');
@@ -203,7 +203,7 @@ describe('random play never breaks a fight', () => {
         const target = r.chance(0.5) && f.packs.length ? one(f.packs).id : undefined;
         const all: FightAction[] = [
           { kind: 'main', target, front: r.chance(0.5), lane: r.int(0, 2) }, { kind: 'secondary', index: 0, target }, { kind: 'secondary', index: 1, target },
-          { kind: 'attack', target }, { kind: 'advance', target }, { kind: 'flask', which: 'life' }, { kind: 'flask', which: 'mana' }, { kind: 'wait' },
+          { kind: 'attack', target }, { kind: 'advance', target }, ...f.flasks.map((_, slot): FightAction => ({ kind: 'flask', slot })), { kind: 'wait' },
         ];
         const legal = all.filter((a) => f.blockedReason(a) === null);
         if (!legal.length) throw new Error(`stuck: ${JSON.stringify(s)}`);

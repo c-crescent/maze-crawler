@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { FLASK, RAGE, SKILL } from '../data/numbers';
+import { SHRINES } from '../data/events';
+import { FLASKS } from '../data/flasks';
+import { RAGE, SKILL } from '../data/numbers';
 import { skillInfo, type SkillId } from '../data/skills';
 import { suggest } from '../rules/autoplay';
 import type { Fight, FightAction, Pack } from '../rules/fight';
+import { bonusName, flaskAffixLines, flaskText, shownBonuses } from '../rules/flasks';
+import { flaskName, usesLeft } from '../rules/items';
 import { MOVE, MOVES, type Boss } from '../data/enemies';
 import { Bar, Meter, n, Panel, SureButton, Willow } from './common';
 import { Icon } from './icons';
 import { Kbd, useHot } from './hotkeys';
-import type { KeyId } from './keys';
+import { FLASK_KEYS, type KeyId } from './keys';
 import { usePlayback } from './playback';
 import { TEST_TOOLS } from './testTools';
 
@@ -60,7 +64,8 @@ function PackCard({ f, now, p, selected, gone, hotkeys, onPick }: { f: Fight; no
   );
 }
 
-export function FightScreen({ fight: f, place, onAct, onEnd, onQuit }: { fight: Fight; place?: string; onAct?: () => void; onEnd: () => void; onQuit?: () => void }) {
+/** `shrineLeft`: how many fights the Shrine bonus still lasts, this one included. */
+export function FightScreen({ fight: f, place, shrineLeft = 1, onAct, onEnd, onQuit }: { fight: Fight; place?: string; shrineLeft?: number; onAct?: () => void; onEnd: () => void; onQuit?: () => void }) {
   const hot = useHot();
   const [, redraw] = useState(0);
   const [target, setTarget] = useState<string | undefined>();
@@ -81,7 +86,7 @@ export function FightScreen({ fight: f, place, onAct, onEnd, onQuit }: { fight: 
     skip();
     const before = f.look();
     f.act(a);
-    play(before, `[data-act="${a.kind === 'secondary' ? `second${a.index}` : a.kind}"]`);
+    play(before, `[data-act="${a.kind === 'secondary' ? `second${a.index}` : a.kind === 'flask' ? `flask${a.slot}` : a.kind}"]`);
     for (const e of f.events) if (e.log) log.current.unshift({ turn: e.turn + 1, text: e.log });
     log.current.length = Math.min(log.current.length, 80);
     onAct?.();
@@ -123,12 +128,13 @@ export function FightScreen({ fight: f, place, onAct, onEnd, onQuit }: { fight: 
     const c = f.cost(a.kind === 'main' ? s.main! : s.secondary[(a as { index: number }).index]!);
     return [c.mana ? `${n(c.mana)} mana` : '', c.life ? `${n(c.life)} life` : ''].filter(Boolean).join(', ') || 'Free';
   };
-  const uses = (list: number[]) => list.reduce((a, c) => a + Math.floor(c / FLASK.perUse), 0);
   const buffs = [
     ...Object.entries(f.buffs).map(([k, t]) => `${skillInfo(k as SkillId).name} ${t}`),
     ...(f.steelskin > 0 ? [`Steelskin ${n(f.steelskin)}`] : []), ...(f.molten > 0 ? [`Molten Shell ${n(f.molten)}`] : []),
     ...(f.rage ? [`Rage ${f.rage}/${RAGE.max}`] : []), ...(f.zeal ? [`Zeal ${f.zeal}/${SKILL.smite.zealMax}`] : []),
     ...(f.lifesteal.length ? ['Lifesteal'] : []), ...(f.fistWindow > 0 && s.secondary.some((x) => x.skill === 'crushingFist') ? ['Crushing Fist ready'] : []),
+    ...shownBonuses(f.bonuses).map((b) => `${bonusName(b)} ${b.turns}`),
+    ...(s.shrine ? [`${SHRINES[s.shrine].text}: ${shrineLeft > 1 ? `${shrineLeft} fights` : 'this fight'}`] : []),
   ];
   const a = f.ailments;
   const ailments = [
@@ -163,13 +169,16 @@ export function FightScreen({ fight: f, place, onAct, onEnd, onQuit }: { fight: 
       </button>
     );
   };
-  const flask = (which: 'life' | 'mana' | 'cleanse') => {
-    const why = f.blockedReason({ kind: 'flask', which });
-    const list = which === 'life' ? f.lifeFlasks : which === 'mana' ? f.manaFlasks : f.cleanseFlasks;
-    if (!list.length) return null;
+  const flask = (slot: number) => {
+    const x = f.flasks[slot]!;
+    const why = f.blockedReason({ kind: 'flask', slot });
+    const left = usesLeft(x);
+    const { group, icon } = FLASKS[x.flask];
+    const on = f.bonuses.some((b) => b.flask === x.id);
     return (
-      <button key={which} class={`flask ${which}`} disabled={!!why} title={why ?? `${which === 'cleanse' ? 'Remove every status' : `Restore ${which}`}`} {...hot(which)} aria-label={`${which === 'cleanse' ? 'Cleansing' : which === 'life' ? 'Life' : 'Mana'} flask, ${uses(list)} uses left`} onClick={() => act({ kind: 'flask', which })}>
-        <Icon name="flask" size={24} /><span>{uses(list)}</span><Kbd id={which} />
+      <button key={x.id} class={`flask ${group} ${on ? 'on' : ''}`} data-act={`flask${slot}`} disabled={!!why} {...hot(FLASK_KEYS[slot])} title={[flaskName(x), flaskText(x), ...flaskAffixLines(x), why ?? ''].filter(Boolean).join('\n')}
+        aria-label={`${flaskName(x)}, ${left} use${left === 1 ? '' : 's'} left`} onClick={() => act({ kind: 'flask', slot })}>
+        <Icon name={icon} size={24} /><span>{left}</span><Kbd id={FLASK_KEYS[slot]} />
       </button>
     );
   };
@@ -223,7 +232,7 @@ export function FightScreen({ fight: f, place, onAct, onEnd, onQuit }: { fight: 
 
       <section class="life-side" aria-label="You">
         <Meter name="Life" text={`${n(v.life)} / ${n(f.stats.maxLife)}`} value={v.life} max={f.stats.maxLife} kind="life" label="Your life" held={reserved.life} />
-        {f.stats.maxWard > 0 && <Meter name="Ward" text={`${n(v.ward)} / ${n(f.stats.maxWard)}`} value={v.ward} max={f.stats.maxWard} kind="ward" label="Your ward" />}
+        {v.maxWard > 0 && <Meter name="Ward" text={`${n(v.ward)} / ${n(v.maxWard)}`} value={v.ward} max={v.maxWard} kind="ward" label="Your ward" />}
       </section>
       <section class="mana-side" aria-label="Mana">
         {f.stats.maxMana > 0 && <Meter name="Mana" text={`${n(v.mana)} / ${n(f.manaCap)}`} value={v.mana} max={f.stats.maxMana} kind="mana" label={reserved.mana ? `Your mana, ${n(reserved.mana)} reserved` : 'Your mana'} held={reserved.mana} />}
@@ -237,15 +246,14 @@ export function FightScreen({ fight: f, place, onAct, onEnd, onQuit }: { fight: 
         {discs[0] && disc(discs[0], 0, 0)}
         {discs.slice(1).map((x, i, all) => disc(x, i, all.length))}
       </section>
-      <div class="flasks left">{flask('life')}{flask('cleanse')}</div>
-      <div class="flasks right">{flask('mana')}</div>
+      <section class="flasks" aria-label="Flasks">{f.flasks.map((_, i) => flask(i))}</section>
       <div class="tools left">
         <button class="link" {...hot('log')} onClick={() => setShowLog(!showLog)} aria-expanded={showLog}>{showLog ? 'Hide log' : 'Log'}<Kbd id="log" /></button>
         {TEST_TOOLS && <button class="link" onClick={() => setAuto(!auto)} aria-pressed={auto}>{auto ? 'Stop' : 'Auto'}</button>}
       </div>
       <div class="tools right">
         {TEST_TOOLS && onQuit && <button class="link" onClick={onQuit}>Quit</button>}
-        {s.fight === 'normal' && <SureButton class="link" hotkey="flee" sure="End the delve?" onClick={() => act({ kind: 'flee' })}>Flee</SureButton>}
+        {f.canFlee && <SureButton class="link" hotkey="flee" sure="End the delve?" onClick={() => act({ kind: 'flee' })}>Flee</SureButton>}
       </div>
       <canvas class="effects" ref={canvas} aria-hidden="true" />
       {floats.map(({ id, box, list }) => (
