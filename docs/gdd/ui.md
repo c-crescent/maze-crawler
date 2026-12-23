@@ -88,6 +88,20 @@ Chosen by the designer on 2026-12-23. **Everything added later follows these rul
 ## Input, sound, saving
 
 - **Input** (U7 c): tap or click everything; on desktop, number keys pick actions and nodes, and the keyboard is **fully rebindable**.
+- **Hotkeys** (approved 2026-12-23). Most buttons have a key, shown on the button on desktop only. All of them can be changed in the settings.
+
+  | Where | Keys |
+  |---|---|
+  | Everywhere | Enter: the main button (begin, enter floor, go on, go down). Esc, or the key that opened it: close a menu |
+  | Entrance and maze | G gear, S skills, P passives; at the entrance also H shop, M memories, O settings |
+  | Maze | 1-4 paths, B step back, Q life flask, X return to the entrance |
+  | Fights | 1 main skill, 2-3 secondary skills, 4 attack, A advance, W wait, Q / E / R life / mana / cleansing flask, ← → pick an enemy, T totem in front or behind, L log, F flee |
+  | Gear and loot | E equip or take off, R equip in the second slot, T take or move between bag and stash, A take or store everything, X discard. They act on the item in the preview, so hovering is enough |
+  | Passives, first weapon | 1-8 pick a branch or a weapon |
+
+  - Buttons that ask "are you sure?" still ask: the same key or Enter says yes, Esc or doing anything else says no.
+  - (Claude's gap, **to approve**) Tapping one key quickly doesn't carry over to the next screen, so a skill you're mashing as a fight ends can't press something in the loot.
+  - Without a key: shop purchases, picking skills and supports, passive + and −, "Take back every point", stash filters, swapping flasks and the test tools.
 - **Sound** (U8 a): a few soft effects for hits, loot and level-ups; no music at first; **off by default on phone**.
 - **Accessibility** (U9 e): designed later.
 - **Saving** (U10 a): **autosave** after every fight, node and entrance action. Export and import are a **copyable text code** in the settings.

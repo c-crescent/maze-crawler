@@ -74,7 +74,7 @@ function SlotEditor({ g, at, title, commit }: { g: GameState; at: SkillSlot; tit
 export function SkillsScreen({ g, commit, onBack }: Props) {
   return (
     <main class="page skills">
-      <Head title="Skills" onBack={onBack} />
+      <Head title="Skills" opener="skills" onBack={onBack} />
       {!Object.keys(g.owned).length && <p>You own no skills yet. The shop at the entrance sells them.</p>}
       <div class="slots">
         <SlotEditor g={g} at="main" title="Main skill" commit={commit} />
@@ -94,7 +94,7 @@ export function PassivesScreen({ g, commit, onBack }: Props) {
   const left = pointsLeft(g);
   return (
     <main class="page passives">
-      <Head title="Passives" onBack={onBack}><b class="pill">{left.main} point{left.main === 1 ? '' : 's'}{g.ravager ? `, ${left.ravager} Ravager` : ''}</b></Head>
+      <Head title="Passives" opener="passives" onBack={onBack}><b class="pill">{left.main} point{left.main === 1 ? '' : 's'}{g.ravager ? `, ${left.ravager} Ravager` : ''}</b></Head>
       <PassiveTree alloc={g.passives} ravager={g.ravager} canAdd={(id) => canAddPassive(g, id)} canRemove={(id) => canRemovePassive(g, id)} onSet={(id, r) => { setPassive(g, id, r); commit(); }} />
       <footer>{g.delve ? <p class="small">You can take points back at the entrance.</p> : <><button disabled={!Object.keys(g.passives).length} onClick={() => { g.passives = {}; commit(); }}>Take back every point</button><span class="small">Taking points back is free here.</span></>}</footer>
     </main>
@@ -106,7 +106,7 @@ export function ShopScreen({ g, commit, onBack }: Props) {
   const kind = (id: SkillId | SupportId) => (id in MAIN_SKILLS ? 'Main skill' : id in SECONDARY_SKILLS ? 'Secondary skill' : 'Support');
   return (
     <main class="page shop">
-      <Head title="Skill shop" onBack={onBack}><b class="pill">{n(g.gold)} Gold</b></Head>
+      <Head title="Skill shop" opener="shop" onBack={onBack}><b class="pill">{n(g.gold)} Gold</b></Head>
       <p class="lead">“Everything here has been tested. Not by anyone you could ask.”</p>
       {[1, 5, 10, 20, 35].map((tier) => (
         <section key={tier}>

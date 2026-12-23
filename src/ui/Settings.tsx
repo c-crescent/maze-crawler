@@ -1,36 +1,38 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useLayoutEffect, useState } from 'preact/hooks';
 import { BUILDS, type BuildId } from '../data/builds';
 import { REGION_IDS, REGIONS } from '../data/enemies';
 import { NO_TUNING, STARTING_WEAPONS, type GameState } from '../rules/game';
 import { WEAPONS, type WeaponType } from '../data/numbers';
 import { Arch, Head, SureButton, Willow } from './common';
-import { bind, DEFAULT_KEYS, KEY_NAMES, type KeyId, type Keys } from './keys';
+import { Kbd, useHot } from './hotkeys';
+import { bind, CHOICE_KEYS, DEFAULT_KEYS, KEY_GROUPS, KEY_NAMES, keyLabel, type KeyId, type Keys } from './keys';
 import { TEST_TOOLS } from './testTools';
 
 export function SettingsScreen({ g, commit, keys, setKeys, onBack, onNew, onJump, onTest }: { g: GameState; commit: () => void; keys: Keys; setKeys: (k: Keys) => void; onBack: () => void; onNew: () => void; onJump: (floor: number, build: BuildId) => void; onTest: () => void }) {
   const [wait, setWait] = useState<KeyId | null>(null);
   const [floor, setFloor] = useState(10);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!wait) return;
     const onKey = (e: KeyboardEvent) => {
-      if (['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return;
+      e.stopPropagation(); // so the key doesn't also press its button
+      if (e.repeat || ['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return;
       e.preventDefault();
       if (e.key !== 'Escape') setKeys(bind(keys, wait, e.key));
       setWait(null);
     };
-    addEventListener('keydown', onKey);
-    return () => removeEventListener('keydown', onKey);
+    addEventListener('keydown', onKey, true);
+    return () => removeEventListener('keydown', onKey, true);
   }, [wait, keys]);
   const tune = (over: Partial<GameState['tuning']>) => { g.tuning = { ...g.tuning, ...over }; commit(); };
   return (
     <main class="page narrow">
-      <Head title="Settings" onBack={onBack} />
+      <Head title="Settings" opener="settings" onBack={onBack} />
       <p class="small">The game saves by itself, in this browser only.</p>
       <details>
         <summary>Keyboard</summary>
-        {(Object.keys(KEY_NAMES) as KeyId[]).map((id) => (
-          <div key={id} class="node"><span>{KEY_NAMES[id]}</span><button aria-label={`Change the key for ${KEY_NAMES[id]}`} onClick={() => setWait(id)}>{wait === id ? 'Press a key…' : keys[id] === ' ' ? 'Space' : keys[id]}</button></div>
-        ))}
+        {KEY_GROUPS.map(([title, ids]) => <section key={title} class="key-group"><h3>{title}</h3>{ids.map((id) => (
+          <div key={id} class="node"><span class="grow">{KEY_NAMES[id]}</span><button aria-label={`Change the key for ${KEY_NAMES[id]}`} onClick={() => setWait(id)}>{wait === id ? 'Press a key…' : keyLabel(keys[id])}</button></div>
+        ))}</section>)}
         <button onClick={() => setKeys(DEFAULT_KEYS)}>Reset the keys</button>
       </details>
       {TEST_TOOLS && (
@@ -60,7 +62,7 @@ export function MemoriesScreen({ g, onBack }: { g: GameState; onBack: () => void
   const known = new Set(g.memories);
   return (
     <main class="page narrow">
-      <Head title="Memories" onBack={onBack} />
+      <Head title="Memories" opener="memories" onBack={onBack} />
       {!known.size && <p>Nothing yet. Every floor’s boss is keeping one.</p>}
       {REGION_IDS.filter((r) => REGIONS[r].memories.some((m) => known.has(m))).map((r) => (
         <section key={r}><h2>{REGIONS[r].name}</h2><ol class="memories">{REGIONS[r].memories.map((m, i) => <li key={i}>{known.has(m) ? <i>{m}</i> : '…'}</li>)}</ol></section>
@@ -71,6 +73,7 @@ export function MemoriesScreen({ g, onBack }: { g: GameState; onBack: () => void
 
 export function TitleScreen({ broken, onStart }: { broken: boolean; onStart: (w: WeaponType) => void }) {
   const [weapon, setWeapon] = useState<WeaponType>('axe');
+  const hot = useHot();
   return (
     <main class="page narrow title">
       <Willow />
@@ -79,8 +82,8 @@ export function TitleScreen({ broken, onStart }: { broken: boolean; onStart: (w:
       <p>You don’t know your name. You’re holding something heavy. There is a door, and it goes down.</p>
       {broken && <p class="problems">Your save couldn’t be read by this version. It’s kept in the browser, but this starts a new game.</p>}
       <div class="choice" role="group" aria-label="What are you holding?"><span class="legend">What are you holding?</span>
-        <div>{STARTING_WEAPONS.map((w) => <button key={w} aria-pressed={w === weapon} onClick={() => setWeapon(w)}>{WEAPONS[w].name}<span class="small block">{WEAPONS[w].hands === 1 ? 'One hand' : 'Two hands'}</span></button>)}</div></div>
-      <button class="primary start" onClick={() => onStart(weapon)}>Begin</button>
+        <div>{STARTING_WEAPONS.map((w, i) => <button key={w} {...hot(CHOICE_KEYS[i])} aria-pressed={w === weapon} onClick={() => setWeapon(w)}>{WEAPONS[w].name}<span class="small block">{WEAPONS[w].hands === 1 ? 'One hand' : 'Two hands'}</span><Kbd id={CHOICE_KEYS[i]} /></button>)}</div></div>
+      <button class="primary start" {...hot('go')} onClick={() => onStart(weapon)}>Begin<Kbd id="go" /></button>
     </main>
   );
 }

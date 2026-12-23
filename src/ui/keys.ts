@@ -1,26 +1,67 @@
 /** Keyboard bindings, kept apart from the save (U7 c). */
 export const KEY_NAMES = {
   main: 'Main skill', second1: 'Secondary skill 1', second2: 'Secondary skill 2', attack: 'Attack', advance: 'Advance', wait: 'Wait',
-  life: 'Life flask', mana: 'Mana flask', cleanse: 'Cleansing flask', path1: 'Path 1', path2: 'Path 2', path3: 'Path 3', path4: 'Path 4', back: 'Step back',
+  life: 'Life flask', mana: 'Mana flask', cleanse: 'Cleansing flask', prevTarget: 'Previous enemy', nextTarget: 'Next enemy', totem: 'Totem in front or behind', log: 'Open the log', flee: 'Flee',
+  go: 'Main button: enter, go on', close: 'Close a menu', gear: 'Gear', skills: 'Skills', passives: 'Passives', shop: 'Skill shop', memories: 'Memories', settings: 'Settings',
+  path1: 'Choice 1', path2: 'Choice 2', path3: 'Choice 3', path4: 'Choice 4', path5: 'Choice 5', path6: 'Choice 6', path7: 'Choice 7', path8: 'Choice 8', back: 'Step back', leave: 'Return to the entrance',
+  equip: 'Equip or take off', equip2: 'Equip in the second slot', move: 'Take, or move to bag or stash', all: 'Take or store everything', discard: 'Discard',
 };
 export type KeyId = keyof typeof KEY_NAMES;
 export type Keys = Record<KeyId, string>;
-export const DEFAULT_KEYS: Keys = { main: '1', second1: '2', second2: '3', attack: '4', advance: 'a', wait: 'w', life: 'q', mana: 'e', cleanse: 'r', path1: '1', path2: '2', path3: '3', path4: '4', back: 'b' };
-/** Fight keys and path keys are never used on the same screen, so they may share a key. */
-export const FIGHT_KEYS: KeyId[] = ['main', 'second1', 'second2', 'attack', 'advance', 'wait', 'life', 'mana', 'cleanse'];
+export const DEFAULT_KEYS: Keys = {
+  main: '1', second1: '2', second2: '3', attack: '4', advance: 'a', wait: 'w', life: 'q', mana: 'e', cleanse: 'r', prevTarget: 'ArrowLeft', nextTarget: 'ArrowRight', totem: 't', log: 'l', flee: 'f',
+  go: 'Enter', close: 'Escape', gear: 'g', skills: 's', passives: 'p', shop: 'h', memories: 'm', settings: 'o',
+  path1: '1', path2: '2', path3: '3', path4: '4', path5: '5', path6: '6', path7: '7', path8: '8', back: 'b', leave: 'x',
+  equip: 'e', equip2: 'r', move: 't', all: 'a', discard: 'x',
+};
+/** The numbered choices on a screen: paths, passive branches, starting weapons. */
+export const CHOICE_KEYS = ['path1', 'path2', 'path3', 'path4', 'path5', 'path6', 'path7', 'path8'] as const satisfies KeyId[];
+/** How the settings list the keys. */
+export const KEY_GROUPS: [string, KeyId[]][] = [
+  ['Fights', ['main', 'second1', 'second2', 'attack', 'advance', 'wait', 'life', 'mana', 'cleanse', 'prevTarget', 'nextTarget', 'totem', 'log', 'flee']],
+  ['Menus', ['go', 'close', 'gear', 'skills', 'passives', 'shop', 'memories', 'settings']],
+  ['Maze and choices', [...CHOICE_KEYS, 'back', 'leave']],
+  ['Items', ['equip', 'equip2', 'move', 'all', 'discard']],
+];
+/** Keys used together on a screen, so they must differ. Others may share a key. */
+const MENUS: KeyId[] = [...KEY_GROUPS[1]![1], ...CHOICE_KEYS];
+const TOGETHER: KeyId[][] = [[...KEY_GROUPS[0]![1], 'go', 'close'], [...MENUS, 'life', 'back', 'leave'], [...MENUS, ...KEY_GROUPS[3]![1]]];
+
+/** Letters count the same with Caps Lock or Shift. */
+export const plainKey = (key: string) => (key.length === 1 ? key.toLowerCase() : key);
+const LABELS: Record<string, string> = { ' ': 'Space', Escape: 'Esc', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' };
+export const keyLabel = (key: string) => LABELS[key] ?? key;
+
+const clashes = (k: Partial<Keys>, id: KeyId, key: string) =>
+  [...new Set(TOGETHER.filter((t) => t.includes(id)).flat())].filter((x) => x !== id && k[x] === key);
+/** The first of these keys, or else any letter or digit, that nothing on the same screens uses. */
+const freeKey = (k: Partial<Keys>, id: KeyId, wanted: string[]) =>
+  [...wanted, ...'abcdefghijklmnopqrstuvwxyz0123456789'].find((key) => !clashes(k, id, key).length) ?? wanted[0]!;
+
+/** Your saved keys. A key you chose wins over the default of a button added later. */
+export function completeKeys(saved: Partial<Keys>): Keys {
+  const ids = Object.keys(DEFAULT_KEYS) as KeyId[];
+  const k: Partial<Keys> = {};
+  for (const id of ids) if (typeof saved[id] === 'string') k[id] = plainKey(saved[id]);
+  for (const id of ids) k[id] ??= freeKey(k, id, [DEFAULT_KEYS[id]]);
+  return k as Keys;
+}
+/** Gives a button a key. Whatever used it on the same screens gets the old key if that's free there, or another one. */
+export function bind(k: Keys, id: KeyId, pressed: string): Keys {
+  const key = plainKey(pressed);
+  const next = { ...k, [id]: key };
+  for (const x of clashes(next, id, key)) next[x] = freeKey(next, x, [k[id], DEFAULT_KEYS[x]]);
+  return next;
+}
+
 const STORE = 'maze-crawler-keys';
 export function loadKeys(): Keys {
   try {
-    return { ...DEFAULT_KEYS, ...(JSON.parse(localStorage.getItem(STORE) ?? '{}') as Partial<Keys>) };
+    return completeKeys(JSON.parse(localStorage.getItem(STORE) ?? '{}') as Partial<Keys>);
   } catch {
     return DEFAULT_KEYS;
   }
 }
 export function saveKeys(k: Keys) {
   try { localStorage.setItem(STORE, JSON.stringify(k)); } catch { /* Keys then last until the page closes. */ }
-}
-export function bind(k: Keys, id: KeyId, key: string): Keys {
-  const group = FIGHT_KEYS.includes(id) ? FIGHT_KEYS : (Object.keys(k) as KeyId[]).filter((x) => !FIGHT_KEYS.includes(x));
-  const clash = group.find((x) => x !== id && k[x] === key);
-  return { ...k, [id]: key, ...(clash ? { [clash]: k[id] } : {}) };
 }

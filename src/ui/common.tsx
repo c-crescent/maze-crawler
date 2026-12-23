@@ -1,6 +1,8 @@
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { Kbd, useHot } from './hotkeys';
 import { Icon } from './icons';
+import type { KeyId } from './keys';
 
 export const n = (x: number) => Math.round(x).toLocaleString('en');
 
@@ -18,14 +20,24 @@ export function Meter({ name, text, class: c, ...bar }: { name: string; text: st
   return <div class={`meter ${c ?? ''}`}><div class="line"><span>{name}</span><span>{text}</span></div><Bar {...bar} /></div>;
 }
 
-/** A button that asks once more before doing something you can't undo. */
-export function SureButton({ children, sure, onClick, class: c, label }: { children: ComponentChildren; sure: string; onClick: () => void; class?: string; label?: string }) {
+/** A button that asks once more before doing something you can't undo. Doing anything else takes the question back. */
+export function SureButton({ children, sure, onClick, class: c, label, hotkey }: { children: ComponentChildren; sure: string; onClick: () => void; class?: string; label?: string; hotkey?: KeyId }) {
   const [asked, setAsked] = useState(false);
-  return <button class={`${c ?? ''} ${asked ? 'warn' : ''}`} aria-label={asked ? undefined : label} title={asked ? undefined : label} onBlur={() => setAsked(false)} onClick={() => { if (asked) { setAsked(false); onClick(); } else setAsked(true); }}>{asked ? sure : children}</button>;
+  const self = useRef<HTMLButtonElement>(null);
+  const hot = useHot();
+  useEffect(() => {
+    if (!asked) return;
+    const onClick = (e: Event) => { if (!self.current?.contains(e.target as Node)) setAsked(false); };
+    addEventListener('click', onClick, true);
+    return () => removeEventListener('click', onClick, true);
+  }, [asked]);
+  return <button ref={self} {...hot(hotkey)} data-asked={asked ? '' : undefined} class={`${c ?? ''} ${asked ? 'warn' : ''}`} aria-label={asked ? undefined : label} title={asked ? undefined : label} onBlur={() => setAsked(false)} onClick={() => { if (asked) { setAsked(false); onClick(); } else setAsked(true); }}>{asked ? sure : children}<Kbd id={hotkey} /></button>;
 }
 
-export function Head({ title, onBack, children }: { title: string; onBack: () => void; children?: ComponentChildren }) {
-  return <header class="head"><button class="back" aria-label="Back" onClick={onBack}><Icon name="flee" size={22} /></button><h1>{title}</h1>{children}</header>;
+/** A menu's title and back button. The key that opened the menu closes it too. */
+export function Head({ title, onBack, opener, children }: { title: string; onBack: () => void; opener?: KeyId; children?: ComponentChildren }) {
+  const hot = useHot();
+  return <header class="head"><button class="back" aria-label="Back" {...hot('close', opener)} onClick={onBack}><Icon name="flee" size={22} /><Kbd id="close" /></button><h1>{title}</h1>{children}</header>;
 }
 
 /** An icon in a round lacquer frame. */

@@ -1,11 +1,14 @@
 import { useState } from 'preact/hooks';
 import { BRANCHES, passive, PASSIVE_IDS, type Allocation, type Branch, type PassiveId } from '../data/passives';
 import { Coin } from './common';
+import { Kbd, useHot } from './hotkeys';
+import { CHOICE_KEYS } from './keys';
 
 const ICONS: Record<Branch, string> = { attributes: 'you', melee: 'sword', defences: 'shield', battlecry: 'cry', oneHanded: 'dao', twoHanded: 'axe', primal: 'flame', ravager: 'claw' };
 type Props = { alloc: Allocation; ravager: boolean; canAdd: (id: PassiveId) => boolean; canRemove: (id: PassiveId) => boolean; onSet: (id: PassiveId, ranks: number) => void };
 
 export function PassiveTree({ alloc, ravager, canAdd, canRemove, onSet }: Props) {
+  const hot = useHot();
   const [open, setOpen] = useState<Branch>('attributes');
   const branches = (Object.keys(BRANCHES) as Branch[]).filter((b) => b !== 'ravager' || ravager);
   const branch = branches.includes(open) ? open : branches[0]!;
@@ -32,7 +35,7 @@ export function PassiveTree({ alloc, ravager, canAdd, canRemove, onSet }: Props)
   return (
     <div class="tree">
       <div class="tabs" role="group" aria-label="Branches">
-        {branches.map((b) => <button key={b} aria-pressed={b === branch} onClick={() => setOpen(b)}>{BRANCHES[b]}<span>{inBranch(b).reduce((a, id) => a + (alloc[id] ?? 0), 0)}</span></button>)}
+        {branches.map((b, i) => <button key={b} {...hot(CHOICE_KEYS[i])} aria-pressed={b === branch} onClick={() => setOpen(b)}><Kbd id={CHOICE_KEYS[i]} />{BRANCHES[b]}<span>{inBranch(b).reduce((a, id) => a + (alloc[id] ?? 0), 0)}</span></button>)}
       </div>
       {ranks.length > 0 && <section class="card rank-nodes" aria-label={BRANCHES[branch]}>{ranks.map(node)}</section>}
       {big.length > 0 && <section class="big-nodes"><h2>Bigger choices</h2><div class="card">{big.map(node)}</div></section>}

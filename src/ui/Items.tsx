@@ -7,6 +7,7 @@ import {
 import { affixText, baseOf, defencesOf, FLASK_NAMES, flaskValue, GEAR_SLOTS, innateText, isFlask, slotsFor, type Equipment, type Flask, type GearSlot, type Item, type Loot } from '../rules/items';
 import type { Stats } from '../rules/character';
 import { Head, n, SureButton } from './common';
+import { Kbd, useHot } from './hotkeys';
 import { Icon } from './icons';
 
 export const SLOT_NAMES: Record<GearSlot, string> = { weapon: 'Weapon', offhand: 'Other hand', helmet: 'Helmet', body: 'Body', gloves: 'Gloves', belt: 'Belt', boots: 'Boots', amulet: 'Amulet', ring1: 'Ring 1', ring2: 'Ring 2' };
@@ -188,10 +189,11 @@ function Grid({ gear, items, fill, dim }: { gear: Gear; items: Loot[]; fill: num
 }
 export function Bag({ gear, dim }: { gear: Gear; dim?: (x: Loot) => boolean }) {
   const { g } = gear;
+  const hot = useHot();
   return (
     <section class="bag" {...gear.target({ to: 'bag' })}>
       <header class="line"><h2>Bag</h2>
-        {!g.delve && g.bag.length > 0 && <button class="link" onClick={() => gear.act(() => { g.stash.push(...g.bag.splice(0)); }, 'Your bag is in the stash.')}>Put it all in the stash</button>}
+        {!g.delve && g.bag.length > 0 && <button class="link" {...hot('all')} onClick={() => gear.act(() => { g.stash.push(...g.bag.splice(0)); }, 'Your bag is in the stash.')}>Put it all in the stash<Kbd id="all" /></button>}
         <span>{g.bag.length} of {BAG_SIZE}</span></header>
       <Grid gear={gear} items={g.bag} fill={BAG_SIZE} dim={dim} />
       {g.delve && g.bag.length > 0 && <p class="small">The maze keeps your bag if you die.</p>}
@@ -202,6 +204,7 @@ export function Bag({ gear, dim }: { gear: Gear; dim?: (x: Loot) => boolean }) {
 /** The item you're looking at, what it would change, and what you can do with it. */
 export function Preview({ gear }: { gear: Gear }) {
   const { g, spot, said, act } = gear;
+  const hot = useHot();
   const note = said && <p class={`said ${said.bad ? 'problems' : ''}`} role="status">{said.text}</p>;
   if (!spot) return <div class="preview-col none"><section class="preview empty"><p>Pick an item to see it here.</p></section>{note}</div>;
   const { x, at } = spot;
@@ -233,15 +236,15 @@ export function Preview({ gear }: { gear: Gear }) {
           </div>
         </div>
         <footer>
-          {at !== 'worn' && at !== 'flask' && slots.map(({ slot, problem }) => (
-            <button key={slot} class="primary" disabled={!!problem} onClick={() => act(() => equip(g, at, x.id, slot), `${name} is on.`)}>{slots.length > 1 ? <><span class="long">Equip as </span>{SLOT_NAMES[slot].toLowerCase()}</> : 'Equip'}</button>
+          {at !== 'worn' && at !== 'flask' && slots.map(({ slot, problem }, i) => (
+            <button key={slot} class="primary" {...hot(i ? 'equip2' : 'equip')} disabled={!!problem} onClick={() => act(() => equip(g, at, x.id, slot), `${name} is on.`)}>{slots.length > 1 ? <><span class="long">Equip as </span>{SLOT_NAMES[slot].toLowerCase()}</> : 'Equip'}<Kbd id={i ? 'equip2' : 'equip'} /></button>
           ))}
-          {isFlask(x) && at !== 'worn' && at !== 'flask' && g.flasks.length < FLASK_SLOTS && <button class="primary" onClick={() => act(() => equipFlask(g, at, x.id, g.flasks.length), 'You carry this flask.')}>Carry this flask</button>}
-          {(at === 'worn' || at === 'flask') && <button onClick={() => act(gone, `${name} is in the ${g.delve ? 'bag' : 'stash'}.`)}>{at === 'worn' ? 'Take off' : 'Put away'}</button>}
-          {at === 'loot' && <button disabled={bagFull(g)} onClick={() => act(() => move(g, 'loot', 'bag', x.id), `${name} is in the bag.`)}>{bagFull(g) ? 'Bag full' : 'Take'}</button>}
-          {at === 'bag' && !g.delve && <button onClick={() => act(() => move(g, 'bag', 'stash', x.id), `${name} is in the stash.`)}>Put in the stash</button>}
-          {at === 'stash' && <button disabled={bagFull(g)} onClick={() => act(() => move(g, 'stash', 'bag', x.id), `${name} is in the bag.`)}>{bagFull(g) ? 'Bag full' : 'Put in the bag'}</button>}
-          {(at === 'bag' || at === 'stash') && <SureButton class="bin" label="Discard" sure="Destroy it for good?" onClick={() => act(() => discard(g, at, x.id), `${name} is gone.`)}><Icon name="bin" size={22} /></SureButton>}
+          {isFlask(x) && at !== 'worn' && at !== 'flask' && g.flasks.length < FLASK_SLOTS && <button class="primary" {...hot('equip')} onClick={() => act(() => equipFlask(g, at, x.id, g.flasks.length), 'You carry this flask.')}>Carry this flask<Kbd id="equip" /></button>}
+          {(at === 'worn' || at === 'flask') && <button {...hot('equip')} onClick={() => act(gone, `${name} is in the ${g.delve ? 'bag' : 'stash'}.`)}>{at === 'worn' ? 'Take off' : 'Put away'}<Kbd id="equip" /></button>}
+          {at === 'loot' && <button {...hot('move')} disabled={bagFull(g)} onClick={() => act(() => move(g, 'loot', 'bag', x.id), `${name} is in the bag.`)}>{bagFull(g) ? 'Bag full' : 'Take'}<Kbd id="move" /></button>}
+          {at === 'bag' && !g.delve && <button {...hot('move')} onClick={() => act(() => move(g, 'bag', 'stash', x.id), `${name} is in the stash.`)}>Put in the stash<Kbd id="move" /></button>}
+          {at === 'stash' && <button {...hot('move')} disabled={bagFull(g)} onClick={() => act(() => move(g, 'stash', 'bag', x.id), `${name} is in the bag.`)}>{bagFull(g) ? 'Bag full' : 'Put in the bag'}<Kbd id="move" /></button>}
+          {(at === 'bag' || at === 'stash') && <SureButton class="bin" hotkey="discard" label="Discard" sure="Destroy it for good?" onClick={() => act(() => discard(g, at, x.id), `${name} is gone.`)}><Icon name="bin" size={22} /></SureButton>}
         </footer>
       </section>
       {rivals.map((r) => <section key={r.id} class="rival"><p class="small">Worn now</p><h3>{r.name}</h3><p>{factLines(r).join('; ')}</p></section>)}
@@ -269,7 +272,7 @@ export function GearScreen({ g, commit, onBack }: { g: GameState; commit: () => 
   const stash = g.stash.filter((x) => kind === 'all' || (isFlask(x) ? 'flask' : baseOf(x).kind) === kind);
   return (
     <main class={`page gear ${g.delve ? 'delving' : `show-${side}`}`}>
-      <Head title="Gear" onBack={onBack}><b class="pill">{n(g.delve?.gold ?? g.gold)} Gold</b></Head>
+      <Head title="Gear" opener="gear" onBack={onBack}><b class="pill">{n(g.delve?.gold ?? g.gold)} Gold</b></Head>
       <div class="gear-cols">
         {g.delve ? <section class="tray numbers"><h2>Your numbers</h2><StatSheet g={g} /><p class="small">Your stash is at the entrance.</p></section> : (
           <section class="tray stash" {...gear.target({ to: 'stash' })}>

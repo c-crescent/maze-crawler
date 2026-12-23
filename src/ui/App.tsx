@@ -8,6 +8,7 @@ import { enterFloor, finishFight, goTo, leaveMaze, newGame, parseSave, regionOf,
 import { PassivesScreen, ShopScreen, SkillsScreen } from './Build';
 import { FightScreen } from './FightScreen';
 import { GearScreen } from './Items';
+import { KeysContext, useHotkeys } from './hotkeys';
 import { loadKeys, saveKeys, type Keys } from './keys';
 import { FloorScreen, HubScreen, LootScreen, type Page } from './Maze';
 import { MemoriesScreen, SettingsScreen, TitleScreen } from './Settings';
@@ -37,6 +38,7 @@ export function App() {
   const [keys, setKeyState] = useState<Keys>(loadKeys);
   const [unsaved, setUnsaved] = useState(false);
   const [, redraw] = useState(0);
+  useHotkeys(keys);
 
   const save = (s: GameState) => {
     try {
@@ -57,13 +59,14 @@ export function App() {
   const open = (p: Page | null) => { setPage(p); scrollTo(0, 0); };
   const setKeys = (k: Keys) => { setKeyState(k); saveKeys(k); };
 
-  if (page === 'test') return <TestFights onBack={() => setPage('settings')} />;
-  if (!g) return <TitleScreen broken={first.broken} onStart={(w: WeaponType) => start(newGame(newSeed(), w))} />;
+  const withKeys = (x: ComponentChildren) => <KeysContext.Provider value={keys}>{x}</KeysContext.Provider>;
+  if (page === 'test') return withKeys(<TestFights onBack={() => setPage('settings')} />);
+  if (!g) return withKeys(<TitleScreen broken={first.broken} onStart={(w: WeaponType) => start(newGame(newSeed(), w))} />);
 
   let screen: ComponentChildren;
   if (fight) {
     screen = (
-      <FightScreen key={fight.seed} fight={fight} keys={keys} place={regionOf(g, g.delve!.floor).name}
+      <FightScreen key={fight.seed} fight={fight} place={regionOf(g, g.delve!.floor).name}
         onAct={() => { g.delve!.fight!.actions = [...fight.actions]; save(g); }}
         onEnd={() => { finishFight(g, fight); setFight(null); commit(); scrollTo(0, 0); }} />
     );
@@ -73,13 +76,13 @@ export function App() {
     screen = page === 'gear' ? <GearScreen {...props} /> : page === 'skills' ? <SkillsScreen {...props} /> : page === 'passives' ? <PassivesScreen {...props} />
       : page === 'shop' && !g.delve ? <ShopScreen {...props} /> : page === 'memories' ? <MemoriesScreen g={g} onBack={() => open(null)} />
       : page === 'settings' ? <SettingsScreen {...props} keys={keys} setKeys={setKeys} onNew={() => start(null)} onTest={() => { setPage('test'); scrollTo(0, 0); }} onJump={(floor: number, build: BuildId) => { const s = characterAt(floor, build, newSeed()); enterFloor(s, floor); start(s); }} />
-      : g.delve ? <FloorScreen g={g} commit={commit} open={open} keys={keys} onGo={(id) => { const f = goTo(g, id); setFight(f); commit(); scrollTo(0, 0); }} onLeave={() => { leaveMaze(g); commit(); scrollTo(0, 0); }} />
+      : g.delve ? <FloorScreen g={g} commit={commit} open={open} onGo={(id) => { const f = goTo(g, id); setFight(f); commit(); scrollTo(0, 0); }} onLeave={() => { leaveMaze(g); commit(); scrollTo(0, 0); }} />
       : <HubScreen g={g} commit={commit} open={open} />;
   }
-  return (
+  return withKeys(
     <>
       {unsaved && <p class="problems unsaved" role="alert">This browser isn’t letting the game save. Closing the page will lose your progress.</p>}
       {screen}
-    </>
+    </>,
   );
 }

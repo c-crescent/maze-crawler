@@ -375,5 +375,11 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
 }
 @media (min-width: 1000px) and (hover: hover) {
   kbd { display: inline-block; } .disc kbd { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); } .flask kbd { padding: 0 6px; font-size: 11px; margin-top: 2px; } .step-back kbd { margin-left: 4px; }
+  button:not(.disc, .flask, .door, .cell) > kbd { margin-left: 8px; font-size: 12px; line-height: 1.6; padding: 0 7px; vertical-align: middle; }
+  .back { position: relative; } button.back > kbd { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); margin: 0; font-size: 11px; }
+  .menu button > kbd, .choice button > kbd { margin: 0; } .choice button > kbd { display: block; width: max-content; margin: 4px auto 0; } .passives .tabs button > kbd { margin: 0 12px 0 0; font: 800 12px/1.6 Mulish, system-ui, sans-serif; } .passives .tabs button { justify-content: flex-start; text-align: left; } .passives .tabs button > span { margin-left: auto; }
+  .preview footer .bin:not(.warn) { flex-basis: 72px; display: flex; align-items: center; justify-content: center; }
+  .preview footer .bin.warn { flex: 1.6; display: flex; align-items: center; justify-content: center; }
+  .pack { position: relative; } .pick-keys { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 4px; } .pick-keys kbd { font-size: 12px; padding: 0 7px; }
 }
 @media (min-width: 1000px) and (max-width: 1399px) { .fight { column-gap: 20px; grid-template-columns: 236px minmax(0, 1fr) 236px; } }
