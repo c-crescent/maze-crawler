@@ -285,7 +285,9 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
 .disc:not(.main) { position: absolute; top: calc(var(--drop) * 40px); left: calc(50% + var(--i) * (var(--size) + 5px) - var(--size) / 2); }
 .flasks { grid-area: fan; align-self: end; margin-bottom: 48px; display: flex; gap: 4px; z-index: 1; } .flasks .flask { width: 54px; height: 54px; }
 .tools { grid-area: fan; align-self: end; display: flex; z-index: 1; white-space: nowrap; font-size: 14px; } .left { justify-self: start; } .right { justify-self: end; }
-.floats { position: absolute; inset: 0; z-index: 4; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.effects { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+.pack.gone { opacity: 0.12; filter: grayscale(1); transition: opacity 0.35s, filter 0.35s; }
+.floats { position: absolute; z-index: 4; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .floats span { font-weight: 800; font-size: 19px; line-height: 1.1; text-shadow: 0 0 5px #000, 0 0 2px #000, 0 1px 2px #000; animation: float 1.1s ease-out both; }
 .floats .crit { font-size: 25px; color: var(--pink); } .floats .dot { color: #FFC08F; } .floats .hurt { color: #FF9A92; } .floats .heal { color: var(--good); } .floats .info { font-size: 13px; }
 @keyframes float { from { opacity: 0; transform: translateY(8px); } 20% { opacity: 1; } 70% { opacity: 1; } to { opacity: 0; transform: translateY(-18px); } }

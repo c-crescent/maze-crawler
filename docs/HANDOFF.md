@@ -10,6 +10,10 @@ Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design i
 
 1. Playtest (see "For the playtest").
 
+### Approved on 2026-12-23: skill and healing animations
+
+The rules, the ten shared moves and every detail are in [ui.md](gdd/ui.md). The moves are in `src/ui/effects.ts`, and `src/ui/playback.ts` plays a turn in order. Not tried on a real phone yet.
+
 ### Approved on 2026-12-23: the new look
 
 Lacquer and shell, the item screen and every detail filled while building them are in [ui.md](gdd/ui.md).

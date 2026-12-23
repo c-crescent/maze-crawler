@@ -2,29 +2,16 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { FLASK, RAGE, SKILL } from '../data/numbers';
 import { skillInfo, type SkillId } from '../data/skills';
 import { suggest } from '../rules/autoplay';
-import type { Fight, FightAction, FightEvent, Pack } from '../rules/fight';
+import type { Fight, FightAction, Pack } from '../rules/fight';
 import { MOVE, MOVES, type Boss } from '../data/enemies';
 import { Bar, Meter, n, Panel, SureButton, Willow } from './common';
 import { Icon } from './icons';
 import type { Keys } from './keys';
+import { usePlayback } from './playback';
 import { TEST_TOOLS } from './testTools';
 
 const RESISTS = [['primal', 'Primal'], ['devotion', 'Devotion'], ['umbra', 'Umbra'], ['machina', 'Machina']] as const;
 const LANE_NAMES = ['Left', 'Middle', 'Right'];
-
-/** Damage and messages from the last action, added up per card. */
-function Floats({ events, ids }: { events: FightEvent[]; ids: string[] }) {
-  const mine = events.filter((e) => ids.includes(e.target));
-  const out: { tone: string; text: string }[] = [];
-  for (const tone of ['hit', 'crit', 'dot', 'hurt', 'heal'] as const) {
-    const total = mine.filter((e) => e.tone === tone).reduce((a, e) => a + (parseFloat(e.text.replace('+', '')) || 0), 0);
-    if (total) out.push({ tone, text: tone === 'heal' ? `+${n(total)}` : tone === 'crit' ? `${n(total)}!` : n(tone === 'hurt' ? total : Math.abs(total)) });
-  }
-  const words = new Map<string, number>();
-  for (const e of mine) if (e.tone === 'info' && !/^[+-]?\d/.test(e.text)) words.set(e.text, (words.get(e.text) ?? 0) + 1);
-  for (const [text, count] of words) out.push({ tone: 'info', text: count > 1 ? `${text} ×${count}` : text });
-  return <div class="floats">{out.slice(0, 5).map((f, i) => <span key={i} class={f.tone} style={{ animationDelay: `${i * 90}ms` }}>{f.text}</span>)}</div>;
-}
 
 function intentText(f: Fight, p: Pack): string {
   if (p.members.every((m) => m.stunned)) return 'Stunned';
@@ -44,7 +31,7 @@ function intentText(f: Fight, p: Pack): string {
   return `${verb} ${amount}${who}`;
 }
 
-function PackCard({ f, p, selected, onPick }: { f: Fight; p: Pack; selected: boolean; onPick: () => void }) {
+function PackCard({ f, now, p, selected, gone, onPick }: { f: Fight; now: number; p: Pack; selected: boolean; gone: boolean; onPick: () => void }) {
   const has = (t: (m: Pack['members'][number]) => boolean) => p.members.filter(t).length;
   const status = [
     [has((m) => m.bleeds.length > 0), 'Bleeding'], [has((m) => m.burns.length > 0), 'Burning'], [has((m) => m.debuffs.length > 0), 'Exsanguinate'],
@@ -53,9 +40,9 @@ function PackCard({ f, p, selected, onPick }: { f: Fight; p: Pack; selected: boo
   const ward = p.members.reduce((a, m) => a + m.ward, 0);
   const big = p.intent.kind === 'big' && !p.intent.hidden;
   const single = p.rank === 'elite' || p.rank === 'boss';
-  const at = Math.max(0, Math.round(p.nextAt - f.now));
+  const at = Math.max(0, Math.round(p.nextAt - now));
   return (
-    <button class={`pack ${p.type} ${p.rank} ${selected ? 'selected' : ''} ${big ? 'danger' : ''}`} onClick={onPick} aria-pressed={selected}>
+    <button data-id={p.id} disabled={gone} class={`pack ${p.type} ${p.rank} ${selected ? 'selected' : ''} ${big ? 'danger' : ''} ${gone ? 'gone' : ''}`} onClick={onPick} aria-pressed={selected}>
       <span class="intent">{intentText(f, p)}</span>
       <span class="when">in {at}</span>
       <Icon name={p.icon} size={single ? 60 : 46} />
@@ -66,7 +53,6 @@ function PackCard({ f, p, selected, onPick }: { f: Fight; p: Pack; selected: boo
       {single && <span class="life-text">{n(p.members[0]!.life)} / {n(p.members[0]!.maxLife)}</span>}
       {ward >= 1 && <span class="chip">Ward {n(ward)}</span>}
       {status.map(([c, t]) => <span key={t} class="chip">{t}{p.members.length > 1 ? ` ${c}` : ''}</span>)}
-      <Floats key={`f${f.actions.length}`} events={f.events} ids={[p.id, ...p.members.map((m) => m.id)]} />
     </button>
   );
 }
@@ -79,9 +65,20 @@ export function FightScreen({ fight: f, keys, place, onAct, onEnd, onQuit }: { f
   const [auto, setAuto] = useState(false);
   const log = useRef<{ turn: number; text: string }[]>([]);
 
+  const root = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const { shown, floats, playing, skip, play } = usePlayback(f, root, canvas);
+  /** What's on the screen: the fight as it is, or a moment of the turn that's still playing. */
+  const v = shown ?? f;
+
+  // Acting while a turn plays skips the rest of it.
   const act = (a: FightAction) => {
-    if (!f.act(a)) return;
-    for (const e of f.events) log.current.unshift({ turn: e.turn + 1, text: e.log });
+    if (f.blockedReason(a)) return;
+    skip();
+    const before = f.look();
+    f.act(a);
+    play(before, `[data-act="${a.kind === 'secondary' ? `second${a.index}` : a.kind}"]`);
+    for (const e of f.events) if (e.log) log.current.unshift({ turn: e.turn + 1, text: e.log });
     log.current.length = Math.min(log.current.length, 80);
     onAct?.();
     redraw((x) => x + 1);
@@ -102,10 +99,10 @@ export function FightScreen({ fight: f, keys, place, onAct, onEnd, onQuit }: { f
 
   // The results open shortly after the end; leaving the screen first cancels that.
   useEffect(() => {
-    if (!f.outcome) return;
+    if (!f.outcome || playing) return;
     const t = setTimeout(onEnd, 900);
     return () => clearTimeout(t);
-  }, [f.outcome]);
+  }, [f.outcome, playing]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -121,7 +118,7 @@ export function FightScreen({ fight: f, keys, place, onAct, onEnd, onQuit }: { f
     return () => removeEventListener('keydown', onKey);
   });
   useEffect(() => {
-    if (!auto || f.outcome) return;
+    if (!auto || f.outcome || playing) return;
     const t = setTimeout(() => act(suggest(f)), 450);
     return () => clearTimeout(t);
   });
@@ -155,17 +152,17 @@ export function FightScreen({ fight: f, keys, place, onAct, onEnd, onQuit }: { f
     ...actions.map((a) => {
       const action = withTarget(a.action);
       const t = f.time(a.skill ?? 'attack');
-      return { key: a.key, label: a.label, icon: a.icon, why: f.blockedReason(action), lines: [cost(a.skill, a.action), t ? `${n(t)} time` : 'Instant'], do: () => act(action) };
+      return { key: a.key, act: a.action.kind === 'secondary' ? `second${a.action.index}` : a.action.kind, label: a.label, icon: a.icon, why: f.blockedReason(action), lines: [cost(a.skill, a.action), t ? `${n(t)} time` : 'Instant'], do: () => act(action) };
     }),
-    ...(canAdvance ? [{ key: keys.advance, label: 'Advance', icon: 'advance', why: null, lines: ['To the back', '100 time'], do: () => act({ kind: 'advance', target: chosen?.id }) }] : []),
-    ...(canWait ? [{ key: keys.wait, label: 'Wait', icon: 'wait', why: null, lines: ['No one near', '100 time'], do: () => act({ kind: 'wait' }) }] : []),
+    ...(canAdvance ? [{ key: keys.advance, act: 'advance', label: 'Advance', icon: 'advance', why: null, lines: ['To the back', '100 time'], do: () => act({ kind: 'advance', target: chosen?.id }) }] : []),
+    ...(canWait ? [{ key: keys.wait, act: 'wait', label: 'Wait', icon: 'wait', why: null, lines: ['No one near', '100 time'], do: () => act({ kind: 'wait' }) }] : []),
   ];
   const disc = (x: (typeof discs)[number], i: number, count: number) => {
     // On a phone the others arc above the main button; on desktop they fan out on both sides of it.
     const half = Math.ceil(count / 2);
     const side = i < half ? i - half : i - half + 1;
     return (
-      <button key={x.key} class={`disc ${count ? '' : 'main'}`} style={count ? { '--n': count, '--i': i - (count - 1) / 2, '--drop': Math.floor(Math.abs(i - (count - 1) / 2)), '--half': half, '--side': side, '--out': Math.abs(side) - 1, '--way': Math.sign(side) } : undefined} disabled={!!x.why} onClick={x.do}>
+      <button key={x.key} data-act={x.act} class={`disc ${count ? '' : 'main'}`} style={count ? { '--n': count, '--i': i - (count - 1) / 2, '--drop': Math.floor(Math.abs(i - (count - 1) / 2)), '--half': half, '--side': side, '--out': Math.abs(side) - 1, '--way': Math.sign(side) } : undefined} disabled={!!x.why} onClick={x.do}>
         <Icon name={x.icon} size={count ? 22 : 38} /><span class={`label ${/\S{12}/.test(x.label) ? 'tight' : ''}`}>{x.label}</span>
         {x.why ? <span class="line2">{x.why}</span> : x.lines.map((l) => <span key={l} class="line2">{l}</span>)}
         <kbd>{x.key}</kbd>
@@ -184,7 +181,7 @@ export function FightScreen({ fight: f, keys, place, onAct, onEnd, onQuit }: { f
   };
 
   return (
-    <main class="fight" key="fight">
+    <main class="fight" key="fight" ref={root}>
       <header class="fight-title"><h1>Floor {s.floor}</h1>{place && <p>{place}</p>}</header>
       <ol class="timeline" aria-label="Who acts next">
         {f.forecast(8).map((t, i) => (
@@ -199,20 +196,20 @@ export function FightScreen({ fight: f, keys, place, onAct, onEnd, onQuit }: { f
 
       <section class="lanes fold" aria-label="Enemies">
         {[0, 1, 2].map((lane) => {
-          const packs = f.packs.filter((p) => p.lane === lane).sort((a, b) => (b.ranged ? 3 : b.distance) - (a.ranged ? 3 : a.distance));
+          const packs = v.packs.filter((p) => p.lane === lane).sort((a, b) => (b.ranged ? 3 : b.distance) - (a.ranged ? 3 : a.distance));
           return (
             <Panel key={lane} label={`${LANE_NAMES[lane]} lane`}>
               <Willow />
               <div class={`field ${packs.length > 1 ? 'crowded' : ''}`}>
                 {packs.map((p) => (
                   <div key={p.id} class={`spot d${p.ranged ? (p.reached ? 0 : 'back') : p.distance}`}>
-                    <PackCard f={f} p={p} selected={chosen?.id === p.id} onPick={() => setTarget(p.id)} />
+                    <PackCard f={f} now={v.now} p={p} gone={!!shown?.gone.has(p.id)} selected={chosen?.id === p.id} onPick={() => setTarget(p.id)} />
                     <span class="range">{p.ranged ? (p.reached ? 'In reach' : 'Back') : p.distance === 0 ? 'Next to you' : `${p.distance} step${p.distance > 1 ? 's' : ''} away`}</span>
                   </div>
                 ))}
               </div>
-              {f.totems.filter((t) => t.lane === lane).map((t) => (
-                <div key={t.id} class="totem">
+              {v.totems.filter((t) => t.lane === lane).map((t) => (
+                <div key={t.id} data-id={t.id} class="totem">
                   <Icon name="totem" size={20} /> {t.turns} turn{t.turns === 1 ? '' : 's'}{t.front ? '' : ', behind'}
                   <Bar value={t.life} max={t.maxLife} kind="life" label="Totem life" />
                 </div>
@@ -221,7 +218,7 @@ export function FightScreen({ fight: f, keys, place, onAct, onEnd, onQuit }: { f
           );
         })}
       </section>
-      {f.outcome && <p class="ending" role="status">{f.outcome === 'won' ? 'You won' : f.outcome === 'fled' ? 'You fled' : 'You died'}</p>}
+      {f.outcome && !playing && <p class="ending" role="status">{f.outcome === 'won' ? 'You won' : f.outcome === 'fled' ? 'You fled' : 'You died'}</p>}
       {showLog && <ol class="log">{log.current.length ? log.current.map((l, i) => <li key={i}><span>{l.turn}</span>{l.text}</li>) : <li>Nothing has happened yet.</li>}</ol>}
 
       {chosen && (
@@ -231,12 +228,11 @@ export function FightScreen({ fight: f, keys, place, onAct, onEnd, onQuit }: { f
       )}
 
       <section class="life-side" aria-label="You">
-        <Meter name="Life" text={`${n(f.life)} / ${n(f.stats.maxLife)}`} value={f.life} max={f.stats.maxLife} kind="life" label="Your life" held={reserved.life} />
-        {f.stats.maxWard > 0 && <Meter name="Ward" text={`${n(f.ward)} / ${n(f.stats.maxWard)}`} value={f.ward} max={f.stats.maxWard} kind="ward" label="Your ward" />}
-        <Floats key={`f${f.actions.length}`} events={f.events} ids={['you']} />
+        <Meter name="Life" text={`${n(v.life)} / ${n(f.stats.maxLife)}`} value={v.life} max={f.stats.maxLife} kind="life" label="Your life" held={reserved.life} />
+        {f.stats.maxWard > 0 && <Meter name="Ward" text={`${n(v.ward)} / ${n(f.stats.maxWard)}`} value={v.ward} max={f.stats.maxWard} kind="ward" label="Your ward" />}
       </section>
       <section class="mana-side" aria-label="Mana">
-        {f.stats.maxMana > 0 && <Meter name="Mana" text={`${n(f.mana)} / ${n(f.manaCap)}`} value={f.mana} max={f.stats.maxMana} kind="mana" label={reserved.mana ? `Your mana, ${n(reserved.mana)} reserved` : 'Your mana'} held={reserved.mana} />}
+        {f.stats.maxMana > 0 && <Meter name="Mana" text={`${n(v.mana)} / ${n(f.manaCap)}`} value={v.mana} max={f.stats.maxMana} kind="mana" label={reserved.mana ? `Your mana, ${n(reserved.mana)} reserved` : 'Your mana'} held={reserved.mana} />}
       </section>
       <div class="chips">
         {isTotem && <button class="small-button" onClick={() => setFront(!front)}>Totem {front ? 'in front' : 'behind'}</button>}
@@ -257,6 +253,12 @@ export function FightScreen({ fight: f, keys, place, onAct, onEnd, onQuit }: { f
         {TEST_TOOLS && onQuit && <button class="link" onClick={onQuit}>Quit</button>}
         {s.fight === 'normal' && <SureButton class="link" sure="End the delve?" onClick={() => act({ kind: 'flee' })}>Flee</SureButton>}
       </div>
+      <canvas class="effects" ref={canvas} aria-hidden="true" />
+      {floats.map(({ id, box, list }) => (
+        <div key={id} class="floats" style={{ left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px` }}>
+          {list.map((x, i) => <span key={i} class={x.tone} style={{ animationDelay: `${i * 90}ms` }}>{x.text}</span>)}
+        </div>
+      ))}
     </main>
   );
 }

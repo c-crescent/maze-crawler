@@ -3,7 +3,7 @@ import { makeBuild, type FightType, type Setup, type Tuning } from '../data/buil
 import { ENEMY, SKILL, SUPPORT, attackShare, expectedLife, spellBenchmark } from '../data/numbers';
 import { freePoints, mainPoints, PASSIVE_IDS, problems, ravagerPoints, spent } from '../data/passives';
 import { MAIN_SKILLS, SECONDARY_SKILLS, SUPPORTS, supportFits, type MainSkillId, type SecondarySkillId, type SupportId } from '../data/skills';
-import { autoplay } from './autoplay';
+import { autoplay, suggest } from './autoplay';
 import { makeStats } from './character';
 import { Fight, type FightAction } from './fight';
 import { armourReduction, evadeChance, hitChance, stunChance } from './formulas';
@@ -219,6 +219,25 @@ describe('random play never breaks a fight', () => {
     console.log('random play:', outcomes);
     expect(outcomes.won).toBeGreaterThan(100);
   }, 30000);
+});
+
+describe('steps for the screen', () => {
+  it('keep every event in order and never change the fight', () => {
+    for (const fight of ['normal', 'elite', 'boss'] as const) for (let seed = 1; seed <= 20; seed++) {
+      const [plain, watched] = [new Fight(setup({}, 20, fight), seed), new Fight(setup({}, 20, fight), seed)];
+      watched.recording = true;
+      for (let i = 0; i < 200 && !plain.outcome; i++) {
+        const a = suggest(plain);
+        plain.act(a);
+        watched.act(a);
+        expect(watched.steps.flatMap((x) => x.events)).toEqual(plain.events);
+        expect(watched.look()).toEqual(plain.look());
+        const last = watched.steps[watched.steps.length - 1]!;
+        if (!watched.outcome) expect(last.after).toEqual(watched.look());
+      }
+      expect(watched.outcome).toBe(plain.outcome);
+    }
+  });
 });
 
 describe('fight length (information)', () => {

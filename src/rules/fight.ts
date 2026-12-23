@@ -35,7 +35,19 @@ export type FightAction =
   | { kind: 'wait' }
   | { kind: 'flee' };
 export type Outcome = 'won' | 'lost' | 'fled';
-export interface FightEvent { turn: number; target: string; text: string; tone: 'hit' | 'crit' | 'dot' | 'hurt' | 'heal' | 'info'; log: string }
+export type HealSource = 'flask' | 'hit' | 'kill' | 'steal' | 'regen';
+/** An empty `log` shows on the screen but not in the log. */
+export interface FightEvent {
+  turn: number; target: string; text: string; tone: 'hit' | 'crit' | 'dot' | 'hurt' | 'heal' | 'info'; log: string;
+  from?: HealSource;
+  /** Hurt by an explosion, not by the skill itself. */
+  splash?: boolean;
+}
+/** What the screen shows of a fight at one moment. */
+export interface Look { now: number; packs: Pack[]; totems: Totem[]; life: number; ward: number; mana: number }
+export type Doing = SkillId | 'attack' | 'advance' | 'wait' | FlaskKind | Intent['kind'] | 'pound' | 'devour' | 'turn';
+/** One part of a turn, in the order it happened: your action, one pack's, one totem's, or the start of your next turn. */
+export interface Step { who: string; what: Doing; events: FightEvent[]; after: Look }
 export type DamageSource = 'hits' | 'bleed' | 'burn' | 'debuff' | 'totem';
 export interface Tally {
   turns: number; time: number; dealt: Record<DamageSource, number>; biggestHit: number; hits: number; misses: number; crits: number;
@@ -61,6 +73,10 @@ export class Fight {
   totems: Totem[] = [];
   corpses = [0, 0, 0];
   events: FightEvent[] = [];
+  /** The last action, step by step. Only kept while `recording`, which the screen turns on. */
+  steps: Step[] = [];
+  recording = false;
+  private open: { who: string; what: Doing; from: number } | null = null;
   outcome: Outcome | null = null;
 
   now = 0;
@@ -330,14 +346,43 @@ export class Fight {
     if (this.blockedReason(action)) return false;
     this.actions.push(action);
     this.events = [];
+    this.steps = [];
+    this.take(action);
+    this.closeStep();
+    return true;
+  }
+
+  /** The state a screen draws, copied so it stays as it is now. */
+  look(): Look {
+    return {
+      now: this.now,
+      packs: this.packs.map((p) => ({ ...p, intent: { ...p.intent }, members: p.members.map((m) => ({ ...m, shock: m.shock && { ...m.shock }, bleeds: [...m.bleeds], burns: [...m.burns], debuffs: [...m.debuffs] })) })),
+      totems: this.totems.map((t) => ({ ...t })), life: this.life, ward: this.ward, mana: this.mana,
+    };
+  }
+  private step(who: string, what: Doing) {
+    if (!this.recording) return;
+    this.closeStep();
+    this.open = { who, what, from: this.events.length };
+  }
+  private closeStep() {
+    if (!this.open) return;
+    const { who, what, from } = this.open;
+    this.steps.push({ who, what, events: this.events.slice(from), after: this.look() });
+    this.open = null;
+  }
+
+  private take(action: FightAction) {
     if (action.kind === 'flask') {
+      this.step('you', action.which);
       this.drink(action.which);
-      return true;
+      return;
     }
     if (action.kind === 'flee') {
       this.outcome = 'fled';
-      return true;
+      return;
     }
+    this.step('you', action.kind === 'main' ? this.setup.main!.skill : action.kind === 'secondary' ? this.setup.secondary[action.index]!.skill : action.kind);
     let time = RULES.actionTime;
     let attacked = false;
     if (action.kind === 'attack') {
@@ -355,7 +400,7 @@ export class Fight {
       const info = skillInfo(slot.skill);
       if (info.instant) {
         this.useInstant(slot as Slot<SecondarySkillId>);
-        return true;
+        return;
       }
       time = this.time(slot.skill);
       this.pay(slot);
@@ -365,7 +410,6 @@ export class Fight {
       else this.useSpell(slot, action.target);
     }
     this.endTurn(time, attacked);
-    return true;
   }
 
   private pay(slot: Slot<SkillId>) {
@@ -382,7 +426,7 @@ export class Fight {
     flask.charges -= FLASK.perUse;
     if (which === 'life') {
       this.tally.lifeFlasks++;
-      this.heal(flask.value, 'Life flask');
+      this.heal(flask.value, 'flask', 'Life flask');
     } else if (which === 'mana') {
       this.tally.manaFlasks++;
       this.mana = Math.min(this.manaCap, this.mana + flask.value);
@@ -539,7 +583,7 @@ export class Fight {
     if (struck.size) {
       if (this.buffs.berserk) this.rage = Math.min(RAGE.max, this.rage + 1);
       if (skill === 'smite') this.zeal = Math.min(SKILL.smite.zealMax, this.zeal + 1);
-      if (has('lifeGainOnHit')) this.heal(SUPPORT.lifeGainOnHit.life(this.level('lifeGainOnHit')) * Math.min(SUPPORT.lifeGainOnHit.maxEnemies, struck.size), 'Life on hit');
+      if (has('lifeGainOnHit')) this.heal(SUPPORT.lifeGainOnHit.life(this.level('lifeGainOnHit')) * Math.min(SUPPORT.lifeGainOnHit.maxEnemies, struck.size), 'hit', 'Life on hit');
     }
     this.sweep();
   }
@@ -547,7 +591,7 @@ export class Fight {
   /** Infernal Blow: a killed enemy blows up and hurts every other enemy. */
   private explode(dead: Member) {
     const damage = dead.maxLife * SKILL.infernalBlow.explosion;
-    for (const p of this.packs) for (const m of p.members) if (m !== dead && m.life > 0) this.damage(p, m, damage * (1 - this.enemyResist(p, 'primal')), 'hits', 'hit', 'the explosion');
+    for (const p of this.packs) for (const m of p.members) if (m !== dead && m.life > 0) this.damage(p, m, damage * (1 - this.enemyResist(p, 'primal')), 'hits', 'hit', 'the explosion', true);
   }
 
   /** The nearest lane without a melee pack; a ranged pack's own lane counts as free. */
@@ -694,7 +738,7 @@ export class Fight {
       const physicalShare = attack && total > 0 ? dealt * (landedPhysical / total) : 0;
       this.leech(dealt, physicalShare);
       if (strike.weapon?.leech) this.leechOver(physicalShare * strike.weapon.leech);
-      if (strike.weapon?.lifeOnHit && more > 0) this.heal(strike.weapon.lifeOnHit);
+      if (strike.weapon?.lifeOnHit && more > 0) this.heal(strike.weapon.lifeOnHit, 'hit');
     }
     if (member.life <= 0 || more === 0) return true;
 
@@ -733,7 +777,7 @@ export class Fight {
     let amount = this.stats.has('bloodthirst') ? physicalAttack * 0.03 : 0;
     if (this.stats.has('goreDrinker')) {
       amount += all * 0.03 * 0.75;
-      this.heal(all * 0.03 * 0.25);
+      this.heal(all * 0.03 * 0.25, 'steal');
     }
     this.leechOver(amount);
   }
@@ -741,7 +785,7 @@ export class Fight {
     if (amount > 0) this.lifesteal.push({ damage: amount / RULES.lifestealTurns, turns: RULES.lifestealTurns });
   }
 
-  private damage(pack: Pack, member: Member, amount: number, source: DamageSource, tone: 'hit' | 'crit' | 'dot', name: string): number {
+  private damage(pack: Pack, member: Member, amount: number, source: DamageSource, tone: 'hit' | 'crit' | 'dot', name: string, splash = false): number {
     amount *= (1 + (member.shock?.size ?? 0)) * (pack.guarding ? 1 - MOVE.guard : 1);
     // Ward soaks damage before life; it still counts toward stuns and what you leech.
     const soaked = Math.min(member.ward, amount);
@@ -749,14 +793,14 @@ export class Fight {
     const dealt = Math.min(member.life + soaked, amount);
     member.life -= amount - soaked;
     this.tally.dealt[source] += dealt;
-    this.event(member.id, `${Math.round(amount)}`, tone, `${name} deals ${Math.round(amount)} to ${pack.name}${tone === 'crit' ? ' (crit)' : ''}.`);
+    this.event(member.id, `${Math.round(amount)}`, tone, `${name} deals ${Math.round(amount)} to ${pack.name}${tone === 'crit' ? ' (crit)' : ''}.`, splash ? { splash } : undefined);
     if (member.life <= 0) {
       member.life = 0;
       this.corpses[pack.lane]!++;
       const charges = FLASK.chargesPerKill[pack.rank] * (1 + this.stats.chargeInc);
       for (const f of this.flasks) f.charges = Math.min(FLASK.charges, f.charges + charges);
       if (source !== 'totem') {
-        this.heal(this.stats.lifeOnKill);
+        this.heal(this.stats.lifeOnKill, 'kill');
         this.mana = Math.min(this.manaCap, this.mana + this.stats.manaOnKill);
       }
     }
@@ -784,12 +828,13 @@ export class Fight {
   }
 
   // ---------- Healing and hurting you ----------
-  private heal(amount: number, label?: string) {
+  private heal(amount: number, from: HealSource, label?: string) {
     const got = Math.min(amount, this.lifeCap - this.life);
     if (got <= 0) return;
     this.life += got;
     this.tally.healed += got;
-    if (label) this.event('you', `+${Math.round(got)}`, 'heal', `${label}: ${Math.round(got)} life.`);
+    // Small heals every turn show on the life bar but would fill the log.
+    if (label || Math.round(got) > 0) this.event('you', `+${Math.round(got)}`, 'heal', label ? `${label}: ${Math.round(got)} life.` : '', { from });
   }
 
   /** Average damage of a pack's next attack after your armour and resistances. */
@@ -978,13 +1023,14 @@ export class Fight {
 
   private startTurn() {
     this.tally.time = this.now;
+    if (this.tally.turns > 0) this.step('you', 'turn');
     if (this.stunImmune > 0) this.stunImmune--;
     for (const k of Object.keys(this.cooldowns) as SkillId[]) if (--this.cooldowns[k]! <= 0) delete this.cooldowns[k];
     if (this.tally.turns === 0) return;
     if (this.rage > 0 && this.stats.has('lastOneStanding')) this.life = Math.max(1, this.life - this.rage * 0.001 * this.stats.maxLife);
     this.mana = Math.min(this.manaCap, this.mana + this.stats.maxMana * this.stats.manaRefill);
-    this.heal(this.regenPerTurn);
-    this.heal(Math.min(this.lifestealCap * this.stats.maxLife, sum(this.lifesteal.map((x) => x.damage))));
+    this.heal(this.regenPerTurn, 'regen');
+    this.heal(Math.min(this.lifestealCap * this.stats.maxLife, sum(this.lifesteal.map((x) => x.damage))), 'steal');
     this.lifesteal = this.lifesteal.map((x) => ({ ...x, turns: x.turns - 1 })).filter((x) => x.turns > 0);
     this.quietTurns = this.hurtSinceTurn ? 0 : this.quietTurns + 1;
     this.hurtSinceTurn = false;
@@ -1041,6 +1087,7 @@ export class Fight {
   }
 
   private packTurn(p: Pack) {
+    this.step(p.id, p.intent.kind);
     const approaching = !p.ranged && p.distance > 0;
     for (const m of p.members) this.tickDots(p, m, approaching);
     this.sweep();
@@ -1118,6 +1165,7 @@ export class Fight {
     }
   }
   private totemTurn(t: Totem) {
+    this.step(t.id, t.skill === 'devouringTotem' ? 'devour' : 'pound');
     const l = this.level(t.skill);
     if (t.skill === 'devouringTotem') {
       t.nextAt = this.now + RULES.actionTime;
@@ -1156,7 +1204,7 @@ export class Fight {
     return out.sort((a, b) => a.at - b.at).slice(0, count);
   }
 
-  private event(target: string, text: string, tone: FightEvent['tone'], log: string) {
-    this.events.push({ turn: this.tally.turns, target, text, tone, log });
+  private event(target: string, text: string, tone: FightEvent['tone'], log: string, more?: Pick<FightEvent, 'from' | 'splash'>) {
+    this.events.push({ turn: this.tally.turns, target, text, tone, log, ...more });
   }
 }

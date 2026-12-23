@@ -1,6 +1,6 @@
 # UI and presentation
 
-Status: **approved** (2026-12-21), U1–U11. Visual style and item management **approved** (2026-12-23), UI1 d; they change U1 and U5.
+Status: **approved** (2026-12-21), U1–U11. Visual style and item management **approved** (2026-12-23), UI1 d; they change U1 and U5. Skill and healing animations **approved** (2026-12-23), AN1 c, AN2 a, AN3 a.
 
 ## Layout
 
@@ -27,6 +27,44 @@ Status: **approved** (2026-12-21), U1–U11. Visual style and item management **
 - **Middle:** enemies in **3 lanes** (MG2 a), with their intentions above them (C3). Your summons stand in front of you in their lanes, or behind you, as placed.
 - **Bottom:** your character, with each melee enemy's approach distance (2, 1, 0) shown on its card, then your 3–5 actions as large buttons.
 - **Numbers** (U6 a): damage floats briefly over the target; a short log of the last few actions can be opened.
+
+## Skill and healing animations (AN1 c, AN2 a, AN3 a)
+
+Chosen by the designer on 2026-12-23. **Everything added later follows these rules:** new skills, healing sources, enemy moves and classes.
+
+- **Look: lacquer brush** (AN1 c). Broad strokes of flat colour that run dry towards the end, with drops where a hit lands.
+- **Pace: in order, quick** (AN2 a). Your skill plays, then each enemy in turn: about 1.1 seconds with three packs. **Acting again skips the rest**, so an animation never makes you wait.
+- **Healing: shell leaves** (AN3 a). Leaves fly from where the life comes from (flask, enemy, totem) into the life bar, and the refilled part shines. Bigger heals send more leaves. Enemies that mend use it too.
+- **Reuse, don't draw new ones.** A skill is one of ten shared moves plus a colour, an icon and a weight. Add another move only if none fits, and only with the designer's approval.
+- Animations only show what the rules decided; they never change a fight's result.
+
+| Move | What it looks like | Skills |
+|---|---|---|
+| Swing | one stroke across the enemies hit | Attack, Cleave |
+| Front strike | a blunt stroke straight ahead from your side, knocking the card back | Shield Bash |
+| Drop | a stroke from above | Smite, Crushing Blow, Infernal Blow, Crushing Fist |
+| Wave | strokes rising along the lanes | Ice Crash |
+| Spin | a spiral on each pack | Rage Vortex |
+| Reach | strokes from your life bar to the enemies | Exsanguinate |
+| Pull | a hook on a chain | Meat Hook |
+| Rise | something comes up in a lane | Devouring Totem, Shock Wave Totem |
+| Guard | plates close around your life bar | Steelskin, Molten Shell |
+| Pulse | arcs spreading from you | cries, auras, Berserk |
+
+**Details** (approved 2026-12-23):
+
+- Which move each skill gets (the table), its colour and its weight. Colours follow the damage type, except cold, which is pale blue, and Exsanguinate, which is blood red. Rage is coral, and healing and life skills are pale green.
+- Damage numbers stay on top of the strokes.
+- **Front strike:** the stroke comes from below the card, a wide arc pushes on past it, and the card is knocked back instead of shaken.
+- Critical hits shake the card harder.
+- An enemy you kill stays until the hit lands, so its damage number shows.
+- Regeneration, lifesteal and life on kill show the healing effect too.
+- If the device asks for reduced motion, only numbers, bars and simple fades remain.
+- **Enemies** lunge when they attack, further for a big hit. Guard and ward use Guard on their cards, and calling for help uses Rise.
+- **Totems:** a shock wave is a smaller Wave. A devoured corpse sends leaves from the totem to your life bar.
+- **Flasks:** mana sends blue leaves into the mana bar, and cleansing uses Guard. Advancing, waiting and turning an aura off show no strokes.
+- With more than four enemy and totem actions in a turn, they come closer together, so the turn stays short.
+- The end of a fight waits until the last turn has played.
 
 ## The floor
 
