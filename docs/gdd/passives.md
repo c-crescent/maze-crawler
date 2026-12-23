@@ -31,6 +31,7 @@ Status: **approved** (2026-12-21): the Ravager's tree (RV1–RV7) and the Vangua
 ## The Vanguard's main tree (approved)
 
 - **Points** (VT1 a): **1 per level from level 2**: **34 points** at MVP 0.1's cap of 35, and 99 at level 100.
+- **Free spending is a deliberate design choice**: the player can spend points wherever they like, and **the balance is for them to figure out** (the designer's words). There are no connecting nodes to pay for.
 - **Branches** (VT2): each branch has its own starting point and is a group of **rank nodes**: each node takes points **up to a maximum**.
 - **Notables and keystones** (VT3 a) need **"free" points** invested in their branch: points not already counted toward another notable or keystone. Example: with 20 points in Melee, you can unlock **2 notables needing 10 each**, or **1 keystone needing 15** (and 5 left over). **A notable or keystone also costs 1 point itself** (VT8 b). **A notable needs 10 free points, a keystone 15.** **A requirement can span branches**, for example 5 in Defences and 10 in Melee.
 - **The designer writes the branches, notables and keystones** (VT10 a, replacing VT4 a).
@@ -38,7 +39,7 @@ Status: **approved** (2026-12-21): the Ravager's tree (RV1–RV7) and the Vangua
 
 | Branch | Rank nodes |
 |---|---|
-| **1. Attributes** (each node max 20) | +5 Dexterity · +5 Strength · +5 Intelligence · +2 to all attributes |
+| **1. Attributes** (each node max 20) | +10 Dexterity · +10 Strength · +10 Intelligence · +4 to all attributes (PN2 a) |
 | **2. Melee** | Melee physical damage · Melee crit chance · Melee crit damage · Melee attack speed |
 | **3. Defences** | Maximum life (flat) · Maximum life (increased) · All resistances · Primal resistance · Umbra resistance · Devotion resistance · Machina resistance (VT11 c: one node each) · Armour · Block chance |
 | **4. Battlecry** | Battlecry cooldown rate · Battlecry power |
@@ -48,17 +49,25 @@ Status: **approved** (2026-12-21): the Ravager's tree (RV1–RV7) and the Vangua
 
 - **Agility is renamed Dexterity, and Intellect is renamed Intelligence.**
 
-### Rank values (PV1–PV3)
+### Rank values (PV1–PV3, PN1–PN6)
 
-The values below are **per rank** (per point spent).
+The values below are **per rank** (per point spent). They sit at about **the average of Path of Exile's small passive nodes** (PN1–PN6, all a, from its 3.30 tree).
 
 | Branch | Value per rank |
 |---|---|
-| **Melee** (generic) | **Physical damage +14% increased** · **Crit chance +20% increased** · **Crit damage multiplier +12%** · **Attack speed +4% increased** (PV1) |
-| **One-handed**, **Two-handed** (specific) | **Damage +18% increased** (PV1). Their crit chance, crit damage and attack speed nodes are about 1.3× the generic ones (+26%, +16% and +5%). |
-| **Primal** | Generic values, like Melee: Primal damage +14%, crit chance +20%, crit damage +12%, attack speed +4%. |
-| **Defences** | **Max life +5 (flat)** · **Max life +5% increased** · **All resistances +3%** · **A single resistance +8%** · **Armour +20% increased** · **Attack block chance +3%** (PV2) |
+| **Melee** (generic) | **Physical damage +11% increased** (PN5 a) · **Crit chance +20% increased** · **Crit damage multiplier +12%** · **Attack speed +4% increased** (PV1) |
+| **One-handed** (specific) | **Damage +15% increased** (PN5 a) · **Crit chance +20% increased** · **Crit damage multiplier +13%** · **Attack speed +4% increased** (PN6 a) |
+| **Two-handed** (specific) | **Damage +13% increased** (PN5 a) · crit chance, crit damage and attack speed as One-handed (PN6 a) |
+| **Primal** | **Primal damage +12% increased** (PN5 a). The rest is generic, like Melee: crit chance +20%, crit damage +12%, attack speed +4%. |
+| **Defences** | **Max life +14 (flat)** (PN1 a) · **Max life +5% increased** · **All resistances +4%** · **Primal, Devotion or Machina resistance +13%** · **Umbra resistance +6%** (PN4 a) · **Armour +10% increased** (PN3 a) · **Attack block chance +3%** (PV2) |
 | **Battlecry** (max 5 ranks) | **Cooldown recovery +12%** · **Battlecry effect +10% increased** (PV3) |
+
+- PN6 a replaces PV1's rule that weapon nodes are about 1.3× the generic ones.
+- **Gaps Claude filled (approved):**
+  - For these values, Umbra is compared with Path of Exile's chaos, and Primal, Devotion and Machina with its fire, cold and lightning.
+  - Path of Exile has no small node for all attributes; +4 doubles the old +2, in step with the single ones.
+  - Nimble, Mighty and Learned stay at +30, now worth 3 ranks instead of 6.
+  - Generic crit chance, crit damage and attack speed, increased life, block and both battlecry nodes keep their values, all within about 15% of Path of Exile's.
 
 - **Lifesteal** (PV6 a) heals over your next **3 turns**. Total lifesteal healing per turn is **capped at 10% of max life**.
 
