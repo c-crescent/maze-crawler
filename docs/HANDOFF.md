@@ -8,7 +8,7 @@ Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design i
 
 ## Waiting for the designer
 
-1. The names marked "to approve" in [items.md](gdd/items.md#names).
+Nothing for step 1 of 0.2. Gaps from the two parts are listed as they're built.
 
 ### Building 0.2 (from 2026-12-23)
 
