@@ -42,7 +42,7 @@ export function NumbersScreen({ onBack }: { onBack: () => void }) {
   const ranks: [EnemyRank, string][] = [['normal', 'Normal member'], ['rare', 'Rare member'], ['elite', 'Elite'], ['boss', 'Boss']];
   const cost = (id: SkillId) => { const m = ({ ...MAIN_SKILLS, ...SECONDARY_SKILLS })[id].mana(level); return m ? ` · ${n(m)} mana` : ''; };
   return (
-    <main class="page">
+    <main class="page narrow">
       <button onClick={onBack}>Back</button>
       <h1>All numbers</h1>
       <p class="lead">These are the numbers the game uses. Compare them with the docs.</p>

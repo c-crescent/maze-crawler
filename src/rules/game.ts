@@ -142,9 +142,12 @@ export function equip(g: GameState, place: Place, id: string, slot: GearSlot): s
   const problem = equipProblem(g, item, slot);
   if (problem) return problem;
   const { worn, off } = withItem(g.worn, item, slot);
-  if (place === 'bag' && g.bag.length - 1 + off.length > BAG_SIZE) return 'Your bag is full';
+  const over = place === 'bag' ? Math.max(0, g.bag.length - 1 + off.length - BAG_SIZE) : 0;
+  if (over && g.delve) return 'Your bag is full';
   const life = g.delve ? currentLife(g) : null;
-  from.splice(i, 1, ...off);
+  // At the entrance, whatever the bag can't hold goes to the stash.
+  from.splice(i, 1, ...off.slice(0, off.length - over));
+  g.stash.push(...off.slice(off.length - over));
   g.worn = worn;
   if (g.delve && g.delve.life !== null) g.delve.life = life;
   return null;
@@ -157,6 +160,10 @@ export function unequip(g: GameState, slot: GearSlot): string | null {
   else g.bag.push(item);
   delete g.worn[slot];
   return null;
+}
+export function swapRings(g: GameState) {
+  const { ring1, ring2, ...rest } = g.worn;
+  g.worn = { ...rest, ...(ring2 ? { ring1: ring2 } : {}), ...(ring1 ? { ring2: ring1 } : {}) };
 }
 export function equipFlask(g: GameState, place: Place, id: string, index: number): string | null {
   const from = list(g, place);

@@ -21,7 +21,7 @@ export function ResultsScreen({ fight: f, onSetup, onAgain, onSame }: { fight: F
   };
   const Row = ({ label, value }: { label: string; value: string }) => <div class="row"><dt>{label}</dt><dd>{value}</dd></div>;
   return (
-    <main class="page">
+    <main class="page narrow">
       <h1>{f.outcome === 'won' ? 'You won' : f.outcome === 'fled' ? 'You fled' : 'You died'}</h1>
       <p class="lead">Floor {f.setup.floor}, {f.setup.fight} fight, level {f.setup.level}, {f.setup.gear} gear</p>
       <dl>

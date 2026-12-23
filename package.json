@@ -10,6 +10,8 @@
     "check": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/mulish": "^5.3.1",
+    "@fontsource/philosopher": "^5.3.1",
     "preact": "^11.3.0"
   },
   "devDependencies": {

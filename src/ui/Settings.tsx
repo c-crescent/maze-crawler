@@ -3,7 +3,7 @@ import { BUILDS, type BuildId } from '../data/builds';
 import { REGION_IDS, REGIONS } from '../data/enemies';
 import { NO_TUNING, STARTING_WEAPONS, type GameState } from '../rules/game';
 import { WEAPONS, type WeaponType } from '../data/numbers';
-import { Head, SureButton } from './common';
+import { Arch, Head, SureButton, Willow } from './common';
 import { bind, DEFAULT_KEYS, KEY_NAMES, type KeyId, type Keys } from './keys';
 import { TEST_TOOLS } from './testTools';
 
@@ -23,7 +23,7 @@ export function SettingsScreen({ g, commit, keys, setKeys, onBack, onNew, onJump
   }, [wait, keys]);
   const tune = (over: Partial<GameState['tuning']>) => { g.tuning = { ...g.tuning, ...over }; commit(); };
   return (
-    <main class="page">
+    <main class="page narrow">
       <Head title="Settings" onBack={onBack} />
       <p class="small">The game saves by itself, in this browser only.</p>
       <details>
@@ -59,7 +59,7 @@ export function SettingsScreen({ g, commit, keys, setKeys, onBack, onNew, onJump
 export function MemoriesScreen({ g, onBack }: { g: GameState; onBack: () => void }) {
   const known = new Set(g.memories);
   return (
-    <main class="page">
+    <main class="page narrow">
       <Head title="Memories" onBack={onBack} />
       {!known.size && <p>Nothing yet. Every floor’s boss is keeping one.</p>}
       {REGION_IDS.filter((r) => REGIONS[r].memories.some((m) => known.has(m))).map((r) => (
@@ -72,7 +72,9 @@ export function MemoriesScreen({ g, onBack }: { g: GameState; onBack: () => void
 export function TitleScreen({ broken, onStart }: { broken: boolean; onStart: (w: WeaponType) => void }) {
   const [weapon, setWeapon] = useState<WeaponType>('axe');
   return (
-    <main class="page title">
+    <main class="page narrow title">
+      <Willow />
+      <Arch />
       <h1>Maze Crawler</h1>
       <p>You don’t know your name. You’re holding something heavy. There is a door, and it goes down.</p>
       {broken && <p class="problems">Your save couldn’t be read by this version. It’s kept in the browser, but this starts a new game.</p>}

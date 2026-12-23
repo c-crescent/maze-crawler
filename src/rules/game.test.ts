@@ -9,7 +9,7 @@ import { Fight } from './fight';
 import { shockSize } from './formulas';
 import {
   bagFull, buy, buyProblem, canAddPassive, choices, currentLife, enterFloor, equip, equipProblem, finishFight, goTo, leaveMaze, makeFloor, move, newGame, parseSave, resumeFight,
-  setSkill, setupFor, statsFor, stepBack, toggleSupport, withItem, type GameState,
+  setSkill, setupFor, statsFor, stepBack, swapRings, toggleSupport, withItem, type GameState,
 } from './game';
 import { baseOf, defencesOf, fits, isFlask, rollItem, rollLoot, statsOf, type Item } from './items';
 import { Rng } from './rng';
@@ -107,6 +107,27 @@ describe('wearing things', () => {
     while (!bagFull(g)) g.bag.push(item('ironBand'));
     expect(move(g, 'loot', 'bag', old.id)).toBe('Your bag is full');
     expect(g.bag).toHaveLength(BAG_SIZE);
+  });
+  it('a full bag sends what comes off to the stash at the entrance, and refuses in the maze', () => {
+    for (const maze of [false, true]) {
+      const g = newGame(1);
+      if (maze) enterFloor(g, 1);
+      g.worn = { weapon: item('dao0'), offhand: item('armour-shield0') };
+      const axe = item('axe0');
+      g.bag = [axe];
+      while (!bagFull(g)) g.bag.push(item('ironBand'));
+      expect(equip(g, 'bag', axe.id, 'weapon')).toBe(maze ? 'Your bag is full' : null);
+      expect(g.bag).toHaveLength(BAG_SIZE);
+      expect(g.stash).toHaveLength(maze ? 0 : 1);
+    }
+  });
+  it('rings swap places, also when only one is worn', () => {
+    const g = newGame(1);
+    const ring = item('ironBand');
+    g.worn.ring1 = ring;
+    swapRings(g);
+    expect(g.worn.ring1).toBeUndefined();
+    expect(g.worn.ring2).toBe(ring);
   });
 });
 

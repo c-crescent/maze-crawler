@@ -95,7 +95,7 @@ export function SetupScreen({ setup, custom, onChange, onStart, onNumbers, onRep
   };
 
   return (
-    <main class="page setup">
+    <main class="page narrow setup">
       <h1>Test a fight</h1>
       <Choice label="Floor" value={setup.floor} options={[1, 10, 20, 30].map((f) => [f, String(f)])} onPick={(floor) => basics({ floor })} />
       <label class="slider">Any floor <output>{setup.floor}</output><input type="range" min={1} max={30} value={setup.floor} onInput={(e) => basics({ floor: +e.currentTarget.value })} /></label>

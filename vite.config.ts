@@ -26,6 +26,7 @@ function oneFile(): Plugin {
 
 export default defineConfig({
   base: './',
+  build: { assetsInlineLimit: 100_000 }, // the fonts go inside the one file too
   plugins: [oneFile()],
   oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
 });

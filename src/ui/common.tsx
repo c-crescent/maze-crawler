@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
+import { Icon } from './icons';
 
 export const n = (x: number) => Math.round(x).toLocaleString('en');
 
@@ -12,22 +13,63 @@ export function Bar({ value, max, kind, label, held = 0 }: { value: number; max:
     </div>
   );
 }
+/** A bar in a mother-of-pearl rim, with its name and numbers above it. */
+export function Meter({ name, text, class: c, ...bar }: { name: string; text: string; class?: string; value: number; max: number; kind: string; label: string; held?: number }) {
+  return <div class={`meter ${c ?? ''}`}><div class="line"><span>{name}</span><span>{text}</span></div><Bar {...bar} /></div>;
+}
 
 /** A button that asks once more before doing something you can't undo. */
-export function SureButton({ children, sure, onClick, class: c }: { children: ComponentChildren; sure: string; onClick: () => void; class?: string }) {
+export function SureButton({ children, sure, onClick, class: c, label }: { children: ComponentChildren; sure: string; onClick: () => void; class?: string; label?: string }) {
   const [asked, setAsked] = useState(false);
-  return <button class={`${c ?? ''} ${asked ? 'warn' : ''}`} onBlur={() => setAsked(false)} onClick={() => { if (asked) { setAsked(false); onClick(); } else setAsked(true); }}>{asked ? sure : children}</button>;
+  return <button class={`${c ?? ''} ${asked ? 'warn' : ''}`} aria-label={asked ? undefined : label} title={asked ? undefined : label} onBlur={() => setAsked(false)} onClick={() => { if (asked) { setAsked(false); onClick(); } else setAsked(true); }}>{asked ? sure : children}</button>;
 }
 
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ComponentChildren }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => { if (!ref.current!.open) ref.current!.showModal(); }, []);
+export function Head({ title, onBack, children }: { title: string; onBack: () => void; children?: ComponentChildren }) {
+  return <header class="head"><button class="back" aria-label="Back" onClick={onBack}><Icon name="flee" size={22} /></button><h1>{title}</h1>{children}</header>;
+}
+
+/** An icon in a round lacquer frame. */
+export function Coin({ icon, size = 52, class: c }: { icon: string; size?: number; class?: string }) {
+  return <span class={`coin ${c ?? ''}`} style={{ width: `${size}px`, height: `${size}px` }}><Icon name={icon} size={size * 0.5} /></span>;
+}
+
+/** Willow branches inlaid in shell. Decoration only. */
+const BRANCHES = [0, 1, 2].map((k) => {
+  const [x0, x1, y1] = [2 + 12 * k, 30 + 30 * k, 12 + 22 * k];
+  const [qx, qy] = [x0 + 8, y1 + 22];
+  const leaves = Array.from({ length: 7 }, (_, i) => {
+    const t = (i + 1) / 7.5;
+    return {
+      x: (1 - t) ** 2 * x0 + 2 * t * (1 - t) * qx + t * t * x1, y: (1 - t) ** 2 * 102 + 2 * t * (1 - t) * qy + t * t * y1,
+      turn: ((i * 47 + k * 31) % 80) - 60 + (i % 2 ? 0 : 90), tone: (i + k) % 3,
+    };
+  });
+  return { d: `M${x0} 102 Q${qx} ${qy} ${x1} ${y1}`, leaves };
+});
+const TONES = ['var(--mint)', 'var(--pink)', 'var(--ink)'];
+export function Willow() {
   return (
-    <dialog ref={ref} class="sheet" aria-label={title} onClose={onClose} onClick={(e) => { if (e.target === ref.current) ref.current!.close(); }}>
-      <div>{children}<button class="wide" onClick={() => ref.current!.close()}>Close</button></div>
-    </dialog>
+    <svg class="willow" viewBox="0 0 100 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+      {BRANCHES.map((b) => <g key={b.d}><path d={b.d} fill="none" stroke="var(--mint)" stroke-width="0.6" />
+        {b.leaves.map((l, i) => <path key={i} d="M0 0 Q2.6 -2.2 5.2 0 Q2.6 2.2 0 0 Z" fill={TONES[l.tone]} transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.turn})`} />)}</g>)}
+    </svg>
   );
 }
-export function Head({ title, onBack, children }: { title: string; onBack: () => void; children?: ComponentChildren }) {
-  return <header class="head"><button onClick={onBack}>Back</button><h1>{title}</h1><span>{children}</span></header>;
+
+/** The gate: a shell arch over red stairs going down. */
+export function Arch() {
+  return (
+    <svg class="arch" viewBox="0 0 132 176" aria-hidden="true">
+      <defs><linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFE6DC" /><stop offset=".5" stop-color="#EBC3DA" /><stop offset="1" stop-color="#BFD9F0" /></linearGradient></defs>
+      <path d="M4 176 L4 70 Q66 -53 128 70 L128 176 Z" fill="#8E1522" stroke="url(#shell)" stroke-width="4" />
+      <path d="M12 176 L12 74 Q66 -35 120 74 L120 176 Z" fill="#0C0506" />
+      <path d="M24 176 L48 109 L84 109 L108 176 Z" fill="#3B1519" />
+      {[0.15, 0.4, 0.6, 0.78, 0.9, 1].map((q) => <path key={q} d={`M${24 + 24 * q} ${176 - 67 * q} L${108 - 24 * q} ${176 - 67 * q}`} stroke="#B0202E" stroke-width="3" />)}
+    </svg>
+  );
+}
+
+/** One panel of the folding screen; every other one leans the other way. */
+export function Panel({ children, class: c, label }: { children: ComponentChildren; class?: string; label?: string }) {
+  return <div class={`panel ${c ?? ''}`} aria-label={label} role={label ? 'group' : undefined}><div>{children}</div></div>;
 }

@@ -4,9 +4,9 @@ import { skillInfo, type SkillId } from '../data/skills';
 import { suggest } from '../rules/autoplay';
 import type { Fight, FightAction, FightEvent, Pack } from '../rules/fight';
 import { MOVE, MOVES, type Boss } from '../data/enemies';
-import { Bar, n, SureButton } from './common';
+import { Bar, Meter, n, Panel, SureButton, Willow } from './common';
 import { Icon } from './icons';
-import type { KeyId, Keys } from './keys';
+import type { Keys } from './keys';
 import { TEST_TOOLS } from './testTools';
 
 const RESISTS = [['primal', 'Primal'], ['devotion', 'Devotion'], ['umbra', 'Umbra'], ['machina', 'Machina']] as const;
@@ -56,19 +56,19 @@ function PackCard({ f, p, selected, onPick }: { f: Fight; p: Pack; selected: boo
     <button class={`pack ${p.type} ${p.rank} ${selected ? 'selected' : ''} ${big ? 'danger' : ''}`} onClick={onPick} aria-pressed={selected}>
       <span class="intent">{intentText(f, p)}</span>
       <span class="when">in {at}</span>
-      <Icon name={p.icon} size={single ? 46 : 34} />
+      <Icon name={p.icon} size={single ? 60 : 46} />
       <span class="name">{p.name}{p.members.length > 1 ? ` ×${p.members.length}` : ''}</span>
       <span class="members">
         {p.members.map((m) => <Bar key={m.id} value={m.life} max={m.maxLife} kind="foe" label={`${p.name} life`} />)}
       </span>
-      {single && <span class="small">{n(p.members[0]!.life)} / {n(p.members[0]!.maxLife)}</span>}
+      {single && <span class="life-text">{n(p.members[0]!.life)} / {n(p.members[0]!.maxLife)}</span>}
       {status.map(([c, t]) => <span key={t} class="chip">{t}{p.members.length > 1 ? ` ${c}` : ''}</span>)}
       <Floats key={`f${f.actions.length}`} events={f.events} ids={[p.id, ...p.members.map((m) => m.id)]} />
     </button>
   );
 }
 
-export function FightScreen({ fight: f, keys, onAct, onEnd, onQuit }: { fight: Fight; keys: Keys; onAct?: () => void; onEnd: () => void; onQuit?: () => void }) {
+export function FightScreen({ fight: f, keys, place, onAct, onEnd, onQuit }: { fight: Fight; keys: Keys; place?: string; onAct?: () => void; onEnd: () => void; onQuit?: () => void }) {
   const [, redraw] = useState(0);
   const [target, setTarget] = useState<string | undefined>();
   const [front, setFront] = useState(true);
@@ -142,13 +142,47 @@ export function FightScreen({ fight: f, keys, onAct, onEnd, onQuit }: { fight: F
     ...(a.shock ? [`Shocked: ${n(a.shock.size * 100)}% more damage taken`] : []), ...(a.dread.length ? [`Dread ${a.dread.length}`] : []),
   ];
   const boss = f.packs.find((p) => p.rank === 'boss');
-  const flaskKey: Record<string, KeyId> = { life: 'life', mana: 'mana', cleanse: 'cleanse' };
+  const resists = chosen ? RESISTS.map(([t]) => f.enemyResist(chosen, t)) : [];
+  const allSame = resists.every((r) => Math.round(r * 100) === Math.round(resists[0]! * 100));
   const reserved = { life: f.stats.maxLife - f.lifeCap, mana: f.stats.maxMana - f.manaCap };
   const canAdvance = f.blockedReason({ kind: 'advance' }) === null;
   const canWait = f.blockedReason({ kind: 'wait' }) === null;
 
+  const discs = [
+    ...actions.map((a) => {
+      const action = withTarget(a.action);
+      const t = f.time(a.skill ?? 'attack');
+      return { key: a.key, label: a.label, icon: a.icon, why: f.blockedReason(action), lines: [cost(a.skill, a.action), t ? `${n(t)} time` : 'Instant'], do: () => act(action) };
+    }),
+    ...(canAdvance ? [{ key: keys.advance, label: 'Advance', icon: 'advance', why: null, lines: ['To the back', '100 time'], do: () => act({ kind: 'advance', target: chosen?.id }) }] : []),
+    ...(canWait ? [{ key: keys.wait, label: 'Wait', icon: 'wait', why: null, lines: ['No one near', '100 time'], do: () => act({ kind: 'wait' }) }] : []),
+  ];
+  const disc = (x: (typeof discs)[number], i: number, count: number) => {
+    // On a phone the others arc above the main button; on desktop they fan out on both sides of it.
+    const half = Math.ceil(count / 2);
+    const side = i < half ? i - half : i - half + 1;
+    return (
+      <button key={x.key} class={`disc ${count ? '' : 'main'}`} style={count ? { '--n': count, '--i': i - (count - 1) / 2, '--drop': Math.floor(Math.abs(i - (count - 1) / 2)), '--half': half, '--side': side, '--out': Math.abs(side) - 1, '--way': Math.sign(side) } : undefined} disabled={!!x.why} onClick={x.do}>
+        <Icon name={x.icon} size={count ? 22 : 38} /><span class={`label ${/\S{12}/.test(x.label) ? 'tight' : ''}`}>{x.label}</span>
+        {x.why ? <span class="line2">{x.why}</span> : x.lines.map((l) => <span key={l} class="line2">{l}</span>)}
+        <kbd>{x.key}</kbd>
+      </button>
+    );
+  };
+  const flask = (which: 'life' | 'mana' | 'cleanse') => {
+    const why = f.blockedReason({ kind: 'flask', which });
+    const list = which === 'life' ? f.lifeFlasks : which === 'mana' ? f.manaFlasks : f.cleanseFlasks;
+    if (!list.length) return null;
+    return (
+      <button key={which} class={`flask ${which}`} disabled={!!why} title={why ?? `${which === 'cleanse' ? 'Remove every status' : `Restore ${which}`} (${keys[which]})`} aria-label={`${which === 'cleanse' ? 'Cleansing' : which === 'life' ? 'Life' : 'Mana'} flask, ${uses(list)} uses left`} onClick={() => act({ kind: 'flask', which })}>
+        <Icon name="flask" size={24} /><span>{uses(list)}</span><kbd>{keys[which]}</kbd>
+      </button>
+    );
+  };
+
   return (
     <main class="fight" key="fight">
+      <header class="fight-title"><h1>Floor {s.floor}</h1>{place && <p>{place}</p>}</header>
       <ol class="timeline" aria-label="Who acts next">
         {f.forecast(8).map((t, i) => (
           <li key={i} class={`${t.who} ${chosen?.id === t.id ? 'selected' : ''}`} title={t.name}>
@@ -160,13 +194,13 @@ export function FightScreen({ fight: f, keys, onAct, onEnd, onQuit }: { fight: F
 
       {boss && f.tally.turns === 0 && <p class="speech"><b>{boss.name}</b> “{(boss.enemy as Boss).line}”</p>}
 
-      <section class="lanes" aria-label="Enemies">
-        {f.outcome && <p class="ending" role="status">{f.outcome === 'won' ? 'You won' : f.outcome === 'fled' ? 'You fled' : 'You died'}</p>}
+      <section class="lanes fold" aria-label="Enemies">
         {[0, 1, 2].map((lane) => {
           const packs = f.packs.filter((p) => p.lane === lane).sort((a, b) => (b.ranged ? 3 : b.distance) - (a.ranged ? 3 : a.distance));
           return (
-            <div class="lane" key={lane} aria-label={`${LANE_NAMES[lane]} lane`}>
-              <div class="field">
+            <Panel key={lane} label={`${LANE_NAMES[lane]} lane`}>
+              <Willow />
+              <div class={`field ${packs.length > 1 ? 'crowded' : ''}`}>
                 {packs.map((p) => (
                   <div key={p.id} class={`spot d${p.ranged ? (p.reached ? 0 : 'back') : p.distance}`}>
                     <PackCard f={f} p={p} selected={chosen?.id === p.id} onPick={() => setTarget(p.id)} />
@@ -180,66 +214,46 @@ export function FightScreen({ fight: f, keys, onAct, onEnd, onQuit }: { fight: F
                   <Bar value={t.life} max={t.maxLife} kind="life" label="Totem life" />
                 </div>
               ))}
-            </div>
+            </Panel>
           );
         })}
       </section>
+      {f.outcome && <p class="ending" role="status">{f.outcome === 'won' ? 'You won' : f.outcome === 'fled' ? 'You fled' : 'You died'}</p>}
+      {showLog && <ol class="log">{log.current.length ? log.current.map((l, i) => <li key={i}><span>{l.turn}</span>{l.text}</li>) : <li>Nothing has happened yet.</li>}</ol>}
 
       {chosen && (
         <p class="defences">
-          <b>{chosen.name}</b> armour {n(f.enemyArmour(chosen))}, resists {RESISTS.map(([t, name]) => `${name} ${n(f.enemyResist(chosen, t) * 100)}%`).join(', ')}
+          <b>{chosen.name}</b> armour {n(f.enemyArmour(chosen))}, {allSame ? `all resists ${n(resists[0]! * 100)}%` : `resists ${RESISTS.map(([, name], i) => `${name} ${n(resists[i]! * 100)}%`).join(', ')}`}
         </p>
       )}
 
-      <section class="you" aria-label="You">
-        <div class="stats">
-          <div class="line"><span>Life</span><span>{n(f.life)} / {n(f.stats.maxLife)}</span></div>
-          <Bar value={f.life} max={f.stats.maxLife} kind="life" label="Your life" held={reserved.life} />
-          {f.stats.maxWard > 0 && <><div class="line"><span>Ward</span><span>{n(f.ward)} / {n(f.stats.maxWard)}</span></div><Bar value={f.ward} max={f.stats.maxWard} kind="ward" label="Your ward" /></>}
-          {f.stats.maxMana > 0 && <><div class="line"><span>Mana</span><span>{n(f.mana)} / {n(f.manaCap)}{reserved.mana ? ` (${n(reserved.mana)} reserved)` : ''}</span></div><Bar value={f.mana} max={f.stats.maxMana} kind="mana" label="Your mana" held={reserved.mana} /></>}
-          <div class="chips">{buffs.map((b) => <span key={b} class="chip">{b}</span>)}{ailments.map((b) => <span key={b} class="chip bad">{b}</span>)}</div>
-          <Floats key={`f${f.actions.length}`} events={f.events} ids={['you']} />
-        </div>
-        <div class="flasks">
-          {(['life', 'mana', 'cleanse'] as const).map((which) => {
-            const why = f.blockedReason({ kind: 'flask', which });
-            const list = which === 'life' ? f.lifeFlasks : which === 'mana' ? f.manaFlasks : f.cleanseFlasks;
-            if (!list.length) return null;
-            return (
-              <button key={which} class={`flask ${which}`} disabled={!!why} title={why ?? `${which === 'cleanse' ? 'Remove every status' : `Restore ${which}`} (${keys[flaskKey[which]!]})`} onClick={() => act({ kind: 'flask', which })}>
-                <Icon name="flask" size={24} /><span>{uses(list)}</span><span class="sr">{which} flask uses</span>
-              </button>
-            );
-          })}
-        </div>
+      <section class="life-side" aria-label="You">
+        <Meter name="Life" text={`${n(f.life)} / ${n(f.stats.maxLife)}`} value={f.life} max={f.stats.maxLife} kind="life" label="Your life" held={reserved.life} />
+        {f.stats.maxWard > 0 && <Meter name="Ward" text={`${n(f.ward)} / ${n(f.stats.maxWard)}`} value={f.ward} max={f.stats.maxWard} kind="ward" label="Your ward" />}
+        <Floats key={`f${f.actions.length}`} events={f.events} ids={['you']} />
       </section>
-
-      <section class="actions" aria-label="Actions">
-        {actions.map((a) => {
-          const action = withTarget(a.action);
-          const why = f.blockedReason(action);
-          const t = f.time(a.skill ?? 'attack');
-          return (
-            <button key={a.key} class={a.action.kind === 'main' ? 'primary' : ''} disabled={!!why} onClick={() => act(action)}>
-              <Icon name={a.icon} size={26} />
-              <span class="label">{a.label}</span>
-              <span class="small">{why ?? `${cost(a.skill, a.action)} · ${t ? `${n(t)} time` : 'instant'}`}</span>
-              <kbd>{a.key}</kbd>
-            </button>
-          );
-        })}
-        {canAdvance && <button onClick={() => act({ kind: 'advance', target: chosen?.id })}><Icon name="advance" size={26} /><span class="label">Advance</span><span class="small">Reach the {f.advanceTargets()[0]!.name} · 100 time</span><kbd>{keys.advance}</kbd></button>}
-        {canWait && <button onClick={() => act({ kind: 'wait' })}><Icon name="wait" size={26} /><span class="label">Wait</span><span class="small">No enemy in reach</span><kbd>{keys.wait}</kbd></button>}
+      <section class="mana-side" aria-label="Mana">
+        {f.stats.maxMana > 0 && <Meter name="Mana" text={`${n(f.mana)} / ${n(f.manaCap)}`} value={f.mana} max={f.stats.maxMana} kind="mana" label={reserved.mana ? `Your mana, ${n(reserved.mana)} reserved` : 'Your mana'} held={reserved.mana} />}
       </section>
-
-      <div class="tools">
-        {isTotem && <button onClick={() => setFront(!front)}>Totem {front ? 'in front' : 'behind'}</button>}
-        {TEST_TOOLS && <button onClick={() => setAuto(!auto)} aria-pressed={auto}>{auto ? 'Stop auto' : 'Auto'}</button>}
-        {TEST_TOOLS && onQuit && <button onClick={onQuit}>Quit</button>}
-        <button onClick={() => setShowLog(!showLog)} aria-expanded={showLog}>Log</button>
-        {s.fight === 'normal' && <SureButton sure="End the delve?" onClick={() => act({ kind: 'flee' })}>Flee</SureButton>}
+      <div class="chips">
+        {isTotem && <button class="small-button" onClick={() => setFront(!front)}>Totem {front ? 'in front' : 'behind'}</button>}
+        {buffs.map((b) => <span key={b} class="chip">{b}</span>)}{ailments.map((b) => <span key={b} class="chip bad">{b}</span>)}
       </div>
-      {showLog && <ol class="log">{log.current.length ? log.current.map((l, i) => <li key={i}><span>{l.turn}</span>{l.text}</li>) : <li>Nothing has happened yet.</li>}</ol>}
+
+      <section class="fan" aria-label="Actions">
+        {discs[0] && disc(discs[0], 0, 0)}
+        {discs.slice(1).map((x, i, all) => disc(x, i, all.length))}
+      </section>
+      <div class="flasks left">{flask('life')}{flask('cleanse')}</div>
+      <div class="flasks right">{flask('mana')}</div>
+      <div class="tools left">
+        <button class="link" onClick={() => setShowLog(!showLog)} aria-expanded={showLog}>{showLog ? 'Hide log' : 'Log'}</button>
+        {TEST_TOOLS && <button class="link" onClick={() => setAuto(!auto)} aria-pressed={auto}>{auto ? 'Stop' : 'Auto'}</button>}
+      </div>
+      <div class="tools right">
+        {TEST_TOOLS && onQuit && <button class="link" onClick={onQuit}>Quit</button>}
+        {s.fight === 'normal' && <SureButton class="link" sure="End the delve?" onClick={() => act({ kind: 'flee' })}>Flee</SureButton>}
+      </div>
     </main>
   );
 }

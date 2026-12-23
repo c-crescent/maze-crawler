@@ -1,10 +1,19 @@
 # UI and presentation
 
-Status: **approved** (2026-12-21), U1–U11.
+Status: **approved** (2026-12-21), U1–U11. Visual style and item management **approved** (2026-12-23), UI1 d; they change U1 and U5.
 
 ## Layout
 
-- **Phone portrait first** (U1 a). On desktop the same layout sits in a centered column, with side panels for the character and bag.
+- **Phone portrait first** (U1 a). **Desktop uses the full width** (UI1 d, replacing the centered column).
+
+## Visual style: Lacquer and shell (UI1 d)
+
+- Dark red lacquer background, black lacquer cards, and mother-of-pearl for whatever is selected or is the main button on a screen.
+- Titles in Philosopher, everything else in Mulish.
+- **Fights:** the three lanes are the three panels of a folding screen. Your main skill is a large round button, with the other actions fanned around it.
+- **Desktop:** the folding screen also holds the entrance stations and the path choices. Your numbers are a strip along the bottom of the entrance.
+- **Rarity:** blue edge for Magic, pearl edge and a small leaf in the corner for Rare, plain edge for Common.
+- **Skills** are picked from round icons. **Passives** show one branch at a time, picked from tabs, with the larger ones under "Bigger choices".
 
 ## Art (U3 b)
 
@@ -24,7 +33,12 @@ Status: **approved** (2026-12-21), U1–U11.
 
 ## Items
 
-- **Tapping an item opens a card** with its base, affixes and requirements (U5 a). Changes against the equipped item show as **green or red numbers**.
+- **Item management** (changes U5 a): changes against what you're wearing show in **green and red**.
+- **Desktop:** the stash is on the left, worn gear, flasks and bag are on the right, and the preview is in the middle. **Hovering** over an item previews it, with the worn item below. **Clicking** keeps it there so you can reach the buttons. **Double-clicking** equips it, or takes off a worn item. Items can also be dragged.
+- **Phone:** the same order from top to bottom: worn gear, preview, then the bag or the stash. **Tapping** an item previews it in place, so nothing covers the grid.
+- Every item takes one square, because the bag counts 20 items. Bag and stash items show only an icon; the name is in the preview.
+- **Search** is desktop only: it dims items that don't match by name or effect. Buttons filter the stash by item type on both.
+- An item you replace goes to the bag if the new one came from there and there's room, otherwise to the stash. Rings have a button for each slot; double-clicking uses ring 1.
 
 ## Input, sound, saving
 

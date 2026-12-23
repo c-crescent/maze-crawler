@@ -29,5 +29,5 @@ export function TestFights({ onBack }: { onBack: () => void }) {
   if (screen === 'numbers') return <NumbersScreen onBack={() => setScreen('setup')} />;
   if (screen === 'fight' && fight) return <FightScreen key={fight.seed} fight={fight} keys={DEFAULT_KEYS} onEnd={() => { setScreen('results'); scrollTo(0, 0); }} onQuit={() => setScreen('setup')} />;
   if (screen === 'results' && fight) return <ResultsScreen fight={fight} onSetup={() => setScreen('setup')} onAgain={() => start(fight.setup)} onSame={() => start(fight.setup, fight.seed)} />;
-  return <><div class="page"><button onClick={onBack}>Back to the game</button></div><SetupScreen setup={setup} custom={custom} onChange={(s, c) => { setSetup(s); setCustom(c); }} onStart={() => start(setup)} onNumbers={() => setScreen('numbers')} onReplay={watch} /></>;
+  return <><div class="page narrow short"><button onClick={onBack}>Back to the game</button></div><SetupScreen setup={setup} custom={custom} onChange={(s, c) => { setSetup(s); setCustom(c); }} onStart={() => start(setup)} onNumbers={() => setScreen('numbers')} onReplay={watch} /></>;
 }

@@ -4,10 +4,10 @@ import type { BuildId } from '../data/builds';
 import type { WeaponType } from '../data/numbers';
 import { characterAt } from '../rules/bot';
 import type { Fight } from '../rules/fight';
-import { enterFloor, finishFight, goTo, leaveMaze, newGame, parseSave, resumeFight, SAVE_KEY, type GameState } from '../rules/game';
+import { enterFloor, finishFight, goTo, leaveMaze, newGame, parseSave, regionOf, resumeFight, SAVE_KEY, type GameState } from '../rules/game';
 import { PassivesScreen, ShopScreen, SkillsScreen } from './Build';
 import { FightScreen } from './FightScreen';
-import { BagList, GearScreen, StatSheet } from './Items';
+import { GearScreen } from './Items';
 import { loadKeys, saveKeys, type Keys } from './keys';
 import { FloorScreen, HubScreen, LootScreen, type Page } from './Maze';
 import { MemoriesScreen, SettingsScreen, TitleScreen } from './Settings';
@@ -57,22 +57,19 @@ export function App() {
   const open = (p: Page | null) => { setPage(p); scrollTo(0, 0); };
   const setKeys = (k: Keys) => { setKeyState(k); saveKeys(k); };
 
-  if (page === 'test') return <div class="column"><TestFights onBack={() => setPage('settings')} /></div>;
-  if (!g) return <div class="column"><TitleScreen broken={first.broken} onStart={(w: WeaponType) => start(newGame(newSeed(), w))} /></div>;
+  if (page === 'test') return <TestFights onBack={() => setPage('settings')} />;
+  if (!g) return <TitleScreen broken={first.broken} onStart={(w: WeaponType) => start(newGame(newSeed(), w))} />;
 
   let screen: ComponentChildren;
-  let sides = true;
   if (fight) {
-    sides = false;
     screen = (
-      <FightScreen key={fight.seed} fight={fight} keys={keys}
+      <FightScreen key={fight.seed} fight={fight} keys={keys} place={regionOf(g, g.delve!.floor).name}
         onAct={() => { g.delve!.fight!.actions = [...fight.actions]; save(g); }}
         onEnd={() => { finishFight(g, fight); setFight(null); commit(); scrollTo(0, 0); }} />
     );
   } else if (g.result) screen = <LootScreen g={g} commit={commit} onDone={() => { g.result = null; open(null); commit(); }} />;
   else {
     const props = { g, commit, onBack: () => open(null) };
-    if (page) sides = false;
     screen = page === 'gear' ? <GearScreen {...props} /> : page === 'skills' ? <SkillsScreen {...props} /> : page === 'passives' ? <PassivesScreen {...props} />
       : page === 'shop' && !g.delve ? <ShopScreen {...props} /> : page === 'memories' ? <MemoriesScreen g={g} onBack={() => open(null)} />
       : page === 'settings' ? <SettingsScreen {...props} keys={keys} setKeys={setKeys} onNew={() => start(null)} onTest={() => { setPage('test'); scrollTo(0, 0); }} onJump={(floor: number, build: BuildId) => { const s = characterAt(floor, build, newSeed()); enterFloor(s, floor); start(s); }} />
@@ -80,13 +77,9 @@ export function App() {
       : <HubScreen g={g} commit={commit} open={open} />;
   }
   return (
-    <div class={`shell ${sides ? 'sides' : ''}`}>
-      {sides && <aside class="page"><h2>Your numbers</h2><StatSheet g={g} /></aside>}
-      <div class="column">
-        {unsaved && <p class="problems page" role="alert">This browser isn’t letting the game save. Closing the page will lose your progress.</p>}
-        {screen}
-      </div>
-      {sides && <aside class="page"><BagList g={g} commit={commit} /></aside>}
-    </div>
+    <>
+      {unsaved && <p class="problems unsaved" role="alert">This browser isn’t letting the game save. Closing the page will lose your progress.</p>}
+      {screen}
+    </>
   );
 }
