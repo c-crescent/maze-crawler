@@ -100,7 +100,7 @@ Chosen by the designer on 2026-12-23. **Everything added later follows these rul
   | Passives, first weapon | 1-8 pick a branch or a weapon |
 
   - Buttons that ask "are you sure?" still ask: the same key or Enter says yes, Esc or doing anything else says no.
-  - (Claude's gap, **to approve**) Tapping one key quickly doesn't carry over to the next screen, so a skill you're mashing as a fight ends can't press something in the loot.
+  - Tapping one key quickly doesn't carry over to the next screen, so a skill you're mashing as a fight ends can't press something in the loot.
   - Without a key: shop purchases, picking skills and supports, passive + and −, "Take back every point", stash filters, swapping flasks and the test tools.
 - **Sound** (U8 a): a few soft effects for hits, loot and level-ups; no music at first; **off by default on phone**.
 - **Accessibility** (U9 e): designed later.

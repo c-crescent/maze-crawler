@@ -9,7 +9,6 @@ Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design i
 ## Waiting for the designer
 
 1. Playtest (see "For the playtest").
-2. Approve one hotkey gap in [ui.md](gdd/ui.md), under "Input, sound, saving": quick taps don't carry over to the next screen. The other hotkeys are approved (2026-12-23).
 
 ### Approved on 2026-12-23: skill and healing animations
 
