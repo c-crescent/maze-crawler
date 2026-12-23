@@ -271,7 +271,7 @@ For MVP 0.1, up to item level 30. Values and item levels are Path of Exile's (AF
 
 ## Crafting (G9 c)
 
-- **Full crafting:** add, remove and reroll affixes, using the currencies below.
+- **Full crafting:** deterministic, reroll and random, with the currencies below and rare currencies that drop as items (CS1 c).
 - Crafting is done **at the entrance**, and **Uniques can't be crafted**. Details: [crafting.md](crafting.md).
 
 ## Currencies (G10 c)
@@ -280,4 +280,6 @@ For MVP 0.1, up to item level 30. Values and item levels are Path of Exile's (AF
 |---|---|---|
 | **Gold** | Drops, selling (E3) | Buying (gear, skills and supports), single passive refunds, changing gods, rerolling, random removal, skill and support resets (E5, E6, crafting.md) |
 | **Scraps** | Salvaging items | Adding affixes, random removal (crafting.md) |
-| **A rare boss material** | Bosses, salvaging Uniques | Chosen removal, locking an affix, full passive resets (crafting.md, E5) |
+| **A rare boss material** | Bosses, salvaging Uniques | Holding prefixes or suffixes (CS6), full passive resets (crafting.md, E5) |
+
+- **Boss material drops** (GL7 a): **guardians always drop 1**, other floor bosses **20%** of the time, and only bosses **within 10 floors of your deepest beaten floor** drop it.

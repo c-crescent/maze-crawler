@@ -10,7 +10,17 @@ Status: **approved** (2026-12-21), E1–E12. Crafting gets its own sheet (E4).
 
 ## Merchant and selling
 
-- The **merchant's small stock is rolled anew every time you return** (E2 a). Its item level goes up to your **deepest beaten floor**, and it **always carries flasks**.
+- The merchant's stock has an item level up to your **deepest beaten floor**, and it **always carries flasks** (E2 a).
+- **Stock** (GL3 b): **10 pieces of gear** your class can use, plus **a life, a mana and a utility flask** (UF4 a). Gear is 75% Magic and 25% Rare.
+- **New stock** comes only after **a delve where you beat a floor boss** (GL4 a, replacing E2 a's "every time you return").
+- **Prices** (GL5 b) rise **8% per item level**, like Gold drops. A Rare costs about half a floor's Gold, a Magic item an eighth.
+
+  | Item level | 1 | 10 | 20 | 30 |
+  |---|---|---|---|---|
+  | Magic | 13 | 25 | 54 | 116 |
+  | Rare | 50 | 100 | 216 | 466 |
+  | Flask | 8 | 15 | 32 | 70 |
+
 - The merchant also sells **skills and supports** from every unlocked tier (SH1 a). They don't drop in the maze.
   - In MVP 0.1 only this part of the merchant exists, as the skill shop.
 - **Sell for Gold** at the entrance; **salvage for Scraps anywhere**, including from a full bag in the maze (E3 a).
@@ -21,7 +31,7 @@ Status: **approved** (2026-12-21), E1–E12. Crafting gets its own sheet (E4).
 
 ## Passives and gods
 
-- **Refunding passives** (E5 a): single points cost **Gold**, more at higher levels; a **full reset** costs **boss material**.
+- **Refunding passives** (E5 a): single points cost **Gold**, more at higher levels: **5 at level 1, 10 at 10, 22 at 20 and 47 at 30**, rising 8% per level (GL8 a). A **full reset** costs **1 boss material**.
 - **Blessing trial** (E9 a): a set boss fight at **level 55**, open from character level 50, retry anytime.
 - **Changing god** (E6): you pay **a large amount of Gold** to enter the new god's trial. You **pay for each attempt**, so losing a god-change trial loses the Gold; your **first blessing trial stays free** (E10 a).
 

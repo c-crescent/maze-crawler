@@ -13,3 +13,4 @@ The project restarted from scratch on 2026-12-21. The old game (Maze Crawler 0.8
 - **Mechanics before narrative.**
 - **New skills, healing sources and enemy moves reuse the shared animations** in `docs/gdd/ui.md` ("Skill and healing animations"): lacquer brush, in order and quick, shell leaves. Don't invent a new style or move without the designer's approval.
 - **Gods and myth echoes** (from the old game, if the new one uses mythology): few Greek and Norse; more from Asia (Indian, Persian, Vietnamese, Chinese, Japanese). No name echoes for characters.
+- **Path of Exile modifiers: <https://poedb.tw/us/Modifiers> is the source of truth** for affixes, their tiers, values and item levels. Never use the old Path of Exile wiki on Fandom (`pathofexile.fandom.com`), and don't fill in modifier numbers from memory without marking them as unchecked.

@@ -57,4 +57,82 @@ Status: **approved** (2026-12-23), IT1–IT6, all a. The general rules, defence 
 - Newer bases drop more often than old ones.
 - A Rare has 3 to 6 affixes, 4.25 on average.
 - One-handed weapons can roll added cold damage: 1–2 to 3–4 → 16–21 to 31–37.
-- **Dropped flasks:** 50% life, 35% mana, 15% **Cleansing Flask**, which removes every status from you and costs the usual 8 charges.
+- **Dropped flasks:** 50% life, 35% mana, 15% Cleansing in 0.1; for 0.2, see [Utility flasks](#utility-flasks). A **Cleansing Flask** removes every status from you and costs the usual 8 charges.
+
+## Names
+
+Status: **approved** (2026-12-23), NC1 a. Planned for 0.2.
+
+The designer asked for at least 50 random words per type, no affix name clashes, and name colours that tell rarities apart.
+
+- **Common** shows the base name. **Magic** adds a prefix adjective in front and an "of …" suffix behind. **Rare** gets one random first word and one random second word.
+- **One name per affix**, for all its tiers.
+- **Renamed, because they clashed with bases:** Ember → **Scorching** (Ember Ring); of the Bear → **of the Buffalo** (Bear Tooth); of the Heron → **of the Swallow** (Heron Feather); of the Owl → **of the Tortoise** (Owl Stone).
+- **New affixes:** spell damage **Chanting**, cast speed **of Swift Tongues**, increased Primal / Devotion / Machina / Umbra damage **Feral / Hallowed / Geared / Gloaming**.
+- **Name colours, everywhere an item's name appears:** Common grey-cream `#D9CFC4`, Magic blue `#7FB0FF`, Rare gold `#FFD34D`, Unique orange `#FF8A4C` (from 0.3). Edges and the Rare leaf stay as they are.
+- **First words (60):** Ash, Monsoon, Bone, Crane, Hollow, Iron, Jackal, Kiln, Lotus, Marrow, Night, Ox, Pine, Quarry, Raven, Salt, Thorn, Tiger, Vulture, Wolf, Amber, Bamboo, Barrow, Bitter, Brine, Cinder, Clay, Copper, Crow, Dusk, Dust, Eel, Famine, Fever, Flint, Frost, Gallows, Ginger, Grave, Heron, Hornet, Indigo, Ivory, Jade, Lacquer, Lead, Locust, Magpie, Mercury, Mildew, Moth, Mud, Nettle, Oyster, Plum, Rust, Saffron, Smoke, Soot, Tallow.
+- **Second words (60):** Oath, Tongue, Verdict, Lament, Bargain, Debt, Knuckle, Lantern, Mercy, Omen, Promise, Rest, Sorrow, Toll, Vow, Whisper, Heirloom, Regret, Excuse, Errand, Alibi, Apology, Appetite, Argument, Audit, Bruise, Burden, Chorus, Confession, Consequence, Courtesy, Curfew, Custom, Dowry, Echo, Encore, Envy, Farewell, Favour, Fee, Feud, Grudge, Gossip, Habit, Hunger, Inheritance, Insult, Invoice, Lesson, Lullaby, Memory, Nuisance, Pardon, Pledge, Receipt, Remedy, Reply, Rumour, Secret, Warning.
+
+## Flask affixes
+
+Status: **approved** (2026-12-23), FA1–FA5, all a. Values and item levels are [poedb](https://poedb.tw/us/Modifiers)'s, up to item level 30.
+
+- Flasks are Common, Magic or Unique. A Magic flask has at most 1 prefix and 1 suffix.
+- **Suffix bonuses last your next 3 turns** (FA1 a), because flasks here work instantly.
+- **Magic flasks drop at gear's odds**, with Rares counted as Magic (FA3 a): 31% from normal fights, 62% from elites, always from bosses.
+- **Each of your 5 flasks has its own button** (FA4 a).
+- **The Cleansing Flask gets affixes too** (FA5 a), except the ones for life or mana flasks and the ones that remove a status.
+- The same bonus from two flasks doesn't stack: the stronger counts, and drinking again restarts the turns.
+
+| Prefix | What it does (from item level) | On |
+|---|---|---|
+| Brimming | +16–19 max charges (2), +20–23 (22) | all |
+| Refilling | 16–20% more charges gained (3), 21–25% (23) | all |
+| Frugal | 14–16% fewer charges per use (14) | all |
+| Surgical | 11–15% chance for a charge when you crit (8), 16–20% (26) | all |
+| Bruising | 1 charge when an enemy hits you (29) | all |
+| Heavy | Restores 21–26% more (10), 27–32% (28); costs 20–25% more charges | life, mana |
+| Desperate | Restores 101–106% more while on low life (6), 107–112% (25) | life |
+| Draining | Restores 35–39% more life (13), 40–44% (30); takes 10% of it from your mana | life |
+| Bloodstained | Restores 41–46% more mana (13), 47–52% (30); takes 15% of it from your life | mana |
+| Hasty | Its bonus is 25% stronger, but lasts 2 turns (20) | utility |
+| Thin | 37–42% more charges gained (20), but its bonus is 25% weaker | utility |
+
+| Suffix | What it does (from item level) | On |
+|---|---|---|
+| of Dousing / Blankets / Rubber Soles / Bandages / Antidotes | Removes burn (6) / chill (4) / shock (6) / bleed (8) / poison (16), and you're immune to it for 3 turns | all but Cleansing |
+| of Leftovers | Restores a further 11–16% of the flask's life over 3 turns (25) | life |
+| of the Crab / of the Eel | 41–45% increased armour / evasion (6) | utility |
+| of Umbrellas | +12–14% Primal, Devotion and Machina resistance (1) | utility |
+| of the Boulder | 51–56% stun recovery (1), 57–62% (19) | utility |
+| of the Anvil | 31–35% chance to avoid being stunned (12), 36–40% (29) | utility |
+| of the Thumbtack | 26–31% increased crit chance (18) | utility |
+| of the Mosquito | 0.4% of attack damage as lifesteal (10), 0.5% (20) | utility |
+
+- Low life means 50% of your max life or less, as on poedb.
+- **Deterministic pool:** Brimming, Refilling, Heavy, of the Crab, of the Eel, of Umbrellas and of the Boulder.
+
+## Utility flasks
+
+Status: **approved** (2026-12-23), UF1 a, UF2 b, UF3 a, UF4 a. The designer asked for them, since there are 5 flask slots. poedb's 18 bases, cut to the 14 that work here; numbers, charges and item levels are poedb's. The bonus lasts **your next 3 turns**, together with the suffix. The Cleansing Flask counts as a utility flask.
+
+| Flask | Bonus | Charges per use / max | From item level | Path of Exile |
+|---|---|---|---|---|
+| Raincoat Flask | +35% Primal, Devotion and Machina resistance | 15 / 40 | 8 | Bismuth |
+| Monsoon / Incense / Grease Flask | +40% Primal / Devotion / Machina resistance, and +5% to its cap | 20 / 50 | 18 | Ruby, Sapphire, Topaz |
+| Daylight Flask | +35% Umbra resistance | 35 / 65 | 18 | Amethyst |
+| Razor Flask | 100% increased crit chance | 20 / 40 | 27 | Diamond |
+| Pangolin Flask | +1,500 armour | 30 / 60 | 27 | Granite |
+| Smoke Flask | +1,500 evasion | 30 / 60 | 27 | Jade |
+| Turtle Flask | 20% more armour | 40 / 60 | 27 | Basalt |
+| Fog Flask | 20% more evasion | 40 / 60 | 27 | Stibnite |
+| Glass Flask | +200 ward, and refills your ward | 40 / 60 | 27 | Iron |
+| Pepper Flask | 40% increased damage | 40 / 60 | 27 | Sulphur |
+| Hornet Flask | 20% increased attack and cast speed | 40 / 60 | 27 | Silver |
+| Mountain Flask | you're 30% harder to stun; once stunned, you can't be stunned again while it lasts | 20 / 50 | 27 | Corundum |
+
+- **All 14 are in 0.2** (UF1 a), at **poedb's levels, numbers and charges** (UF2 b, UF3 a). A normal fight earns about 8–16 charges, so each works about once every 2–4 fights.
+- **Dropped flasks** (UF4 a, replacing IT5's split): 35% life, 25% mana, 40% utility. Every utility flask whose level is reached is equally likely.
+- **Before floor 8**, the Cleansing Flask is the only utility flask, so the old split stays: 50% life, 35% mana, 15% Cleansing.
+- **The merchant** stocks a life, a mana and a utility flask (UF4 a).
+- **Left out:** Quicksilver (movement speed), Quartz (spell suppression), Aquamarine (freezing) and Gold (item rarity).

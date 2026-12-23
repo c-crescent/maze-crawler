@@ -8,7 +8,7 @@ Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design i
 
 ## Waiting for the designer
 
-1. Playtest (see "For the playtest"). It's part of planning 0.2, the next version ([roadmap.md](roadmap.md)).
+1. **The go-ahead to build 0.2** ([roadmap.md](roadmap.md)). Its design is finished and approved (2026-12-23), but the designer said not to build yet: [crafting.md](gdd/crafting.md), [items.md](gdd/items.md) (names, flask affixes, utility flasks), [entrance.md](gdd/entrance.md) (merchant, refunds), [events.md](gdd/events.md) and [screens-0.2.md](gdd/screens-0.2.md). The playtest says the game is fun; BT1–BT3 are judged once 0.2 is built (BT4 a).
 
 ### Approved on 2026-12-23: skill and healing animations
 

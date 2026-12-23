@@ -88,6 +88,7 @@ Chosen by the designer on 2026-12-23. **Everything added later follows these rul
 ## Input, sound, saving
 
 - **Input** (U7 c): tap or click everything; on desktop, number keys pick actions and nodes, and the keyboard is **fully rebindable**.
+- **From 0.2, the fight keys and some others change:** see [screens-0.2.md](screens-0.2.md).
 - **Hotkeys** (approved 2026-12-23). Most buttons have a key, shown on the button on desktop only. All of them can be changed in the settings.
 
   | Where | Keys |

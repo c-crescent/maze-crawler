@@ -22,7 +22,7 @@ Status: **approved** (2026-12-21), M1–M15.
 
 - **Beating a floor boss heals you fully** (M12 a). Events can offer healing. There are no rest rooms.
 - **Loot drops only from fights** (M13 a): elites drop more, bosses drop the most, and events can give items. Buying happens at the entrance.
-- **An event is a short choice with a risk and a reward** (M14 a), for example paying HP for loot, taking an optional extra fight for a bonus, or a buff until the end of the floor.
+- **An event is a fight, modified in some way, and you can always refuse it** (2026-12-23, replaces M14 a). Exactly one on every path. See [events.md](events.md).
 
 ## Bosses
 

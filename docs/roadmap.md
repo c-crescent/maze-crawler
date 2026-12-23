@@ -30,18 +30,18 @@ Built and playable to floor 30, with nothing more to add. Its open questions are
 The systems around the fights, on the 30 floors that already exist.
 
 - **Settle first, from 0.1:**
-  - What the playtest shows, including on a real phone: are the fights and builds fun?
-  - Whether the tougher enemy numbers (BT1–BT3) become the default.
+  - The playtest: **the game is fun** (2026-12-23).
   - What Gold and spare loot are for. Simulated runs end floor 30 with 7,500–12,600 Gold unspent.
-- **Adds:** the merchant, selling, salvage, all of crafting, paid passive refunds, and events.
-- **Design first:** the list of events, which affixes are prefixes or suffixes, and all prices.
+- **Adds:** the merchant, selling, salvage, all of crafting, paid passive refunds, and four [events](gdd/events.md): Lockbox, Ritual, Shrine and Gambler.
+- **Design first:** flask affixes, all prices, the list of events and the [screens](gdd/screens-0.2.md): **all approved** (2026-12-23). **Building waits for the designer's go-ahead.**
+- **Judge last:** whether the tougher enemy numbers (BT1–BT3) become the default, once 0.2's systems are built (BT4 a).
 - **Done when:** the next node is a real choice, Gold is still worth having at floor 30, and the enemy numbers are settled.
 
 ### 0.3: Core 2, deeper with trials
 
-- **Adds:** floors 31–70 with 4 new regions, levels up to 70, skill levels up to 20, the 5th support slot at level 40, trials at level 50, a second Vanguard aspect (Tvashtar) with its skills and supports, changing gods, and the first Uniques. Later versions add more Uniques as needed.
+- **Adds:** floors 31–70 with 4 new regions, levels up to 70, skill levels up to 20, the 5th support slot at level 40, trials at level 50, a second Vanguard aspect (Tvashtar) with its skills and supports, changing gods, the first Uniques, and the Invasion event with its blueprints (LG1 a). Later versions add more Uniques as needed.
 - **Changes:** the Ravager moves from level 20 to its designed level 50. Characters who already have it keep it.
-- **Design first:** enemy life and armour past floor 30, 4 regions with packs, bosses and memories, 2 trials, Tvashtar's aspect with its 2 builds, and the first Uniques.
+- **Design first:** enemy life and armour past floor 30, 4 regions with packs, bosses and memories, 2 trials, Tvashtar's aspect with its 2 builds, the first Uniques, and Invasion's creatures, blueprints and prices.
 - **Watch:** the Vanguard's last base skills unlock at level 35. Past that, growth comes from skill and support levels (about 10 at floor 35, 20 at floor 70, WD4), passives, gear, the 5th slot and aspect points.
 - **Done when:** both aspects can win their trial, reach floor 70 and fill their 4 aspect points.
 
