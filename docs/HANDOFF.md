@@ -1,6 +1,6 @@
 # Handoff
 
-Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design is in [gdd/](gdd/README.md).
+Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design is in [gdd/](gdd/README.md); the approved order of versions is in [roadmap.md](roadmap.md).
 
 ## Where we are
 
@@ -8,7 +8,7 @@ Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design i
 
 ## Waiting for the designer
 
-1. Playtest (see "For the playtest").
+1. Playtest (see "For the playtest"). It's part of planning 0.2, the next version ([roadmap.md](roadmap.md)).
 
 ### Approved on 2026-12-23: skill and healing animations
 
@@ -97,6 +97,6 @@ In `combat.md`, `elements.md`, `gear.md`, `skills.md` and `passives.md`:
 
 ## Still to do, after the playtest
 
-4. **Floors past 30:** enemy life and armour still use the old numbers (and floor 70 ignores the +2 and +3 levels). After MVP 0.1.
+4. **Floors past 30:** enemy life and armour still use the old numbers (and floor 70 ignores the +2 and +3 levels). Planned for 0.3 ([roadmap.md](roadmap.md)).
 
 After MVP 0.1: hand crossbows are weak unless the Skirmisher's skills fire both.

@@ -1,6 +1,6 @@
 # Maze Crawler
 
-Started over on 2026-12-21. The design is in [docs/gdd/](docs/gdd/README.md); where work stands is in [docs/HANDOFF.md](docs/HANDOFF.md).
+Started over on 2026-12-21. The design is in [docs/gdd/](docs/gdd/README.md); what comes next is in [docs/roadmap.md](docs/roadmap.md), and where work stands is in [docs/HANDOFF.md](docs/HANDOFF.md).
 
 **MVP 0.1** is playable from start to finish: one class, 30 floors, loot, the skill shop, passives and the Ravager. It saves by itself in the browser.
 
