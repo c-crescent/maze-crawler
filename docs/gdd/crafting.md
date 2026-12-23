@@ -150,9 +150,9 @@ Status: **approved** (2026-12-23), GL1 a, GL2 a, CP1 a, CP2 a, CP3 b, CP4 b. Eve
 | Copy | 0.4%, about 1 in 50 runs to floor 30 (CP4 b) |
 | Foresee | 0.4%, the same rarity as Copy (the designer's words) |
 
-## Filled while building (to approve)
+## Filled while building (approved)
 
-Claude's own rules, built on 2026-12-23. The designer hasn't approved them yet.
+Claude's own rules, built and approved on 2026-12-23.
 
 1. **A hold counts as an affix** for the item's rarity and its places, and it needs at least one affix to hold. Ascend can remove a hold, and isn't stopped by one, because only Reroll, Strip and Wipe are named.
 2. **Which places are free** depends on the rarity the item would have afterwards. A Magic item with 1 prefix can't get a second one; a Magic item with 1 of each can get either, and becomes Rare.

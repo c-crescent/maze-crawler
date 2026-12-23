@@ -138,7 +138,7 @@ Status: **approved** (2026-12-23), UF1 a, UF2 b, UF3 a, UF4 a. The designer aske
 - **The merchant** stocks a life, a mana and a utility flask (UF4 a).
 - **Left out:** Quicksilver (movement speed), Quartz (spell suppression), Aquamarine (freezing) and Gold (item rarity).
 
-## Gaps Claude filled while building flasks (to approve)
+## Gaps Claude filled while building flasks (approved)
 
 Built 2026-12-23 in `src/data/flasks.ts`, `src/rules/flasks.ts` and `src/rules/fight.ts`.
 

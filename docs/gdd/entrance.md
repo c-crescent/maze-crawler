@@ -24,7 +24,7 @@ Status: **approved** (2026-12-21), E1–E12. Crafting gets its own sheet (E4).
 - The merchant also sells **skills and supports** from every unlocked tier (SH1 a). They don't drop in the maze.
 - **Sell for Gold** at the entrance; **salvage for Scraps anywhere**, including from a full bag in the maze (E3 a).
 
-### Filled while building (to approve)
+### Filled while building (approved)
 
 Claude's own rules, built on 2026-12-23.
 

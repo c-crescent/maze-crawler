@@ -34,7 +34,7 @@ Status: **approved** (2026-12-23), LG1 a, LG2 d (changed), LG3 b, LG4 a, LG5 c, 
 - Every floor keeps at least one elite outside the event step.
 - **Fleeing** works like in a normal fight: it ends the delve and you keep what you carry. The event pays nothing, and a gambled item is safe. Death follows the normal rules (X8 a).
 
-## Gaps Claude filled while building (to approve)
+## Gaps Claude filled while building (approved)
 
 Built 2026-12-23 in `src/data/events.ts` and `src/rules/events.ts`.
 

@@ -17,7 +17,7 @@ Status: **approved** (2026-12-23): SR1 a, SR2 b and c, SR3 in the designer's wor
   - **Merchant and gear:** E buys, V sells, X salvages (was discard).
   - **Entrance and bench:** C opens the bench, Enter does the chosen action.
 
-## Filled while building the merchant and the bench (to approve)
+## Filled while building the merchant and the bench (approved)
 
 1. **Merchant tabs** sit above the three columns, because skills and supports use the full width. A character with no skills starts on that tab.
 2. **On the right at the merchant** a switch shows the bag or the stash, so you can sell from both. On a phone, what you wear isn't shown there.

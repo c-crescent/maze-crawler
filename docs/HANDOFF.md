@@ -4,16 +4,15 @@ Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design i
 
 ## Where we are
 
+**0.2 is built** (2026-12-23). Next is 0.3, see the [roadmap](roadmap.md).
+
 **MVP 0.1 is built and playable from a new character to floor 30** (2026-12-23), in `src/`. The designer asked for it all in one go: "build the MVP all the way through. fill any design gaps yourself, and inform me of those decisions after". See the [README](../README.md) to run it. The fights were committed as `04292e0`, the rest in the commit after it.
 
 ## Waiting for the designer
 
-Nothing for step 1 of 0.2. Gaps from the two parts are listed as they're built.
+Nothing from 0.2.
 
-- **Merchant and crafting:** the rules Claude filled in, in [crafting.md](gdd/crafting.md#filled-while-building-to-approve), [entrance.md](gdd/entrance.md#filled-while-building-to-approve) and [screens-0.2.md](gdd/screens-0.2.md).
-- **Flasks and events:** the rules Claude filled in, in [items.md](gdd/items.md#gaps-claude-filled-while-building-flasks-to-approve) and [events.md](gdd/events.md#gaps-claude-filled-while-building-to-approve).
-
-### Building 0.2 (from 2026-12-23)
+### 0.2 is built and closed (2026-12-23)
 
 The designer's go-ahead: build it straight on `main`, two parts at once. The design is approved: [crafting.md](gdd/crafting.md), [items.md](gdd/items.md), [entrance.md](gdd/entrance.md), [events.md](gdd/events.md) and [screens-0.2.md](gdd/screens-0.2.md).
 
@@ -32,7 +31,11 @@ The designer's go-ahead: build it straight on `main`, two parts at once. The des
    - At the Gambler, "Take off" and a double click took your gear off. There you can now only pick.
    - Auto (and the bot) drinks bonus flasks in rare, elite and boss fights.
 
-   **Still open:** BT1–BT3 as the default (measurements below), and the gaps marked "to approve" in crafting.md, entrance.md, items.md, events.md and screens-0.2.md.
+   **The designer's decisions** (2026-12-23):
+   - **Every gap Claude filled is approved**, in crafting.md, entrance.md, items.md, events.md and screens-0.2.md, and the three fixes above.
+   - **Enemy numbers (EN1 d):** today's stay the default. BT1–BT3 are judged later, with a better bot.
+   - **Gold (GD1 a):** nothing changes for now. Crafting is the main Gold sink.
+   - More testers come after 0.4.
 
 ### Approved on 2026-12-23: skill and healing animations
 
