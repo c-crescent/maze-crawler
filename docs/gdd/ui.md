@@ -14,10 +14,12 @@ Status: **approved** (2026-12-21), U1–U11. Visual style and item management **
 - **Desktop:** the folding screen also holds the entrance stations and the path choices. Your numbers are a strip along the bottom of the entrance.
 - **Rarity:** blue edge for Magic, pearl edge and a small leaf in the corner for Rare, plain edge for Common.
 - **Skills** are picked from round icons. **Passives** show one branch at a time, picked from tabs, with the larger ones under "Bigger choices".
+- The title, death, memories and settings screens, and skills, shop and loot on desktop, follow the same style.
+- The fonts are packed inside the built file, so it works offline.
 
 ## Art (U3 b)
 
-- Characters and enemies are **icons on cards**: a card with a single line-art icon, the name and an HP bar. The card's border takes the accent colour (yours, or the enemy's element). Examples: [../mockups/u3-art-styles.html](../mockups/u3-art-styles.html), option b.
+- Characters and enemies are **icons on cards**: a card with a single line-art icon, the name and an HP bar. The **icon takes the colour of the enemy's damage type** (the card's border shows what's selected): Primal orange, Devotion gold, Umbra violet, Machina teal, physical pale green. Elites and bosses have no colour of their own. Examples: [../mockups/u3-art-styles.html](../mockups/u3-art-styles.html), option b.
 
 ## Combat screen (U2 a)
 
@@ -39,6 +41,11 @@ Status: **approved** (2026-12-21), U1–U11. Visual style and item management **
 - Every item takes one square, because the bag counts 20 items. Bag and stash items show only an icon; the name is in the preview.
 - **Search** is desktop only: it dims items that don't match by name or effect. Buttons filter the stash by item type on both.
 - An item you replace goes to the bag if the new one came from there and there's room, otherwise to the stash. Rings have a button for each slot; double-clicking uses ring 1.
+- **An item taken off** goes to the stash at the entrance and to the bag in the maze. At the entrance, dragging can put it in either.
+- **In the maze** the stash can't be reached, so on desktop your numbers take its place on the left.
+- **Loot** uses the same preview and shows your bag, so you can make room. An item you replace stays with the loot until you take it.
+- **An item whose needs you no longer meet** has a dashed red edge.
+- **Discard** is a bin icon that asks once more.
 
 ## Input, sound, saving
 

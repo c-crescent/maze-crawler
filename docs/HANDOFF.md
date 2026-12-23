@@ -9,20 +9,10 @@ Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design i
 ## Waiting for the designer
 
 1. Playtest (see "For the playtest").
-2. Approve or change the gaps for the new look, below. They're Claude's.
 
-### Gaps filled for the new look (to approve)
+### Approved on 2026-12-23: the new look
 
-The style and the item screen in `docs/gdd/ui.md` are approved. These details aren't:
-
-- **In the maze** the stash can't be reached, so on desktop "Your numbers" takes its place on the left of the gear screen.
-- **An item taken off** goes to the stash at the entrance and to the bag in the maze. Dragging can put it in either at the entrance.
-- **Loot** uses the same preview, and shows your bag so you can make room. An item you replace stays with the loot until you take it.
-- **Damage type colours** on enemy icons: Primal orange, Devotion gold, Umbra violet, Machina teal, physical pale green. Elites and bosses have no colour of their own.
-- **An item whose needs you no longer meet** has a dashed red edge.
-- **Discard** is a bin icon that asks once more.
-- **Title, death, memories, settings,** and the desktop skills, shop and loot screens weren't drawn first; they follow the same style.
-- The fonts are packed inside the built file, so it works offline.
+Lacquer and shell, the item screen and every detail filled while building them are in [ui.md](gdd/ui.md).
 
 ### Approved on 2026-12-23: the gaps of the full build and the fight build
 
