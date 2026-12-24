@@ -12,7 +12,7 @@ import { flaskAffixLines, flaskText } from '../rules/flasks';
 import { bulkOf, buyLoot, buyLootProblem, partWith, partWithAll, priceOfLoot, worthOf, type Way } from '../rules/merchant';
 import { baseOf, chargesPerUse, defencesOf, flaskName, flaskValue, GEAR_SLOTS, innateText, isFlask, maxCharges, slotsFor, usesLeft, type Equipment, type Flask, type GearSlot, type Item, type Loot } from '../rules/items';
 import type { Stats } from '../rules/character';
-import { Head, n, SureButton } from './common';
+import { Fit, Head, n, SureButton } from './common';
 import { Kbd, useHot } from './hotkeys';
 import { Icon } from './icons';
 
@@ -238,7 +238,7 @@ export function Bulk({ gear, place }: { gear: Gear; place: 'bag' | 'stash' }) {
   const counts = BULK.map((rarity) => ({ rarity, items: bulkOf(g, place, rarity) })).filter((c) => c.items.length);
   const now = counts.find((c) => c.rarity === asked);
   if (!counts.length) return null;
-  if (!now) return <div class="bulk"><span>{g.delve ? 'Salvage' : 'Sell or salvage'} all</span>{counts.map(({ rarity, items }) => <button key={rarity} class="small-button" onClick={() => setAsked(rarity)}>{items.length} {capital(rarity)}</button>)}</div>;
+  if (!now) return <div class="bulk"><p>{g.delve ? 'Salvage' : 'Sell or salvage'} all</p>{counts.map(({ rarity, items }) => <button key={rarity} class="small-button" onClick={() => setAsked(rarity)}>{items.length} {capital(rarity)}</button>)}</div>;
   const total = now.items.reduce((a, x) => a + worthOf(x), 0);
   const what = `${now.items.length} ${capital(now.rarity)} item${now.items.length === 1 ? '' : 's'}`;
   return (
@@ -257,7 +257,7 @@ export function Preview({ gear, look }: { gear: Gear; look?: boolean }) {
   const { g, spot, said, act } = gear;
   const hot = useHot();
   const note = said && <p class={`said ${said.bad ? 'problems' : ''}`} role="status">{said.text}</p>;
-  if (!spot) return <div class="preview-col none"><section class="preview empty"><p>Pick an item to see it here.</p></section>{note}</div>;
+  if (!spot) return <div class="preview-col none"><section class="preview empty"><p>Pick an item to see it here.</p>{note}</section></div>;
   const { x, at } = spot;
   const name = lootName(x);
   const gone = () => place(g, spot, { to: g.delve ? 'bag' : 'stash' });
@@ -288,6 +288,7 @@ export function Preview({ gear, look }: { gear: Gear; look?: boolean }) {
             )}
           </div>
         </div>
+        {note}
         {!look && <footer>
           {at !== 'worn' && at !== 'flask' && at !== 'stock' && slots.map(({ slot, problem }, i) => (
             <button key={slot} class="primary" {...hot(i ? 'equip2' : 'equip')} disabled={!!problem} onClick={() => act(() => equip(g, at, x.id, slot), `${name} is on.`)}>{slots.length > 1 ? <><span class="long">Equip as </span>{SLOT_NAMES[slot].toLowerCase()}</> : 'Equip'}<Kbd id={i ? 'equip2' : 'equip'} /></button>
@@ -295,16 +296,15 @@ export function Preview({ gear, look }: { gear: Gear; look?: boolean }) {
           {isFlask(x) && at !== 'worn' && at !== 'flask' && at !== 'stock' && g.flasks.length < FLASK_SLOTS && <button class="primary" {...hot('equip')} onClick={() => act(() => equipFlask(g, at, x.id, g.flasks.length), 'You carry this flask.')}>Carry this flask<Kbd id="equip" /></button>}
           {(at === 'worn' || at === 'flask') && <button {...hot('equip')} onClick={() => act(gone, `${name} is in the ${g.delve ? 'bag' : 'stash'}.`)}>{at === 'worn' ? 'Take off' : 'Put away'}<Kbd id="equip" /></button>}
           {at === 'stock' && <button class={`primary ${buyLootProblem(g, x) ? 'poor' : ''}`} {...hot('equip')} disabled={!!buyLootProblem(g, x)} onClick={() => act(() => buyLoot(g, x.id), `${name} is yours.`)}>Buy for {n(priceOfLoot(x))} Gold<Kbd id="equip" /></button>}
-          {at === 'loot' && <button {...hot('move')} disabled={bagFull(g)} onClick={() => act(() => move(g, 'loot', 'bag', x.id), `${name} is in the bag.`)}>{bagFull(g) ? 'Bag full' : 'Take'}<Kbd id="move" /></button>}
+          {at === 'loot' && <button {...hot('move')} disabled={bagFull(g)} onClick={() => act(() => move(g, 'loot', 'bag', x.id), `${name} is in the bag.`)}><Fit now={bagFull(g) ? 1 : 0} all={['Take', 'Bag full']} /><Kbd id="move" /></button>}
           {at === 'bag' && !g.delve && <button {...hot('move')} onClick={() => act(() => move(g, 'bag', 'stash', x.id), `${name} is in the stash.`)}>Put in the stash<Kbd id="move" /></button>}
-          {at === 'stash' && <button {...hot('move')} disabled={bagFull(g)} onClick={() => act(() => move(g, 'stash', 'bag', x.id), `${name} is in the bag.`)}>{bagFull(g) ? 'Bag full' : 'Put in the bag'}<Kbd id="move" /></button>}
+          {at === 'stash' && <button {...hot('move')} disabled={bagFull(g)} onClick={() => act(() => move(g, 'stash', 'bag', x.id), `${name} is in the bag.`)}><Fit now={bagFull(g) ? 1 : 0} all={['Put in the bag', 'Bag full']} /><Kbd id="move" /></button>}
           {(at === 'bag' || at === 'stash' || at === 'loot') && (g.delve ? ['salvage'] as const : ['sell', 'salvage'] as const).map((way) => (
             <SureButton key={way} class="part" hotkey={way} sure={`${GIVES[way].verb} it for good?`} onClick={() => act(() => partWith(g, at, x.id, way), `${name} is ${GIVES[way].done} for ${givesFor(x, way)}.`)}>{GIVES[way].verb}: {givesFor(x, way)}</SureButton>
           ))}
         </footer>}
       </section>
       {rivals.map((r) => <section key={r.id} class="rival"><p class="small">Worn now</p><h3 class={nameTone(r)}>{r.name}</h3><p>{factLines(r).join('; ')}</p></section>)}
-      {note}
       <p class="hint">Hover to preview. Click to keep it here.{stocked || look ? '' : ' Double-click to equip, or drag it.'}</p>
     </div>
   );

@@ -7,7 +7,7 @@ import { CURRENCIES, CURRENCY_IDS } from '../data/currencies';
 import { purseEmpty, type Purse } from '../rules/purse';
 import { canGamble, dropsBlueprint, settleRitual } from '../rules/events';
 import { GEAR_SLOTS, usesLeft, type GearSlot } from '../rules/items';
-import { Head, Meter, n, Panel, PurseLine, purseText, SureButton, Willow } from './common';
+import { Fit, Head, Meter, n, Panel, PurseLine, purseText, SureButton, Willow } from './common';
 import { LevelLine, pointsToSpend, type Props } from './Hub';
 import { Icon } from './icons';
 import { Bag, LootRow, Preview, useGear } from './Items';
@@ -107,17 +107,17 @@ export function FloorScreen({ g, commit, open, onGo, onLeave }: Props & { onGo: 
           <h2>{passing ? 'Walk past which?' : here === null ? 'Pick a way in' : 'Where next?'}</h2>
           {here === null && <p class="region">{region.text}</p>}
           {events.length > 0 && <p class="region">Events. Each is a rare fight with something extra. Win one, and the others are gone.</p>}
-          {!passing && events.some((x) => x.event!.kind === 'invasion') && <p class="region"><i>Something fell from a better place. It would like to go back, through you.</i></p>}
+          {events.some((x) => x.event!.kind === 'invasion') && <p class="region"><i>Something fell from a better place. It would like to go back, through you.</i></p>}
           <div class={`fold doors of-${next.length}`}>
             {next.map((x, i) => ({ x, i, door: doorOf(x, d.floor, g.deepest, passing) })).map(({ x, i, door }) => (
               <Panel key={x.id}>
-                <button class={`door to-${x.type} ${x.event ? 'to-event' : ''} ${x.cleared || (passing && x.event) ? 'cleared' : ''}`} {...hot(CHOICE_KEYS[i])} onClick={() => enter(x)}>
+                <button class={`door to-${x.type} ${x.event ? 'to-event' : ''} ${x.cleared ? 'cleared' : passing && x.event ? 'passing' : ''}`} {...hot(CHOICE_KEYS[i])} onClick={() => enter(x)}>
                   <Willow /><Icon name={door.icon} size={60} /><b>{door.name}</b><span>{door.text}</span><Kbd id={CHOICE_KEYS[i]} />
                 </button>
               </Panel>
             ))}
           </div>
-          {events.length > 0 && <button class="walk" {...hot('walk')} aria-pressed={passing} onClick={() => (events.length === 1 ? pass(events[0]!) : setPassing(!passing))}>{passing ? 'Stay and look' : 'Walk past'}<Kbd id="walk" /></button>}
+          {events.length > 0 && <button class="walk" {...hot('walk')} aria-pressed={passing} onClick={() => (events.length === 1 ? pass(events[0]!) : setPassing(!passing))}><Fit now={passing ? 1 : 0} all={['Walk past', 'Stay and look']} /><Kbd id="walk" /></button>}
         </section>
       )}
       <div class="leave">

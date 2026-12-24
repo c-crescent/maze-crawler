@@ -8,7 +8,7 @@ import type { Fight, FightAction, Pack } from '../rules/fight';
 import { bonusName, flaskAffixLines, flaskText, shownBonuses } from '../rules/flasks';
 import { flaskName, usesLeft } from '../rules/items';
 import { MOVE, MOVES, TRIAL_RULES, TRIALS, type Boss } from '../data/enemies';
-import { Bar, Meter, n, Panel, SureButton, Willow } from './common';
+import { Bar, Fit, Meter, n, Panel, SureButton, Willow } from './common';
 import { Icon } from './icons';
 import { Kbd, useHot } from './hotkeys';
 import { FLASK_KEYS, type KeyId } from './keys';
@@ -153,7 +153,11 @@ export function FightScreen({ fight: f, title, place, shrineLeft = 1, onAct, onE
   const boss = f.packs.find((p) => p.rank === 'boss');
   const rule = s.trial ? TRIAL_RULES[TRIALS[s.trial].rule] : null;
   const fury = boss && boss.fury > 0 ? ` Now ${n(boss.fury * 100)}%.` : '';
-  const resists = chosen ? RESISTS.map(([t]) => f.enemyResist(chosen, t)) : [];
+  /** After the last enemy falls, its line keeps its room. */
+  const last = useRef(chosen);
+  if (chosen) last.current = chosen;
+  const foe = chosen ?? last.current;
+  const resists = foe ? RESISTS.map(([t]) => f.enemyResist(foe, t)) : [];
   const allSame = resists.every((r) => Math.round(r * 100) === Math.round(resists[0]! * 100));
   const reserved = { life: f.stats.maxLife - f.lifeCap, mana: f.stats.maxMana - f.manaCap };
   const canAdvance = f.blockedReason({ kind: 'advance' }) === null;
@@ -165,8 +169,9 @@ export function FightScreen({ fight: f, title, place, shrineLeft = 1, onAct, onE
       const t = f.time(a.skill ?? 'attack');
       return { key: a.key, act: a.action.kind === 'secondary' ? `second${a.action.index}` : a.action.kind, label: a.label, icon: a.icon, why: f.blockedReason(action), lines: [cost(a.skill, a.action), t ? `${n(t)} time` : 'Instant'], do: () => act(action) };
     }),
-    ...(canAdvance ? [{ key: 'advance' as const, act: 'advance', label: 'Advance', icon: 'advance', why: null, lines: ['To the back', '100 time'], do: () => act({ kind: 'advance', target: chosen?.id }) }] : []),
-    ...(canWait ? [{ key: 'wait' as const, act: 'wait', label: 'Wait', icon: 'wait', why: null, lines: ['No one near', '100 time'], do: () => act({ kind: 'wait' }) }] : []),
+    // Always in their places, so the other buttons keep theirs.
+    ...[{ key: 'advance' as const, act: 'advance', label: 'Advance', icon: 'advance', why: canAdvance ? null : 'No one far', lines: ['To the back', '100 time'], do: () => act({ kind: 'advance', target: chosen?.id }) },
+    { key: 'wait' as const, act: 'wait', label: 'Wait', icon: 'wait', why: canWait ? null : 'Enemies near', lines: ['No one near', '100 time'], do: () => act({ kind: 'wait' }) }],
   ];
   const disc = (x: (typeof discs)[number], i: number, count: number) => {
     // On a phone the others arc above the main button; on desktop they fan out on both sides of it.
@@ -206,7 +211,7 @@ export function FightScreen({ fight: f, title, place, shrineLeft = 1, onAct, onE
         ))}
       </ol>
 
-      {boss && f.tally.turns === 0 && <p class="speech"><b>{boss.name}</b> “{(boss.enemy as Boss).line}”</p>}
+      {boss && <p class={`speech ${f.tally.turns === 0 ? '' : 'spare'}`}><b>{boss.name}</b> “{(boss.enemy as Boss).line}”</p>}
 
       {rule && boss && <p class="rule"><b>{rule.name}:</b> {rule.text}{fury}</p>}
 
@@ -240,9 +245,9 @@ export function FightScreen({ fight: f, title, place, shrineLeft = 1, onAct, onE
       {f.outcome && !playing && <p class="ending" role="status">{f.outcome === 'won' ? 'You won' : f.outcome === 'fled' ? 'You fled' : 'You died'}</p>}
       {showLog && <ol class="log">{log.current.length ? log.current.map((l, i) => <li key={i}><span>{l.turn}</span>{l.text}</li>) : <li>Nothing has happened yet.</li>}</ol>}
 
-      {chosen && (
-        <p class="defences">
-          <b>{chosen.name}</b> armour {n(f.enemyArmour(chosen))}, {allSame ? `all resists ${n(resists[0]! * 100)}%` : resistText(resists)}
+      {foe && (
+        <p class={`defences ${chosen ? '' : 'spare'}`}>
+          <b>{foe.name}</b> armour {n(f.enemyArmour(foe))}, {allSame ? `all resists ${n(resists[0]! * 100)}%` : resistText(resists)}
         </p>
       )}
 
@@ -264,8 +269,8 @@ export function FightScreen({ fight: f, title, place, shrineLeft = 1, onAct, onE
       </section>
       <section class="flasks" aria-label="Flasks">{f.flasks.map((_, i) => flask(i))}</section>
       <div class="tools left">
-        <button class="link" {...hot('log')} onClick={() => setShowLog(!showLog)} aria-expanded={showLog}>{showLog ? 'Hide log' : 'Log'}<Kbd id="log" /></button>
-        {TEST_TOOLS && <button class="link" onClick={() => setAuto(!auto)} aria-pressed={auto}>{auto ? 'Stop' : 'Auto'}</button>}
+        <button class="link" {...hot('log')} onClick={() => setShowLog(!showLog)} aria-expanded={showLog}><Fit now={showLog ? 1 : 0} all={['Log', 'Hide log']} /><Kbd id="log" /></button>
+        {TEST_TOOLS && <button class="link" onClick={() => setAuto(!auto)} aria-pressed={auto}><Fit now={auto ? 1 : 0} all={['Auto', 'Stop']} /></button>}
       </div>
       <div class="tools right">
         {TEST_TOOLS && onQuit && <button class="link" onClick={onQuit}>Quit</button>}
