@@ -274,8 +274,9 @@ describe('enemies', () => {
   });
   it('a hidden boss move shows "?" until it has been used once', () => {
     let checked = 0;
+    const ready = characterAt(20, 'pure', 4); // slow to make, so every fight gets a copy
     for (const region of REGION_IDS) for (const foe of [0, 1, 2, -1]) {
-      const g = characterAt(20, 'pure', 4);
+      const g = structuredClone(ready);
       const f = new Fight(setupFor(g, { fight: 'boss', region, foe }), 8);
       f.life = f.stats.maxLife = 1e9;
       const boss = f.packs[0]!;
