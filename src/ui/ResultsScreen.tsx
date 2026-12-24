@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { Fight } from '../rules/fight';
+import { Fit } from './common';
 
 const n = (x: number) => Math.round(x).toLocaleString('en');
 export const encode = (f: Fight) => btoa(unescape(encodeURIComponent(JSON.stringify(f.toReplay()))));
@@ -50,7 +51,7 @@ export function ResultsScreen({ fight: f, onSetup, onAgain, onSame }: { fight: F
         <button class="primary" onClick={onAgain}>Fight again</button>
         <button onClick={onSame}>Same fight, same dice</button>
         <button onClick={onSetup}>Change setup</button>
-        <button onClick={copy}>{copied === '' ? 'Copied' : 'Copy replay code'}</button>
+        <button onClick={copy}><Fit now={copied === '' ? 1 : 0} all={['Copy replay code', 'Copied']} /></button>
       </div>
       {copied && <textarea readOnly rows={4} aria-label="Replay code" onFocus={(e) => e.currentTarget.select()}>{copied}</textarea>}
     </main>

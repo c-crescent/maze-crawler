@@ -11,7 +11,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { background: #5E0C16; }
+html { background: #5E0C16; scrollbar-gutter: stable; }
 body { margin: 0; color: var(--ink); font: 500 15px/1.35 Mulish, system-ui, sans-serif; }
 body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(160deg, #8E1522, #6B0D18 45%, #4B0811); }
 h1, h2, h3 { font-family: var(--title); font-weight: 700; line-height: 1.08; margin: 0; }
@@ -24,12 +24,15 @@ button {
   font-weight: 800; line-height: 1.15; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 button:disabled { color: #BFA5A2; border-color: #5A3A39; cursor: default; }
-button.primary { border: 0; background: var(--shell); color: var(--jet); font: 700 20px/1.1 var(--title); }
-button.primary:disabled { background: #3A2326; color: var(--dim); }
+button.primary { border-color: transparent; background: var(--shell) border-box; color: var(--jet); font: 700 20px/1.1 var(--title); }
+button.primary:disabled { border-color: transparent; background: #3A2326; color: var(--dim); }
 button.primary.big { width: 100%; min-height: 56px; border-radius: 28px; font-size: 23px; }
-button.link { background: none; border: 0; min-height: 44px; padding: 0 8px; text-decoration: underline; text-underline-offset: 3px; }
+button.link { background: none; border-color: transparent; min-height: 44px; padding: 0 8px; text-decoration: underline; text-underline-offset: 3px; }
 button.small-button { min-height: 40px; padding: 4px 14px; font-size: 14px; }
-button.warn, button.link.warn { background: var(--jet); border: 1.5px solid var(--bad); border-radius: 22px; color: var(--bad); text-decoration: none; padding: 0 14px; }
+/* A state only changes colours. Sizes, borders and spacing stay, so nothing moves when you click. */
+button.warn, button.link.warn { background: var(--jet); border-color: var(--bad); color: var(--bad); text-decoration: none; }
+button.link.sure { padding: 0 14px; }
+.fit { display: inline-grid; place-items: center; vertical-align: middle; } .fit > * { grid-area: 1 / 1; min-width: 0; } .spare { visibility: hidden; }
 .choice button[aria-pressed='true'], .kinds [aria-pressed='true'], .switch [aria-pressed='true'], .tabs [aria-pressed='true'] { border-color: transparent; background: var(--shell) border-box; color: var(--jet); }
 @media (hover: hover) { button:not(:disabled):hover { filter: brightness(1.16); } button.primary:not(:disabled):hover, button[aria-pressed='true']:hover { filter: brightness(1.05); } }
 :focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
@@ -117,7 +120,7 @@ kbd { display: none; background: var(--ink); color: var(--jet); border-radius: 7
 .doors.of-4 .door { height: 206px; padding-bottom: 34px; } .doors.of-4 .door > .icon { width: 44px; height: 44px; }
 .door.to-elite, .door.to-boss { height: 252px; background: linear-gradient(165deg, #B0202E, #6B0D18 60%) padding-box, var(--shell) border-box; }
 .door.to-elite > .icon, .door.to-boss > .icon { color: var(--ink); }
-.door.cleared { height: 210px; border: 2px dashed var(--rim); background: var(--jet); }
+.door.cleared { height: 210px; } .door.cleared, .door.passing { border-color: var(--rim); border-style: dashed; background: var(--jet); }
 .leave { display: grid; gap: 4px; justify-items: center; text-align: center; }
 .step-back { width: 100%; min-height: 54px; border-radius: 27px; display: flex; align-items: center; gap: 10px; padding: 0 20px; }
 .step-back b { font: 700 19px/1 var(--title); } .step-back span { margin-left: auto; font-size: 13px; }
@@ -177,7 +180,7 @@ kbd { display: none; background: var(--ink); color: var(--jet); border-radius: 7
 .preview footer .long { display: none; }
 .preview.empty { align-items: center; justify-content: center; color: var(--dim); }
 .rival, .hint { display: none; }
-.said { text-align: center; font-weight: 800; color: var(--good); padding: 6px 0 0; } .said.problems { color: var(--bad); }
+.said { text-align: center; font-weight: 800; color: var(--good); padding: 0 0 8px; } .said.problems { color: var(--bad); }
 
 /* Gear on a phone: worn, preview, then the bag or the stash */
 .gear .gear-cols { display: flex; flex-direction: column; gap: 9px; }
@@ -208,13 +211,14 @@ kbd { display: none; background: var(--ink); color: var(--jet); border-radius: 7
 /* Skills, shop, passives */
 .slots, .skills .slot { display: grid; gap: 11px; align-content: start; }
 .skill { display: flex; gap: 14px; align-items: center; } .skill > div { flex: 1; min-width: 0; } .skill p { font-size: 14px; font-weight: 600; margin-top: 5px; } .skill h3 { font-size: 24px; }
+.texts { display: grid; place-items: start stretch; } .skill .problems { font-weight: 700; }
 .progress { display: grid; gap: 4px; min-width: 62px; font-size: 14px; text-align: right; } .progress .bar { height: 5px; }
 .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px 4px; margin-top: 14px; }
 .picks button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; border-radius: 12px; font-size: 12px; font-weight: 700; }
 .supports { display: grid; gap: 7px; margin-top: 14px; }
 .supports button { display: flex; align-items: center; gap: 11px; text-align: left; border-radius: 14px; padding: 8px 12px; background: var(--jet); }
 .supports button[aria-pressed='true'] { border-color: transparent; background: linear-gradient(var(--jet), var(--jet)) padding-box, var(--shell) border-box; }
-.supports button .icon { color: var(--pink); } .supports b { display: block; } .supports span span, .supports button > .small { font-size: 13px; font-weight: 600; }
+.supports button .icon { color: var(--pink); } .supports b { display: block; } .supports button > span { flex: 1; min-width: 0; } .supports .line b { flex: none; } .supports .elsewhere { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .supports span span, .supports button > .small { font-size: 13px; font-weight: 600; }
 .choice { display: grid; gap: 8px; } .legend { font-weight: 800; }
 .choice > div { display: flex; flex-wrap: wrap; gap: 8px; } .choice button { flex: 1 1 0; min-width: 62px; }
 .node { display: flex; align-items: center; gap: 11px; padding: 11px 0; border-top: 1px solid var(--rule); }
@@ -265,7 +269,7 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
 /* Fights */
 .fight {
   position: relative; display: grid; gap: 7px 12px; width: 100%; max-width: 560px; min-height: 100dvh; margin: 0 auto; padding: 8px 8px max(6px, env(safe-area-inset-bottom));
-  grid-template: 'time time' auto 'speech speech' auto 'rule rule' auto 'lanes lanes' minmax(270px, 1fr) 'foe foe' auto 'life mana' auto 'flasks flasks' auto 'chips chips' auto 'fan fan' auto / 1fr 1fr;
+  grid-template: 'time time' auto 'speech speech' auto 'rule rule' auto 'lanes lanes' minmax(264px, 1fr) 'foe foe' auto 'life mana' auto 'flasks flasks' auto 'chips chips' auto 'fan fan' auto / 1fr 1fr;
 }
 .fight-title { display: none; }
 .timeline { grid-area: time; display: flex; gap: 4px; }
@@ -283,7 +287,8 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
 .pack { position: relative; width: 100%; min-height: 0; padding: 8px 4px; border-width: 2px; border-radius: 13px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--ink); }
 .pack > .icon { color: var(--mint); } .pack.primal > .icon { color: var(--primal); } .pack.devotion > .icon { color: var(--devotion); } .pack.umbra > .icon { color: var(--umbra); } .pack.machina > .icon { color: var(--machina); }
 .pack.rare, .pack.elite, .pack.boss { border-color: var(--pink); border-style: double; border-width: 5px; }
-.pack.selected { border: 2.5px solid transparent; background: var(--black) padding-box, var(--shell) border-box; }
+.pack.selected { border-color: transparent; border-style: solid; background: var(--black) padding-box, var(--shell) border-box; }
+.pick-keys { display: none; }
 .pack .intent { max-width: 100%; border-radius: 14px; padding: 2px 7px; background: #46292C; font-size: 13px; text-align: center; overflow-wrap: anywhere; }
 .pack.selected .intent { background: var(--shell); color: var(--jet); } .pack.danger .intent { background: var(--life); color: var(--jet); }
 .pack .name { order: 1; font: 700 15px/1.05 var(--title); text-align: center; } .pack .members { order: 2; display: grid; gap: 3px; width: 100%; } .pack .members .bar { height: 6px; }
@@ -295,7 +300,7 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
 .log li span { display: inline-block; width: 28px; color: var(--pink); }
 .defences { grid-area: foe; padding-top: 8px; text-align: center; font-size: 12px; font-weight: 600; }
 .life-side { grid-area: life; position: relative; display: grid; gap: 4px; align-content: start; } .mana-side { grid-area: mana; }
-.chips { grid-area: chips; display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; align-items: center; min-height: 24px; }
+.chips { grid-area: chips; display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; align-content: center; align-items: center; min-height: 53px; }
 .fan { grid-area: fan; --main: min(136px, 35vw); height: 250px; position: relative; }
 .disc {
   --size: min(88px, calc((min(100vw, 560px) - 16px) / var(--n) - 5px)); width: var(--size); height: var(--size); min-height: 0; padding: 3px; border: 2px solid transparent; border-radius: 50%; background: var(--black) padding-box, var(--shell) border-box;
@@ -352,7 +357,7 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
 
   .gear { height: 100dvh; min-height: 620px; padding: 16px 24px 20px; gap: 14px; }
   .gear .gear-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(380px, 452px) minmax(320px, 1fr) minmax(380px, 452px); gap: 20px; }
-  .gear .gear-cols > * { order: 0; min-height: 0; } .gear .inventory { grid-column: 3; grid-row: 1; display: flex; flex-direction: column; gap: 13px; overflow-y: auto; } .gear .switch, .phone-only { display: none; }
+  .gear .gear-cols > * { order: 0; min-height: 0; } .gear .inventory { grid-column: 3; grid-row: 1; display: flex; flex-direction: column; gap: 13px; overflow-y: auto; scrollbar-gutter: stable; } .gear .switch, .phone-only { display: none; }
   .gear .worn { display: grid; gap: 10px; } .gear .worn h2 { display: block; } .gear .worn, .gear .bag, .gear .belt-flasks { order: 0; }
   .gear .stash { display: flex; flex-direction: column; gap: 12px; } .gear .stash .scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; margin: -6px; } .gear .stash .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .gear .stash .cell, .gear .stash .cell-empty { height: 62px; } .gear .bag .cell, .gear .bag .cell-empty { height: 60px; }
@@ -362,8 +367,8 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
   .at-weapon .icon, .at-offhand .icon { width: 62px; height: 62px; } .at-body .icon { width: 44px; height: 44px; }
   .gear .numbers { overflow-y: auto; } .gear .numbers .small { margin-top: 12px; }
 
-  .preview-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; } .gear .preview-col { position: static; overflow-y: auto; padding: 1px; }
-  .gear .preview { height: auto; } .preview { border-width: 3px; border-radius: 20px; padding: 20px 22px; flex: none; } .preview.empty { min-height: 240px; }
+  .preview-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; } .gear .preview-col { position: static; overflow-y: auto; scrollbar-gutter: stable; padding: 1px; }
+  .gear .preview { height: auto; min-height: min(560px, 62dvh); } .preview { border-width: 3px; border-radius: 20px; padding: 20px 22px; flex: none; } .preview.empty { min-height: 240px; }
   .preview header { gap: 16px; } .preview header > .icon { width: 60px; height: 60px; } .preview h2 { font-size: 28px; } .preview header p { font-size: 15px; margin-top: 4px; }
   .preview-body { overflow: visible; font-size: 15px; margin: 12px 0; } .facts { border: 0; padding: 0; } .facts li { display: block; border-top: 1px solid var(--rule); padding: 5px 0; } .facts li:not(:last-child)::after { content: none; }
   .versus { order: 0; background: var(--jet); border-radius: 13px; padding: 10px 14px; margin-top: 8px; } .versus p { font-size: 14px; } .changes { font-size: 16px; }
@@ -392,7 +397,7 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
   .lanes .panel > div { padding: 22px 24px; } .pack { padding: 12px 14px; gap: 6px; border-radius: 18px; } .pack > .icon { width: min(104px, 10vh); height: min(104px, 10vh); } .pack > .icon path { stroke-width: 1.4; } .crowded .pack > .icon { width: 44px; height: 44px; }
   .rule { font-size: 14px; } .pack .intent { font-size: 17px; padding: 2px 16px; } .pack .name { font-size: 23px; } .pack .members .bar { height: 8px; } .pack .when, .pack .life-text { font-size: 14px; } .pack .chip { font-size: 13px; } .range { font-size: 14px; }
   .defences { padding: 0; text-align: right; align-self: end; font-size: 14px; } .defences b { display: block; font: 700 20px/1.2 var(--title); color: var(--pink); }
-  .chips { justify-content: flex-start; align-self: end; } .meter .line { font-size: 15px; } .fight .meter .bar { height: 24px; } .fight .meter .bar.ward { height: 16px; }
+  .chips { justify-content: flex-start; align-content: flex-end; align-self: end; } .meter .line { font-size: 15px; } .fight .meter .bar { height: 24px; } .fight .meter .bar.ward { height: 16px; }
   .fan { height: 250px; width: 100%; max-width: 760px; justify-self: center; --main: 176px; container-type: inline-size; }
   .disc.main { bottom: auto; top: 44px; } .disc.main .label { font-size: 28px; } .disc.main .line2 { font-size: 15px; }
   .disc:not(.main) .label { font-size: clamp(12.5px, calc(var(--size) * 0.14), 18px); } .disc:not(.main) .label.tight { font-size: clamp(11.5px, calc(var(--size) * 0.12), 16px); } .disc.main .label.tight { font-size: 24px; }

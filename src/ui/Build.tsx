@@ -5,7 +5,7 @@ import { aspectPoints, mainPoints, spent, TRIAL_FROM } from '../data/passives';
 import { MAIN_SKILLS, SECONDARY_SKILLS, skillInfo, skillNeeds, SUPPORTS, workingLevel, type SkillId, type SupportId } from '../data/skills';
 import { allPassives, buy, buyProblem, canAddPassive, levelOf, nameOf, priceOf, setPassive, setSkill, statsFor, supportFitsSlot, tierOf, toggleSupport, type GameState, type SkillSlot } from '../rules/game';
 import { canRefund, canReset, refundPassive, refundPrice, resetPassives } from '../rules/merchant';
-import { Bar, Coin, Head, n, SureButton } from './common';
+import { Bar, Coin, Fit, Head, n, SureButton } from './common';
 import { Icon } from './icons';
 import { DETAIL } from './NumbersScreen';
 import { PassiveTree } from './PassiveTree';
@@ -50,26 +50,32 @@ function Progress({ g, id }: { g: GameState; id: SkillId | SupportId }) {
   return <span class="progress"><b>Level {l}</b><Bar value={g.owned[id]! - from} max={skillXpAt(l + 1) - from} kind="xp" label={`XP to level ${l + 1}`} /></span>;
 }
 
+/** What a skill does and needs. Every skill you could pick keeps room for its text, so the buttons under it stay put. */
+function SkillText({ g, id }: { g: GameState; id: SkillId }) {
+  const warn = skillWarning(g, id);
+  return (
+    <span class="skill"><Coin icon={skillInfo(id).icon} size={84} class="on" /><div><div class="line"><h3>{nameOf(id)}</h3><Progress g={g} id={id} /></div><p>{skillInfo(id).text} {DETAIL[id](workingLevel(id, levelOf(g, id), statsFor(g)))}.</p><p><Needs g={g} id={id} /></p>
+      {warn && <p class="problems">{warn} You can still fight with your other skills.</p>}</div></span>
+  );
+}
+
 function SlotEditor({ g, at, title, commit, asks }: { g: GameState; at: SkillSlot; title: string; commit: () => void; asks: Attribute | null }) {
   const slot = at === 'main' ? g.main : g.secondary[at];
   const options = (at === 'main' ? ids(MAIN_SKILLS) : ids(SECONDARY_SKILLS)).filter((id) => g.owned[id] !== undefined) as SkillId[];
   const shown = options.filter((id) => !asks || asksFor(id, asks) || slot?.skill === id);
   const open = supportSlots(g.level);
   const usable = slot ? ids(SUPPORTS).filter((s) => g.owned[s] !== undefined && (supportFitsSlot(g, at, s) || slot.supports.includes(s))) : [];
-  const warn = slot && skillWarning(g, slot.skill);
   const pick = (id: SkillId | null) => { setSkill(g, at, id); commit(); };
   return (
     <section class="slot">
       <h2>{title}</h2>
       <div class="card">
-        {slot ? (
-          <div class="skill"><Coin icon={skillInfo(slot.skill).icon} size={84} class="on" /><div><div class="line"><h3>{nameOf(slot.skill)}</h3><Progress g={g} id={slot.skill} /></div><p>{skillInfo(slot.skill).text} {DETAIL[slot.skill](workingLevel(slot.skill, levelOf(g, slot.skill), statsFor(g)))}.</p><p><Needs g={g} id={slot.skill} /></p></div></div>
-        ) : <p>{options.length ? 'Empty. Pick a skill below.' : 'Empty. The merchant at the entrance sells skills for this slot.'}</p>}
-        {warn && <p class="problems">{warn} You can still fight with your other skills.</p>}
+        {options.length ? <Fit class="texts" now={slot ? options.indexOf(slot.skill) : options.length} all={[...options.map((id) => <SkillText key={id} g={g} id={id} />), 'Empty. Pick a skill below.']} />
+          : <p>Empty. The merchant at the entrance sells skills for this slot.</p>}
         {options.length > 0 && (
           <div class="picks" role="group" aria-label={title}>
             {shown.map((id) => <button key={id} aria-pressed={slot?.skill === id} onClick={() => pick(id)}><Coin icon={skillInfo(id).icon} class={slot?.skill === id ? 'on' : ''} />{nameOf(id)}</button>)}
-            {slot && <button onClick={() => pick(null)}><Coin icon="none" />Empty</button>}
+            <button aria-pressed={!slot} onClick={() => pick(null)}><Coin icon="none" class={slot ? '' : 'on'} />Empty</button>
           </div>
         )}
         {slot && usable.length > 0 && (
@@ -80,7 +86,7 @@ function SlotEditor({ g, at, title, commit, asks }: { g: GameState; at: SkillSlo
               const elsewhere = !on && [g.main, ...g.secondary].find((x) => x && x !== slot && x.supports.includes(s));
               return (
                 <button key={s} aria-pressed={on} disabled={!on && slot.supports.length >= open} onClick={() => { toggleSupport(g, at, s); commit(); }}>
-                  <Icon name={on ? 'check' : 'support'} size={26} /><span><b>{SUPPORTS[s].name}</b><span>{on && !supportFitsSlot(g, at, s) ? 'Inactive: it doesn’t fit this skill. ' : ''}Level {levelOf(g, s)}: {SUPPORTS[s].text(levelOf(g, s))}{elsewhere ? `. Now on ${skillInfo(elsewhere.skill).name}` : ''}</span></span>
+                  <Icon name={on ? 'check' : 'support'} size={26} /><span><span class="line"><b>{SUPPORTS[s].name}</b>{elsewhere && <span class="elsewhere">Now on {skillInfo(elsewhere.skill).name}</span>}</span><span>{on && !supportFitsSlot(g, at, s) ? 'Inactive: it doesn’t fit this skill. ' : ''}Level {levelOf(g, s)}: {SUPPORTS[s].text(levelOf(g, s))}</span></span>
                 </button>
               );
             })}

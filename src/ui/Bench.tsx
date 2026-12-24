@@ -8,7 +8,7 @@ import {
 } from '../rules/crafting';
 import { GEAR_SLOTS, isFlask, type Loot } from '../rules/items';
 import { UNIQUES } from '../data/uniques';
-import { Head, n, SureButton } from './common';
+import { Fit, Head, n, SureButton } from './common';
 import { Kbd, useHot } from './hotkeys';
 import { Icon } from './icons';
 import { baseLines, ItemButton, kindLine, kindOf, KINDS, lootIcon, lootName, lootTone, nameTone } from './Items';
@@ -97,7 +97,7 @@ export function BenchScreen({ g, commit, onBack }: { g: GameState; commit: () =>
     const costs = isCurrency(a) ? [`${left} left`] : x ? costText(craftCost(x, a)) : [];
     return (
       <button key={a} class={`act ${bad || (isCurrency(a) && !left) ? 'dim' : ''}`} aria-pressed={action === a} onClick={() => { setAction(a); setEvery(false); forget(); }}>
-        <span><b>{nameOf(a)}</b><span>{bad ? `${bad}.` : text}</span></span>
+        <span><b>{nameOf(a)}</b><Fit now={bad ? 1 : 0} all={[text, bad && `${bad}.`]} /></span>
         <span class={`cost ${x && payProblem(g, x, a) ? 'problems' : ''}`}>{costs.map((c) => <span key={c}>{c}</span>)}</span>
       </button>
     );
@@ -135,8 +135,10 @@ export function BenchScreen({ g, commit, onBack }: { g: GameState; commit: () =>
                 )}
                 {!every && toggle}
               </div>
-              {said && <p class={`said ${said.bad ? 'problems' : ''}`} role="status">{said.text}</p>}
-              {why && action && <p class="problems why">{why}.</p>}
+              <div class="notes">
+                {said && <p class={`said ${said.bad ? 'problems' : ''}`} role="status">{said.text}</p>}
+                {why && action && <p class="problems why">{why}.</p>}
+              </div>
               <footer>
                 {action && isCurrency(action) && !why
                   ? <SureButton key={`${action}${x.id}`} class="primary big" hotkey="go" sure={`Use 1 ${nameOf(action)}? No way back.`} onClick={act}>Use {nameOf(action)}</SureButton>

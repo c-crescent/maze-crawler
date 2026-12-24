@@ -22,6 +22,11 @@ export function Meter({ name, text, class: c, ...bar }: { name: string; text: st
   return <div class={`meter ${c ?? ''}`}><div class="line"><span>{name}</span><span>{text}</span></div><Bar {...bar} /></div>;
 }
 
+/** One text of several, in the room the biggest one needs, so nothing moves when it changes. */
+export function Fit({ now, all, class: c }: { now: number; all: ComponentChildren[]; class?: string }) {
+  return <span class={`fit ${c ?? ''}`}>{all.map((x, i) => <span key={i} class={i === now ? '' : 'spare'} aria-hidden={i === now ? undefined : 'true'}>{x}</span>)}</span>;
+}
+
 /** A button that asks once more before doing something you can't undo. Doing anything else takes the question back. */
 export function SureButton({ children, sure, onClick, class: c, label, hotkey }: { children: ComponentChildren; sure: string; onClick: () => void; class?: string; label?: string; hotkey?: KeyId }) {
   const [asked, setAsked] = useState(false);
@@ -33,7 +38,7 @@ export function SureButton({ children, sure, onClick, class: c, label, hotkey }:
     addEventListener('click', onClick, true);
     return () => removeEventListener('click', onClick, true);
   }, [asked]);
-  return <button ref={self} {...hot(hotkey)} data-asked={asked ? '' : undefined} class={`${c ?? ''} ${asked ? 'warn' : ''}`} aria-label={asked ? undefined : label} title={asked ? undefined : label} onBlur={() => setAsked(false)} onClick={() => { if (asked) { setAsked(false); onClick(); } else setAsked(true); }}>{asked ? sure : children}<Kbd id={hotkey} /></button>;
+  return <button ref={self} {...hot(hotkey)} data-asked={asked ? '' : undefined} class={`sure ${c ?? ''} ${asked ? 'warn' : ''}`} aria-label={asked ? undefined : label} title={asked ? undefined : label} onBlur={() => setAsked(false)} onClick={() => { if (asked) { setAsked(false); onClick(); } else setAsked(true); }}><Fit now={asked ? 1 : 0} all={[children, sure]} /><Kbd id={hotkey} /></button>;
 }
 
 /** "12 Scraps, 1 boss material, 2 Seal". Empty when there's nothing. */

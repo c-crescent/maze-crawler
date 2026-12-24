@@ -4,7 +4,7 @@ import { MAX_FLOOR } from '../data/economy';
 import { REGION_IDS, REGIONS } from '../data/enemies';
 import { NO_TUNING, STARTING_WEAPONS, type GameState } from '../rules/game';
 import { WEAPONS, type WeaponType } from '../data/numbers';
-import { Arch, Head, SureButton, Willow } from './common';
+import { Arch, Fit, Head, SureButton, Willow } from './common';
 import { Kbd, useHot } from './hotkeys';
 import { bind, CHOICE_KEYS, DEFAULT_KEYS, KEY_GROUPS, KEY_NAMES, keyLabel, type KeyId, type Keys } from './keys';
 import { TEST_TOOLS } from './testTools';
@@ -32,7 +32,7 @@ export function SettingsScreen({ g, commit, keys, setKeys, onBack, onNew, onJump
       <details>
         <summary>Keyboard</summary>
         {KEY_GROUPS.map(([title, ids]) => <section key={title} class="key-group"><h3>{title}</h3>{ids.map((id) => (
-          <div key={id} class="node"><span class="grow">{KEY_NAMES[id]}</span><button aria-label={`Change the key for ${KEY_NAMES[id]}`} onClick={() => setWait(id)}>{wait === id ? 'Press a key…' : keyLabel(keys[id])}</button></div>
+          <div key={id} class="node"><span class="grow">{KEY_NAMES[id]}</span><button aria-label={`Change the key for ${KEY_NAMES[id]}`} onClick={() => setWait(id)}><Fit now={wait === id ? 1 : 0} all={[keyLabel(keys[id]), 'Press a key…']} /></button></div>
         ))}</section>)}
         <button onClick={() => setKeys(DEFAULT_KEYS)}>Reset the keys</button>
       </details>
