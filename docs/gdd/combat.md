@@ -164,9 +164,9 @@ Status: **approved** (2026-12-22), ST1 a, ST2 a, ST3 e, ST4 a, ST5 a, ST6 c (cha
 
 - **Enemy life keeps the same curve past floor 70** (EN5 c), even though skills stop at level 20. The deep floors are meant to need a near-perfect build.
 - **Expected life** (LF1 a) means life **with expected gear and passives**: **66 at level 1, 250 at 10, 580 at 20, 1,100 at 30, 2,300 at 50 and 3,500 at 70**, in straight lines between (HL1 a, replacing one straight line). Base life alone is about 894 at level 70.
-- **Enemy damage** (EN3 d): **each enemy type lists its own damage.** As averages, measured against your expected life at that level before your defences:
-  - A **full normal pack of 4** deals about **8%** of your life per action (about 5 at floor 1, 20 at floor 10, 88 at floor 30 and 280 at floor 70): **2% per member**, as separate hits. A **rare** member hits for about **4%** (Packs).
-  - An **elite** hit is about **12%**.
+- **Enemy damage** (EN3 d, raised by ED1 a after the 0.3 playtest): **each enemy type lists its own damage.** As averages, measured against your expected life at that level before your defences:
+  - A **full normal pack of 4** deals about **20%** of your life per action (about 13 at floor 1, 50 at floor 10, 220 at floor 30 and 700 at floor 70): **5% per member**, as separate hits. A **rare** member hits for about **9%** (Packs).
+  - An **elite** hit is about **18%**.
   - A **boss's** ordinary hit is about **15%**, and its telegraphed big hit about **35%**.
 - **Enemy resistances rise with depth** (EN4 c): **0% at level 1, up to 40% at about level 70**, then they **stay at 40%**.
   - They rise in a straight line (about 17% at level 30), equally for Primal, Umbra, Devotion and Machina. Physical damage goes through enemy armour instead.

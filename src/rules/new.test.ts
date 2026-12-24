@@ -40,6 +40,19 @@ describe('totems', () => {
     expect(most(totem(['multipleTotems']))).toBe(3);
     expect(most(totem(['multipleTotems'], { secondIdol: 1, ancestralHost: 1 }))).toBe(5);
   });
+  it('Flamewood can kill a boss during its own attack, even when it would mend next', () => {
+    const f = fight({ region: 'ledger', foe: 1, main: { skill: 'holyFlameTotem', supports: ['flamewood'] } });
+    f.act({ kind: 'main', lane: 1, front: true });
+    const boss = f.packs[0]!;
+    const totem = f.totems[0]!;
+    Object.assign(boss, { actions: 1, intent: { kind: 'flurry', target: 'totem', hidden: false } });
+    boss.members[0]!.life = 1;
+    totem.life = totem.maxLife = 1e9;
+    totem.flamewoodReady = true;
+    f.setup.tuning.damage = 1;
+    (f as unknown as { packTurn(p: typeof boss): void }).packTurn(boss);
+    expect(f.outcome).toBe('won');
+  });
   it('Multiple Totems places 2 at once in different lanes; Second Idol places in half the time and lasts twice as long', () => {
     const f = totem(['multipleTotems']);
     f.act({ kind: 'main', lane: 1 });

@@ -62,7 +62,7 @@ export interface Tally {
   lifeSpent: number; stuns: number; timeStunned: number; normalAttacks: number; lowestLife: number;
 }
 /** Raise this whenever old actions would play out differently: saved fights and replays from before are then dropped. */
-export const REPLAY_VERSION = 6;
+export const REPLAY_VERSION = 7;
 export interface Replay { v: typeof REPLAY_VERSION; seed: number; setup: Setup; actions: FightAction[] }
 
 interface Part { type: DamageType; min: number; max: number; tag?: SubTag; fromPhysical?: boolean }
@@ -1401,6 +1401,7 @@ export class Fight {
       if (m.shock && --m.shock.turns <= 0) m.shock = null;
     }
     this.sweep();
+    if (this.outcome || !p.members.length) return; // Flamewood can kill it during its own attack
     this.chooseIntent(p);
   }
 

@@ -8,6 +8,16 @@ Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design i
 
 **MVP 0.1 is built and playable from a new character to floor 30** (2026-12-23), in `src/`. The designer asked for it all in one go: "build the MVP all the way through. fill any design gaps yourself, and inform me of those decisions after". See the [README](../README.md) to run it. The fights were committed as `04292e0`, the rest in the commit after it.
 
+## Approved on 2026-12-24: enemies hit harder (ED1 a)
+
+After testing 0.3, the designer wanted enemies more lethal. **Normal members now hit for 5% of expected life (was 2%), rare members 9% (was 4%) and elites 18% (was 12%).** Bosses stay at 15% and 35%, and enemy life is unchanged, so fights stay quick. The rule is in [combat.md](gdd/combat.md).
+
+- **Why not bosses:** with the old numbers, every death of the simple bot was to a boss. Everything x1.5 dropped its boss wins on floors 10-30 from 84% to 24%.
+- **Simulated** (one run per build): all four reach floor 70, with 0-23 deaths per run in normal fights. A normal fight on floors 21-30 costs Rage, Pure and Mana 15-47% of their life (was 5-12%), and Totems about 100%, healed with flasks.
+- **Gaps, approved:** BT2 no longer doubles pack damage, because it would stack. A fight in progress restarts once (`REPLAY_VERSION` 7).
+- **Fixed:** the game crashed when Flamewood killed a boss during its own attack and the boss would mend next.
+- Measurements further down are from before this change.
+
 ## Waiting for the designer
 
 Nothing from 0.3. The gaps of its build are approved (2026-12-24), in [gdd/0.3/gaps.md](gdd/0.3/gaps.md).
@@ -41,7 +51,7 @@ The designer's go-ahead: build it straight on `main`, two parts at once. The des
 
    **The designer's decisions** (2026-12-23):
    - **Every gap Claude filled is approved**, in crafting.md, entrance.md, items.md, events.md and screens-0.2.md, and the three fixes above.
-   - **Enemy numbers (EN1 d):** today's stay the default. BT1–BT3 are judged later, with a better bot.
+   - **Enemy numbers (EN1 d):** today's stay the default (damage changed later, by ED1 a). BT1–BT3 are judged later, with a better bot.
    - **Gold (GD1 a):** nothing changes for now. Crafting is the main Gold sink.
    - More testers come after 0.4.
 

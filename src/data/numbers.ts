@@ -161,8 +161,8 @@ export const ENEMY = {
     elite: deeper(steps([[1, 78], [10, 460], [20, 1750], [30, 5300]])),
     boss: deeper(steps([[1, 120], [10, 2480], [20, 9380], [30, 28600]])),
   } as Record<EnemyRank, (floor: number) => number>, // BF1
-  /** Share of your expected life per hit, before your defences (EN3). */
-  damage: { normal: 0.02, rare: 0.04, elite: 0.12, boss: 0.15 } as Record<EnemyRank, number>,
+  /** Share of your expected life per hit, before your defences (EN3; normal, rare and elite raised by ED1 a). */
+  damage: { normal: 0.05, rare: 0.09, elite: 0.18, boss: 0.15 } as Record<EnemyRank, number>,
   bossBigHit: 0.35,
   /** The boss's big hit comes every 4th action, announced one action ahead (EB4 a). */
   bossBigHitEvery: 4,
@@ -187,7 +187,7 @@ export const ENEMY = {
 export const BUILD_TEST = {
   bossLife: line([[1, 2], [10, 1.7], [20, 1.7], [30, 1.5]]),
   life: { normal: 2, rare: 1.5, elite: 1.5 },
-  packDamage: 2,
+  packDamage: 1, // was 2: normal and rare enemies now hit harder than that by default (ED1 a)
 };
 
 // ---------- Vanguard skills (skills.md) ----------

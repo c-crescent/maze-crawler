@@ -353,7 +353,7 @@ describe('approved enemy rules (enemies.md)', () => {
     let last = -Infinity;
     let stuns = 0;
     for (let i = 0; i < 300; i++) {
-      f.life = f.stats.maxLife;
+      f.life = 1e9; // its helpers can't end the fight
       for (const p of f.packs) for (const m of p.members) m.life = m.maxLife;
       const before = f.tally.stuns;
       f.act({ kind: f.blockedReason({ kind: 'attack' }) ? 'wait' : 'attack' });
