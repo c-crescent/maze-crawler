@@ -10,9 +10,9 @@ Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design i
 
 ## Waiting for the designer
 
-1. **The gaps of the 0.3 build**, listed in [gdd/0.3/gaps.md](gdd/0.3/gaps.md): to approve.
+Nothing from 0.3. The gaps of its build are approved (2026-12-24), in [gdd/0.3/gaps.md](gdd/0.3/gaps.md).
 
-### 0.3 is built (2026-12-24)
+### 0.3 is built and closed (2026-12-24)
 
 - **Where things are:** the tree in `src/data/passives.ts`, builds and their passive plans in `src/data/builds.ts`, Uniques in `src/data/uniques.ts`, trials in `src/rules/game.ts` (`startTrial`, `finishTrial`), and the new screens in `src/ui/PassiveTree.tsx` and `src/ui/Shrines.tsx`.
 - **Saves:** 0.3 uses a new save, so older characters start over (UC5 d). The old save stays in the browser, unread.

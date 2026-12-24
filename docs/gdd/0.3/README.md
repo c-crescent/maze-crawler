@@ -14,6 +14,6 @@ Status: **approved** (2026-12-24). Where a sheet here differs from an older desi
 | [uniques.md](uniques.md) | The first 12 Uniques | gear.md |
 | [invasion.md](invasion.md) | Invasion, blueprints and a price for each Unique | events.md |
 | [numbers-and-screens.md](numbers-and-screens.md) | Enemy numbers and prices past floor 30, and the new screens | combat.md, ui.md |
-| [gaps.md](gaps.md) | What Claude decided while building it (**to approve**) | |
+| [gaps.md](gaps.md) | What Claude decided while building it (approved) | |
 
 **Waiting for the better bot:** enemy numbers past floor 30, totem damage, the two trials, the Uniques' effects and the blueprint prices. The Gold sinks (GD1) wait for crafting.

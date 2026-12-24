@@ -1,6 +1,6 @@
 # Gaps Claude filled while building 0.3
 
-Status: **to approve.** The designer asked for the build in one go (2026-12-24), so these were decided while building. Each can still change.
+Status: **approved** (2026-12-24). The designer asked for the build in one go, so these were decided while building.
 
 ## Trials and shrines (GF1)
 
