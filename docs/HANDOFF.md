@@ -4,7 +4,7 @@ Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design i
 
 ## Where we are
 
-**0.2 is built** (2026-12-23). Next is 0.3, see the [roadmap](roadmap.md).
+**0.3 is designed and being built** (2026-12-24): the approved sheets are in [gdd/0.3/](gdd/0.3/README.md). The designer's go-ahead: "commit, then build all the way through". **0.2 is built** (2026-12-23).
 
 **MVP 0.1 is built and playable from a new character to floor 30** (2026-12-23), in `src/`. The designer asked for it all in one go: "build the MVP all the way through. fill any design gaps yourself, and inform me of those decisions after". See the [README](../README.md) to run it. The fights were committed as `04292e0`, the rest in the commit after it.
 

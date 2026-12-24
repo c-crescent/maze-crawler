@@ -1,5 +1,7 @@
 # The entrance
 
+> **Changed in 0.3:** the shrines, the trials and the price of changing gods are in [0.3/trials.md](0.3/trials.md) and [0.3/numbers-and-screens.md](0.3/numbers-and-screens.md).
+
 Status: **approved** (2026-12-21), E1–E12. Crafting gets its own sheet (E4).
 
 ## The hub

@@ -1,5 +1,7 @@
 # Gear and Loot
 
+> **Changed in 0.3:** affixes and bases go up to item level 70, and Uniques drop. See [0.3/items-31-70.md](0.3/items-31-70.md) and [0.3/uniques.md](0.3/uniques.md).
+
 Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all classes (character.md).
 
 ## Slots (G1 c)

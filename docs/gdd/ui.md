@@ -1,5 +1,7 @@
 # UI and presentation
 
+> **Changed in 0.3:** new screens and the B key for the shrines are in [0.3/numbers-and-screens.md](0.3/numbers-and-screens.md).
+
 Status: **approved** (2026-12-21), U1–U11. Visual style and item management **approved** (2026-12-23), UI1 d; they change U1 and U5. Skill and healing animations **approved** (2026-12-23), AN1 c, AN2 a, AN3 a.
 
 ## Layout

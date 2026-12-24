@@ -1,5 +1,7 @@
 # Skills
 
+> **Changed in 0.3:** any class can use any skill, but skills need attributes. New: Holy Flame Totem, Ancestral Warchief, Fireball, Chain Lightning, Clarity and 6 supports. See [0.3/flamewright.md](0.3/flamewright.md) and [0.3/mana-spells.md](0.3/mana-spells.md).
+
 Status: **draft** (2026-12-21). Answers SK1–SK3, SK9–SK12; Vanguard (W1–W16) and Skirmisher (R1–R14) approved. Vanguard new skills (W17–W24) approved. MVP 0.1 supports approved (SP1–SP5). Skirmisher and Adept ignored until after MVP 0.1.
 
 ## Classes (SK1 a)

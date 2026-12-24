@@ -7,7 +7,7 @@ Status: **approved** (2026-12-21), M1–M15.
 - The maze has **100 floors**. The floor number **is** the enemy level and the item level of what drops there.
 - **Enemy level** (M9 a): normal enemies = floor number, **elites +2**, the **floor boss +3**. Nothing scales to your character.
 - Item level = the floor number, for every drop on the floor, elites and bosses included.
-- **Regions** (M10 a): **10 regions of 10 floors**. A region is **only its enemy list and its boss pool** (RG1 b): no element focus, no region rule and no stat bonuses.
+- **Regions** (RG4 a, replacing M10 a): **7 regions of 10 floors** on floors 1–70, shuffled once per save. **From floor 71, every floor is a random region with a separate pool of bosses**, usually remixed from older ones; floors 1–70 are the early game, and the climb slows down gradually after them (the designer's words, 0.4). A region is **only its enemy list and its boss pool** (RG1 b): no element focus, no region rule and no stat bonuses.
 
 ## A floor
 
@@ -33,5 +33,5 @@ Status: **approved** (2026-12-21), M1–M15.
 ## Delves
 
 - **Where a delve starts** (M7 b): at **any floor whose boss you've beaten**; you replay that floor and its boss, then go on deeper. You can't skip straight to the next floor (M15 a): replaying the boss is a warm-up, and it gives loot and the full heal. A new save, with no boss beaten yet, starts at floor 1.
-- **Rerolls** (M8 a): a floor's **map is rolled anew every time you enter it**. The **region order** for floors 1–100 is **fixed per save**.
+- **Rerolls** (M8 a): a floor's **map is rolled anew every time you enter it**. The **region order** for floors 1–70 is **fixed per save**.
 - **Going back or fleeing mid-floor** (M11 c): next time you **restart that floor** with a new map.

@@ -1,6 +1,6 @@
 # Game Design Document
 
-Status: structure **approved** (2026-12-21), S1–S11 and Q1–Q5; S5, S8, Q2, Q3 and Q5 rebased by Sheet 4 (approved); entrance (Sheet 5), UI (Sheet 6), crafting (Sheet 7), edge cases (Sheet 8) narrative (Sheet 9) and elements (Sheet 10) approved. Details: [combat.md](combat.md), [character.md](character.md), [gear.md](gear.md), [enemies.md](enemies.md), [items.md](items.md), [maze.md](maze.md), [entrance.md](entrance.md), [ui.md](ui.md), [crafting.md](crafting.md), [edge-cases.md](edge-cases.md), [narrative.md](narrative.md), [elements.md](elements.md), [skills.md](skills.md) (draft), [mvp.md](mvp.md), [passives.md](passives.md), [events.md](events.md), [screens-0.2.md](screens-0.2.md).
+Status: structure **approved** (2026-12-21), S1–S11 and Q1–Q5; S5, S8, Q2, Q3 and Q5 rebased by Sheet 4 (approved); entrance (Sheet 5), UI (Sheet 6), crafting (Sheet 7), edge cases (Sheet 8) narrative (Sheet 9) and elements (Sheet 10) approved. Details: [combat.md](combat.md), [character.md](character.md), [gear.md](gear.md), [enemies.md](enemies.md), [items.md](items.md), [maze.md](maze.md), [entrance.md](entrance.md), [ui.md](ui.md), [crafting.md](crafting.md), [edge-cases.md](edge-cases.md), [narrative.md](narrative.md), [elements.md](elements.md), [skills.md](skills.md) (draft), [mvp.md](mvp.md), [passives.md](passives.md), [events.md](events.md), [screens-0.2.md](screens-0.2.md). **The design of 0.3 is in [0.3/](0.3/README.md), and wins where they differ.**
 
 Names of skills, supports, passive nodes, aspects and the like are written in **Title Case** (for example Thunder Maul, Support: Life Gain on Hit).
 
@@ -25,7 +25,7 @@ A browser fantasy RPG with low-key graphics. You are **one character**, delving 
 | S5 | Exploration | **100 floors of branching paths:** you pick your route node by node; a boss ends each floor (maze.md). |
 | S6 | Goal | **No escape, only delve.** |
 | S7 | Run length | **A delve lasts until you die.** You may also go back to the maze's entrance at any time. |
-| S8 | The maze | **10 regions of 10 floors**, fixed per save; each floor's map is rolled anew every time you enter it. |
+| S8 | The maze | **7 regions of 10 floors** on floors 1–70, fixed per save; random regions from floor 71 (RG4 a); each floor's map is rolled anew every time you enter it. |
 | S9 | Look | **Minimal flat vector art:** silhouettes and simple shapes. |
 | S10 | Devices and saves | **Desktop and phone from the start.** Local browser save with text export and import. |
 | S11 | Time | **Only when you act.** No idle or real-time progress; the game waits for you. |

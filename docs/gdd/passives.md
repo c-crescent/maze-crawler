@@ -1,5 +1,7 @@
 # Passive trees
 
+> **Changed in 0.3:** every class shares one tree with 32 branches, some notables and keystones moved, and the Ravager's points come at levels 55, 60, 65 and 70. See [0.3/passive-tree.md](0.3/passive-tree.md) and [0.3/trials.md](0.3/trials.md). Effects and older rank values below still hold.
+
 Status: **approved** (2026-12-21): the Ravager's tree (RV1–RV7) and the Vanguard's main tree (VT1–VT13).
 
 ## The Ravager's tree (aspect, approved)

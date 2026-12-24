@@ -40,31 +40,31 @@ The systems around the fights, on the 30 floors that already exist.
 
 ### 0.3: Core 2, deeper with trials
 
-- **Adds:** floors 31–70 with 4 new regions, levels up to 70, skill levels up to 20, the 5th support slot at level 40, trials at level 50, a second Vanguard aspect (Tvashtar) with its skills and supports, changing gods, the first Uniques, and the Invasion event with its blueprints (LG1 a). Later versions add more Uniques as needed.
-- **Changes:** the Ravager moves from level 20 to its designed level 50. Characters who already have it keep it.
-- **Design first:** enemy life and armour past floor 30, 4 regions with packs, bosses and memories, 2 trials, Tvashtar's aspect with its 2 builds, the first Uniques, and Invasion's creatures, blueprints and prices.
+- **Adds:** floors 31–70 with 4 new regions, levels up to 70, skill levels up to 20, the 5th support slot at level 40, trials at level 50, a second Vanguard aspect (Tvashtar) with its skills and supports, changing gods, the first Uniques, and the Invasion event with its blueprints (LG1 a). Also **one passive tree and one pool of skills for every class** (the designer's words, 2026-12-24). Later versions add more Uniques as needed.
+- **Changes:** the Ravager moves from level 20 to its designed level 50. **Existing characters start over** (UC5 d, replacing "characters who already have it keep it").
+- **Design: approved** (2026-12-24), in [gdd/0.3/](gdd/0.3/README.md).
 - **Watch:** the Vanguard's last base skills unlock at level 35. Past that, growth comes from skill and support levels (about 10 at floor 35, 20 at floor 70, WD4), passives, gear, the 5th slot and aspect points.
 - **Done when:** both aspects can win their trial, reach floor 70 and fill their 4 aspect points.
 
 ### 0.4: Core 3, the bottom
 
-- **Adds:** floors 71–100 with the last 3 regions, levels up to 100, the heart guardian and the ending, and the event that pushes a skill past level 20 (CR15).
+- **Adds:** floors 71–100, where every floor is a random region with its own pool of remixed bosses (RG2, RG4 a), levels up to 100, the heart guardian and the ending, and the event that pushes a skill past level 20 (CR15).
 - **Also:** save export and import, and save management: several characters per save with a shared stash, ready for the new classes.
-- **Design first:** 3 regions with packs, bosses and memories, the heart, and its ending.
+- **Design first:** the remixed boss pool, how the climb slows down after floor 70, what floors 71–100 give instead of region memories, the heart, and its ending.
 - **Watch:** skill levels and aspect points stop at 70. Only passives, gear and the skill event are left, which fits the approved plan that the deepest floors need a near-perfect build (EN5).
 - **Done when:** a new Vanguard can go from level 1 to beating floor 100, and Gold and path choices still matter at the end.
 
 ### 0.5: The Skirmisher
 
 - **Adds:** the Skirmisher with 2 aspects (Pangu and Chhaya) and their trials, its ranged weapons and quivers, and new skills and supports for those aspects.
-- **Design first:** skill numbers, its passive tree, weapon bases, 2 aspects with 2 builds each, and the new skills and supports. What its first 10 skills do is already approved (R1–R14).
+- **Design first:** skill numbers, the shared tree's Ranged and Traps branches, weapon bases, 2 aspects with 2 builds each, and the new skills and supports. What its first 10 skills do is already approved (R1–R14).
 - **Watch:** hand crossbows are weak unless its skills fire both.
 - **Done when:** all 4 of its builds can beat floor 100 and play differently from the Vanguard's.
 
 ### 0.6: The Adept
 
 - **Adds:** the Adept with 2 aspects (Vayu and Kothar-wa-Khasis) and their trials, summons, wands and focuses, and new skills and supports for those aspects.
-- **Design first:** its first 10 skills are still a draft with MG7 open. Then numbers, passive tree, weapon bases, 2 aspects with 2 builds each, and the new skills and supports.
+- **Design first:** its first 10 skills are still a draft with MG7 open. Fireball, Chain Lightning and Clarity arrive in 0.3. Then numbers, the shared tree's Summons and Curses branches, weapon bases, 2 aspects with 2 builds each, and the new skills and supports.
 - **Done when:** all 4 of its builds can beat floor 100, and all three classes are about equally strong.
 
 ### 0.7: More events, modifiers and side bosses
@@ -94,12 +94,12 @@ The systems around the fights, on the 30 floors that already exist.
 
 ## Aspects
 
-The rules are in [character.md](gdd/character.md#aspects). Only the Ravager is designed.
+The rules are in [character.md](gdd/character.md#aspects). The Ravager and the Flamewright are designed.
 
 | Blessing | Vanguard | Skirmisher | Adept |
 |---|---|---|---|
 | **Primal** | **Ravager** (Artio): built, 0.1 | Veles: 0.8 | Vayu: 0.6 |
-| **Machina** | Tvashtar: 0.3 | Ptah: 0.9 | Kothar-wa-Khasis: 0.6 |
+| **Machina** | **Flamewright** (Tvashtar): 0.3 | Ptah: 0.9 | Kothar-wa-Khasis: 0.6 |
 | **Devotion** | Nanshe: 0.8 | Pangu: 0.5 | Amaterasu: 0.9 |
 | **Umbra** | Chernobog: 0.9 | Chhaya: 0.5 | Mictecacihuatl: 0.8 |
 
@@ -109,11 +109,11 @@ The rules are in [character.md](gdd/character.md#aspects). Only the Ravager is d
 - **Unlocking:** from 0.3, every aspect is won in its trial at level 50. Until then, the Ravager still unlocks at level 20.
 - **Skills and supports** arrive with aspects. The aspect itself still adds none (MV10): they join the class's pool or the shared supports, so every aspect can use them. Each aspect brings what its 2 builds need, with at least 1 skill and 1 support (RM7 a).
 
-**Still to design:** the other 11 aspects (name, focus, tree with keystones, 2 builds), all 12 trials, and the identity each god gives you back.
+**Still to design:** the other 10 aspects (name, focus, tree with keystones, 2 builds), 10 trials, and the identities those gods give back.
 
 **When to design them**
 
-- **Before building each new class:** a name and one-line focus for all 4 of its aspects, so its skills leave room for them. The Vanguard's other 3 get theirs in 0.3.
+- **Before building each new class:** a name and one-line focus for all 4 of its aspects, so its skills leave room for them. Nanshe's and Chernobog's shrines show only a name and damage type for now (NC1 b).
 - **In the version each aspect arrives:** its full tree, 2 builds, trial, and new skills and supports. The Ravager's trial also comes in 0.3.
 
 ## Gaps Claude filled (approved)
@@ -126,6 +126,5 @@ The rules are in [character.md](gdd/character.md#aspects). Only the Ravager is d
 - Save management meaning several characters per save with a shared stash (E7, E11).
 - Tvashtar in 0.3, because changing gods can't be tested with only one aspect.
 - Which god arrives in which version, and when each aspect is designed.
-- Characters keeping the Ravager when 0.3 moves it to level 50.
 - Sound, accessibility and the final name in 1.0.
 - The third and last aspects moving to 0.8 and 0.9 to make room for 0.7.

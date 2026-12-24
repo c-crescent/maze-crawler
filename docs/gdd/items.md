@@ -1,5 +1,7 @@
 # Item bases and drops (MVP 0.1)
 
+> **Changed in 0.3:** bases for item levels 40 to 70 are in [0.3/items-31-70.md](0.3/items-31-70.md).
+
 Status: **approved** (2026-12-23), IT1–IT6, all a. The general rules, defence tables, affix values and drop chances are in [gear.md](gear.md). The data is in `src/data/items.ts`.
 
 ## Weapon bases (IT1 a)

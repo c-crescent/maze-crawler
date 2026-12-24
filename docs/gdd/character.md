@@ -1,5 +1,7 @@
 # Character and Build
 
+> **Changed in 0.3:** the passive tree and the skills are shared by every class, and the first two trials are designed. See [0.3/](0.3/README.md).
+
 Status: **approved** (2026-12-21), B1–B9 and P1–P6.
 
 Each character is persistent (S1); a save can hold any number of characters (E7, E12). A build is a **main skill**, **supports**, **gear** and **passives** (S4).

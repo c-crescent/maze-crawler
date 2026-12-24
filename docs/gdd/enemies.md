@@ -1,5 +1,7 @@
 # Enemies
 
+> **Changed in 0.3:** 4 more regions with their packs, elites, bosses and guardians, and the Invasion creatures. See [0.3/regions.md](0.3/regions.md) and [0.3/invasion.md](0.3/invasion.md).
+
 Status: **regions and packs approved** (2026-12-23), RE1 c, RE2 a, RE3 a, RE4 a, with their gaps. **Elites and bosses approved** (2026-12-23), EB1–EB6, all a, with their gaps.
 
 Life and damage multiply the averages in [combat.md](combat.md). Effects are the chance per hit, and each member rolls on its own (RE3 a, kept for the playtest).

@@ -1,5 +1,7 @@
 # Events (for 0.2)
 
+> **Changed in 0.3:** Invasion is designed in [0.3/invasion.md](0.3/invasion.md).
+
 Status: **approved** (2026-12-23), LG1 a, LG2 d (changed), LG3 b, LG4 a, LG5 c, LG6 a, LG7 a, LG8 a. The five events are the designer's. **0.2 has Lockbox, Ritual, Shrine and Gambler; Invasion comes in 0.3** with the first Uniques.
 
 **Events are this game's version of Path of Exile's league mechanics.** Every event is just a fight, modified in some way. The player can always refuse to take part. Events can be added to a rotation later. This replaces M14 a ("a short choice with a risk and a reward").
