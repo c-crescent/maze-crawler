@@ -1,5 +1,6 @@
 import type { Setup } from '../data/builds';
 import { FLASKS } from '../data/flasks';
+import { tagsOf } from '../data/skills';
 import { Fight, type FightAction } from './fight';
 import { chargesPerUse, flaskValue, type FlaskKind } from './items';
 
@@ -21,14 +22,19 @@ export function suggest(f: Fight): FightAction {
   if (long) f.flasks.forEach((x, slot) => { if (FLASKS[x.flask].gives && !f.bonuses.some((b) => b.flask === x.id)) options.push({ kind: 'flask', slot }); });
   f.setup.secondary.forEach((s, index) => {
     const a: FightAction = { kind: 'secondary', index };
-    if (['determination', 'anger', 'vitality'].includes(s.skill)) {
+    if (['determination', 'anger', 'vitality', 'clarity'].includes(s.skill)) {
       if (!f.auras[s.skill]) options.push(a);
     } else if (s.skill === 'berserk' || s.skill === 'ancestralCry' || s.skill === 'enduringCry') {
       if (long) options.push(a);
     } else options.push(a);
   });
-  const totem = f.setup.main?.skill === 'devouringTotem' || f.setup.main?.skill === 'shockWaveTotem';
-  if (!totem || !f.totems.length) options.push({ kind: 'main' });
+  const { main } = f.setup;
+  if (main && tagsOf(main.skill, main.supports).includes('totem')) {
+    // One more totem while there's room for it, where most enemies stand and fewest totems do.
+    const here = (lane: number) => f.packs.reduce((a, p) => a + (p.lane === lane ? p.members.length : 0), 0) - 3 * f.totems.filter((t) => t.lane === lane).length;
+    const lane = [1, 0, 2].reduce((a, b) => (here(b) > here(a) ? b : a));
+    if (f.totems.filter((t) => t.turns > 1).length < f.totemLimit(main.supports)) options.push({ kind: 'main', lane });
+  } else options.push({ kind: 'main' });
   options.push({ kind: 'attack' }, { kind: 'advance' }, { kind: 'wait' }, { kind: 'main' }, { kind: 'flee' });
   return options.find(ok) ?? { kind: 'wait' };
 }

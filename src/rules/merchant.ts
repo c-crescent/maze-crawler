@@ -1,16 +1,17 @@
 /** The merchant's gear and flasks, selling, salvaging, and paid passive refunds (docs/gdd/entrance.md). */
-import { REFUND, STOCK } from '../data/crafting';
+import { REFUND, STOCK, UNIQUE_SALVAGE } from '../data/crafting';
 import { MERCHANT, priceAt, resale } from '../data/economy';
-import { canRemovePassive, move, rngFor, setPassive, type GameState, type Place } from './game';
-import { isFlask, newFlask, rollItem, rollUtility, type Loot } from './items';
+import { allPassives, canRemovePassive, move, rngFor, setPassive, type GameState, type Place } from './game';
+import { UNIQUES, type UniqueId } from '../data/uniques';
+import { isFlask, newFlask, newUnique, rollItem, rollUtility, type Loot } from './items';
 import type { Rarity } from '../data/items';
 import type { PassiveId } from '../data/passives';
 import type { Rng } from './rng';
 
 export type Way = 'sell' | 'salvage';
 export const priceOfLoot = (x: Loot) => priceAt(isFlask(x) ? MERCHANT.flask : x.rarity === 'rare' ? MERCHANT.rare : MERCHANT.magic, x.level);
-/** What an item is worth: as much Gold sold as Scraps salvaged. */
-export const worthOf = (x: Loot) => resale(isFlask(x) ? 'flask' : x.rarity, x.level);
+/** What an item is worth: as much Gold sold as Scraps salvaged. A Unique leaves boss material instead of Scraps. */
+export const worthOf = (x: Loot) => resale(x.unique ? 'unique' : isFlask(x) ? 'flask' : x.rarity, x.level);
 
 /** 10 pieces of gear, a life, a mana and a utility flask, up to your deepest beaten floor (GL3 b, UF4 a). */
 export function makeStock(rng: Rng, deepest: number): Loot[] {
@@ -46,7 +47,10 @@ function part(g: GameState, place: Place, gone: readonly Loot[], way: Way): stri
   const total = gone.reduce((a, x) => a + worthOf(x), 0);
   for (const x of gone) from.splice(from.indexOf(x), 1);
   if (way === 'sell') g.gold += total;
-  else (g.delve?.purse ?? g.purse).scraps += total;
+  else {
+    const purse = g.delve?.purse ?? g.purse;
+    for (const x of gone) if (x.unique) purse.material += UNIQUE_SALVAGE; else purse.scraps += worthOf(x);
+  }
   return null;
 }
 export function partWith(g: GameState, place: Place, id: string, way: Way): string | null {
@@ -57,6 +61,22 @@ export function partWith(g: GameState, place: Place, id: string, way: Way): stri
 export const bulkOf = (g: GameState, place: Place, rarity: Rarity) => listAt(g, place).filter((x) => !isFlask(x) && !x.fixed && x.rarity === rarity);
 export const partWithAll = (g: GameState, place: Place, rarity: Rarity, way: Way) => part(g, place, bulkOf(g, place, rarity), way);
 
+// ---------- Blueprints ----------
+/** Why a Unique can't be redeemed, or null (IN3 a). */
+export const redeemProblem = (g: GameState, id: UniqueId): string | null =>
+  g.deepest < UNIQUES[id].at ? `Beat floor ${UNIQUES[id].at} first` : g.purse.blueprints < UNIQUES[id].price ? 'Not enough blueprints' : null;
+/** Turns blueprints into a Unique of your choice, at the item level of your deepest beaten floor. */
+export function redeem(g: GameState, id: UniqueId): string | null {
+  if (g.delve) return 'The merchant is at the entrance';
+  const problem = redeemProblem(g, id);
+  if (problem) return problem;
+  g.purse.blueprints -= UNIQUES[id].price;
+  const x = newUnique(rngFor(g), id, g.deepest);
+  g.stash.push(x);
+  move(g, 'stash', 'bag', x.id);
+  return null;
+}
+
 // ---------- Passives ----------
 /** Gold for taking back one point (GL8 a). */
 export const refundPrice = (g: GameState) => priceAt(REFUND.point, g.level);
@@ -64,14 +84,15 @@ export const canRefund = (g: GameState, id: PassiveId) => canRemovePassive(g, id
 export function refundPassive(g: GameState, id: PassiveId): boolean {
   if (!canRefund(g, id)) return false;
   g.gold -= refundPrice(g);
-  setPassive(g, id, g.passives[id]! - 1);
+  setPassive(g, id, allPassives(g)[id]! - 1);
   return true;
 }
 /** Every point back, for boss material (E5 a). */
-export const canReset = (g: GameState) => !g.delve && Object.keys(g.passives).length > 0 && g.purse.material >= REFUND.reset;
+export const canReset = (g: GameState) => !g.delve && Object.keys(allPassives(g)).length > 0 && g.purse.material >= REFUND.reset;
 export function resetPassives(g: GameState): boolean {
   if (!canReset(g)) return false;
   g.purse.material -= REFUND.reset;
   g.passives = {};
+  if (g.god) g.aspects[g.god] = {};
   return true;
 }

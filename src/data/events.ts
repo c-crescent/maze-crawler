@@ -1,18 +1,22 @@
-/** The events of 0.2 (docs/gdd/events.md): a fight with something extra. */
+/** Events (docs/gdd/events.md, and docs/gdd/0.3/invasion.md): a fight with something extra. */
+import type { InvaderId } from './enemies';
 import type { Kind } from './items';
 
-export type EventKind = 'lockbox' | 'ritual' | 'shrine' | 'gambler';
-export const EVENT_KINDS: EventKind[] = ['lockbox', 'ritual', 'shrine', 'gambler'];
+export type EventKind = 'lockbox' | 'ritual' | 'shrine' | 'gambler' | 'invasion';
+export const EVENT_KINDS: EventKind[] = ['lockbox', 'ritual', 'shrine', 'gambler', 'invasion'];
+/** Invasions start here, where the first Uniques do. */
+export const INVASION_FROM = 10;
 export type BoxId = 'weapon' | 'armour' | 'jewellery' | 'flask' | 'scraps';
 export type ShrineId = 'damage' | 'guard' | 'speed' | 'charges' | 'life' | 'drops';
 /** What waits at an event node. A Lockbox's category and a Shrine's bonus are settled before you see them. */
-export type FloorEvent = { kind: 'lockbox'; box: BoxId } | { kind: 'ritual' } | { kind: 'shrine'; shrine: ShrineId } | { kind: 'gambler' };
+export type FloorEvent = { kind: 'lockbox'; box: BoxId } | { kind: 'ritual' } | { kind: 'shrine'; shrine: ShrineId } | { kind: 'gambler' } | { kind: 'invasion'; group: InvaderId };
 
 export const EVENTS: Record<EventKind, { name: string; icon: string }> = {
   lockbox: { name: 'Lockbox', icon: 'chest' },
   ritual: { name: 'Ritual', icon: 'candles' },
   shrine: { name: 'Shrine', icon: 'shrine' },
   gambler: { name: 'Gambler', icon: 'dice' },
+  invasion: { name: 'Invasion', icon: 'comet' },
 };
 
 /** LG5 c: 2 items of one kind at elite odds, or the Scraps of 2 Rares. */

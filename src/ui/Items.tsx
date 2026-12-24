@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
-import { BULK } from '../data/crafting';
+import { BULK, UNIQUE_SALVAGE } from '../data/crafting';
+import { UNIQUES } from '../data/uniques';
 import { BAG_SIZE, FLASK_SLOTS } from '../data/economy';
 import { FLASKS } from '../data/flasks';
 import { WEAPONS } from '../data/numbers';
@@ -35,6 +36,8 @@ const SHEET: [string, (s: Stats) => number, 'n' | '%' | '1'][] = [
 const COMPARED: typeof SHEET = [
   ...SHEET, ['Spell damage', (s) => s.spellInc, '%'], ['Cast speed', (s) => s.castSpeedInc, '%'], ['Primal damage', (s) => s.typeInc.primal, '%'], ['Devotion damage', (s) => s.typeInc.devotion, '%'],
   ['Machina damage', (s) => s.typeInc.machina, '%'], ['Umbra damage', (s) => s.typeInc.umbra, '%'],
+  ['Mana regeneration', (s) => s.manaRegenInc, '%'], ['Spell crit chance', (s) => s.spellCritInc, '%'], ['Burn chance', (s) => s.burnChance, '%'], ['Chill chance', (s) => s.chillChance, '%'], ['Shock chance', (s) => s.shockChance, '%'],
+  ['Damage over time', (s) => s.dotMulti, '%'], ['Burning damage', (s) => s.burnMulti, '%'], ['Bleeding damage', (s) => s.bleedMulti, '%'],
 ];
 const show = (x: number, f: 'n' | '%' | '1') => (x < 0 ? '−' : '') + (f === '%' ? `${Math.round(Math.abs(x) * 100)}%` : f === '1' ? (Math.round(Math.abs(x) * 10) / 10).toLocaleString('en') : n(Math.abs(x)));
 
@@ -65,7 +68,7 @@ export function kindLine(x: Loot): string {
 }
 export const kindOf = (x: Loot) => (isFlask(x) ? 'flask' : baseOf(x).kind);
 /** Everything an item does, one line each. */
-const factLines = (x: Loot): string[] => [...baseLines(x), ...(isFlask(x) ? flaskAffixLines(x) : x.affixes.map((a) => rollText(x, a)))];
+const factLines = (x: Loot): string[] => [...(x.unique ? [UNIQUES[x.unique].effect] : []), ...baseLines(x), ...(isFlask(x) ? flaskAffixLines(x) : x.affixes.map((a) => rollText(x, a)))];
 /** What the base gives, before affixes. */
 export function baseLines(x: Loot): string[] {
   if (isFlask(x)) return [flaskText(x)];
@@ -192,12 +195,15 @@ export function ItemButton({ x, slot, dim, off, poor, ...rest }: CellLook & Reco
       <Icon name={lootIcon(x)} size={30} />
       {slot && <span class={`slot-name ${poor ? 'problems' : ''}`}>{slot}</span>}
       {isFlask(x) && !slot && <span class="uses">{usesLeft(x)}</span>}
-      {!isFlask(x) && x.rarity === 'rare' && <Leaf />}
+      {!isFlask(x) && x.rarity === 'rare' && <Leaf />}{x.unique && <Star />}
     </button>
   );
 }
 /** Marks a Rare item, so rarity doesn't rest on colour alone. */
 const Leaf = () => <svg class="leaf" width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11 Q1 1 11 1 Q11 11 1 11 Z" fill="currentColor" /></svg>;
+
+/** Marks a Unique. */
+const Star = () => <svg class="leaf star" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L15 9 L23 12 L15 15 L12 23 L9 15 L1 12 L9 9 Z" fill="currentColor" /></svg>;
 
 export function Grid({ gear, items, fill = 0, dim, priced }: { gear: Gear; items: Loot[]; fill?: number; dim?: (x: Loot) => boolean; priced?: boolean }) {
   return (
@@ -223,6 +229,8 @@ export function Bag({ gear, dim }: { gear: Gear; dim?: (x: Loot) => boolean }) {
 }
 
 const GIVES: Record<Way, { verb: string; done: string; money: string }> = { sell: { verb: 'Sell', done: 'sold', money: 'Gold' }, salvage: { verb: 'Salvage', done: 'salvaged', money: 'Scraps' } };
+/** What parting with one item gives, in words. */
+const givesFor = (x: Loot, way: Way) => (way === 'salvage' && x.unique ? `${UNIQUE_SALVAGE} boss material` : `${n(worthOf(x))} ${GIVES[way].money}`);
 /** One button for every Common, one for every Magic piece of gear in the bag or the stash. Each asks once. */
 export function Bulk({ gear, place }: { gear: Gear; place: 'bag' | 'stash' }) {
   const { g } = gear;
@@ -264,7 +272,8 @@ export function Preview({ gear, look }: { gear: Gear; look?: boolean }) {
         <header><Icon name={lootIcon(x)} size={56} /><div><h2 class={nameTone(x)}>{name}</h2><p>{kindLine(x)}</p></div></header>
         <div class="preview-body">
           <div class="facts">
-            <ul>{factLines(x).map((t, i) => <li key={i}>{t}</li>)}{x.fixed && <li class="small">Can’t be crafted</li>}</ul>
+            {x.unique && <p class="effect">{UNIQUES[x.unique].effect}</p>}
+            <ul>{factLines(x).slice(x.unique ? 1 : 0).map((t, i) => <li key={i}>{t}</li>)}{x.fixed && <li class="small">Can’t be crafted</li>}</ul>
             {!isFlask(x) && needsOf(x) && <p class="small">Needs {needsOf(x)}</p>}
           </div>
           <div class="versus">
@@ -290,7 +299,7 @@ export function Preview({ gear, look }: { gear: Gear; look?: boolean }) {
           {at === 'bag' && !g.delve && <button {...hot('move')} onClick={() => act(() => move(g, 'bag', 'stash', x.id), `${name} is in the stash.`)}>Put in the stash<Kbd id="move" /></button>}
           {at === 'stash' && <button {...hot('move')} disabled={bagFull(g)} onClick={() => act(() => move(g, 'stash', 'bag', x.id), `${name} is in the bag.`)}>{bagFull(g) ? 'Bag full' : 'Put in the bag'}<Kbd id="move" /></button>}
           {(at === 'bag' || at === 'stash' || at === 'loot') && (g.delve ? ['salvage'] as const : ['sell', 'salvage'] as const).map((way) => (
-            <SureButton key={way} class="part" hotkey={way} sure={`${GIVES[way].verb} it for good?`} onClick={() => act(() => partWith(g, at, x.id, way), `${name} is ${GIVES[way].done} for ${n(worthOf(x))} ${GIVES[way].money}.`)}>{GIVES[way].verb}: {n(worthOf(x))} {GIVES[way].money}</SureButton>
+            <SureButton key={way} class="part" hotkey={way} sure={`${GIVES[way].verb} it for good?`} onClick={() => act(() => partWith(g, at, x.id, way), `${name} is ${GIVES[way].done} for ${givesFor(x, way)}.`)}>{GIVES[way].verb}: {givesFor(x, way)}</SureButton>
           ))}
         </footer>}
       </section>
@@ -304,7 +313,7 @@ export function Preview({ gear, look }: { gear: Gear; look?: boolean }) {
 export function LootRow({ gear, x }: { gear: Gear; x: Loot }) {
   return (
     <button class={`item ${lootTone(x)}`} {...handlers(gear, x)}>
-      <Icon name={lootIcon(x)} size={40} /><span><b class={nameTone(x)}>{lootName(x)}</b><span>{isFlask(x) ? flaskText(x) : kindLine(x)}</span></span>{!isFlask(x) && x.rarity === 'rare' && <Leaf />}
+      <Icon name={lootIcon(x)} size={40} /><span><b class={nameTone(x)}>{lootName(x)}</b><span>{isFlask(x) ? flaskText(x) : kindLine(x)}</span></span>{!isFlask(x) && x.rarity === 'rare' && <Leaf />}{x.unique && <Star />}
     </button>
   );
 }

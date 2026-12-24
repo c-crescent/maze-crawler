@@ -1,11 +1,13 @@
 /** The crafting bench (docs/gdd/crafting.md). `change` works out a result without touching the item; `craft` pays and applies it. */
-import { BELOW_DROPS, BENCH, CRAFTED_POOL, GAMBLE_RARE, REROLL_RARE, type ActionId, type BenchId, type Cost } from '../data/crafting';
+import { BELOW_DROPS, BENCH, BENCH_ONLY, CRAFTED_POOL, GAMBLE_RARE, GAMBLE_UNIQUE, REROLL_RARE, type ActionId, type BenchId, type Cost } from '../data/crafting';
 import { CURRENCIES, type CurrencyId } from '../data/currencies';
 import { priceAt } from '../data/economy';
 import { FLASK_AFFIXES, flaskAffix, type FlaskAffixId } from '../data/flasks';
-import { affix, AFFIXES, DROPS, type AffixId, type Rarity } from '../data/items';
+import { affix, AFFIXES, DROPS, tiersOn, type AffixId, type Rarity } from '../data/items';
+import { WEAPONS } from '../data/numbers';
 import { rngFor, type GameState } from './game';
-import { affixText, baseOf, fits, flaskAffixText, flaskFits, GEAR_SLOTS, isFlask, itemName, maxCharges, openTiers, type AffixRoll, type FlaskAffixRoll, type Loot } from './items';
+import { affixText, baseOf, fits, flaskAffixText, flaskFits, GEAR_SLOTS, isFlask, itemName, maxCharges, newUnique, openTiers, uniquesAt, type AffixRoll, type FlaskAffixRoll, type Loot } from './items';
+import { UNIQUES } from '../data/uniques';
 import { Rng } from './rng';
 
 export type Side = 'prefix' | 'suffix';
@@ -15,7 +17,7 @@ type Range = readonly [number, number];
 export type AnyRoll = Omit<AffixRoll, 'id'> & { id: AnyAffix };
 export interface AffixInfo { name: string; kind: Side; text: string; tiers: readonly { at: number; ranges: readonly Range[] }[] }
 
-export const affixInfo = (x: Loot, id: AnyAffix): AffixInfo => (isFlask(x) ? flaskAffix(id as FlaskAffixId) : affix(id as AffixId));
+export const affixInfo = (x: Loot, id: AnyAffix): AffixInfo => (isFlask(x) ? flaskAffix(id as FlaskAffixId) : { ...affix(id as AffixId), tiers: tiersOn(id as AffixId, baseOf(x)) });
 export const rollsOf = (x: Loot): readonly AnyRoll[] => x.affixes;
 export const rollText = (x: Loot, a: AnyRoll) => (isFlask(x) ? flaskAffixText(a as FlaskAffixRoll) : signed(affixText(a as AffixRoll, baseOf(x))));
 /** Halves carry affixes with negative numbers (RC2 a): "+-9 max life" reads as "−9 max life". */
@@ -72,7 +74,14 @@ function openAffixes(x: Loot, rarity: Rarity): AnyAffix[] {
   return possibleAffixes(x).filter((id) => !taken.has(familyOf(x, id)) && sideCount(x, affixInfo(x, id).kind) < sideCap(rarity));
 }
 const inPool = (x: Loot, id: AnyAffix) => (isFlask(x) ? !!flaskAffix(id as FlaskAffixId).crafted : CRAFTED_POOL.includes(id as AffixId));
-export const chosenPool = (x: Loot): AnyAffix[] => possibleAffixes(x).filter((id) => inPool(x, id));
+/** Max mana can be chosen on every slot and weapon, even where it never drops: with a sceptre's numbers in one hand, a staff's in two. */
+function benchOnly(x: Loot): AnyAffix[] {
+  if (isFlask(x)) return [];
+  const b = baseOf(x);
+  const id: AffixId = !b.weapon ? 'manaPiece' : WEAPONS[b.weapon.type].hands === 1 ? 'manaRod' : 'manaStaff';
+  return BENCH_ONLY.includes(id) && (b.weapon || b.defence) && !fits(id, b) ? [id] : [];
+}
+export const chosenPool = (x: Loot): AnyAffix[] => [...possibleAffixes(x).filter((id) => inPool(x, id)), ...benchOnly(x)];
 /** The item without its chosen affix or hold, which a new one replaces. */
 function withoutChosen<T extends Loot>(x: T): T {
   const out = { ...x, affixes: rollsOf(x).filter((a) => !a.crafted) } as unknown as T;
@@ -101,6 +110,7 @@ function ascents(x: Loot): { gone: AnyRoll | 'hold'; up: AnyRoll }[] {
 
 /** Why an action can't be done to this item, or null. Money is a separate question. */
 export function craftProblem(x: Loot, action: ActionId): string | null {
+  if (x.unique) return 'Uniques can’t be crafted';
   if (x.fixed) return 'Copies and halves can’t be crafted';
   const flask = isFlask(x);
   const count = affixCount(x);
@@ -217,10 +227,14 @@ export function change(from: Loot, action: ActionId, rng: Rng, choice?: AnyAffix
     }
     case 'kindle': addRandom(rng, x, roll([1, 2]), 'magic'); break;
     case 'forge': addRandom(rng, x, pick(rng, DROPS.rareAffixes), 'rare'); break;
-    case 'gamble':
+    case 'gamble': {
+      const flask = isFlask(x) ? x.flask : undefined;
+      const uniques = isFlask(x) ? uniquesAt(x.level).filter((id) => UNIQUES[id].flask === flask) : uniquesAt(x.level, baseOf(x).kind);
+      if (uniques.length && rng.chance(GAMBLE_UNIQUE)) return { item: { ...newUnique(rng, pick(rng, uniques), x.level), id: x.id } };
       if (!isFlask(x) && rng.chance(GAMBLE_RARE)) addRandom(rng, x, pick(rng, DROPS.rareAffixes), 'rare');
       else addRandom(rng, x, roll([1, 2]), 'magic');
       break;
+    }
     case 'fill': addRandom(rng, x, 2, 'magic'); break;
     case 'promote': addRandom(rng, x, 3, 'rare'); break;
     case 'extend': addRandom(rng, x, affixCount(x) + 1, 'rare'); break;

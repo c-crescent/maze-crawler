@@ -1,7 +1,8 @@
 import { useState } from 'preact/hooks';
-import { BUILDS, makeBuild, supportSlots, type BuildId, type FightType, type Setup, type Slot } from '../data/builds';
-import { WEAPONS, expectedSkillLevel, type DefenceLine, type GearQuality, type WeaponType } from '../data/numbers';
-import { canAdd, canRemove, mainPoints, problems, ravagerPoints, spent } from '../data/passives';
+import { BUILDS, godOf, makeBuild, supportSlots, type BuildId, type FightType, type Setup, type Slot } from '../data/builds';
+import { CHARACTER, WEAPONS, expectedSkillLevel, type DefenceLine, type GearQuality, type WeaponType } from '../data/numbers';
+import { ASPECT_INFO, ASPECT_LEVELS, aspectPoints, canAdd, canRemove, GOD_IDS, mainPoints, passive, problems, spent, type PassiveId } from '../data/passives';
+import type { GodId } from '../data/enemies';
 import { MAIN_SKILLS, SECONDARY_SKILLS, skillInfo, supportFits, SUPPORTS, type MainSkillId, type SecondarySkillId, type SkillId, type SupportId } from '../data/skills';
 import { makeStats } from '../rules/character';
 import { REPLAY_VERSION, type Replay } from '../rules/fight';
@@ -24,7 +25,7 @@ function Choice<T extends string | number>({ label, value, options, onPick }: { 
 
 function SlotEditor<T extends SkillId>({ title, slot, options, level, skillLevel, onChange }: { title: string; slot: Slot<T> | undefined; options: T[]; level: number; skillLevel: number; onChange: (s: Slot<T> | undefined) => void }) {
   const slots = supportSlots(level);
-  const fits = slot ? (Object.keys(SUPPORTS) as SupportId[]).filter((s) => SUPPORTS[s].tier <= level && supportFits(s, slot.skill)) : [];
+  const fits = slot ? (Object.keys(SUPPORTS) as SupportId[]).filter((s) => SUPPORTS[s].tier <= level && supportFits(s, slot.skill, slot.supports.filter((x) => x !== s))) : [];
   const toggle = (s: SupportId) => slot && onChange({ ...slot, supports: slot.supports.includes(s) ? slot.supports.filter((x) => x !== s) : [...slot.supports, s] });
   return (
     <div class="slot">
@@ -50,11 +51,13 @@ function SlotEditor<T extends SkillId>({ title, slot, options, level, skillLevel
 
 export function SetupScreen({ setup, custom, onChange, onStart, onNumbers, onReplay }: { setup: Setup; custom: boolean; onChange: (s: Setup, custom: boolean) => void; onStart: () => void; onNumbers: () => void; onReplay: (r: Replay) => void }) {
   const [build, setBuild] = useState<BuildId>('rage');
+  const [god, setGod] = useState<GodId>(godOf('rage'));
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState(false);
   const edit = (over: Partial<Setup>) => onChange({ ...setup, ...over }, true);
   const preset = (b: BuildId, over: Partial<Setup> = {}) => {
     setBuild(b);
+    setGod(godOf(b));
     const s = { ...setup, ...over };
     onChange({ ...makeBuild(b, s.floor, s.fight, s.gear, s.tuning), start: s.start }, false);
   };
@@ -62,7 +65,7 @@ export function SetupScreen({ setup, custom, onChange, onStart, onNumbers, onRep
   const basics = (over: Partial<Setup>) => {
     if (!custom) return preset(build, over);
     const floor = over.floor ?? setup.floor;
-    onChange({ ...setup, ...over, ...(over.floor ? { level: Math.min(35, floor), skillLevel: Math.round(expectedSkillLevel(floor)) } : {}) }, true);
+    onChange({ ...setup, ...over, ...(over.floor ? { level: Math.min(CHARACTER.maxLevel, floor), skillLevel: Math.round(expectedSkillLevel(floor)) } : {}) }, true);
   };
   const tune = (over: Partial<Setup['tuning']>) => onChange({ ...setup, tuning: { ...setup.tuning, ...over } }, custom);
 
@@ -97,8 +100,8 @@ export function SetupScreen({ setup, custom, onChange, onStart, onNumbers, onRep
   return (
     <main class="page narrow setup">
       <h1>Test a fight</h1>
-      <Choice label="Floor" value={setup.floor} options={[1, 10, 20, 30].map((f) => [f, String(f)])} onPick={(floor) => basics({ floor })} />
-      <label class="slider">Any floor <output>{setup.floor}</output><input type="range" min={1} max={30} value={setup.floor} onInput={(e) => basics({ floor: +e.currentTarget.value })} /></label>
+      <Choice label="Floor" value={setup.floor} options={[1, 10, 30, 50, 70].map((f) => [f, String(f)])} onPick={(floor) => basics({ floor })} />
+      <label class="slider">Any floor <output>{setup.floor}</output><input type="range" min={1} max={70} value={setup.floor} onInput={(e) => basics({ floor: +e.currentTarget.value })} /></label>
       <Choice label="Fight" value={setup.fight} options={Object.entries(FIGHTS) as [FightType, string][]} onPick={(fight) => basics({ fight })} />
       <Choice label="Build" value={custom ? '' : build} options={(Object.keys(BUILDS) as BuildId[]).map((b) => [b as string, BUILDS[b].name])} onPick={(b) => preset(b as BuildId)} />
       <p class="small">{custom ? 'Your own changes. Pick a build to start over from it.' : BUILDS[build].text}</p>
@@ -140,10 +143,11 @@ export function SetupScreen({ setup, custom, onChange, onStart, onNumbers, onRep
       </details>
 
       <details>
-        <summary>Passives: {used.main} of {mainPoints(setup.level)}{ravagerPoints(setup.level) ? `, Ravager ${used.ravager} of ${ravagerPoints(setup.level)}` : ''}</summary>
-        <label class="slider">Character level <output>{setup.level}</output><input type="range" min={1} max={35} value={setup.level} onInput={(e) => edit({ level: +e.currentTarget.value })} /></label>
+        <summary>Passives: {used.main} of {mainPoints(setup.level)}{aspectPoints(setup.level) ? `, aspect ${used.aspect} of ${aspectPoints(setup.level)}` : ''}</summary>
+        <label class="slider">Character level <output>{setup.level}</output><input type="range" min={1} max={CHARACTER.maxLevel} value={setup.level} onInput={(e) => edit({ level: +e.currentTarget.value })} /></label>
         <button onClick={() => edit({ passives: {} })}>Clear all points</button>
-        <PassiveTree alloc={setup.passives} ravager={setup.level >= 20} canAdd={(id) => canAdd(setup.passives, id, setup.level)} canRemove={(id) => canRemove(setup.passives, id, setup.level)}
+        {setup.level >= ASPECT_LEVELS[0]! && <Choice label="Aspect" value={god} options={GOD_IDS.map((x) => [x as string, ASPECT_INFO[x].name])} onPick={(x) => { setGod(x as GodId); edit({ passives: Object.fromEntries(Object.entries(setup.passives).filter(([id]) => passive(id as PassiveId).kind !== 'aspect')) }); }} />}
+        <PassiveTree alloc={setup.passives} level={setup.level} god={god} showAspect={setup.level >= ASPECT_LEVELS[0]!} canAdd={(id) => canAdd(setup.passives, id, setup.level)} canRemove={(id) => canRemove(setup.passives, id, setup.level)}
           onSet={(id, r) => { const next = { ...setup.passives, [id]: r }; if (!r) delete next[id]; edit({ passives: next }); }} />
       </details>
 

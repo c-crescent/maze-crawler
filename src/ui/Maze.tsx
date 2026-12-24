@@ -1,10 +1,11 @@
 import { useState } from 'preact/hooks';
 import { BAG_SIZE, MAX_FLOOR, resale } from '../data/economy';
+import { INVADERS } from '../data/enemies';
 import { BOXES, EVENTS, RITUAL_ITEMS, SHRINE_FIGHTS, SHRINES, type FloorEvent } from '../data/events';
 import { choices, currentLife, drinkLife, drinkProblem, enterFloor, hereId, isRare, bagFull, move, nameOf, regionOf, statsFor, stepBack, walkPast, type FloorNode, type GameState } from '../rules/game';
 import { CURRENCIES, CURRENCY_IDS } from '../data/currencies';
 import { purseEmpty, type Purse } from '../rules/purse';
-import { canGamble, settleRitual } from '../rules/events';
+import { canGamble, dropsBlueprint, settleRitual } from '../rules/events';
 import { GEAR_SLOTS, usesLeft, type GearSlot } from '../rules/items';
 import { Head, Meter, n, Panel, PurseLine, purseText, SureButton, Willow } from './common';
 import { LevelLine, pointsToSpend, type Props } from './Hub';
@@ -21,17 +22,18 @@ const NODE: Record<FloorNode['type'], { icon: string; name: string; text: string
 };
 
 /** What an event's door promises. */
-function offerText(e: FloorEvent, floor: number): string {
+function offerText(e: FloorEvent, floor: number, deepest: number): string {
   if (e.kind === 'lockbox') return e.box === 'scraps' ? `${n(2 * resale('rare', floor))} Scraps, instead of the usual loot.` : `${BOXES[e.box].name}: 2 at elite odds, instead of the usual loot.`;
   if (e.kind === 'ritual') return `Take 1 of ${RITUAL_ITEMS} items with a boss’s odds, instead of the usual loot.`;
   if (e.kind === 'shrine') return `${SHRINES[e.shrine].text} for your next ${SHRINE_FIGHTS} fights on this floor.`;
+  if (e.kind === 'invasion') return `${INVADERS[e.group].name} and their retinue. ${dropsBlueprint(floor, deepest) ? 'A blueprint, on top of the usual loot.' : 'Too shallow for blueprints: the usual loot.'}`;
   return 'Stake something you wear: it’s copied, or destroyed.';
 }
 /** What a door shows: its icon, name and one line. */
-function doorOf(x: FloorNode, floor: number, passing: boolean): { icon: string; name: string; text: string } {
+function doorOf(x: FloorNode, floor: number, deepest: number, passing: boolean): { icon: string; name: string; text: string } {
   if (x.event) {
     const { icon, name } = EVENTS[x.event.kind];
-    return x.cleared ? { icon: 'check', name, text: 'Nothing is left here. Walk through.' } : { icon, name, text: passing ? 'Walk past it. No fight, no reward.' : offerText(x.event, floor) };
+    return x.cleared ? { icon: 'check', name, text: 'Nothing is left here. Walk through.' } : { icon, name, text: passing ? 'Walk past it. No fight, no reward.' : offerText(x.event, floor, deepest) };
   }
   if (x.cleared) return { icon: 'check', name: isRare(x) ? 'Rare fight' : NODE[x.type].name, text: 'Cleared. Walk through.' };
   return isRare(x) ? { ...NODE.fight, name: 'Rare fight', text: 'A tougher group and a pack. You can flee.' } : NODE[x.type];
@@ -105,8 +107,9 @@ export function FloorScreen({ g, commit, open, onGo, onLeave }: Props & { onGo: 
           <h2>{passing ? 'Walk past which?' : here === null ? 'Pick a way in' : 'Where next?'}</h2>
           {here === null && <p class="region">{region.text}</p>}
           {events.length > 0 && <p class="region">Events. Each is a rare fight with something extra. Win one, and the others are gone.</p>}
+          {!passing && events.some((x) => x.event!.kind === 'invasion') && <p class="region"><i>Something fell from a better place. It would like to go back, through you.</i></p>}
           <div class={`fold doors of-${next.length}`}>
-            {next.map((x, i) => ({ x, i, door: doorOf(x, d.floor, passing) })).map(({ x, i, door }) => (
+            {next.map((x, i) => ({ x, i, door: doorOf(x, d.floor, g.deepest, passing) })).map(({ x, i, door }) => (
               <Panel key={x.id}>
                 <button class={`door to-${x.type} ${x.event ? 'to-event' : ''} ${x.cleared || (passing && x.event) ? 'cleared' : ''}`} {...hot(CHOICE_KEYS[i])} onClick={() => enter(x)}>
                   <Willow /><Icon name={door.icon} size={60} /><b>{door.name}</b><span>{door.text}</span><Kbd id={CHOICE_KEYS[i]} />
@@ -137,6 +140,7 @@ function Found({ purse }: { purse: Purse }) {
     <>
       {purse.scraps > 0 && <p class="card found"><b>{n(purse.scraps)} Scraps</b>For crafting at the bench.</p>}
       {purse.material > 0 && <p class="card found"><b>{purse.material} boss material</b>For holding affixes at the bench, and for taking back every passive at once.</p>}
+      {purse.blueprints > 0 && <p class="card found"><b>{purse.blueprints} blueprint{purse.blueprints === 1 ? '' : 's'}</b>The merchant turns enough of them into a Unique.</p>}
       {CURRENCY_IDS.filter((id) => purse.currencies[id]).map((id) => <p key={id} class="card found"><b>{CURRENCIES[id].name}</b>{CURRENCIES[id].text}</p>)}
     </>
   );
@@ -167,7 +171,7 @@ export function LootScreen({ g, commit: save, onDone }: { g: GameState; commit: 
           {r.lostPurse && !purseEmpty(r.lostPurse) && <div class="row"><dt>Also lost</dt><dd>{purseText(r.lostPurse)}</dd></div>}
           <div class="row"><dt>XP lost</dt><dd>{n(r.lostXp ?? 0)}</dd></div>
         </dl>}
-        {r.aspect && <p class="card">The shrine is warm. Artio’s blessing makes you a <b>Ravager</b>: a second passive tree is open.</p>}
+        {r.shrines && <p class="card">“The shrines have started looking at you. Don’t take it personally.”</p>}
         <button class="primary big" {...hot('go')} onClick={onDone}>To the entrance<Kbd id="go" /></button>
       </main>
     );

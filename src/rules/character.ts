@@ -1,9 +1,10 @@
 import { CHARACTER, DEFENCE_ITEM_LEVELS, DEFENCES, FLASK, GEAR_AFFIXES, GEAR_QUALITY, RULES, SHIELD_BLOCK, WEAPONS, WEAPON_DAMAGE, type WeaponType } from '../data/numbers';
-import { totalMods, type Mods, type PassiveId } from '../data/passives';
+import { PASSIVE_IDS, passive, totalMods, type Mod, type PassiveId } from '../data/passives';
+import type { UniqueId } from '../data/uniques';
 import type { Setup } from '../data/builds';
 import type { Attributes, StatKey } from '../data/items';
 import { line } from '../data/curves';
-import { activeGear, baseOf, defencesOf, GEAR_SLOTS, statsOf, type Equipment, type Flask, type Item } from './items';
+import { activeGear, baseOf, defencesOf, GEAR_SLOTS, hasUnique, statsOf, type Equipment, type Flask, type Item } from './items';
 
 export type DamageType = 'physical' | 'primal' | 'umbra' | 'devotion' | 'machina';
 export type SubTag = 'fire' | 'cold' | 'lightning';
@@ -25,9 +26,17 @@ export interface Gear {
   resist: Record<DamageType, number>;
   regen: number; stunRecovery: number; manaRegen: number; flaskCharges: number; lifeOnKill: number; manaOnKill: number;
   added: Added[];
+  /** Flat damage for spells, and crit chance for spells only. */
+  spellAdded: Added[]; spellCrit: number;
+  burnChance: number; chillChance: number; shockChance: number;
+  dotMulti: number; burnMulti: number; bleedMulti: number; regenInc: number;
+  /** Primal resistance from bonuses to Primal alone. */
+  primalOnly: number;
   /** Your belt, in order. */
   flasks: Flask[];
+  uniques: (id: UniqueId) => boolean;
 }
+type AllMods = Record<Mod, number>;
 
 /** Everything about your character that a fight needs, worked out once from the setup. */
 export interface Stats {
@@ -37,24 +46,23 @@ export interface Stats {
   block: number; spellBlock: number; blockCap: number; hasShield: boolean; shieldDefence: number;
   resist: Record<DamageType, number>;
   strength: number; dexterity: number; intelligence: number; strengthDamage: number;
-  lifeRegen: number; lifeRegenShare: number; stunRecovery: number; manaRefill: number;
+  lifeRegen: number; lifeRegenShare: number; regenInc: number; stunRecovery: number; manaRegenInc: number;
   weapons: Weapon[]; attackSpeedInc: number; critInc: number; critDamage: number; spellInc: number; castSpeedInc: number;
   /** Increased damage of one type, from gear. */
   typeInc: Record<DamageType, number>;
   added: Added[]; lifeOnKill: number; manaOnKill: number; chargeInc: number;
-  mods: Mods;
+  spellAdded: Added[]; spellCritInc: number; burnChance: number; chillChance: number; shockChance: number;
+  /** All add up, then multiply damage over time apart from "increased" bonuses. */
+  dotMulti: number; burnMulti: number; bleedMulti: number;
+  mods: AllMods;
   has: (id: PassiveId) => boolean;
+  unique: (id: UniqueId) => boolean;
   flasks: Flask[];
   /** What a flask's bonus builds on: defences before increases, and resistances before the cap. */
   base: { armour: number; armourInc: number; evasion: number; evasionInc: number; wardInc: number; resist: Record<DamageType, number> };
 }
 
-const ZERO: Mods = {
-  strength: 0, dexterity: 0, intelligence: 0, flatLife: 0, incLife: 0, armour: 0, block: 0, incBlock: 0, blockCap: 0,
-  resAll: 0, resPrimal: 0, resUmbra: 0, resDevotion: 0, resMachina: 0, meleePhysical: 0, primalDamage: 0, oneHandDamage: 0, twoHandDamage: 0,
-  meleeCrit: 0, oneHandCrit: 0, twoHandCrit: 0, primalCrit: 0, meleeCritDamage: 0, oneHandCritDamage: 0, twoHandCritDamage: 0, primalCritDamage: 0,
-  meleeSpeed: 0, oneHandSpeed: 0, twoHandSpeed: 0, primalSpeed: 0, cryCooldown: 0, cryEffect: 0,
-};
+const ZERO = Object.fromEntries(PASSIVE_IDS.flatMap((id) => Object.keys(passive(id).per ?? {}).map((k) => [k, 0]))) as AllMods;
 export const plainWeapon = (type: WeaponType, min: number, max: number): Weapon => ({
   type, min, max, speed: WEAPONS[type].speed, crit: WEAPONS[type].crit, added: [], accuracy: 0, critDamage: 0, lifeOnHit: 0, leech: 0, bleed: 0, stun: 0,
 });
@@ -95,6 +103,7 @@ function presetGear(setup: Setup): Gear {
     attackSpeed: affix('attackSpeed'), critChance: 0, critDamage: 0, spellDamage: 0, castSpeed: 0, typeDamage: { physical: 0, primal: 0, umbra: 0, devotion: 0, machina: 0 }, block: shield ? SHIELD_BLOCK : 0, blockInc: 0, spellBlock: 0,
     resist: { physical: 0, primal: res, umbra: res, devotion: res, machina: res },
     regen: affix('lifeRegen'), stunRecovery: affix('stunRecovery'), manaRegen: 0, flaskCharges: 0, lifeOnKill: 0, manaOnKill: 0, added: [],
+    spellAdded: [], spellCrit: 0, burnChance: 0, chillChance: 0, shockChance: 0, dotMulti: 0, burnMulti: 0, bleedMulti: 0, regenInc: 0, primalOnly: res, uniques: () => false,
     flasks: [...Array.from({ length: carried.life }, flask('life')), ...Array.from({ length: carried.mana }, flask('mana'))],
   };
 }
@@ -129,6 +138,8 @@ function itemGear(worn: Equipment, flasks: Flask[], own: Attributes): Gear {
   const added: Added[] = [];
   if (sum('physMax') > 0) added.push({ type: 'physical', min: least0('physMin'), max: sum('physMax') });
   for (const [tag, min, max] of [['fire', 'fireMin', 'fireMax'], ['cold', 'coldMin', 'coldMax'], ['lightning', 'lightMin', 'lightMax']] as const) if (sum(max) > 0) added.push({ type: 'primal', tag, min: least0(min), max: sum(max) });
+  const spellAdded: Added[] = [];
+  for (const [tag, min, max] of [['fire', 'spellFireMin', 'spellFireMax'], ['cold', 'spellColdMin', 'spellColdMax'], ['lightning', 'spellLightMin', 'spellLightMax']] as const) if (sum(max) > 0) spellAdded.push({ type: 'primal', tag, min: least0(min), max: sum(max) });
   const three = sum('resThree');
   const shieldParts = shield ? defencesOf(shield) : undefined;
   return {
@@ -143,7 +154,9 @@ function itemGear(worn: Equipment, flasks: Flask[], own: Attributes): Gear {
     resist: { physical: 0, primal: (sum('resPrimal') + three) / 100, umbra: sum('resUmbra') / 100, devotion: (sum('resDevotion') + three) / 100, machina: (sum('resMachina') + three) / 100 },
     regen: least0('regen'), stunRecovery: sum('stunRecovery') / 100, manaRegen: Math.max(-1, sum('manaRegen') / 100), flaskCharges: sum('flaskCharges') / 100,
     lifeOnKill: least0('lifeOnKill'), manaOnKill: least0('manaOnKill'), added,
-    flasks,
+    spellAdded, spellCrit: sum('spellCrit') / 100, burnChance: sum('burnChance') / 100, chillChance: sum('chillChance') / 100, shockChance: sum('shockChance') / 100,
+    dotMulti: sum('dotMulti') / 100, burnMulti: sum('burnMulti') / 100, bleedMulti: sum('bleedMulti') / 100, regenInc: sum('regenInc') / 100, primalOnly: sum('resPrimal') / 100,
+    flasks, uniques: (id) => hasUnique([...items, ...flasks], id),
   };
 }
 
@@ -156,7 +169,7 @@ export function ownAttributes(passives: Setup['passives']): Attributes {
 
 export function makeStats(setup: Setup): Stats {
   const { floor, level } = setup;
-  const mods: Mods = { ...ZERO, ...totalMods(setup.passives) };
+  const mods: AllMods = { ...ZERO, ...totalMods(setup.passives) };
   const has = (id: PassiveId) => (setup.passives[id] ?? 0) > 0;
   const own = ownAttributes(setup.passives);
   const gear = setup.worn ? itemGear(setup.worn, setup.flasks ?? [], own) : presetGear(setup);
@@ -167,9 +180,9 @@ export function makeStats(setup: Setup): Stats {
   const dexterity = own.dexterity + gear.dexterity;
   const intelligence = own.intelligence + gear.intelligence;
   const life = CHARACTER.baseLife + CHARACTER.lifePerLevel * (level - 1) + strength * CHARACTER.perStrength.life + mods.flatLife + gear.life;
-  const mana = CHARACTER.baseMana + CHARACTER.manaPerLevel * (level - 1) + intelligence * CHARACTER.perIntelligence.mana + gear.mana;
+  const mana = CHARACTER.baseMana + CHARACTER.manaPerLevel * (level - 1) + intelligence * CHARACTER.perIntelligence.mana + mods.flatMana + gear.mana;
 
-  const flatBlock = mods.block + gear.block + (dual ? RULES.dualWieldBlock : 0) + (shield && has('shieldbearer') ? 0.08 : 0) + (dual && has('twinGuard') ? 0.12 : 0);
+  const flatBlock = mods.block + gear.block + (dual ? RULES.dualWieldBlock : 0) + (shield && has('shieldbearer') ? 0.08 : 0) + (dual && has('twinGuard') ? 0.12 : 0) + (shield ? mods.shieldBlock : 0) + (dual ? mods.parry : 0);
   const blockCap = Math.min(RULES.blockCapLimit, RULES.blockCap + (has('twinGuard') ? 0.03 : 0));
   const double = has('ironWall') ? 2 : 1;
   const block = flatBlock * (1 + gear.blockInc + (shield && has('shieldbearer') ? 0.3 : 0)) * double;
@@ -177,11 +190,13 @@ export function makeStats(setup: Setup): Stats {
   const beaten = setup.regionsBeaten ?? Math.floor((floor - 1) / 10);
   const penalty = CHARACTER.resistancePenaltyPerRegion * Math.min(6, beaten);
   const res = (type: DamageType, passive: number) => gear.resist[type] + mods.resAll + passive - penalty;
+  /** Fireproof: bonuses to Primal alone also count for Devotion and Machina, at half value. */
+  const shared = has('fireproof') ? (mods.resPrimal + gear.primalOnly) / 2 : 0;
   const capped = (x: number) => Math.min(RULES.resistanceCap, x);
   const base: Stats['base'] = {
-    armour: gear.armour, armourInc: mods.armour + gear.incArmour, evasion: Math.max(0, CHARACTER.baseEvasion + gear.evasion), evasionInc: dexterity * CHARACTER.perDexterity.evasion + gear.incEvasion,
-    wardInc: gear.incWard + intelligence * CHARACTER.perIntelligence.ward,
-    resist: { physical: 0, primal: res('primal', mods.resPrimal), umbra: res('umbra', mods.resUmbra), devotion: res('devotion', mods.resDevotion), machina: res('machina', mods.resMachina) },
+    armour: gear.armour, armourInc: mods.armour + gear.incArmour, evasion: Math.max(0, CHARACTER.baseEvasion + gear.evasion), evasionInc: dexterity * CHARACTER.perDexterity.evasion + gear.incEvasion + mods.evasion,
+    wardInc: gear.incWard + intelligence * CHARACTER.perIntelligence.ward + mods.ward,
+    resist: { physical: 0, primal: res('primal', mods.resPrimal), umbra: res('umbra', mods.resUmbra), devotion: res('devotion', mods.resDevotion + shared), machina: res('machina', mods.resMachina + shared) },
   };
   const accuracy = CHARACTER.accuracyPerLevel * level + dexterity * CHARACTER.perDexterity.accuracy + gear.accuracy;
   const maul = has('thunderMaul') && ['sceptre', 'hammer'].includes(gear.weapons[0]!.type);
@@ -189,19 +204,21 @@ export function makeStats(setup: Setup): Stats {
   return {
     level, floor,
     maxLife: Math.max(1, Math.round(life * (1 + mods.incLife) * (has('bloodPact') ? 1.1 : 1))),
-    maxMana: has('bloodPact') ? 0 : Math.max(0, Math.round(mana)),
+    maxMana: has('bloodPact') ? 0 : Math.max(0, Math.round(mana * (1 + mods.incMana + (has('deepWell') ? 0.3 : 0)))),
     maxWard: Math.max(0, Math.round(gear.ward * (1 + base.wardInc))),
     armour: base.armour * (1 + base.armourInc),
     evasion: base.evasion * (1 + base.evasionInc),
     accuracy: Math.max(0, accuracy) * (maul ? 2 : 1),
-    block: Math.min(blockCap, block), spellBlock: Math.min(blockCap, gear.spellBlock * double), blockCap,
+    block: Math.min(blockCap, block), spellBlock: Math.min(blockCap, (gear.spellBlock + mods.spellBlock) * double), blockCap,
     hasShield: shield, shieldDefence: gear.shieldDefence,
     resist: { physical: 0, primal: capped(base.resist.primal), umbra: capped(base.resist.umbra), devotion: capped(base.resist.devotion), machina: capped(base.resist.machina) },
     strength, dexterity, intelligence, strengthDamage: strength * CHARACTER.perStrength.meleePhysical,
-    lifeRegen: gear.regen, lifeRegenShare: has('hardy') ? 0.02 : 0,
-    stunRecovery: gear.stunRecovery, manaRefill: RULES.manaRefill * (1 + gear.manaRegen),
+    lifeRegen: gear.regen, lifeRegenShare: mods.lifeRegen, regenInc: gear.regenInc,
+    stunRecovery: gear.stunRecovery + mods.stunRecovery, manaRegenInc: gear.manaRegen + mods.manaRegen,
     weapons: gear.weapons, attackSpeedInc: gear.attackSpeed, critInc: gear.critChance, critDamage: gear.critDamage, spellInc: gear.spellDamage, castSpeedInc: gear.castSpeed, typeInc: gear.typeDamage,
     added: gear.added, lifeOnKill: gear.lifeOnKill, manaOnKill: gear.manaOnKill, chargeInc: gear.flaskCharges,
-    mods, has, flasks: gear.flasks, base,
+    spellAdded: gear.spellAdded, spellCritInc: gear.spellCrit, burnChance: gear.burnChance, chillChance: gear.chillChance, shockChance: gear.shockChance,
+    dotMulti: gear.dotMulti, burnMulti: gear.burnMulti, bleedMulti: gear.bleedMulti,
+    mods, has, unique: gear.uniques, flasks: gear.flasks, base,
   };
 }

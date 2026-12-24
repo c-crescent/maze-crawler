@@ -4,13 +4,21 @@ Written 2026-12-22. Working rules are in [CLAUDE.md](../CLAUDE.md); the design i
 
 ## Where we are
 
-**0.3 is designed and being built** (2026-12-24): the approved sheets are in [gdd/0.3/](gdd/0.3/README.md). The designer's go-ahead: "commit, then build all the way through". **0.2 is built** (2026-12-23).
+**0.3 is built** (2026-12-24): the approved sheets are in [gdd/0.3/](gdd/0.3/README.md). The designer's go-ahead: "commit, then build all the way through". **0.2 is built** (2026-12-23).
 
 **MVP 0.1 is built and playable from a new character to floor 30** (2026-12-23), in `src/`. The designer asked for it all in one go: "build the MVP all the way through. fill any design gaps yourself, and inform me of those decisions after". See the [README](../README.md) to run it. The fights were committed as `04292e0`, the rest in the commit after it.
 
 ## Waiting for the designer
 
-Nothing from 0.2.
+1. **The gaps of the 0.3 build**, listed in [gdd/0.3/gaps.md](gdd/0.3/gaps.md): to approve.
+
+### 0.3 is built (2026-12-24)
+
+- **Where things are:** the tree in `src/data/passives.ts`, builds and their passive plans in `src/data/builds.ts`, Uniques in `src/data/uniques.ts`, trials in `src/rules/game.ts` (`startTrial`, `finishTrial`), and the new screens in `src/ui/PassiveTree.tsx` and `src/ui/Shrines.tsx`.
+- **Saves:** 0.3 uses a new save, so older characters start over (UC5 d). The old save stays in the browser, unread.
+- **Tests:** what 0.3 adds is in `src/rules/new.test.ts`, and whole games are in `src/rules/runs.test.ts`.
+- **The simple bot** took all four builds from a new character to floor 70 and level 70, and each won its trial. Actions per boss at floors 10 / 30 / 50 / 70, one run each: Rage 15 / 16 / 26 / 40, Pure 12 / 15 / 15 / 29, Totems 85 / 133 / 47 / 23, Mana 39 / 62 / 28 / 31. Attempts to win the trial: Rage 4, 17 and 21 in three runs; Pure 1, 10 and 1; Totems and Mana 1 each, in one run.
+- **For the better bot:** totems are slow against bosses until about floor 40, Artio's trial is hard for Rage (its boss resists Primal and heals), Mana takes almost no damage past floor 50. The bot never picks an Invasion, so blueprint prices are untested.
 
 ### 0.2 is built and closed (2026-12-23)
 
@@ -134,6 +142,6 @@ In `combat.md`, `elements.md`, `gear.md`, `skills.md` and `passives.md`:
 
 ## Still to do, after the playtest
 
-4. **Floors past 30:** enemy life and armour still use the old numbers (and floor 70 ignores the +2 and +3 levels). Planned for 0.3 ([roadmap.md](roadmap.md)).
+4. **Floors past 30:** 0.3 gave them their own numbers ([numbers-and-screens.md](gdd/0.3/numbers-and-screens.md)). They still have to be judged with a better bot.
 
 After MVP 0.1: hand crossbows are weak unless the Skirmisher's skills fire both.

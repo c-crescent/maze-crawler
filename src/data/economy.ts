@@ -1,7 +1,7 @@
 import { expectedSkillLevel } from './numbers';
 
 /** XP, Gold and prices. XP1-XP7, PC2 and SH fix the shape; the exact amounts are EC1-EC3 (mvp.md). */
-export const MAX_FLOOR = 30;
+export const MAX_FLOOR = 70;
 export const BAG_SIZE = 20;
 export const FLASK_SLOTS = 5;
 export const STARTING_GOLD = 80; // four level 1 skills at 20 each (SH4 c)
@@ -17,7 +17,7 @@ export const xpToNext = (level: number) => Math.round(UNITS_PER_FLOOR * XP_PER_U
 export const xpShare = (level: number, enemyLevel: number) => Math.max(0.2, 1 - 0.1 * Math.max(0, level - enemyLevel));
 export const DEATH_XP = 0.1;
 
-/** Skill XP: the same XP, on a curve that follows the expected pace: level 3.5 at floor 10, 6 at 20, 9 at 30 (WD4). */
+/** Skill XP: the same XP, on a curve that follows the expected pace: level 3.5 at floor 10, 9 at 30, 20 at 70 (WD4). */
 export const MAX_SKILL_LEVEL = 20;
 const floorFor = (skillLevel: number) => {
   let lo = 1;
@@ -42,8 +42,11 @@ export const priceAt = (atLevel1: number, itemLevel: number) => Math.round(atLev
 /** What the merchant asks at item level 1 (GL5 b). */
 export const MERCHANT = { magic: 12.5, rare: 50, flask: 7.5 };
 /** Selling gives this much Gold, salvaging this many Scraps. Flasks count as Common. */
-const RESALE = { common: 1, magic: 3, rare: 10 };
+const RESALE = { common: 1, magic: 3, rare: 10, unique: 20 };
 export const resale = (kind: keyof typeof RESALE | 'flask', itemLevel: number) => priceAt(RESALE[kind === 'flask' ? 'common' : kind], itemLevel);
+
+/** What an attempt at a god's trial costs, after the free first one (CG1 a): about 4 floors of Gold. */
+export const trialPrice = (level: number) => priceAt(400, level);
 
 /** The floor map. 8-10 nodes from start to boss, across 3-4 lanes (M2 a allows 8-12). */
 export const MAP = { minLength: 8, maxLength: 10, lanes: 4, eliteChance: 0.17, firstEliteLayer: 2, rareChance: 0.2 };

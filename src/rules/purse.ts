@@ -2,14 +2,17 @@
 import { CURRENCY_CHANCE, CURRENCY_IDS, CURRENCY_REACH, CURRENCIES, MATERIAL_CHANCE, type CurrencyId } from '../data/currencies';
 import type { Rng } from './rng';
 
-export interface Purse { scraps: number; material: number; currencies: Partial<Record<CurrencyId, number>> }
-export const emptyPurse = (): Purse => ({ scraps: 0, material: 0, currencies: {} });
+export interface Purse { scraps: number; material: number;
+  /** From Invasions; the merchant turns them into Uniques. */
+  blueprints: number; currencies: Partial<Record<CurrencyId, number>> }
+export const emptyPurse = (): Purse => ({ scraps: 0, material: 0, blueprints: 0, currencies: {} });
 export function addPurse(to: Purse, from: Purse) {
   to.scraps += from.scraps;
   to.material += from.material;
+  to.blueprints += from.blueprints;
   for (const id of CURRENCY_IDS) if (from.currencies[id]) to.currencies[id] = (to.currencies[id] ?? 0) + from.currencies[id];
 }
-export const purseEmpty = (p: Purse) => !p.scraps && !p.material && !CURRENCY_IDS.some((id) => p.currencies[id]);
+export const purseEmpty = (p: Purse) => !p.scraps && !p.material && !p.blueprints && !CURRENCY_IDS.some((id) => p.currencies[id]);
 
 /** What a won fight leaves on top of its loot (CP3 b, GL7 a). */
 export function rollPurse(rng: Rng, kind: keyof typeof CURRENCY_CHANCE, floor: number, deepest: number): Purse {

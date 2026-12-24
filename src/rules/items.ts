@@ -1,6 +1,7 @@
-import { AFFIXES, BASES, DROPS, RARE_NAMES, affix, type AffixId, type Attributes, type Base, type Kind, type Rarity, type StatKey, type StatRoll } from '../data/items';
+import { AFFIXES, BASES, DROPS, RARE_NAMES, affix, tiersOn, type AffixId, type Attributes, type Base, type Kind, type Rarity, type StatKey, type StatRoll } from '../data/items';
 import { FLASK, WEAPONS } from '../data/numbers';
 import { FLASK_AFFIXES, FLASK_KINDS, FLASK_SPLIT, FLASKS, flaskAffix, NEW_FLASKS, type FlaskAffixId, type FlaskGroup, type FlaskKind, type FlaskStat } from '../data/flasks';
+import { UNIQUE_IDS, UNIQUES, type UniqueId } from '../data/uniques';
 import type { Rng } from './rng';
 
 export type { FlaskKind };
@@ -19,10 +20,12 @@ export interface Item { id: string; base: string; level: number; rarity: Rarity;
   holds?: ('prefix' | 'suffix')[];
   /** Foresee was used on it: decides its next result at the bench. */
   foreseen?: number;
+  /** Which Unique it is. */
+  unique?: UniqueId;
 }
 export interface FlaskAffixRoll { id: FlaskAffixId; tier: number; values: number[]; crafted?: true; sealed?: true }
-/** Never Rare. */
-export interface Flask { id: string; flask: FlaskKind; level: number; charges: number; rarity: 'common' | 'magic'; affixes: FlaskAffixRoll[]; fixed?: true; holds?: ('prefix' | 'suffix')[]; foreseen?: number }
+/** Never Rare, but one is Unique. */
+export interface Flask { id: string; flask: FlaskKind; level: number; charges: number; rarity: 'common' | 'magic' | 'unique'; affixes: FlaskAffixRoll[]; fixed?: true; holds?: ('prefix' | 'suffix')[]; foreseen?: number; unique?: UniqueId }
 export type Loot = Item | Flask;
 export const isFlask = (x: Loot): x is Flask => 'flask' in x;
 
@@ -53,12 +56,15 @@ const one = <T,>(rng: Rng, xs: readonly T[]): T => xs[Math.floor(rng.next() * xs
 const newId = (rng: Rng) => Math.floor(rng.next() * 2 ** 40).toString(36);
 
 export function fits(id: AffixId, base: Base): boolean {
-  const on = affix(id).on;
+  const a = affix(id);
+  if (a.defence && !base.defence?.line.includes(a.defence)) return false;
+  if (a.mixed !== undefined && base.defence?.line.includes('-') !== a.mixed) return false;
+  // Pure ward pieces get their own flat affix.
   if (id === 'defFlat' && base.defence?.line === 'ward') return false;
-  if (id === 'defFlatWard' && base.defence?.line !== 'ward') return false;
-  if (on.includes(base.kind)) return true;
+  if (id === 'defFlatTwo' && base.defence?.line !== 'armour-evasion') return false;
+  if (a.on.includes(base.kind)) return true;
   if (!base.weapon) return false;
-  return on.includes(base.weapon.type) || on.includes(WEAPONS[base.weapon.type].hands === 1 ? 'one' : 'two');
+  return a.on.includes(base.weapon.type) || a.on.includes(WEAPONS[base.weapon.type].hands === 1 ? 'one' : 'two');
 }
 
 function rollValue(rng: Rng, [min, max]: readonly [number, number]): number {
@@ -71,11 +77,11 @@ export const openTiers = <T extends { at: number }>(tiers: readonly T[], level: 
 export function affixOptions(base: Base, level: number, taken: readonly AffixRoll[], perKind: { prefix: number; suffix: number }): AffixId[] {
   return (Object.keys(AFFIXES) as AffixId[]).filter((id) => {
     const a = affix(id);
-    return fits(id, base) && a.tiers[0]!.at <= level && !taken.some((o) => affix(o.id).family === a.family) && taken.filter((o) => affix(o.id).kind === a.kind).length < perKind[a.kind];
+    return fits(id, base) && tiersOn(id, base)[0]!.at <= level && !taken.some((o) => affix(o.id).family === a.family) && taken.filter((o) => affix(o.id).kind === a.kind).length < perKind[a.kind];
   });
 }
 /** An affix at a random tier, every open tier equally likely (AF3 e), or at the one you name. */
-export function rollAffix(rng: Rng, id: AffixId, level: number, tier = rng.int(0, openTiers(affix(id).tiers, level).length - 1)): AffixRoll {
+export function rollAffix(rng: Rng, id: AffixId, base: Base, level: number, tier = rng.int(0, openTiers(tiersOn(id, base), level).length - 1)): AffixRoll {
   return { id, tier, values: affix(id).tiers[tier]!.ranges.map((r) => rollValue(rng, r)) };
 }
 
@@ -84,7 +90,7 @@ function rollAffixes(rng: Rng, base: Base, level: number, count: number, perKind
   while (out.length < count) {
     const options = affixOptions(base, level, out, { prefix: perKind, suffix: perKind });
     if (!options.length) break;
-    out.push(rollAffix(rng, one(rng, options), level));
+    out.push(rollAffix(rng, one(rng, options), base, level));
   }
   return out;
 }
@@ -112,6 +118,22 @@ export function rollItem(rng: Rng, level: number, rarity: Rarity, baseId?: strin
   const name = itemName(rng, base, rarity, affixes);
   return { id: newId(rng), base: base.id, level, rarity, name, innate: rollValue(rng, base.innate.range), affixes };
 }
+
+/** The Uniques an item level allows, of one kind if you name it. */
+export const uniquesAt = (level: number, kind?: Kind): UniqueId[] =>
+  UNIQUE_IDS.filter((id) => UNIQUES[id].at <= level && (!kind || (UNIQUES[id].base !== undefined && BASES[UNIQUES[id].base!]!.kind === kind)));
+/** Its lines are always the same; only their values roll (UQ3 a). */
+export function newUnique(rng: Rng, unique: UniqueId, level: number): Loot {
+  const u = UNIQUES[unique];
+  const affixes = u.lines.map(([id, ...ranges]) => ({ id, tier: 0, values: ranges.map((x) => rollValue(rng, x)) }));
+  if (!u.base) {
+    const f = { id: newId(rng), flask: u.flask!, level, charges: 0, rarity: 'unique', affixes: affixes as unknown as FlaskAffixRoll[], unique } satisfies Flask;
+    return { ...f, charges: maxCharges(f) };
+  }
+  return { id: newId(rng), base: u.base, level, rarity: 'unique', name: u.name, innate: rollValue(rng, BASES[u.base]!.innate.range), affixes: affixes as AffixRoll[], unique };
+}
+/** Whether a unique effect is on you: worn and active, or on your belt. Two copies count once. */
+export const hasUnique = (list: readonly Loot[], id: UniqueId) => list.some((x) => x.unique === id);
 
 // ---------- Flasks ----------
 export const flaskFits = (id: FlaskAffixId, flask: FlaskKind) => flaskAffix(id).on.includes(FLASKS[flask].group) && !(flask === 'cleanse' && flaskAffix(id).notCleanse);
@@ -147,18 +169,25 @@ export const chargesPerUse = (f: Flask) => Math.round(FLASKS[f.flask].perUse * (
 export const usesLeft = (f: Flask) => Math.floor(f.charges / chargesPerUse(f));
 /** What a life or mana flask restores. "More at low life" isn't in it. */
 export const flaskValue = (f: Flask) => (f.flask === 'life' || f.flask === 'mana' ? Math.round(FLASK[f.flask](f.level) * (1 + flaskStat(f, 'more') / 100)) : 0);
-export const flaskName = (f: Flask) => affixedName(FLASKS[f.flask].name, f.affixes.map((a) => flaskAffix(a.id)));
+export const flaskName = (f: Flask) => f.unique ? UNIQUES[f.unique].name : affixedName(FLASKS[f.flask].name, f.affixes.map((a) => flaskAffix(a.id)));
 export const flaskAffixText = (a: FlaskAffixRoll) => fill(flaskAffix(a.id).text, a.values);
 
+/** One item at a fight's rarity odds. Below the first Unique's item level, a Rare drops in its place. */
+export function rollDrop(rng: Rng, kind: 'normal' | 'elite' | 'boss', level: number, kinds?: readonly Kind[]): Loot {
+  const [common, magic, , unique] = DROPS.rarity[kind];
+  const r = rng.next();
+  const open = r >= 1 - unique ? (kinds ? kinds.flatMap((k) => uniquesAt(level, k)) : uniquesAt(level)) : [];
+  if (open.length) return newUnique(rng, one(rng, open), level);
+  for (;;) {
+    const x = rollItem(rng, level, r < common ? 'common' : r < common + magic ? 'magic' : 'rare');
+    // Among certain kinds, each is as likely as in normal drops.
+    if (!kinds || kinds.includes(baseOf(x).kind)) return x;
+  }
+}
 /** One roll per fight, plus 4% per pack for a flask (DR1 b, DQ3 a, PC3 a). */
 export function rollLoot(rng: Rng, kind: 'normal' | 'elite' | 'boss', level: number, packs: number): Loot[] {
   const n = kind === 'boss' ? 3 : kind === 'elite' ? rng.int(1, 2) : rng.chance(DROPS.normalChance) ? 1 : 0;
-  const [common, magic] = DROPS.rarity[kind];
-  const out: Loot[] = [];
-  for (let i = 0; i < n; i++) {
-    const r = rng.next();
-    out.push(rollItem(rng, level, r < common ? 'common' : r < common + magic ? 'magic' : 'rare'));
-  }
+  const out: Loot[] = Array.from({ length: n }, () => rollDrop(rng, kind, level));
   for (let i = 0; i < packs; i++) if (rng.chance(DROPS.flaskPerPack)) out.push(rollFlask(rng, kind, level));
   return out;
 }
@@ -172,28 +201,22 @@ export function statsOf(item: Item): StatRoll {
   return out;
 }
 
-/** Armour, evasion and ward of one piece, its own affixes included. A flat affix is split on pieces with two defences. */
+/** Armour, evasion and ward of one piece, its own affixes included. */
 export function defencesOf(item: Item): { armour: number; evasion: number; ward: number } {
   const d = baseOf(item).defence;
   if (!d) return { armour: 0, evasion: 0, ward: 0 };
   const s = statsOf(item);
-  const flat = s.defFlat ?? 0;
   const inc = 1 + (s.defInc ?? 0) / 100;
-  const share = d.line.includes('-') ? 0.5 : 1;
-  const wardShare = d.line === 'ward' ? 1 : 0.15;
-  const get = (base: number, part: number) => (base > 0 ? (base + flat * part) * inc : 0);
-  return { armour: get(d.armour, share), evasion: get(d.evasion, share), ward: get(d.ward, wardShare) };
+  const parts = d.line.split('-');
+  const get = (k: 'armour' | 'evasion' | 'ward', own = 0) => (d[k] > 0 ? (d[k] + own + (parts[0] === k ? s.defFlat ?? 0 : parts[1] === k ? s.defFlat2 ?? 0 : 0)) * inc : 0);
+  return { armour: get('armour', s.flatArmour), evasion: get('evasion', s.flatEvasion), ward: get('ward', s.flatWard) };
 }
 const fill = (text: string, values: readonly number[]) => text.replace(/\{(\d)\}/g, (_, i) => String(values[+i]));
 const DEFENCE_WORDS = { armour: 'armour', evasion: 'evasion', ward: 'ward', 'armour-evasion': 'armour and evasion', 'armour-ward': 'armour and ward', 'evasion-ward': 'evasion and ward' };
 export function affixText(a: AffixRoll, base: Base): string {
-  const def = affix(a.id);
   const d = base.defence;
-  if (a.id === 'defFlat' && d?.line.includes('-')) {
-    const [x, y] = d.line.split('-') as [string, string];
-    return `+${Math.round(a.values[0]! * 0.5)} ${x}, +${Math.round(a.values[0]! * (y === 'ward' ? 0.15 : 0.5))} ${y}`;
-  }
-  return fill(def.text, a.values).replace('{defence}', d ? DEFENCE_WORDS[d.line] : '');
+  const [first, second] = d?.line.split('-') ?? [];
+  return fill(affix(a.id).text, a.values).replace('{defence}', d ? DEFENCE_WORDS[d.line] : '').replace('{first}', first ?? '').replace('{second}', second ?? '');
 }
 export const innateText = (item: Item) => baseOf(item).innate.text.replace('{0}', String(item.innate));
 
@@ -220,3 +243,12 @@ export function activeGear(worn: Equipment, own: Attributes): { active: Equipmen
     for (const s of fail) inactive.add(s);
   }
 }
+
+// ---------- Uniques, before you own one ----------
+export const uniqueBase = (id: UniqueId): { name: string; icon: string } => { const u = UNIQUES[id]; return u.base ? BASES[u.base]! : FLASKS[u.flask!]; };
+/** Its ordinary lines with their ranges. */
+export const uniqueLines = (id: UniqueId): string[] => UNIQUES[id].lines.map(([affix, ...ranges]) => {
+  const values = ranges.map(([a, b]) => `${a}\u2013${b}`) as unknown as number[];
+  const text = UNIQUES[id].base ? affixText({ id: affix as AffixId, tier: 0, values }, BASES[UNIQUES[id].base!]!) : flaskAffixText({ id: affix as FlaskAffixId, tier: 0, values });
+  return text.replace(/^(Adds \S+?\u2013\S+?)\u2013/, '$1 to ');
+});

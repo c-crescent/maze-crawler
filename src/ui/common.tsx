@@ -38,7 +38,7 @@ export function SureButton({ children, sure, onClick, class: c, label, hotkey }:
 
 /** "12 Scraps, 1 boss material, 2 Seal". Empty when there's nothing. */
 export const purseText = (p: Purse) => [
-  ...(p.scraps ? [`${n(p.scraps)} Scraps`] : []), ...(p.material ? [`${p.material} boss material`] : []), ...CURRENCY_IDS.flatMap((id) => (p.currencies[id] ? [`${p.currencies[id]} ${CURRENCIES[id].name}`] : [])),
+  ...(p.scraps ? [`${n(p.scraps)} Scraps`] : []), ...(p.material ? [`${p.material} boss material`] : []), ...(p.blueprints ? [`${p.blueprints} blueprint${p.blueprints === 1 ? '' : 's'}`] : []), ...CURRENCY_IDS.flatMap((id) => (p.currencies[id] ? [`${p.currencies[id]} ${CURRENCIES[id].name}`] : [])),
 ].join(', ');
 export const PurseLine = ({ purse, carried }: { purse: Purse; carried?: boolean }) => (purseEmpty(purse) ? null : <p class="purse">{purseText(purse)}{carried ? ' carried' : ''}</p>);
 

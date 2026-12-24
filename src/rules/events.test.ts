@@ -42,7 +42,7 @@ describe('the event step', () => {
   it('is one whole step, never the first or the last, with different events and an elite elsewhere', () => {
     const depths = new Set<number>();
     for (let seed = 1; seed <= 600; seed++) {
-      const nodes = makeFloor(new Rng(seed));
+      const nodes = makeFloor(new Rng(seed), 20);
       const steps = eventStep(nodes);
       const last = nodes[nodes.length - 1]!.layer - 1;
       expect(steps).toHaveLength(1);

@@ -8,10 +8,10 @@ import { chargesPerUse, flaskFits, flaskValue, maxCharges, newFlask, rollLoot, i
 import { Rng } from './rng';
 
 let ids = 0;
-/** A level 30 flask with these affixes at their best tier and lowest values. */
+/** A level 30 flask with these affixes at their best tier for it and lowest values. */
 const flask = (kind: FlaskKind, ...affixes: FlaskAffixId[]): Flask => {
   const f: Flask = { ...newFlask(new Rng(1), kind, 30), id: `f${ids++}`, rarity: affixes.length ? 'magic' : 'common' };
-  f.affixes = affixes.map((id) => { const { tiers } = flaskAffix(id); return { id, tier: tiers.length - 1, values: tiers[tiers.length - 1]!.ranges.map(([min]) => min) }; });
+  f.affixes = affixes.map((id) => { const tiers = flaskAffix(id).tiers.filter((t) => t.at <= 30); return { id, tier: tiers.length - 1, values: tiers[tiers.length - 1]!.ranges.map(([min]) => min) }; });
   f.charges = maxCharges(f);
   return f;
 };
@@ -184,5 +184,7 @@ it('Magic and utility flasks drop', () => {
   const rng = new Rng(3);
   const found = Array.from({ length: 8000 }, () => rollLoot(rng, 'elite', 30, 2)).flat().filter(isFlask);
   expect(new Set(found.map((f) => f.flask)).size).toBe(17);
-  expect(found.filter((f) => f.rarity === 'magic').length / found.length).toBeCloseTo(0.62, 1);
+  const plain = found.filter((f) => f.rarity !== 'unique');
+  expect(plain.length).toBeLessThan(found.length); // the Bottomless Teacup
+  expect(plain.filter((f) => f.rarity === 'magic').length / plain.length).toBeCloseTo(0.62, 1);
 });

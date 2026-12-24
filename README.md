@@ -2,13 +2,13 @@
 
 Started over on 2026-12-21. The design is in [docs/gdd/](docs/gdd/README.md); what comes next is in [docs/roadmap.md](docs/roadmap.md), and where work stands is in [docs/HANDOFF.md](docs/HANDOFF.md).
 
-**MVP 0.1** is playable from start to finish: one class, 30 floors, loot, the skill shop, passives and the Ravager. It saves by itself in the browser.
+**Version 0.3** is playable from start to finish: one class, 70 floors in 7 regions, loot and Uniques, crafting, one passive tree, and two gods whose trials you can win. It saves by itself in the browser.
 
 ## Run it
 
 - `npm install` once, then `npm run dev` and open the address it prints. To play on a phone on the same network: `npm run dev -- --host`.
 - `npm run build` makes `dist/index.html`, one file that opens in any browser.
-- `npm test` checks the rules against the docs, plays 1,500 random fights, and plays both builds from a new character to floor 30.
+- `npm test` checks the rules against the docs, plays 1,500 random fights, and plays whole games: two builds to floor 70, two to floor 30.
 
 The test tools show in development, in a local file, or with `?test` in the address. They're in Settings: enemy numbers, jump to a floor, and single test fights. In a fight there's an Auto button.
 

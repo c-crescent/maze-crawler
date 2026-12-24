@@ -44,14 +44,14 @@ Chosen by the designer on 2026-12-23. **Everything added later follows these rul
 |---|---|---|
 | Swing | one stroke across the enemies hit | Attack, Cleave |
 | Front strike | a blunt stroke straight ahead from your side, knocking the card back | Shield Bash |
-| Drop | a stroke from above | Smite, Crushing Blow, Infernal Blow, Crushing Fist |
-| Wave | strokes rising along the lanes | Ice Crash |
+| Drop | a stroke from above | Smite, Crushing Blow, Infernal Blow, Crushing Fist; 0.3 (to approve): Fireball, Chain Lightning, Ancestral Warchief's slam |
+| Wave | strokes rising along the lanes | Ice Crash; 0.3 (to approve): Holy Flame Totem's fire |
 | Spin | a spiral on each pack | Rage Vortex |
 | Reach | strokes from your life bar to the enemies | Exsanguinate |
 | Pull | a hook on a chain | Meat Hook |
-| Rise | something comes up in a lane | Devouring Totem, Shock Wave Totem |
+| Rise | something comes up in a lane | Devouring Totem, Shock Wave Totem; 0.3 (to approve): Holy Flame Totem, Ancestral Warchief |
 | Guard | plates close around your life bar | Steelskin, Molten Shell |
-| Pulse | arcs spreading from you | cries, auras, Berserk |
+| Pulse | arcs spreading from you | cries, auras, Berserk; 0.3 (to approve): Clarity |
 
 **Details** (approved 2026-12-23):
 

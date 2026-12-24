@@ -1,17 +1,17 @@
 /** The whole game outside a fight: your character, the maze, the entrance. Everything in GameState can be saved as text. */
 import { supportSlots, type Setup, type Slot, type Tuning } from '../data/builds';
-import { BAG_SIZE, DEATH_XP, FLASK_SLOTS, goldForUnits, MAP, MAX_FLOOR, PRICES, skillLevel, STARTING_GOLD, UNITS, xpForUnits, xpShare, xpToNext } from '../data/economy';
-import { REGION_IDS, REGIONS, type Region, type RegionId } from '../data/enemies';
+import { BAG_SIZE, DEATH_XP, FLASK_SLOTS, goldForUnits, MAP, MAX_FLOOR, PRICES, skillLevel, STARTING_GOLD, trialPrice, UNITS, xpForUnits, xpShare, xpToNext } from '../data/economy';
+import { REGION_IDS, REGIONS, TRIAL, type GodId, type Region, type RegionId } from '../data/enemies';
 import { LOW_LIFE } from '../data/flasks';
-import { CHARACTER, type WeaponType } from '../data/numbers';
-import { canAdd, canRemove, passive, type Allocation, type PassiveId } from '../data/passives';
+import { CHARACTER, ENEMY, type WeaponType } from '../data/numbers';
+import { canAdd, canRemove, GOD_IDS, passive, removeProblem, TRIAL_FROM, type Allocation, type PassiveId } from '../data/passives';
 import { MAIN_SKILLS, SECONDARY_SKILLS, skillInfo, SUPPORTS, supportFits, type MainSkillId, type SecondarySkillId, type SkillId, type SupportId } from '../data/skills';
 import { makeStats, ownAttributes, type Stats } from './character';
 import type { FloorEvent, ShrineId } from '../data/events';
 import { canGamble, eventLoot, rollEvents } from './events';
 import { Fight, REPLAY_VERSION, type FightAction, type Outcome } from './fight';
 import { restores } from './flasks';
-import { activeGear, baseOf, chargesPerUse, flaskStat, GEAR_SLOTS, isFlask, itemName, maxCharges, newFlask, rollItem, rollLoot, slotsFor, twoHanded, type Equipment, type Flask, type GearSlot, type Item, type Loot } from './items';
+import { activeGear, baseOf, chargesPerUse, flaskStat, GEAR_SLOTS, isFlask, maxCharges, newFlask, rollItem, rollLoot, slotsFor, twoHanded, type Equipment, type Flask, type GearSlot, type Item, type Loot } from './items';
 import { addPurse, emptyPurse, rollPurse, type Purse } from './purse';
 import { Rng } from './rng';
 
@@ -22,7 +22,12 @@ export interface FloorNode { id: number; layer: number; lane: number; type: Node
 }
 export interface FightResult {
   outcome: Outcome; node: NodeType; xp: number; gold: number; levels: number; skillUps: { id: SkillId | SupportId; level: number }[];
-  loot: Loot[]; purse: Purse; memory?: string; aspect?: boolean; turns: number; lifeLost: number;
+  loot: Loot[]; purse: Purse; memory?: string;
+  /** The gatekeeper has news: the shrines are open. */
+  shrines?: boolean;
+  /** The god whose trial this was. `identity`: you just won it for the first time. */
+  trial?: GodId; identity?: boolean;
+  turns: number; lifeLost: number;
   event?: FloorEvent;
   /** Ids of a Ritual's items while you may still take one. */
   offers?: string[];
@@ -40,14 +45,22 @@ export interface Delve {
   /** Found on this delve. Yours once you're back at the entrance, gone if you die. */
   purse: Purse;
   bossBeaten: boolean;
+  /** The Long Grudge: rage kept from the last fight. */
+  rage: number;
   /** The Shrine bonus you carry on this floor, and how many fights it still lasts. */
   shrine: { id: ShrineId; left: number } | null;
   /** `v` is the replay version it was started with; `gamble` is the worn item at stake. */
   fight: { v: number; node: number; seed: number; setup: Setup; actions: FightAction[]; gamble?: GearSlot } | null;
 }
+export interface TrialFight { v: number; god: GodId; seed: number; setup: Setup; actions: FightAction[] }
 export interface GameState {
-  v: 1; seed: number; rolls: number;
-  level: number; xp: number; gold: number; deepest: number; ravager: boolean; finished: boolean;
+  v: 2; seed: number; rolls: number;
+  level: number; xp: number; gold: number; deepest: number; finished: boolean;
+  /** You've been told that the shrines are open. */
+  shrinesOpen: boolean;
+  /** Whose aspect you have now, whose trials you've won, and your points in each tree (P2 b). */
+  god: GodId | null; won: GodId[]; aspects: Partial<Record<GodId, Allocation>>;
+  trial: TrialFight | null;
   /** The last floor boss you beat, so the next floor brings another one (EB5 a). */
   lastBoss?: string;
   regions: RegionId[];
@@ -57,6 +70,7 @@ export interface GameState {
   secondary: [Slot<SecondarySkillId> | null, Slot<SecondarySkillId> | null];
   aurasOff: SkillId[];
   start: 0 | 2;
+  /** Points in the tree every class shares; aspect points are in `aspects`. */
   passives: Allocation;
   worn: Equipment; flasks: Flask[]; bag: Loot[]; stash: Loot[];
   purse: Purse;
@@ -79,7 +93,7 @@ export function rngFor(g: GameState): Rng {
 export const STARTING_WEAPONS: WeaponType[] = ['axe', 'hammer', 'sceptre', 'dao'];
 export function newGame(seed: number, weapon: WeaponType = 'axe'): GameState {
   const g: GameState = {
-    v: 1, seed, rolls: 0, level: 1, xp: 0, gold: STARTING_GOLD, deepest: 0, ravager: false, finished: false, regions: [], owned: {}, main: null, secondary: [null, null],
+    v: 2, seed, rolls: 0, level: 1, xp: 0, gold: STARTING_GOLD, deepest: 0, finished: false, shrinesOpen: false, god: null, won: [], aspects: {}, trial: null, regions: [], owned: {}, main: null, secondary: [null, null],
     aurasOff: [], start: 0, passives: {}, worn: {}, flasks: [], bag: [], stash: [], purse: emptyPurse(), stock: null, restock: false, memories: [], delve: null, result: null, tuning: NO_TUNING,
   };
   const rng = rngFor(g);
@@ -93,17 +107,24 @@ export function newGame(seed: number, weapon: WeaponType = 'axe'): GameState {
 // ---------- Your character ----------
 export const regionOf = (g: GameState, floor: number) => REGIONS[g.regions[Math.min(g.regions.length - 1, Math.floor((floor - 1) / 10))]!];
 export const levelOf = (g: GameState, id: SkillId | SupportId) => skillLevel(g.owned[id] ?? 0);
-/** Points use your real level; the Ravager's tree opens only once you've returned to the entrance (MV3 a). */
-export const canAddPassive = (g: GameState, id: PassiveId) => (passive(id).kind !== 'ravager' || g.ravager) && canAdd(g.passives, id, g.level);
-export const canRemovePassive = (g: GameState, id: PassiveId) => !g.delve && canRemove(g.passives, id, g.level);
+/** Every point that counts now: the shared tree and your current god's. */
+export const allPassives = (g: GameState): Allocation => ({ ...g.passives, ...(g.god ? g.aspects[g.god] : {}) });
+/** Aspect nodes only work while you have their god. */
+const yours = (g: GameState, id: PassiveId) => { const n = passive(id); return n.kind !== 'aspect' || n.god === g.god; };
+export const canAddPassive = (g: GameState, id: PassiveId) => yours(g, id) && canAdd(allPassives(g), id, g.level);
+export const canRemovePassive = (g: GameState, id: PassiveId) => !g.delve && yours(g, id) && canRemove(allPassives(g), id, g.level);
+export const passiveRemoveProblem = (g: GameState, id: PassiveId) => (g.delve ? 'Only at the entrance' : removeProblem(allPassives(g), id, g.level));
 export function setPassive(g: GameState, id: PassiveId, ranks: number) {
-  if (ranks > 0) g.passives[id] = ranks;
-  else delete g.passives[id];
+  const n = passive(id);
+  const tree = n.kind === 'aspect' ? (g.aspects[n.god!] ??= {}) : g.passives;
+  if (ranks > 0) tree[id] = ranks;
+  else delete tree[id];
 }
 
 /** Supports that work on this skill right now: owned, fitting, and within the open slots. The rest stay slotted, inactive. */
 export function activeSupports(g: GameState, slot: Slot<SkillId>): SupportId[] {
-  return slot.supports.slice(0, supportSlots(g.level)).filter((s) => g.owned[s] !== undefined && supportFits(s, slot.skill));
+  const open = slot.supports.slice(0, supportSlots(g.level)).filter((s) => g.owned[s] !== undefined);
+  return open.filter((s) => supportFits(s, slot.skill, open));
 }
 const live = <T extends SkillId>(g: GameState, slot: Slot<T> | null): Slot<T> | null => (slot && g.owned[slot.skill] !== undefined ? { skill: slot.skill, supports: activeSupports(g, slot) } : null);
 
@@ -113,7 +134,7 @@ export function setupFor(g: GameState, over: Partial<Setup> = {}): Setup {
   for (const id of Object.keys(g.owned) as (SkillId | SupportId)[]) levels[id] = levelOf(g, id);
   return {
     floor, fight: 'normal', start: g.start, level: g.level, skillLevel: 1, gear: 'normal', defence: 'armour', weapon: 'axe', offhand: 'none',
-    main: live(g, g.main), secondary: g.secondary.map((s) => live(g, s)).filter((s): s is Slot<SecondarySkillId> => !!s), passives: g.passives, tuning: g.tuning,
+    main: live(g, g.main), secondary: g.secondary.map((s) => live(g, s)).filter((s): s is Slot<SecondarySkillId> => !!s), passives: allPassives(g), tuning: g.tuning,
     worn: g.worn, flasks: g.flasks, levels, aurasOff: g.aurasOff, region: g.regions[Math.min(g.regions.length - 1, Math.floor((floor - 1) / 10))]!,
     regionsBeaten: Math.floor(g.deepest / 10), ...over,
   };
@@ -128,11 +149,15 @@ export function attackPower(s: Stats): number {
   const each = s.weapons.map((w) => (w.min + w.max) / 2 + flat + w.added.reduce((a, x) => a + (x.min + x.max) / 2, 0));
   const m = s.mods;
   const one = ['dao', 'sceptre', 'flail', 'dagger'].includes(s.weapons[0]!.type);
-  const speed = (s.weapons.reduce((a, w) => a + w.speed, 0) / s.weapons.length / 100) * dual * (1 + s.attackSpeedInc + m.meleeSpeed + (one ? m.oneHandSpeed : m.twoHandSpeed));
-  const inc = 1 + s.strengthDamage + m.meleePhysical + (one ? m.oneHandDamage : m.twoHandDamage);
-  const crit = s.weapons.reduce((a, w) => a + w.crit, 0) / s.weapons.length * (1 + s.critInc + m.meleeCrit + (one ? m.oneHandCrit : m.twoHandCrit));
-  const critDamage = 0.5 + s.critDamage + m.meleeCritDamage + (one ? m.oneHandCritDamage : m.twoHandCritDamage) + s.weapons.reduce((a, w) => a + w.critDamage, 0) / s.weapons.length;
-  return (each.reduce((a, b) => a + b, 0) / each.length) * speed * inc * (1 + Math.min(1, crit) * critDamage);
+  const mean = (of: (w: Stats['weapons'][number]) => number) => s.weapons.reduce((a, w) => a + of(w), 0) / s.weapons.length;
+  const paired = s.weapons.length > 1;
+  const speed = (mean((w) => w.speed) / 100) * dual * (1 + s.attackSpeedInc + m.meleeSpeed + (one ? m.oneHandSpeed : m.twoHandSpeed) + mean((w) => m[`${w.type}Speed`]) + (paired ? m.dualSpeed : 0));
+  const inc = 1 + s.strengthDamage + m.meleePhysical + m.physicalDamage + (one ? m.oneHandDamage : m.twoHandDamage) + mean((w) => m[`${w.type}Damage`]) + (paired ? m.dualDamage : 0);
+  const noCrit = s.has('trueAim') || s.unique('nothingPersonal');
+  const crit = noCrit ? 0 : mean((w) => w.crit) * (1 + s.critInc + m.critChance + m.attackCrit);
+  const critDamage = 0.5 + s.critDamage + m.critDamage + m.attackCritDamage + mean((w) => w.critDamage);
+  const more = (s.unique('nothingPersonal') ? 1.3 : 1) * (s.unique('twinOfNobody') && !paired && !s.hasShield ? 1.2 : 1) * (s.unique('apron') ? 0.7 : 1);
+  return (each.reduce((a, b) => a + b, 0) / each.length) * speed * inc * more * (1 + Math.min(1, crit) * critDamage);
 }
 
 // ---------- Gear ----------
@@ -150,7 +175,7 @@ export function withItem(worn: Equipment, item: Item, slot: GearSlot): { worn: E
 /** Why an item can't be equipped, or null. */
 export function equipProblem(g: GameState, item: Item, slot: GearSlot): string | null {
   const { worn } = withItem(g.worn, item, slot);
-  const { inactive, attributes } = activeGear(worn, ownAttributes(g.passives));
+  const { inactive, attributes } = activeGear(worn, ownAttributes(allPassives(g)));
   if (!inactive.has(slot)) return null;
   const names = { strength: 'Strength', dexterity: 'Dexterity', intelligence: 'Intelligence' } as const;
   const missing = (Object.entries(baseOf(item).needs) as [keyof typeof names, number][]).filter(([k, v]) => attributes[k] < v).map(([k, v]) => `${v} ${names[k]}`);
@@ -258,6 +283,11 @@ export function setSkill(g: GameState, at: SkillSlot, skill: SkillId | null) {
     g.secondary[at] = skill ? { skill: skill as SecondarySkillId, supports } : null;
   }
 }
+/** The supports a skill would see beside a new one, so Spell Totem opens the totem supports. */
+export const supportFitsSlot = (g: GameState, at: SkillSlot, id: SupportId): boolean => {
+  const slot = slotOf(g, at);
+  return !!slot && supportFits(id, slot.skill, slot.supports.filter((s) => s !== id));
+};
 /** You own one copy of each support, so it sits in one skill at a time. */
 export function toggleSupport(g: GameState, at: SkillSlot, id: SupportId) {
   const slot = slotOf(g, at);
@@ -273,7 +303,7 @@ export function toggleSupport(g: GameState, at: SkillSlot, id: SupportId) {
 // ---------- The maze ----------
 export const startingFloors = (g: GameState) => (g.deepest === 0 ? [1] : Array.from({ length: g.deepest }, (_, i) => i + 1));
 
-export function makeFloor(rng: Rng): FloorNode[] {
+export function makeFloor(rng: Rng, floor: number): FloorNode[] {
   const length = rng.int(MAP.minLength, MAP.maxLength) - 1;
   const layers: FloorNode[][] = [];
   let id = 0;
@@ -302,7 +332,7 @@ export function makeFloor(rng: Rng): FloorNode[] {
     for (const n of row) n.next = i === length - 1 ? [boss.id] : n.next.map((lane) => layers[i + 1]!.find((m) => m.lane === lane)!.id);
   });
   // One step of every floor is all events, so each path crosses exactly one (LG2 d).
-  const eventLayer = rollEvents(rng, layers);
+  const eventLayer = rollEvents(rng, layers, floor);
   // Every floor has at least one elite to find.
   const all = layers.flat();
   if (!all.some((n) => n.type === 'elite')) {
@@ -313,8 +343,8 @@ export function makeFloor(rng: Rng): FloorNode[] {
 }
 
 export function enterFloor(g: GameState, floor: number) {
-  const { life, gold, purse } = g.delve ?? { life: null, gold: 0, purse: emptyPurse() };
-  g.delve = { floor, nodes: makeFloor(rngFor(g)), path: [], life, gold, purse, bossBeaten: false, shrine: null, fight: null };
+  const { life, gold, purse, rage } = g.delve ?? { life: null, gold: 0, purse: emptyPurse(), rage: 0 };
+  g.delve = { floor, nodes: makeFloor(rngFor(g), floor), path: [], life, gold, purse, rage, bossBeaten: false, shrine: null, fight: null };
 }
 export const hereId = (d: Delve): number | null => d.path[d.path.length - 1] ?? null;
 export function choices(d: Delve): FloorNode[] {
@@ -350,6 +380,7 @@ export function goTo(g: GameState, id: number, gamble?: GearSlot): Fight | null 
     fight: node.event || isRare(node) ? 'rare' : node.type === 'fight' ? 'normal' : node.type,
     foe: node.type === 'boss' ? (d.floor % 10 === 0 ? -1 : pickBoss(rng, region, g.lastBoss)) : rng.int(0, region.elites.length - 1),
     ...(d.life === null ? {} : { life: d.life }), ...(d.shrine ? { shrine: d.shrine.id } : {}),
+    ...(node.event?.kind === 'invasion' ? { invader: node.event.group } : {}), ...(d.rage ? { rage: d.rage } : {}),
   });
   // A copy, so nothing you change later can alter a saved fight.
   d.fight = { v: REPLAY_VERSION, node: id, seed: node.seed, setup: JSON.parse(JSON.stringify(setup)) as Setup, actions: [], ...(node.event?.kind === 'gambler' ? { gamble } : {}) };
@@ -365,15 +396,56 @@ export function resumeFight(g: GameState): Fight | null {
   return f ? Fight.replay({ v: REPLAY_VERSION, seed: f.seed, setup: f.setup, actions: f.actions }) : null;
 }
 
+// ---------- Shrines, trials and gods ----------
+/** Your first blessing is free however often you try; after that every attempt costs Gold (E10 a, CG1 a). */
+export const attemptPrice = (g: GameState) => (g.won.length ? trialPrice(g.level) : 0);
+export function trialProblem(g: GameState, god: GodId): string | null {
+  if (g.level < TRIAL_FROM) return `Opens at level ${TRIAL_FROM}`;
+  if (g.delve) return 'The shrines are at the entrance';
+  if (g.god === god) return 'You already have this blessing';
+  return g.gold < attemptPrice(g) ? 'Not enough Gold' : null;
+}
+/** Starts a god's trial. Going back to a god whose trial you've won costs the same, but skips the fight (CG2 a). */
+export function startTrial(g: GameState, god: GodId): Fight | null {
+  if (trialProblem(g, god)) return null;
+  g.gold -= attemptPrice(g);
+  if (g.won.includes(god)) {
+    g.god = god;
+    return null;
+  }
+  refill(g);
+  // The boss is always the same level, however deep you've been.
+  const setup = setupFor(g, { fight: 'boss', trial: god, floor: TRIAL.level - ENEMY.levelsAbove.boss });
+  g.trial = { v: REPLAY_VERSION, god, seed: Math.floor(rngFor(g).next() * 2 ** 31), setup: JSON.parse(JSON.stringify(setup)) as Setup, actions: [] };
+  return resumeTrial(g);
+}
+export function resumeTrial(g: GameState): Fight | null {
+  const t = g.trial;
+  return t ? Fight.replay({ v: REPLAY_VERSION, seed: t.seed, setup: t.setup, actions: t.actions }) : null;
+}
+/** No XP, Gold or loot; a loss costs only the attempt. A win gives the aspect at once. */
+export function finishTrial(g: GameState, f: Fight): FightResult {
+  const { god } = g.trial!;
+  const won = f.outcome === 'won';
+  g.trial = null;
+  refill(g);
+  if (won) {
+    if (!g.won.includes(god)) g.won.push(god);
+    g.god = god;
+  }
+  g.result = { outcome: f.outcome!, node: 'boss', xp: 0, gold: 0, levels: 0, skillUps: [], loot: [], purse: emptyPurse(), turns: f.tally.turns, lifeLost: f.tally.taken, trial: god, ...(won ? { identity: true } : {}) };
+  return g.result;
+}
+
 const refill = (g: GameState) => { for (const f of g.flasks) f.charges = maxCharges(f); };
-/** Back at the entrance: full life, full flasks, and the Ravager from level 20 (MV3 a). Returns whether the Ravager just unlocked. */
+/** Back at the entrance: full life and full flasks. Returns whether the shrines just opened. */
 function arrive(g: GameState): boolean {
   g.delve = null;
   refill(g);
   if (g.restock) g.stock = null;
   g.restock = false;
-  if (g.ravager || g.level < 20) return false;
-  g.ravager = true;
+  if (g.shrinesOpen || g.level < TRIAL_FROM) return false;
+  g.shrinesOpen = true;
   return true;
 }
 /** Going back is free and keeps everything (Q5). */
@@ -411,11 +483,11 @@ export function finishFight(g: GameState, f: Fight): FightResult {
     result.lostXp = g.level >= CHARACTER.maxLevel ? 0 : Math.round(Math.min(g.xp, xpToNext(g.level) * DEATH_XP));
     g.xp -= result.lostXp;
     g.bag = [];
-    result.aspect = arrive(g);
+    result.shrines = arrive(g);
     return result;
   }
   if (f.outcome === 'fled') {
-    result.aspect = leaveMaze(g);
+    result.shrines = leaveMaze(g);
     return result;
   }
 
@@ -434,6 +506,7 @@ export function finishFight(g: GameState, f: Fight): FightResult {
   result.levels = gainXp(g, result.xp);
   d.gold += result.gold;
   d.life = f.life;
+  d.rage = f.stats.unique('longGrudge') ? f.rage : 0;
   node.cleared = true;
   d.path.push(node.id);
   const kind = node.type === 'fight' ? 'normal' : node.type;
@@ -480,35 +553,25 @@ export function drinkLife(g: GameState): boolean {
 }
 
 // ---------- Saving ----------
-export const SAVE_KEY = 'maze-crawler-mvp-save';
-/** Fills in what saves from before 0.2 don't have. */
-function upgrade(g: GameState): GameState {
-  const old = g as Partial<GameState>;
-  old.purse ??= emptyPurse();
-  old.stock ??= null;
-  old.restock ??= false;
-  if (g.delve) {
-    g.delve.purse ??= emptyPurse();
-    g.delve.shrine ??= null;
-    // A fight saved by an older build would play out differently: you're back in front of it instead.
-    if (g.delve.fight?.v !== REPLAY_VERSION) g.delve.fight = null;
-  }
-  if (g.result) g.result.purse ??= emptyPurse();
-  if (g.stock && !g.stock.every((x) => isFlask(x) || baseOf(x))) g.stock = null;
-  const loot = [...g.bag, ...g.stash, ...(g.result?.loot ?? []), ...g.flasks, ...(g.delve?.fight?.setup.flasks ?? [])];
-  for (const f of loot) if (isFlask(f)) { f.rarity ??= 'common'; f.affixes ??= []; }
-  // Four affixes have new names (items.md), and Magic items are called after theirs.
-  for (const x of [...loot, ...GEAR_SLOTS.flatMap((s) => g.worn[s] ?? [])]) if (!isFlask(x) && x.rarity === 'magic') x.name = itemName(new Rng(0), baseOf(x), x.rarity, x.affixes);
-  return g;
-}
+export const SAVE_KEY = 'maze-crawler-0.3-save';
+/** Where games from before 0.3 are. They stay there, but nothing uses them any more (UC5 d). */
+export const OLD_SAVE_KEY = 'maze-crawler-mvp-save';
 export function parseSave(text: string): GameState | null {
   try {
     const g = JSON.parse(text) as GameState;
-    if (g.v !== 1 || !Array.isArray(g.bag) || !Array.isArray(g.flasks) || typeof g.level !== 'number') return null;
+    if (g.v !== 2 || !Array.isArray(g.bag) || !Array.isArray(g.flasks) || typeof g.level !== 'number') return null;
     // Anything from an older build that no longer exists would break the screens.
     const known = (x: Loot) => isFlask(x) || !!baseOf(x);
     if (![...g.bag, ...g.stash, ...GEAR_SLOTS.flatMap((s) => g.worn[s] ?? [])].every(known)) return null;
-    return upgrade(g);
+    if (g.god && !GOD_IDS.includes(g.god)) return null;
+    if (g.stock && !g.stock.every(known)) g.stock = null;
+    // A fight saved by an older build would play out differently: you're back in front of it instead. A trial you paid for is free to start again.
+    if (g.delve && g.delve.fight?.v !== REPLAY_VERSION) g.delve.fight = null;
+    if (g.trial && g.trial.v !== REPLAY_VERSION) {
+      if (g.won.length) g.gold += attemptPrice(g);
+      g.trial = null;
+    }
+    return g;
   } catch {
     return null;
   }

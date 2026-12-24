@@ -26,6 +26,10 @@ describe('keys', () => {
     expect([k.main, k.second1, k.second2, k.attack, k.totem, k.flask1, k.life]).toEqual(['q', 'e', 'y', 't', 'z', '1', 'q']);
     expect(completeKeys({ ...DEFAULT_KEYS, main: '1', flask1: 'q' }).main).toBe('1');
   });
+  it('the shrines are only at the entrance, so B can also step back in the maze', () => {
+    expect([DEFAULT_KEYS.shrines, DEFAULT_KEYS.back]).toEqual(['b', 'b']);
+    expect(['b', 'g']).not.toContain(bind(DEFAULT_KEYS, 'shrines', 'g').gear);
+  });
   it('keeps saved keys when a new button has the same default', () => {
     const k = completeKeys({ back: 'g' });
     expect(k.back).toBe('g');

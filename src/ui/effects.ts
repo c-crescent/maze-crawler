@@ -32,6 +32,11 @@ export const RECIPES: Record<SkillId | 'attack', Recipe> = {
   berserk: { move: 'pulse', color: COLORS.rage, weight: 0.7 },
   determination: { move: 'pulse', color: COLORS.physical, weight: 0.4 },
   vitality: { move: 'pulse', color: COLORS.life, weight: 0.4 },
+  fireball: { move: 'drop', color: COLORS.primal, weight: 0.6 },
+  chainLightning: { move: 'drop', color: COLORS.primal, weight: 0.45, jagged: true },
+  holyFlameTotem: { move: 'rise', color: COLORS.primal, weight: 0.5 },
+  ancestralWarchief: { move: 'rise', color: COLORS.physical, weight: 0.8 },
+  clarity: { move: 'pulse', color: COLORS.mana, weight: 0.4 },
   anger: { move: 'pulse', color: COLORS.primal, weight: 0.4 },
 };
 /** Flasks with a bonus: Guard for what protects you, Pulse for what makes you hit harder. */
@@ -54,6 +59,9 @@ export const FLASK_RECIPES: Record<UtilityFlask | 'cleanse', Recipe> = {
 };
 /** What totems and enemies use: the same moves. */
 export const POUND: Recipe = { move: 'wave', color: COLORS.physical, weight: 0.5 };
+/** A Holy Flame Totem burning its lane, and a Warchief's slam. */
+export const BURN: Recipe = { move: 'wave', color: COLORS.primal, weight: 0.45 };
+export const SLAM: Recipe = { move: 'drop', color: COLORS.physical, weight: 0.8 };
 export const FOE_GUARD: Recipe = { move: 'guard', color: COLORS.physical, weight: 0.5 };
 export const FOE_CALL: Recipe = { move: 'rise', color: COLORS.physical, weight: 0.4 };
 /** The share of a move after which it lands. */

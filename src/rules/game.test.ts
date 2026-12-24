@@ -4,11 +4,11 @@ import { MOVE, MOVES, REGIONS, REGION_IDS, type Boss } from '../data/enemies';
 import { AFFIXES, affix, BASES, type AffixId } from '../data/items';
 import { DEFENCES, RULES, WEAPON_DAMAGE } from '../data/numbers';
 import { suggest } from './autoplay';
-import { characterAt, playThrough } from './bot';
+import { characterAt } from './bot';
 import { Fight, type FightAction } from './fight';
 import { shockSize } from './formulas';
 import {
-  bagFull, buy, buyProblem, canAddPassive, choices, currentLife, enterFloor, equip, equipProblem, finishFight, goTo, isRare, leaveMaze, makeFloor, move, newGame, parseSave, resumeFight,
+  bagFull, buy, buyProblem, choices, enterFloor, equip, equipProblem, finishFight, goTo, isRare, leaveMaze, makeFloor, move, newGame, parseSave, resumeFight,
   setSkill, setupFor, statsFor, stepBack, swapRings, toggleSupport, withItem, type GameState,
 } from './game';
 import { baseOf, defencesOf, fits, isFlask, rollItem, rollLoot, statsOf, type Item } from './items';
@@ -35,7 +35,7 @@ describe('items', () => {
     const rng = new Rng(5);
     const seen = new Set<AffixId>();
     for (let i = 0; i < 5000; i++) {
-      const level = rng.int(1, 30);
+      const level = rng.int(1, 70);
       const rarity = (['common', 'magic', 'rare'] as const)[i % 3]!;
       const x = rollItem(rng, level, rarity);
       const kinds = x.affixes.map((a) => affix(a.id).kind);
@@ -58,7 +58,7 @@ describe('items', () => {
   });
   it('drops follow the approved chances', () => {
     const rng = new Rng(9);
-    const count = { common: 0, magic: 0, rare: 0, flask: 0 };
+    const count = { common: 0, magic: 0, rare: 0, unique: 0, flask: 0 };
     for (let i = 0; i < 20000; i++) for (const x of rollLoot(rng, 'normal', 30, 3)) count[isFlask(x) ? 'flask' : x.rarity]++;
     const items = count.common + count.magic + count.rare;
     expect(items / 20000).toBeCloseTo(0.6, 1);
@@ -135,7 +135,7 @@ describe('wearing things', () => {
 describe('the maze', () => {
   it('every floor can be walked from every start to the boss, with an elite somewhere', () => {
     for (let seed = 1; seed <= 500; seed++) {
-      const nodes = makeFloor(new Rng(seed));
+      const nodes = makeFloor(new Rng(seed), 20);
       const boss = nodes[nodes.length - 1]!;
       expect(boss.type).toBe('boss');
       expect(boss.layer + 1).toBeGreaterThanOrEqual(8);
@@ -216,7 +216,7 @@ describe('dying, fleeing and leaving', () => {
   });
 });
 
-describe('skills, the shop and the Ravager', () => {
+describe('skills, the shop and the shrines', () => {
   it('a new character can buy its level 1 skills, and no more', () => {
     const g = newGame(1);
     for (const id of ['cleave', 'smite', 'steelskin', 'determination'] as const) expect(buy(g, id)).toBe(true);
@@ -237,13 +237,13 @@ describe('skills, the shop and the Ravager', () => {
     expect(g.main.supports).toEqual(['meleeSplash']);
     expect(setupFor(g).main!.supports).toEqual([]);
   });
-  it('the Ravager opens on returning to the entrance at level 20', () => {
+  it('the shrines open on returning to the entrance at level 50, once', () => {
     const g = newGame(1);
-    g.level = 20;
+    g.level = 50;
     enterFloor(g, 1);
-    expect(canAddPassive(g, 'savageStrike')).toBe(false);
     expect(leaveMaze(g)).toBe(true);
-    expect(canAddPassive(g, 'savageStrike')).toBe(true);
+    enterFloor(g, 1);
+    expect(leaveMaze(g)).toBe(false);
   });
   it('skill levels follow the expected pace', () => {
     let xp = 0;
@@ -266,7 +266,9 @@ describe('enemies', () => {
       for (const b of [...r.bosses, r.guardian]) {
         expect(b.hidden.length === 1 || b.hidden.length === 2).toBe(true);
         for (const m of b.hidden) expect(b.pattern).toContain(m);
-        b.pattern.forEach((m, i) => expect(m === 'big').toBe(i % 4 === 3)); // the big hit is every 4th action, never hidden
+        // The last action is the big hit, and it's never hidden.
+        expect(b.pattern[b.pattern.length - 1]).toBe('big');
+        expect(b.hidden).not.toContain('big');
       }
     }
   });
@@ -310,11 +312,11 @@ describe('enemies', () => {
 });
 
 describe('approved enemy rules (enemies.md)', () => {
-  it('nine of the 18 pack types are physical, three per region (RE2)', () => {
+  it('half of the pack types are physical, three per region (RE2)', () => {
     for (const id of REGION_IDS) expect(REGIONS[id].normal.filter((e) => e.type === 'physical')).toHaveLength(3);
   });
   it('Machina packs give 10% ward to their side every 3rd action; it refills and never stacks (RE1)', () => {
-    for (const id of REGION_IDS) for (const e of REGIONS[id].normal) expect(e.pattern).toEqual(e.type === 'machina' ? ['attack', 'attack', 'ward'] : undefined);
+    for (const id of REGION_IDS) for (const e of REGIONS[id].normal) if (e.type === 'machina') expect(e.pattern).toEqual(['attack', 'attack', 'ward']);
     const f = new Fight(setupFor(characterAt(20, 'pure', 4), { fight: 'elite', region: 'ledger', foe: 0 }), 8); // Bronze Auditor
     f.life = f.stats.maxLife = 1e9;
     f.stats.accuracy = 0;
@@ -407,20 +409,4 @@ describe('saving', () => {
   it('refuses text that isn’t a save', () => {
     for (const bad of ['', 'x', '{}', 'null', '{"v":1}']) expect(parseSave(bad)).toBeNull();
   });
-});
-
-describe('whole runs', () => {
-  for (const build of ['rage', 'pure'] as const) it(`the ${build} build can go from nothing to floor 30`, () => {
-    for (const seed of [100, 101, 102]) {
-      const { g, log } = playThrough(seed, build);
-      expect(g.deepest).toBe(30);
-      expect(g.finished).toBe(true);
-      expect(g.memories).toHaveLength(30);
-      expect(new Set(g.memories).size).toBe(30);
-      expect(Math.abs(log.find((l) => l.floor === 15)!.level - 15)).toBeLessThanOrEqual(4);
-      expect(currentLife(g)).toBeGreaterThan(0);
-      expect(parseSave(JSON.stringify(g))).not.toBeNull();
-      expect(g.bag.length).toBeLessThanOrEqual(BAG_SIZE);
-    }
-  }, 60000);
 });

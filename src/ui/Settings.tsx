@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { BUILDS, type BuildId } from '../data/builds';
+import { MAX_FLOOR } from '../data/economy';
 import { REGION_IDS, REGIONS } from '../data/enemies';
 import { NO_TUNING, STARTING_WEAPONS, type GameState } from '../rules/game';
 import { WEAPONS, type WeaponType } from '../data/numbers';
@@ -43,7 +44,7 @@ export function SettingsScreen({ g, commit, keys, setKeys, onBack, onNew, onJump
           <label class="slider">Enemy life <output>{Math.round(g.tuning.life * 100)}%</output><input type="range" min={25} max={400} step={5} value={g.tuning.life * 100} onInput={(e) => tune({ life: +e.currentTarget.value / 100 })} /></label>
           <label class="slider">Enemy damage <output>{Math.round(g.tuning.damage * 100)}%</output><input type="range" min={25} max={400} step={5} value={g.tuning.damage * 100} onInput={(e) => tune({ damage: +e.currentTarget.value / 100 })} /></label>
           <button onClick={() => { g.tuning = NO_TUNING; commit(); }}>Reset to today’s numbers</button>
-          <label class="slider">Jump to floor <output>{floor}</output><input type="range" min={2} max={30} value={floor} onInput={(e) => setFloor(+e.currentTarget.value)} /></label>
+          <label class="slider">Jump to floor <output>{floor}</output><input type="range" min={2} max={MAX_FLOOR} value={floor} onInput={(e) => setFloor(+e.currentTarget.value)} /></label>
           <p class="small">Replaces this character with one ready for that floor.</p>
           {(Object.keys(BUILDS) as BuildId[]).map((b) => <SureButton key={b} sure="Replace your character?" onClick={() => onJump(floor, b)}>{BUILDS[b].name} build</SureButton>)}
           <p><button onClick={onTest}>Test a single fight</button></p>
@@ -71,7 +72,7 @@ export function MemoriesScreen({ g, onBack }: { g: GameState; onBack: () => void
   );
 }
 
-export function TitleScreen({ broken, onStart }: { broken: boolean; onStart: (w: WeaponType) => void }) {
+export function TitleScreen({ broken, old, onStart }: { broken: boolean; old: boolean; onStart: (w: WeaponType) => void }) {
   const [weapon, setWeapon] = useState<WeaponType>('axe');
   const hot = useHot();
   return (
@@ -80,6 +81,7 @@ export function TitleScreen({ broken, onStart }: { broken: boolean; onStart: (w:
       <Arch />
       <h1>Maze Crawler</h1>
       <p>You don’t know your name. You’re holding something heavy. There is a door, and it goes down.</p>
+      {old && <p class="card rebuilt">The maze was rebuilt while you were out. Nobody asked you. Your old character can’t come along.</p>}
       {broken && <p class="problems">Your save couldn’t be read by this version. It’s kept in the browser, but this starts a new game.</p>}
       <div class="choice" role="group" aria-label="What are you holding?"><span class="legend">What are you holding?</span>
         <div>{STARTING_WEAPONS.map((w, i) => <button key={w} {...hot(CHOICE_KEYS[i])} aria-pressed={w === weapon} onClick={() => setWeapon(w)}>{WEAPONS[w].name}<span class="small block">{WEAPONS[w].hands === 1 ? 'One hand' : 'Two hands'}</span><Kbd id={CHOICE_KEYS[i]} /></button>)}</div></div>

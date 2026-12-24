@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { makeBuild, type FightType, type Setup, type Tuning } from '../data/builds';
+import { BUILDS, makeBuild, type BuildId, type FightType, type Setup, type Tuning } from '../data/builds';
 import { ENEMY, SKILL, SUPPORT, attackShare, expectedLife, spellBenchmark } from '../data/numbers';
-import { freePoints, mainPoints, PASSIVE_IDS, problems, ravagerPoints, spent } from '../data/passives';
+import { aspectPoints, branchShort, freePoints, mainPoints, PASSIVE_IDS, problems, removeProblem, spent, subShort } from '../data/passives';
 import { MAIN_SKILLS, SECONDARY_SKILLS, SUPPORTS, supportFits, type MainSkillId, type SecondarySkillId, type SupportId } from '../data/skills';
 import { autoplay, suggest } from './autoplay';
 import { makeStats } from './character';
@@ -62,22 +62,43 @@ describe('formulas', () => {
 });
 
 describe('builds and passives', () => {
-  it('both builds are legal at every level', () => {
-    for (const b of ['rage', 'pure'] as const) for (let floor = 1; floor <= 30; floor++) {
+  it('every build is legal at every level', () => {
+    for (const b of Object.keys(BUILDS) as BuildId[]) for (let floor = 1; floor <= 70; floor++) {
       const s = makeBuild(b, floor, 'boss', 'normal', TUNING);
       expect(problems(s.passives, s.level)).toEqual([]);
       expect(spent(s.passives).main).toBe(mainPoints(s.level));
-      expect(spent(s.passives).ravager).toBe(ravagerPoints(s.level));
-      for (const sup of s.main!.supports) expect(supportFits(sup, s.main!.skill)).toBe(true);
+      expect(spent(s.passives).aspect).toBe(aspectPoints(s.level));
+      for (const sup of s.main!.supports) expect(supportFits(sup, s.main!.skill, s.main!.supports)).toBe(true);
     }
   });
   it('20 Melee points unlock two notables, or one keystone with 5 left', () => {
     expect(freePoints({ meleeDamage: 10, meleeSpeed: 10, bloodthirst: 1 }, 'melee')).toBe(10);
     expect(problems({ meleeDamage: 9, bloodthirst: 1 }, 35).length).toBe(1);
-    expect(problems({ armour: 10, block: 5, ironWall: 1 }, 35)).toEqual([]);
+    expect(problems({ block: 10, shieldBlock: 5, ironWall: 1 }, 35)).toEqual([]); // sub-branches count too (SB2 a)
   });
   it('Gore Drinker needs One After Another', () => {
-    expect(problems({ goreDrinker: 1 }, 35).length).toBe(1);
+    expect(problems({ goreDrinker: 1 }, 60)).toEqual(['Gore Drinker needs One After Another']);
+    expect(problems({ goreDrinker: 1, oneAfterAnother: 1 }, 60)).toEqual([]);
+  });
+  it('Ring of Idols opens from either of two nodes', () => {
+    for (const first of ['secondIdol', 'whiteHeat'] as const) expect(problems({ [first]: 1, ringOfIdols: 1 }, 60)).toEqual([]);
+    expect(problems({ ringOfIdols: 1 }, 60)).toHaveLength(1);
+  });
+  it('branches open with points spent earlier, sub-branches with points in their own branch, and everything opens at 50', () => {
+    expect([branchShort({}, 'primal', 20), branchShort({ flatLife: 7 }, 'primal', 20), branchShort({ flatLife: 10 }, 'primal', 20)]).toEqual([10, 3, 0]);
+    expect(branchShort({ flatLife: 10 }, 'umbra', 20)).toBe(15);
+    // Points in a branch that opens just as late don't open it.
+    expect(branchShort({ flatLife: 5, spellDamage: 5 }, 'primal', 20)).toBe(5);
+    expect(branchShort({}, 'umbra', 50)).toBe(0);
+    expect([subShort({ primalDamage: 4 }, 'fire'), subShort({ primalDamage: 5 }, 'fire')]).toEqual([1, 0]);
+  });
+  it('a point that holds something open can’t be taken back below level 50', () => {
+    const alloc = { flatLife: 10, primalDamage: 5, fireDamage: 1 };
+    expect(problems(alloc, 20)).toEqual([]);
+    expect(removeProblem(alloc, 'flatLife', 20)).toMatch(/Primal opens after 1 more/);
+    expect(removeProblem(alloc, 'flatLife', 50)).toBeNull();
+    expect(removeProblem(alloc, 'primalDamage', 50)).toMatch(/Fire opens after 1 more/);
+    expect(removeProblem(alloc, 'fireDamage', 20)).toBeNull();
   });
 });
 
@@ -137,7 +158,7 @@ describe('fights', () => {
     expect(f.blockedReason({ kind: 'secondary', index: 0 })).toBe('Block a hit first');
   });
   it('Ancestral Host stops your own damage', () => {
-    const f = new Fight(setup({ passives: { cryCooldown: 5, cryEffect: 5, armour: 5, ancestralHost: 1 } }, 30, 'boss'), 2);
+    const f = new Fight(setup({ passives: { cryCooldown: 5, cryEffect: 5, totemDamage: 10, ancestralHost: 1 } }, 30, 'boss'), 2);
     for (let i = 0; i < 5; i++) f.act({ kind: 'attack' });
     expect(f.tally.dealt.hits).toBe(0);
   });
@@ -189,12 +210,12 @@ describe('random play never breaks a fight', () => {
       const one = <T,>(xs: readonly T[]) => xs[Math.floor(r.next() * xs.length)]!;
       const main = one(Object.keys(MAIN_SKILLS) as MainSkillId[]);
       const secs = [one(Object.keys(SECONDARY_SKILLS) as SecondarySkillId[]), one(Object.keys(SECONDARY_SKILLS) as SecondarySkillId[])].filter((x, i, a) => a.indexOf(x) === i);
-      const sup = (id: MainSkillId | SecondarySkillId) => (Object.keys(SUPPORTS) as SupportId[]).filter((s) => supportFits(s, id) && r.chance(0.5)).slice(0, 4);
+      const sup = (id: MainSkillId | SecondarySkillId) => (Object.keys(SUPPORTS) as SupportId[]).filter((s) => supportFits(s, id) && r.chance(0.5)).slice(0, 5);
       const passives: Setup['passives'] = {};
       for (const id of PASSIVE_IDS) if (r.chance(0.35)) passives[id] = 1;
       const weapon = one(['axe', 'hammer', 'sceptre', 'dao', 'flail', 'staff'] as const);
       const s = setup({
-        start: one([0, 2] as const), floor: r.int(1, 30), level: 35, skillLevel: r.int(1, 20), gear: one(['poor', 'normal', 'good'] as const), weapon,
+        start: one([0, 2] as const), floor: r.int(1, 70), level: r.int(20, 70), skillLevel: r.int(1, 20), gear: one(['poor', 'normal', 'good'] as const), weapon,
         offhand: one(['none', 'shield', 'dao', 'sceptre'] as const), defence: one(['armour', 'evasion', 'ward', 'evasion-ward'] as const),
         fight: one(['normal', 'rare', 'elite', 'boss'] as const), main: { skill: main, supports: sup(main) }, secondary: secs.map((x) => ({ skill: x, supports: sup(x) })), passives,
       });
@@ -213,6 +234,7 @@ describe('random play never breaks a fight', () => {
         expect(f.life).toBeLessThanOrEqual(f.stats.maxLife + 1e-6);
         const lanes = f.packs.filter((p) => !p.ranged).map((p) => p.lane);
         expect(new Set(lanes).size).toBe(lanes.length);
+        for (const lane of [0, 1, 2]) expect(f.totems.filter((t) => t.lane === lane).length).toBeLessThanOrEqual(2);
       }
       outcomes[f.outcome ?? 'unfinished'] = (outcomes[f.outcome ?? 'unfinished'] ?? 0) + 1;
     }

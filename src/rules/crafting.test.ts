@@ -18,7 +18,7 @@ const FULL = () => item([roll('life'), roll('mana'), roll('addFire'), roll('stre
 const rich = (x: Loot): GameState => {
   const g = newGame(5);
   g.gold = 1e6;
-  g.purse = { scraps: 1e6, material: 99, currencies: Object.fromEntries(CURRENCY_IDS.map((id) => [id, 99])) };
+  g.purse = { scraps: 1e6, material: 99, blueprints: 0, currencies: Object.fromEntries(CURRENCY_IDS.map((id) => [id, 99])) };
   g.stash = [x];
   return g;
 };
@@ -132,12 +132,14 @@ describe('every action on every kind of item', () => {
     }
     for (const a of actions) expect(done.get(a) ?? 0, a).toBeGreaterThan(5);
   });
-  it('Gamble makes a Rare 1 time in 5, and a flask always turns Magic', () => {
+  it('Gamble makes a Rare 1 time in 5, a Unique 1 in 100, and a flask always turns at least Magic', () => {
     let rare = 0;
-    for (let s = 0; s < 4000; s++) rare += +(change(item([]), 'gamble', new Rng(s)).item.rarity === 'rare');
+    let unique = 0;
+    for (let s = 0; s < 4000; s++) { const { rarity } = change(item([]), 'gamble', new Rng(s)).item; rare += +(rarity === 'rare'); unique += +(rarity === 'unique'); }
+    expect(Math.abs(unique / 4000 - 0.01)).toBeLessThan(0.006);
     expect(rare / 4000).toBeCloseTo(0.2, 1);
     const flask = newFlask(new Rng(1), 'life', 30);
-    for (let s = 0; s < 100; s++) expect(change(flask, 'gamble', new Rng(s)).item.rarity).toBe('magic');
+    for (let s = 0; s < 100; s++) expect(['magic', 'unique']).toContain(change(flask, 'gamble', new Rng(s)).item.rarity);
     expect(craftProblem(flask, 'forge')).toBe('Doesn’t work on flasks');
   });
 });
@@ -177,7 +179,7 @@ describe('rare currencies', () => {
     const bad = item([roll('life', 5), roll('mana', 4), roll('addFire', 3), roll('regen', 2), roll('manaRegen', 2), roll('manaOnKill', 1)].map((a) => ({ ...a, values: a.values.map((v) => -v) })));
     g.worn = { ...g.worn, ring1: bad, ring2: { ...bad, id: 'y' }, amulet: { ...bad, id: 'z', base: 'bearTooth' } };
     const s = statsFor(g);
-    for (const v of [s.maxLife - 1, s.maxMana, s.maxWard, s.lifeRegen, s.manaRefill, s.accuracy, s.evasion, s.manaOnKill, ...s.added.flatMap((a) => [a.min, a.max])]) expect(v).toBeGreaterThanOrEqual(0);
+    for (const v of [s.maxLife - 1, s.maxMana, s.maxWard, s.lifeRegen, 1 + s.manaRegenInc, s.accuracy, s.evasion, s.manaOnKill, ...s.added.flatMap((a) => [a.min, a.max])]) expect(v).toBeGreaterThanOrEqual(0);
   });
   it('Copy leaves the original craftable; Seal needs 4 affixes and works once', () => {
     const g = rich(FULL());

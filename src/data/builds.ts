@@ -1,8 +1,8 @@
 import type { Equipment, Flask } from '../rules/items';
-import type { RegionId } from './enemies';
+import type { GodId, InvaderId, RegionId } from './enemies';
 import type { ShrineId } from './events';
 import { CHARACTER, expectedSkillLevel, type DefenceLine, type GearQuality, type WeaponType } from './numbers';
-import { canAdd, mainPoints, type Allocation, type PassiveId } from './passives';
+import { ASPECT_LEVELS, canAdd, mainPoints, type Allocation, type PassiveId } from './passives';
 import { SUPPORTS, supportFits, type MainSkillId, type SecondarySkillId, type SkillId, type SupportId } from './skills';
 
 export type FightType = 'normal' | 'rare' | 'elite' | 'boss';
@@ -36,32 +36,54 @@ export interface Setup {
   /** Which elite or boss waits here; -1 is the region's guardian. */
   foe?: number;
   regionsBeaten?: number;
+  /** A god's trial, fought at the shrine instead of in the maze. */
+  trial?: GodId;
+  /** The heavenly group of an Invasion. */
+  invader?: InvaderId;
+  /** Rage you start with (The Long Grudge). */
+  rage?: number;
   /** The Shrine bonus you carry into this fight. */
   shrine?: ShrineId;
 }
-export type BuildId = 'rage' | 'pure';
+export type BuildId = 'rage' | 'pure' | 'totems' | 'mana';
 export const BUILDS: Record<BuildId, { name: string; text: string }> = {
   rage: { name: 'Rage', text: 'Two-handed axe. Builds rage with Berserk, for speed and damage.' },
   pure: { name: 'Pure damage', text: 'Two-handed hammer. Heavy strikes, more damage dealt and taken.' },
+  totems: { name: 'Totems', text: 'Sceptre. Holy Flame Totems burn a lane each while you stay alive.' },
+  mana: { name: 'Mana', text: 'Staff. Fireballs that grow with your max mana.' },
 };
 
 type Plan = [PassiveId, number][];
-const PLANS: Record<BuildId, { main: Plan; ravager: PassiveId[] }> = {
+const PLANS: Record<BuildId, { main: Plan; god: GodId; aspect: PassiveId[] }> = {
   rage: {
-    main: [['twoHandDamage', 5], ['incLife', 2], ['armour', 2], ['twoHandDamage', 5], ['hewer', 1], ['meleeSpeed', 4], ['meleeDamage', 6], ['bloodthirst', 1], ['incLife', 4], ['armour', 4]],
-    ravager: ['bloodshotFocus', 'lastOneStanding', 'makeshiftArmour', 'savageStrike'],
+    main: [['twoHandDamage', 5], ['incLife', 2], ['armour', 2], ['axeDamage', 5], ['hewer', 1], ['meleeSpeed', 4], ['meleeDamage', 6], ['bloodthirst', 1], ['incLife', 4], ['allAttributes', 5], ['strength', 5], ['mighty', 1],
+      ['axeSpeed', 5], ['incLife', 4], ['hardy', 1], ['armour', 6], ['axeDamage', 5], ['twoHandSpeed', 5], ['twoHandDamage', 2]],
+    god: 'artio', aspect: ['bloodshotFocus', 'lastOneStanding', 'makeshiftArmour', 'savageStrike'],
   },
   pure: {
-    main: [['twoHandDamage', 5], ['incLife', 2], ['armour', 2], ['twoHandDamage', 5], ['meleeDamage', 8], ['meleeSpeed', 2], ['bloodthirst', 1], ['incLife', 4], ['armour', 5]],
-    ravager: ['oneAfterAnother', 'goreDrinker', 'savageStrike', 'makeshiftArmour'],
+    main: [['twoHandDamage', 5], ['incLife', 2], ['armour', 2], ['twoHandDamage', 5], ['meleeDamage', 8], ['meleeSpeed', 2], ['bloodthirst', 1], ['incLife', 4], ['allAttributes', 5], ['strength', 5], ['mighty', 1],
+      ['hammerDamage', 10], ['incLife', 4], ['hardy', 1], ['armour', 8], ['hammerSpeed', 5], ['strikeDamage', 1]],
+    god: 'artio', aspect: ['oneAfterAnother', 'goreDrinker', 'savageStrike', 'makeshiftArmour'],
+  },
+  totems: {
+    main: [['totemDamage', 5], ['incLife', 2], ['spellTotemSpeed', 5], ['allAttributes', 5], ['spellDamage', 5], ['incLife', 3], ['castSpeed', 5], ['armour', 5], ['primalDamage', 5], ['fireDamage', 5], ['allAttributes', 3], ['incLife', 5], ['hardy', 1],
+      ['totemDamage', 5], ['incMana', 5], ['fireDamage', 5]],
+    god: 'tvashtar', aspect: ['secondIdol', 'ringOfIdols', 'whiteHeat', 'fireproof'],
+  },
+  mana: {
+    main: [['allAttributes', 5], ['intelligence', 5], ['spellDamage', 5], ['incLife', 5], ['incMana', 5], ['learned', 1], ['manaRegen', 3], ['castSpeed', 5], ['spellDamage', 5], ['incLife', 5], ['hardy', 1], ['primalDamage', 5], ['fireDamage', 5],
+      ['flatMana', 5], ['incMana', 5], ['areaSpellDamage', 4]],
+    god: 'tvashtar', aspect: ['whiteHeat', 'deepWell', 'funeralPyre', 'fireproof'],
   },
 };
+export const godOf = (build: BuildId) => PLANS[build].god;
 
-export function allocate(build: BuildId, level: number): Allocation {
+/** Points in the shared tree, and in the aspect's once you have it. */
+export function allocate(build: BuildId, level: number, blessed = level >= ASPECT_LEVELS[0]!): Allocation {
   const out: Allocation = {};
   let left = mainPoints(level);
   for (const [id, n] of PLANS[build].main) for (let i = 0; i < n && left > 0; i++, left--) out[id] = (out[id] ?? 0) + 1;
-  for (const id of PLANS[build].ravager) if (canAdd(out, id, level)) out[id] = 1;
+  if (blessed) for (const id of PLANS[build].aspect) if (canAdd(out, id, level)) out[id] = 1;
   return out;
 }
 
@@ -81,6 +103,15 @@ export function makeBuild(build: BuildId, floor: number, fight: FightType, gear:
     if (level >= 5) add('berserk');
     if (level >= 20) add('anger');
     else add('steelskin');
+  } else if (build === 'totems') {
+    const skill: MainSkillId = level >= 5 ? 'holyFlameTotem' : 'fireball';
+    main = { skill, supports: pick(skill, level, skill === 'fireball' ? [] : ['addedFire', 'multipleTotems', 'increasedCrit', 'increasedCritDamage', 'flamewood']) };
+    add('steelskin');
+    if (level >= 5) add('clarity');
+  } else if (build === 'mana') {
+    main = { skill: 'fireball', supports: pick('fireball', level, ['archmage', 'arcaneSurge', 'increasedCrit', 'increasedCritDamage', 'cruelty']) };
+    add('steelskin');
+    if (level >= 5) add('clarity');
   } else {
     const skill: MainSkillId = level >= 5 ? 'crushingBlow' : big ? 'smite' : 'cleave';
     main = { skill, supports: pick(skill, level, big ? ['addedFire', 'ruthless', 'chanceToBleed', 'lifeGainOnHit'] : ['addedFire', 'meleeSplash', 'ruthless', 'chanceToBleed']) };
@@ -91,8 +122,8 @@ export function makeBuild(build: BuildId, floor: number, fight: FightType, gear:
     floor, fight, start: 0, level, gear, tuning, main, secondary,
     skillLevel: Math.round(expectedSkillLevel(floor)),
     defence: 'armour',
-    weapon: build === 'rage' ? 'axe' : 'hammer',
-    offhand: 'none',
+    weapon: ({ rage: 'axe', pure: 'hammer', totems: 'sceptre', mana: 'staff' } as const)[build],
+    offhand: build === 'totems' ? 'shield' : 'none',
     passives: allocate(build, level),
   };
 }

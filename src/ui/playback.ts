@@ -2,7 +2,7 @@ import type { RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Fight, FightEvent, Look, Pack, Step } from '../rules/fight';
 import { n } from './common';
-import { COLORS, FLASK_RECIPES, FOE_CALL, FOE_GUARD, LANDS, middle, POUND, RECIPES, Stage, type Box, type Point, type Recipe } from './effects';
+import { BURN, COLORS, FLASK_RECIPES, FOE_CALL, FOE_GUARD, LANDS, middle, POUND, RECIPES, SLAM, Stage, type Box, type Point, type Recipe } from './effects';
 
 /** The turn's pace, in milliseconds (UI doc, AN2 a): your move, the pause after it lands, one enemy's move, the time between enemies. */
 const PACE = { mine: 480, pause: 330, each: 240, gap: 170, most: 700 };
@@ -56,7 +56,8 @@ export function usePlayback(f: Fight, root: RefObject<HTMLElement | null>, canva
     const o = canvas.current?.getBoundingClientRect();
     return r && o ? { x: r.x - o.x, y: r.y - o.y, w: r.width, h: r.height } : null;
   };
-  const card = (id: string) => `[data-id="${id}"]`;
+  /** A pack's card, or the card of the lane's totems. */
+  const card = (id: string) => `:is([data-id="${id}"], [data-ids~="${id}"])`;
   const move = (sel: string, frames: Keyframe[], duration: number) => { if (!still()) { const m = find(sel)?.animate(frames, { duration, easing: 'ease-out' }); if (m) s.moves.push(m); } };
   const shake = (sel: string, k: number, ms = 290) => move(sel, [
     { transform: 'none', filter: 'brightness(1)' }, { transform: `translate(${5 * k}px, ${-7 * k}px) rotate(${2.4 * k}deg)`, filter: 'brightness(1.9)', offset: 0.18 },
@@ -84,7 +85,7 @@ export function usePlayback(f: Fight, root: RefObject<HTMLElement | null>, canva
     let t = 0;
     let end = 0;
     steps.forEach((step, i) => {
-      const lands = start(step, t, source);
+      const lands = start(step, t, source, (steps[i - 1]?.after ?? before).totems);
       end = Math.max(end, t + lands + (step.who === 'you' ? 60 : 160));
       t += i === 0 ? lands + PACE.pause : gap;
     });
@@ -94,11 +95,15 @@ export function usePlayback(f: Fight, root: RefObject<HTMLElement | null>, canva
   };
 
   /** Schedules one step and returns how long until it lands. */
-  const start = (step: Step, t: number, source: string): number => {
+  const start = (step: Step, t: number, source: string, before: Look['totems']): number => {
     const { who, what, events } = step;
     // Turning an aura off shows nothing.
     const skill = who === 'you' && what in RECIPES ? (what as keyof typeof RECIPES) : null;
-    const recipe: Recipe | null = skill && !(skill !== 'attack' && f.auras[skill] === false) ? RECIPES[skill] : who === 'you' && what in FLASK_RECIPES ? FLASK_RECIPES[what as keyof typeof FLASK_RECIPES] : what === 'pound' && events.length ? POUND : null;
+    const plain: Recipe | null = skill && !(skill !== 'attack' && f.auras[skill] === false) ? RECIPES[skill] : who === 'you' && what in FLASK_RECIPES ? FLASK_RECIPES[what as keyof typeof FLASK_RECIPES] : null;
+    const placed = step.after.totems.filter((x) => !before.some((y) => y.id === x.id));
+    const isTotem = step.after.totems.some((x) => x.id === who);
+    const recipe: Recipe | null = placed.length && plain ? { move: 'rise', color: plain.color, weight: plain.weight }
+      : plain ?? (isTotem && events.length ? (what === 'pound' ? POUND : what === 'slam' ? SLAM : what === 'holyFlameTotem' ? BURN : what in RECIPES ? RECIPES[what as keyof typeof RECIPES] : null) : null);
     const lands = still() ? 0 : recipe ? PACE.mine * LANDS[recipe.move] : who === 'you' ? 0 : what === 'devour' ? 0 : PACE.each * 0.4;
     const packOf = (id: string): Pack | undefined => s.shown?.packs.find((p) => p.id === id || p.members.some((m) => m.id === id)) ?? step.after.packs.find((p) => p.id === id || p.members.some((m) => m.id === id));
 
@@ -108,19 +113,19 @@ export function usePlayback(f: Fight, root: RefObject<HTMLElement | null>, canva
       if (recipe) {
         const targets = struck(events.filter((e) => e.target !== 'you' && !e.splash && (hurts(e) || e.text === 'miss')));
         const button = box(source) ?? box('.fan');
-        const totem = step.after.totems.find((x) => !s.shown?.totems.some((y) => y.id === x.id));
         const { move: shape } = recipe;
         const fan = box('.fan');
         let from = button;
         if (shape === 'guard') from = box('.life-side');
-        else if (shape === 'reach') from = box('.life-side .bar');
-        else if (shape === 'rise') from = box(`.lanes .panel:nth-child(${(totem?.lane ?? 1) + 1})`);
+        else if (shape === 'reach') from = box(isTotem ? card(who) : '.life-side .bar');
+        else if (shape === 'rise') from = box(`.lanes .panel:nth-child(${(placed[0]?.lane ?? 1) + 1})`);
         else if (shape === 'pulse' && fan && button) from = { ...fan, y: middle(button)[1], h: 1 };
         else if (shape === 'wave') {
           const x = Math.min(...targets.map((b) => b.x));
-          from = what === 'pound' ? { x, y: 0, w: Math.max(...targets.map((b) => b.x + b.w)) - x, h: 1 } : box('.lanes');
+          from = isTotem ? { x, y: 0, w: Math.max(...targets.map((b) => b.x + b.w)) - x, h: 1 } : box('.lanes');
         }
         if (from) s.stage.play(recipe, from, targets, PACE.mine);
+        for (const x of placed.slice(1)) { const lane = box(`.lanes .panel:nth-child(${x.lane + 1})`); if (lane) s.stage.play(recipe, lane, [], PACE.mine); }
         if (who === 'you') move(source, [{ scale: '1' }, { scale: '0.92' }, { scale: '1' }], 160);
         else shake(card(who), 0.4);
       } else if (what === 'devour') {
@@ -175,6 +180,12 @@ export function usePlayback(f: Fight, root: RefObject<HTMLElement | null>, canva
     const mana = box('.mana-side .bar');
     const flask = box(source);
     if (what === 'mana' && mana && flask && after.mana > prev.mana) s.stage?.heal(mana, prev.mana / f.stats.maxMana, after.mana / f.stats.maxMana, [middle(flask)], 0.5, COLORS.mana);
+    if (what === 'heal') for (const p of after.packs) {
+      const old = prev.packs.find((x) => x.id === p.id);
+      const share = (x: Pack) => x.members.reduce((a, m) => a + m.life, 0) / Math.max(1, x.members.reduce((a, m) => a + m.maxLife, 0));
+      const b = old && share(p) > share(old) ? box(`${card(p.id)} .members`) : null;
+      if (b && old) s.stage?.heal(b, share(old), share(p), [middle(box(card(who)) ?? b)], 0.4, COLORS.life);
+    }
     if (what === 'mend' && events.some((e) => e.text === 'mends')) {
       const b = box(`${card(who)} .members`);
       const [old, m] = [prev.packs.find((p) => p.id === who)?.members[0], after.packs.find((p) => p.id === who)?.members[0]];

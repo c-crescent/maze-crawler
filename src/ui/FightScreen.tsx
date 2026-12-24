@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { SHRINES } from '../data/events';
 import { FLASKS } from '../data/flasks';
 import { RAGE, SKILL } from '../data/numbers';
-import { skillInfo, type SkillId } from '../data/skills';
+import { skillInfo, tagsOf, type SkillId } from '../data/skills';
 import { suggest } from '../rules/autoplay';
 import type { Fight, FightAction, Pack } from '../rules/fight';
 import { bonusName, flaskAffixLines, flaskText, shownBonuses } from '../rules/flasks';
 import { flaskName, usesLeft } from '../rules/items';
-import { MOVE, MOVES, type Boss } from '../data/enemies';
+import { MOVE, MOVES, TRIAL_RULES, TRIALS, type Boss } from '../data/enemies';
 import { Bar, Meter, n, Panel, SureButton, Willow } from './common';
 import { Icon } from './icons';
 import { Kbd, useHot } from './hotkeys';
@@ -25,6 +25,7 @@ function intentText(f: Fight, p: Pack): string {
   if (p.intent.kind === 'guard') return `Guard: ${MOVE.guard * 100}% less damage`;
   if (p.intent.kind === 'ward') return 'Ward for all';
   if (p.intent.kind === 'mend') return 'Mend';
+  if (p.intent.kind === 'heal') return `Heals its side ${MOVE.heal * 100}%`;
   if (p.intent.kind === 'summon') return 'Call for help';
   const who = p.intent.target === 'totem' ? ' → totem' : '';
   const alive = p.members.filter((m) => !m.stunned).length;
@@ -65,7 +66,15 @@ function PackCard({ f, now, p, selected, gone, hotkeys, onPick }: { f: Fight; no
 }
 
 /** `shrineLeft`: how many fights the Shrine bonus still lasts, this one included. */
-export function FightScreen({ fight: f, place, shrineLeft = 1, onAct, onEnd, onQuit }: { fight: Fight; place?: string; shrineLeft?: number; onAct?: () => void; onEnd: () => void; onQuit?: () => void }) {
+/** Every resistance, with the one most of them share said once, first. */
+function resistText(resists: number[]) {
+  const all = resists.map((x) => n(x * 100));
+  const usual = all.find((x) => all.filter((y) => y === x).length > 2);
+  const own = RESISTS.map(([, name], i) => [name, all[i]!] as const).filter(([, x]) => x !== usual).map(([name, x]) => `${name} ${x}%`);
+  return `resists ${[...(usual === undefined ? [] : [`${usual}%`]), ...own].join(', ')}`;
+}
+
+export function FightScreen({ fight: f, title, place, shrineLeft = 1, onAct, onEnd, onQuit }: { fight: Fight; title?: string; place?: string; shrineLeft?: number; onAct?: () => void; onEnd: () => void; onQuit?: () => void }) {
   const hot = useHot();
   const [, redraw] = useState(0);
   const [target, setTarget] = useState<string | undefined>();
@@ -99,7 +108,7 @@ export function FightScreen({ fight: f, place, shrineLeft = 1, onAct, onEnd, onQ
   const inOrder = (packs: Pack[], lane: number) => packs.filter((p) => p.lane === lane).sort((a, b) => (b.ranged ? 3 : b.distance) - (a.ranged ? 3 : a.distance));
   const row = [0, 1, 2].flatMap((lane) => inOrder(f.packs, lane));
   const beside = (step: number) => (row.length > 1 && chosen ? row[(row.indexOf(chosen) + step + row.length) % row.length]!.id : null);
-  const isTotem = !!s.main && skillInfo(s.main.skill).tags.includes('totem');
+  const isTotem = !!s.main && tagsOf(s.main.skill, s.main.supports).includes('totem');
   const actions = useMemo(() => {
     const list: { key: KeyId; label: string; icon: string; action: FightAction; skill?: SkillId }[] = [];
     if (s.main) list.push({ key: 'main', label: skillInfo(s.main.skill).name, icon: skillInfo(s.main.skill).icon, skill: s.main.skill, action: { kind: 'main' } });
@@ -129,10 +138,10 @@ export function FightScreen({ fight: f, place, shrineLeft = 1, onAct, onEnd, onQ
     return [c.mana ? `${n(c.mana)} mana` : '', c.life ? `${n(c.life)} life` : ''].filter(Boolean).join(', ') || 'Free';
   };
   const buffs = [
-    ...Object.entries(f.buffs).map(([k, t]) => `${skillInfo(k as SkillId).name} ${t}`),
+    ...Object.entries(f.buffs).map(([k, t]) => `${skillInfo(k as SkillId).name}${Number.isFinite(t) ? ` ${t}` : ''}`),
     ...(f.steelskin > 0 ? [`Steelskin ${n(f.steelskin)}`] : []), ...(f.molten > 0 ? [`Molten Shell ${n(f.molten)}`] : []),
     ...(f.rage ? [`Rage ${f.rage}/${RAGE.max}`] : []), ...(f.zeal ? [`Zeal ${f.zeal}/${SKILL.smite.zealMax}`] : []),
-    ...(f.lifesteal.length ? ['Lifesteal'] : []), ...(f.fistWindow > 0 && s.secondary.some((x) => x.skill === 'crushingFist') ? ['Crushing Fist ready'] : []),
+    ...(f.surge > 0 ? [`Arcane Surge ${f.surge}`] : []), ...(f.lifesteal.length ? ['Lifesteal'] : []), ...(f.fistWindow > 0 && s.secondary.some((x) => x.skill === 'crushingFist') ? ['Crushing Fist ready'] : []),
     ...shownBonuses(f.bonuses).map((b) => `${bonusName(b)} ${b.turns}`),
     ...(s.shrine ? [`${SHRINES[s.shrine].text}: ${shrineLeft > 1 ? `${shrineLeft} fights` : 'this fight'}`] : []),
   ];
@@ -142,6 +151,8 @@ export function FightScreen({ fight: f, place, shrineLeft = 1, onAct, onEnd, onQ
     ...(a.shock ? [`Shocked: ${n(a.shock.size * 100)}% more damage taken`] : []), ...(a.dread.length ? [`Dread ${a.dread.length}`] : []),
   ];
   const boss = f.packs.find((p) => p.rank === 'boss');
+  const rule = s.trial ? TRIAL_RULES[TRIALS[s.trial].rule] : null;
+  const fury = boss && boss.fury > 0 ? ` Now ${n(boss.fury * 100)}%.` : '';
   const resists = chosen ? RESISTS.map(([t]) => f.enemyResist(chosen, t)) : [];
   const allSame = resists.every((r) => Math.round(r * 100) === Math.round(resists[0]! * 100));
   const reserved = { life: f.stats.maxLife - f.lifeCap, mana: f.stats.maxMana - f.manaCap };
@@ -185,7 +196,7 @@ export function FightScreen({ fight: f, place, shrineLeft = 1, onAct, onEnd, onQ
 
   return (
     <main class="fight" key="fight" ref={root}>
-      <header class="fight-title"><h1>Floor {s.floor}</h1>{place && <p>{place}</p>}</header>
+      <header class="fight-title"><h1>{title ?? `Floor ${s.floor}`}</h1>{place && <p>{place}</p>}</header>
       <ol class="timeline" aria-label="Who acts next">
         {f.forecast(8).map((t, i) => (
           <li key={i} class={`${t.who} ${chosen?.id === t.id ? 'selected' : ''}`} title={t.name}>
@@ -196,6 +207,8 @@ export function FightScreen({ fight: f, place, shrineLeft = 1, onAct, onEnd, onQ
       </ol>
 
       {boss && f.tally.turns === 0 && <p class="speech"><b>{boss.name}</b> “{(boss.enemy as Boss).line}”</p>}
+
+      {rule && boss && <p class="rule"><b>{rule.name}:</b> {rule.text}{fury}</p>}
 
       <section class="lanes fold" aria-label="Enemies">
         {[0, 1, 2].map((lane) => {
@@ -211,12 +224,15 @@ export function FightScreen({ fight: f, place, shrineLeft = 1, onAct, onEnd, onQ
                   </div>
                 ))}
               </div>
-              {v.totems.filter((t) => t.lane === lane).map((t) => (
-                <div key={t.id} data-id={t.id} class="totem">
-                  <Icon name="totem" size={20} /> {t.turns} turn{t.turns === 1 ? '' : 's'}{t.front ? '' : ', behind'}
-                  <Bar value={t.life} max={t.maxLife} kind="life" label="Totem life" />
-                </div>
-              ))}
+              {[v.totems.filter((t) => t.lane === lane)].filter((t) => t.length).map((standing) => {
+                const turns = Math.min(...standing.map((t) => t.turns));
+                return (
+                  <div key="totems" data-ids={standing.map((t) => t.id).join(' ')} class="totem">
+                    <Icon name={skillInfo(standing[0]!.skill).tags.includes('totem') ? skillInfo(standing[0]!.skill).icon : 'totem'} size={20} /> {standing.length > 1 ? `×${standing.length}, ` : ''}{turns} turn{turns === 1 ? '' : 's'}{standing.every((t) => t.front) ? '' : standing.some((t) => t.front) ? ', one behind' : ', behind'}
+                    <Bar value={standing.reduce((a, t) => a + t.life, 0)} max={standing.reduce((a, t) => a + t.maxLife, 0)} kind="life" label="Totem life" />
+                  </div>
+                );
+              })}
             </Panel>
           );
         })}
@@ -226,7 +242,7 @@ export function FightScreen({ fight: f, place, shrineLeft = 1, onAct, onEnd, onQ
 
       {chosen && (
         <p class="defences">
-          <b>{chosen.name}</b> armour {n(f.enemyArmour(chosen))}, {allSame ? `all resists ${n(resists[0]! * 100)}%` : `resists ${RESISTS.map(([, name], i) => `${name} ${n(resists[i]! * 100)}%`).join(', ')}`}
+          <b>{chosen.name}</b> armour {n(f.enemyArmour(chosen))}, {allSame ? `all resists ${n(resists[0]! * 100)}%` : resistText(resists)}
         </p>
       )}
 
@@ -253,7 +269,7 @@ export function FightScreen({ fight: f, place, shrineLeft = 1, onAct, onEnd, onQ
       </div>
       <div class="tools right">
         {TEST_TOOLS && onQuit && <button class="link" onClick={onQuit}>Quit</button>}
-        {f.canFlee && <SureButton class="link" hotkey="flee" sure="End the delve?" onClick={() => act({ kind: 'flee' })}>Flee</SureButton>}
+        {(f.canFlee || s.trial) && <SureButton class="link" hotkey="flee" sure={s.trial ? 'Leave? It counts as a loss.' : 'End the delve?'} onClick={() => act({ kind: 'flee' })}>{s.trial ? 'Leave' : 'Flee'}</SureButton>}
       </div>
       <canvas class="effects" ref={canvas} aria-hidden="true" />
       {floats.map(({ id, box, list }) => (

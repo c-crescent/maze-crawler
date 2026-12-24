@@ -42,7 +42,7 @@ The systems around the fights, on the 30 floors that already exist.
 
 - **Adds:** floors 31–70 with 4 new regions, levels up to 70, skill levels up to 20, the 5th support slot at level 40, trials at level 50, a second Vanguard aspect (Tvashtar) with its skills and supports, changing gods, the first Uniques, and the Invasion event with its blueprints (LG1 a). Also **one passive tree and one pool of skills for every class** (the designer's words, 2026-12-24). Later versions add more Uniques as needed.
 - **Changes:** the Ravager moves from level 20 to its designed level 50. **Existing characters start over** (UC5 d, replacing "characters who already have it keep it").
-- **Design: approved** (2026-12-24), in [gdd/0.3/](gdd/0.3/README.md).
+- **Design: approved** (2026-12-24), in [gdd/0.3/](gdd/0.3/README.md). **Built**; [its gaps](gdd/0.3/gaps.md) are to approve.
 - **Watch:** the Vanguard's last base skills unlock at level 35. Past that, growth comes from skill and support levels (about 10 at floor 35, 20 at floor 70, WD4), passives, gear, the 5th slot and aspect points.
 - **Done when:** both aspects can win their trial, reach floor 70 and fill their 4 aspect points.
 

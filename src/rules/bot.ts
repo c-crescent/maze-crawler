@@ -1,12 +1,13 @@
 /** A simple player for whole runs: used by the tests, and by the "jump to a floor" test tool. */
-import { allocate, supportSlots, type BuildId } from '../data/builds';
+import { allocate, godOf, supportSlots, type BuildId } from '../data/builds';
 import { FLASK_SLOTS, MAX_FLOOR, skillXpAt } from '../data/economy';
-import { expectedSkillLevel, type WeaponType } from '../data/numbers';
-import { passive, PASSIVE_IDS } from '../data/passives';
-import { MAIN_SKILLS, SECONDARY_SKILLS, SUPPORTS, supportFits, type SkillId, type SupportId } from '../data/skills';
+import { attackShare, CHARACTER, expectedSkillLevel, NO_WEAPON_CRIT, SKILL, spellBenchmark, SUPPORT, type WeaponType } from '../data/numbers';
+import { ASPECT_LEVELS, passive, TRIAL_FROM, type PassiveId } from '../data/passives';
+import { MAIN_SKILLS, SECONDARY_SKILLS, skillInfo, SUPPORTS, supportFits, workingLevel, type SkillId, type SupportId } from '../data/skills';
 import { suggest } from './autoplay';
+import type { Fight } from './fight';
 import {
-  attackPower, buy, buyProblem, choices, currentLife, discard, drinkLife, enterFloor, equip, equipFlask, equipProblem, finishFight, goTo, leaveMaze, move, newGame, priceOf, setSkill, statsFor, tierOf,
+  attackPower, buy, buyProblem, choices, currentLife, discard, drinkLife, enterFloor, equip, equipFlask, equipProblem, finishFight, finishTrial, goTo, leaveMaze, levelOf, move, newGame, priceOf, setSkill, startTrial, statsFor, tierOf,
   toggleSupport, walkPast, withItem, type GameState, type Place, type SkillSlot,
 } from './game';
 import type { BenchId } from '../data/crafting';
@@ -17,13 +18,28 @@ import { baseOf, chargesPerUse, flaskValue, GEAR_SLOTS, isFlask, maxCharges, rol
 import { buyLoot, partWith, priceOfLoot, restock, worthOf } from './merchant';
 import { Rng } from './rng';
 
+/** Damage of your main skill per 100 time, roughly: enough to compare gear. */
+function power(g: GameState, s: ReturnType<typeof statsFor>): number {
+  const skill = g.main?.skill;
+  if (!skill) return attackPower(s);
+  const l = workingLevel(skill, levelOf(g, skill), s);
+  if (!skillInfo(skill).tags.includes('spell')) return attackPower(s) * attackShare(l);
+  const totem = skillInfo(skill).tags.includes('totem');
+  const m = s.mods;
+  const share = totem ? SKILL.holyFlameTotem.share : 1;
+  const added = s.spellAdded.reduce((a, x) => a + (x.min + x.max) / 2, 0) * share + (g.main!.supports.includes('archmage') ? SUPPORT.archmage.share(levelOf(g, 'archmage')) * s.maxMana : 0);
+  const inc = 1 + s.spellInc + m.spellDamage + s.typeInc.primal + m.primalDamage + m.fireDamage + (totem ? m.totemDamage : 0);
+  const crit = Math.min(1, NO_WEAPON_CRIT * (1 + s.critInc + s.spellCritInc + m.critChance + m.spellCrit)) * (0.5 + s.critDamage + m.critDamage);
+  return (spellBenchmark(l) * share + added) * inc * (1 + crit) * (1 + s.castSpeedInc + m.castSpeed) * (s.maxMana * (1 + s.manaRegenInc)) ** 0.15;
+}
+
 /** How good a set of gear is: damage times toughness. */
 export function worth(g: GameState, worn: Equipment): number {
   const s = statsFor(g, worn);
   const hit = s.maxLife * 0.05;
   const resist = (s.resist.primal + s.resist.umbra + s.resist.devotion + s.resist.machina) / 4;
   const taken = 0.6 * (1 - armourReduction(s.armour, hit)) + 0.4 * (1 - resist);
-  return attackPower(s) * ((s.maxLife + s.maxWard + s.lifeRegen * 4) / taken) ** 0.8;
+  return power(g, s) * ((s.maxLife + s.maxWard + s.lifeRegen * 4) / taken) ** 0.8;
 }
 
 /** How much better your gear gets with this item in its best slot, and which slot that is. Null if it can't be worn. */
@@ -39,7 +55,7 @@ function bestSlot(g: GameState, x: Item): { slot: GearSlot; gain: number } | nul
 }
 const wearable = (x: Item, weapons: readonly WeaponType[]) => {
   const b = baseOf(x);
-  return b.kind !== 'shield' && (!b.weapon || weapons.includes(b.weapon.type));
+  return (b.kind !== 'shield' || weapons.includes('sceptre')) && (!b.weapon || weapons.includes(b.weapon.type));
 };
 
 /** Utility flasks for hard fights, best first. */
@@ -152,7 +168,10 @@ export function spend(g: GameState, weapons: readonly WeaponType[], log: Spendin
 const WANTED: Record<BuildId, { weapons: WeaponType[]; main: SkillId[]; secondary: SkillId[]; supports: SupportId[] }> = {
   rage: { weapons: ['axe'], main: ['infernalBlow', 'cleave'], secondary: ['berserk', 'anger', 'steelskin'], supports: ['addedFire', 'ruthless', 'meleeSplash', 'lifeGainOnHit', 'chanceToBleed'] },
   pure: { weapons: ['hammer'], main: ['crushingBlow', 'cleave'], secondary: ['steelskin', 'determination'], supports: ['meleeSplash', 'addedFire', 'ruthless', 'chanceToBleed', 'lifeGainOnHit'] },
+  totems: { weapons: ['sceptre'], main: ['holyFlameTotem', 'fireball'], secondary: ['steelskin', 'clarity'], supports: ['addedFire', 'multipleTotems', 'increasedCrit', 'increasedCritDamage', 'flamewood'] },
+  mana: { weapons: ['sceptre', 'staff'], main: ['fireball'], secondary: ['steelskin', 'clarity'], supports: ['arcaneSurge', 'archmage', 'increasedCrit', 'increasedCritDamage', 'cruelty'] },
 };
+const FIRST: Record<BuildId, WeaponType> = { rage: 'axe', pure: 'hammer', totems: 'sceptre', mana: 'sceptre' };
 
 /** Shops, slots skills and spends points for one of the two builds. */
 export function prepare(g: GameState, build: BuildId) {
@@ -169,9 +188,28 @@ export function prepare(g: GameState, build: BuildId) {
     for (const s of [...g.main.supports]) if (!fit.includes(s)) toggleSupport(g, 'main', s);
     for (const s of fit) if (!g.main.supports.includes(s)) toggleSupport(g, 'main', s);
   }
-  const plan = allocate(build, g.level);
-  if (!g.ravager) for (const id of PASSIVE_IDS) if (passive(id).kind === 'ravager') delete plan[id];
-  g.passives = plan;
+  g.passives = {};
+  const blessed = g.god === godOf(build);
+  const aspect = (g.aspects[godOf(build)] = {} as GameState['passives']);
+  const plan = allocate(build, g.level, blessed);
+  for (const id of Object.keys(plan) as PassiveId[]) (passive(id).kind === 'aspect' ? aspect : g.passives)[id] = plan[id];
+}
+
+/** Fights for its aspect at the shrine, once it's strong enough to spend the points. Returns whether it won. */
+export function tryTrial(g: GameState, build: BuildId): boolean {
+  // Artio's boss resists Primal, so Infernal Blow stays at home.
+  if (godOf(build) === 'artio' && g.main?.skill === 'infernalBlow' && g.owned.cleave !== undefined) setSkill(g, 'main', 'cleave');
+  const f = startTrial(g, godOf(build));
+  if (!f) return false;
+  play(f);
+  finishTrial(g, f);
+  const won = g.god === godOf(build);
+  g.result = null;
+  return won;
+}
+function play(f: Fight) {
+  for (let i = 0; i < 500 && !f.outcome; i++) f.act(suggest(f));
+  if (!f.outcome) f.outcome = 'lost';
 }
 
 /** Gold it keeps back for the skills and supports of the next few levels. */
@@ -181,13 +219,15 @@ const savings = (g: GameState, build: BuildId) => {
 };
 
 export interface FloorLog { floor: number; tries: number; deaths: number; level: number; normal: number[]; elite: number[]; boss: number[]; lost: number[]; gold: number; life: number }
+export interface TrialLog { level: number; tries: number; won: boolean }
 /** Plays from a new character to the last floor, or until it runs out of tries. `thrifty`: it never sells, buys gear or crafts. */
-export function playThrough(seed: number, build: BuildId, options: { tries?: number; lastFloor?: number; buildTest?: boolean; thrifty?: boolean } = {}): { g: GameState; log: FloorLog[]; spent: Spending } {
-  const g = newGame(seed, build === 'rage' ? 'axe' : 'hammer');
+export function playThrough(seed: number, build: BuildId, options: { tries?: number; lastFloor?: number; buildTest?: boolean; thrifty?: boolean } = {}): { g: GameState; log: FloorLog[]; spent: Spending; trial: TrialLog } {
+  const g = newGame(seed, FIRST[build]);
   if (options.buildTest) g.tuning = { ...g.tuning, buildTest: true };
   const log: FloorLog[] = [];
   const spent: Spending = { sold: 0, salvaged: 0, merchant: 0, bench: 0, scraps: 0, crafts: 0, bought: 0 };
   const { weapons } = WANTED[build];
+  const trial: TrialLog = { level: 0, tries: 0, won: false };
   let left = options.tries ?? 150;
   const last = options.lastFloor ?? MAX_FLOOR;
   while (left-- > 0 && g.deepest < last) {
@@ -196,6 +236,12 @@ export function playThrough(seed: number, build: BuildId, options: { tries?: num
     wearBest(g, 'stash', weapons);
     if (!options.thrifty) spend(g, weapons, spent, savings(g, build));
     g.stash.length = 0;
+    if (!g.god && g.level >= ASPECT_LEVELS[0]!) {
+      trial.tries++;
+      trial.level = g.level;
+      trial.won = tryTrial(g, build);
+      prepare(g, build);
+    }
     const from = Math.max(1, g.deepest);
     enterFloor(g, from);
     while (g.delve) {
@@ -218,8 +264,7 @@ export function playThrough(seed: number, build: BuildId, options: { tries?: num
       if (node.event && !events.length && !node.cleared) { walkPast(g, node.id); continue; }
       const f = goTo(g, node.id);
       if (!f) continue;
-      for (let i = 0; i < 500 && !f.outcome; i++) f.act(suggest(f));
-      if (!f.outcome) f.outcome = 'lost';
+      play(f);
       const r = finishFight(g, f);
       if (r.outcome === 'lost') { row.deaths++; break; }
       row[r.node === 'fight' ? 'normal' : r.node].push(r.turns);
@@ -232,16 +277,17 @@ export function playThrough(seed: number, build: BuildId, options: { tries?: num
     }
     g.result = null;
   }
-  return { g, log, spent };
+  return { g, log, spent, trial };
 }
 
 /** Test tool: a character who could plausibly stand at this floor. */
 export function characterAt(floor: number, build: BuildId, seed: number): GameState {
-  const g = newGame(seed, build === 'rage' ? 'axe' : 'hammer');
+  const g = newGame(seed, FIRST[build]);
   const rng = new Rng(seed ^ 0x5bd1e995);
-  g.level = Math.min(35, floor);
+  g.level = Math.min(CHARACTER.maxLevel, floor);
   g.deepest = floor - 1;
-  g.ravager = g.level >= 20;
+  g.shrinesOpen = g.level >= TRIAL_FROM;
+  if (g.level > ASPECT_LEVELS[0]!) { g.god = godOf(build); g.won = [g.god]; }
   const xp = skillXpAt(Math.max(1, Math.round(expectedSkillLevel(floor))));
   for (const id of [...Object.keys(MAIN_SKILLS), ...Object.keys(SECONDARY_SKILLS), ...Object.keys(SUPPORTS)] as (SkillId | SupportId)[]) if (tierOf(id) <= g.level) g.owned[id] = xp;
   g.gold = 0;

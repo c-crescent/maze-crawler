@@ -7,6 +7,7 @@ import {
   type AnyAffix, type AnyRoll, type Side,
 } from '../rules/crafting';
 import { GEAR_SLOTS, isFlask, type Loot } from '../rules/items';
+import { UNIQUES } from '../data/uniques';
 import { Head, n, SureButton } from './common';
 import { Kbd, useHot } from './hotkeys';
 import { Icon } from './icons';
@@ -122,7 +123,7 @@ export function BenchScreen({ g, commit, onBack }: { g: GameState; commit: () =>
                 {every && toggle}
                 {every ? <EveryAffix x={x} /> : (
                   <>
-                    <ul class="base">{baseLines(x).map((t, i, all) => <li key={i} class={lit.innate && i === all.length - 1 ? 'lit' : ''}>{t}</li>)}</ul>
+                    <ul class="base">{x.unique && <li class="effect">{UNIQUES[x.unique].effect}</li>}{baseLines(x).map((t, i, all) => <li key={i} class={lit.innate && i === all.length - 1 ? 'lit' : ''}>{t}</li>)}</ul>
                     <Affixes x={x} lit={lit.rolls} />
                     {seen && action && (
                       <div class="seen"><h3>Foreseen: {nameOf(action)}</h3>

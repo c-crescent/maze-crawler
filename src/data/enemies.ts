@@ -1,5 +1,5 @@
 /**
- * Who you meet in MVP 0.1's three regions (docs/gdd/enemies.md).
+ * Who you meet in the seven regions, in Invasions and in the gods' trials (docs/gdd/enemies.md, and regions.md, invasion.md, trials.md and texts.md in docs/gdd/0.3).
  * Life and damage multiply the averages in numbers.ts (EN3 d: each enemy type lists its own damage).
  */
 import type { DamageType } from '../rules/character';
@@ -15,7 +15,7 @@ export interface Enemy {
   /** Moves in order, repeating. Without one, it only attacks. */
   pattern?: Move[];
 }
-export type Move = 'attack' | 'big' | 'flurry' | 'inflict' | 'guard' | 'ward' | 'summon' | 'mend' | 'drain';
+export type Move = 'attack' | 'big' | 'flurry' | 'inflict' | 'guard' | 'ward' | 'summon' | 'mend' | 'drain' | 'heal';
 export const MOVES: Record<Move, { label: string; damage: number; hits: number }> = {
   attack: { label: 'Attack', damage: 1, hits: 1 },
   big: { label: 'Big hit', damage: 1, hits: 1 },
@@ -26,6 +26,7 @@ export const MOVES: Record<Move, { label: string; damage: number; hits: number }
   summon: { label: 'Call for help', damage: 0, hits: 0 },
   mend: { label: 'Mend', damage: 0, hits: 0 },
   drain: { label: 'Drain mana', damage: 0.6, hits: 1 },
+  heal: { label: 'Heal their side', damage: 0, hits: 0 },
 };
 export const MOVE = {
   /** While guarding, until its next action. */
@@ -33,6 +34,8 @@ export const MOVE = {
   /** Ward for its whole side, as a share of each one's own max life. It refills, never stacks (RE1 c). */
   ward: 0.1,
   mend: 0.05, mendBelow: 0.7,
+  /** Each living enemy on its side regains this share of its own max life (RG3 a). */
+  heal: 0.05,
   drain: 0.2,
   summonSize: 3, summonLimit: 3,
   eliteBig: 1.8,
@@ -52,10 +55,13 @@ export interface Region {
   /** One line per floor; together they make one memory (N12 a). */
   memories: string[];
 }
-export type RegionId = 'kiln' | 'ledger' | 'shore';
+export type RegionId = 'kiln' | 'ledger' | 'shore' | 'bridge' | 'market' | 'cellars' | 'hall';
 
 /** Machina packs give ward every 3rd action (RE1 c). */
 const WARDERS: Move[] = ['attack', 'attack', 'ward'];
+/** In the four regions of 0.3, Devotion packs heal their side and Umbra packs afflict, also every 3rd action (RG3 a). */
+const HEALERS: Move[] = ['attack', 'attack', 'heal'];
+const AFFLICTERS: Move[] = ['attack', 'attack', 'inflict'];
 
 export const REGIONS: Record<RegionId, Region> = {
   kiln: {
@@ -139,5 +145,171 @@ export const REGIONS: Record<RegionId, Region> = {
       'You said something out loud. It was your name.', 'The water said it back, a little wrong.',
     ],
   },
+  bridge: {
+    name: 'The Narrow Bridge', text: 'Everyone crosses. The width is a matter of opinion.',
+    normal: [
+      { name: 'Smoke Jackals', icon: 'fang', type: 'umbra', life: 0.85, damage: 1, effect: 'dread', chance: 0.4, pattern: AFFLICTERS },
+      { name: 'Toll Takers', icon: 'coin', type: 'physical', life: 1.2, damage: 1 },
+      { name: 'Ash Wardens', icon: 'shield', type: 'physical', life: 1, damage: 1.1, effect: 'bleed', chance: 0.25 },
+      { name: 'Cold Embers', icon: 'flame', type: 'primal', life: 0.9, damage: 1, effect: 'burn', chance: 0.15 },
+      { name: 'Span Slingers', icon: 'bow', type: 'physical', ranged: true, life: 0.9, damage: 1.2 },
+      { name: 'Night Whisperers', icon: 'cry', type: 'umbra', ranged: true, spell: true, life: 0.75, damage: 0.95, effect: 'dread', chance: 0.4, pattern: AFFLICTERS },
+    ],
+    rare: { name: 'The Weighers', icon: 'scale', type: 'devotion', life: 0.95, damage: 0.9, pattern: HEALERS },
+    elites: [
+      { name: 'The Short Measure', icon: 'scale', type: 'devotion', life: 1.05, damage: 0.9, pattern: ['attack', 'mend', 'big'] },
+      { name: 'Rail Shadow', icon: 'skull', type: 'umbra', life: 0.95, damage: 0.95, effect: 'dread', chance: 0.5, pattern: ['attack', 'inflict', 'big'] },
+    ],
+    bosses: [
+      { name: 'The Bridge Inspector', icon: 'scroll', type: 'physical', signature: 'devotion', life: 1.05, damage: 1, pattern: ['attack', 'flurry', 'guard', 'big'], hidden: ['guard'], line: 'The bridge is safe. It’s you I have concerns about.' },
+      { name: 'The Unaired Room', icon: 'mask', type: 'umbra', signature: 'umbra', life: 0.95, damage: 0.95, effect: 'dread', chance: 0.4, pattern: ['attack', 'inflict', 'attack', 'flurry', 'big'], hidden: ['inflict'], line: 'Close the door. No, with you on this side.' },
+      { name: 'The Dogs at the Rail', icon: 'fang', type: 'physical', signature: 'primal', life: 1, damage: 1, effect: 'bleed', chance: 0.25, pattern: ['attack', 'flurry', 'summon', 'big'], hidden: ['summon'], line: 'Sit. No. You.' },
+    ],
+    guardian: { name: 'The Last Handrail', icon: 'crown', guardian: true, type: 'umbra', signature: 'umbra', life: 1.1, damage: 1, effect: 'dread', chance: 0.5, pattern: ['attack', 'inflict', 'flurry', 'big', 'attack', 'guard', 'attack', 'big'], hidden: ['inflict', 'guard'], line: 'Hold on to me. They all did, at first.' },
+    memories: [
+      'A bridge, wide enough for one. There were two of you.',
+      'You argued about who went first. Politely, for hours.',
+      'You went first. You still think about that.',
+      'Halfway, you were told not to look down. You looked.',
+      'It was a long way to nothing.',
+      'You carried the bags. They carried the opinions.',
+      'The wind took a hat. It was the good hat.',
+      'On the far side you turned around to say something clever.',
+      'The bridge was empty. It was very clean.',
+      'You have had the clever thing ready ever since.',
+    ],
+  },
+  market: {
+    name: 'The Night Market', text: 'Open all night. It has only ever been night.',
+    normal: [
+      { name: 'Stall Keepers', icon: 'shop', type: 'physical', life: 1.1, damage: 1 },
+      { name: 'Porridge Ladlers', icon: 'kettle', type: 'devotion', life: 0.9, damage: 0.9, pattern: HEALERS },
+      { name: 'Cutpurses', icon: 'dagger', type: 'physical', life: 0.85, damage: 1.15, effect: 'bleed', chance: 0.25 },
+      { name: 'Joss Oxen', icon: 'horns', type: 'devotion', life: 1.1, damage: 0.95, pattern: HEALERS },
+      { name: 'Coin Throwers', icon: 'coin', type: 'physical', ranged: true, life: 0.85, damage: 1.2 },
+      { name: 'Incense Sellers', icon: 'incense', type: 'umbra', ranged: true, spell: true, life: 0.75, damage: 0.95, effect: 'poison', chance: 0.25, pattern: AFFLICTERS },
+    ],
+    rare: { name: 'Market Wardens', icon: 'whip', type: 'physical', life: 1.05, damage: 1 },
+    elites: [
+      { name: 'The Haggler', icon: 'coin', type: 'physical', life: 1, damage: 1.05, pattern: ['attack', 'drain', 'big'] },
+      { name: 'Lantern Matron', icon: 'lamp', type: 'devotion', life: 1.05, damage: 0.9, pattern: ['attack', 'mend', 'flurry'] },
+    ],
+    bosses: [
+      { name: 'Grandmother Second Helping', icon: 'kettle', type: 'devotion', signature: 'devotion', life: 1.05, damage: 0.95, pattern: ['attack', 'drain', 'flurry', 'big'], hidden: ['drain'], line: 'You’re thin. Eat. You’ll forget you were worried.' },
+      { name: 'The Honest Scale', icon: 'scale', type: 'physical', signature: 'machina', life: 1, damage: 1, pattern: ['attack', 'attack', 'guard', 'big'], hidden: ['guard'], line: 'I have never once been wrong. I have been alone a great deal.' },
+      { name: 'The Crowd', icon: 'mask', type: 'physical', signature: 'umbra', life: 0.95, damage: 1, pattern: ['summon', 'attack', 'flurry', 'big'], hidden: ['summon'], line: 'Excuse us. Excuse us. Excuse us.' },
+    ],
+    guardian: { name: 'The Landlord of the Last Stall', icon: 'crown', guardian: true, type: 'devotion', signature: 'devotion', life: 1.1, damage: 1, pattern: ['attack', 'summon', 'flurry', 'big', 'attack', 'mend', 'drain', 'big'], hidden: ['summon', 'mend'], line: 'Rent is due. You’ve been standing there for some time.' },
+    memories: [
+      'A market, open only when it should be shut.',
+      'You had three coins and a list.',
+      'The list was in someone else’s handwriting. It was firm about onions.',
+      'You bought everything except the onions.',
+      'The last coin went on a paper horse.',
+      'It was for someone who had always wanted a horse.',
+      'You burned it, as one does. It went up very well.',
+      'You waited to feel something. You felt hungry.',
+      'A woman gave you porridge and asked for nothing. You should have asked.',
+      'You remember the onions. You don’t remember whose list it was.',
+    ],
+  },
+  cellars: {
+    name: 'The Seven Cellars', text: 'Seven floors of treasure, all of it sitting on something.',
+    normal: [
+      { name: 'Hooded Coils', icon: 'snake', type: 'physical', life: 0.9, damage: 1.1, effect: 'poison', chance: 0.25 },
+      { name: 'Jewel Guards', icon: 'shield', type: 'machina', life: 1.25, damage: 0.85, pattern: WARDERS },
+      { name: 'Cellar Wrestlers', icon: 'fist', type: 'physical', life: 1.2, damage: 0.95 },
+      { name: 'Shed Skins', icon: 'skin', type: 'umbra', life: 0.85, damage: 1, effect: 'poison', chance: 0.25, pattern: AFFLICTERS },
+      { name: 'Fang Spitters', icon: 'fang', type: 'physical', ranged: true, life: 0.85, damage: 1.2, effect: 'poison', chance: 0.25 },
+      { name: 'Lamp Gems', icon: 'lamp', type: 'primal', ranged: true, spell: true, life: 0.8, damage: 1, effect: 'shock', chance: 0.15 },
+    ],
+    rare: { name: 'Crowned Coils', icon: 'snake', type: 'physical', life: 1, damage: 1, effect: 'poison', chance: 0.25 },
+    elites: [
+      { name: 'Venom Steward', icon: 'snake', type: 'umbra', life: 0.95, damage: 0.95, effect: 'poison', chance: 0.35, pattern: ['attack', 'attack', 'inflict'] },
+      { name: 'Jewelled Hood', icon: 'crown', type: 'machina', life: 1.1, damage: 0.9, pattern: ['attack', 'ward', 'flurry'] },
+    ],
+    bosses: [
+      { name: 'The Unwound', icon: 'snake', type: 'physical', signature: 'umbra', life: 0.95, damage: 1, effect: 'poison', chance: 0.25, pattern: ['attack', 'flurry', 'inflict', 'big'], hidden: ['inflict'], line: 'Give me a moment. I know where my head is.' },
+      { name: 'The Gem in the Dark', icon: 'gem', type: 'machina', signature: 'machina', life: 1.05, damage: 0.95, pattern: ['guard', 'attack', 'flurry', 'big'], hidden: ['guard'], line: 'Everyone who wanted me is still here. Mind the floor.' },
+      { name: 'The Lamp Eater', icon: 'lamp', type: 'primal', signature: 'primal', life: 0.95, damage: 0.95, effect: 'shock', chance: 0.2, pattern: ['attack', 'attack', 'inflict', 'flurry', 'big'], hidden: ['inflict'], line: 'You brought a light. How thoughtful.' },
+    ],
+    guardian: { name: 'The Thousandth Hood', icon: 'crown', guardian: true, type: 'machina', signature: 'machina', life: 1.1, damage: 1, pattern: ['attack', 'summon', 'ward', 'big', 'attack', 'flurry', 'drain', 'big'], hidden: ['summon', 'drain'], line: 'The other nine hundred and ninety-nine were very disappointed in you.' },
+    memories: [
+      'Stairs, going down. You counted them for company.',
+      'Seven doors. You had keys for six.',
+      'Behind the first was wine. Behind the second, less wine.',
+      'You were looking for something you had put away safely.',
+      'So safely that nobody was told. You included.',
+      'In the dark, something moved over to make room for you.',
+      'It shed its skin while you talked. It was a good listener.',
+      'You told it about the seventh door.',
+      'It already knew. It had the key.',
+      'You thanked it and went back up. There were fewer stairs.',
+    ],
+  },
+  hall: {
+    name: 'The Cold Hall', text: 'There is a place set for you. It has been there a while.',
+    normal: [
+      { name: 'Frost Sleepers', icon: 'ice', type: 'primal', life: 1.1, damage: 0.9, effect: 'chill', chance: 0.25 },
+      { name: 'Nail Hoarders', icon: 'claw', type: 'physical', life: 1, damage: 1.1, effect: 'bleed', chance: 0.25 },
+      { name: 'Door Hounds', icon: 'fang', type: 'physical', life: 0.85, damage: 1.15 },
+      { name: 'Hall Wardens', icon: 'shield', type: 'machina', life: 1.3, damage: 0.85, pattern: WARDERS },
+      { name: 'Icicle Throwers', icon: 'bow', type: 'physical', ranged: true, life: 0.9, damage: 1.2 },
+      { name: 'Mist Singers', icon: 'fog', type: 'primal', ranged: true, spell: true, life: 0.75, damage: 0.95, effect: 'chill', chance: 0.25 },
+    ],
+    rare: { name: 'Unburied Oarsmen', icon: 'skull', type: 'umbra', life: 0.95, damage: 0.95, effect: 'dread', chance: 0.4, pattern: AFFLICTERS },
+    elites: [
+      { name: 'The Latecomer', icon: 'ice', type: 'primal', life: 1, damage: 0.9, effect: 'chill', chance: 0.3, pattern: ['attack', 'inflict', 'big'] },
+      { name: 'Keel Breaker', icon: 'hammer', type: 'physical', life: 1.05, damage: 1.05, pattern: ['attack', 'flurry', 'big'] },
+    ],
+    bosses: [
+      { name: 'The Empty Chair', icon: 'chair', type: 'devotion', signature: 'devotion', life: 1, damage: 0.95, pattern: ['attack', 'mend', 'attack', 'big'], hidden: ['mend'], line: 'You may sit. Others have.' },
+      { name: 'The Ship of Nails', icon: 'ship', type: 'physical', signature: 'machina', life: 1.1, damage: 0.95, effect: 'bleed', chance: 0.25, pattern: ['attack', 'summon', 'attack', 'flurry', 'big'], hidden: ['summon'], line: 'Nearly finished. We’re only short by ten.' },
+      { name: 'The Long Winter', icon: 'ice', type: 'primal', signature: 'primal', life: 0.95, damage: 0.95, effect: 'chill', chance: 0.3, pattern: ['attack', 'attack', 'inflict', 'big'], hidden: ['inflict'], line: 'I was only meant to stay three months.' },
+    ],
+    guardian: { name: 'The Half-Thawed Queen', icon: 'crown', guardian: true, type: 'primal', signature: 'primal', life: 1.1, damage: 1, effect: 'chill', chance: 0.3, pattern: ['attack', 'inflict', 'flurry', 'big', 'attack', 'guard', 'mend', 'big'], hidden: ['inflict', 'mend'], line: 'Half of me is pleased to see you.' },
+    memories: [
+      'Snow at the door. You had been expected yesterday.',
+      'They had kept a chair for you. They had not kept the soup.',
+      'Everyone in the hall knew your name. You nodded a lot.',
+      'Someone had died, and you were the last to hear.',
+      'It was awkward, because you had asked how they were.',
+      'You sat down. It was not the chair they had kept.',
+      'Nobody said so until the second toast.',
+      'You offered to move. They said it was only a chair.',
+      'It was still warm. That was the trouble.',
+      'You left before the thaw. You took the cold with you, by mistake.',
+    ],
+  },
 };
 export const REGION_IDS = Object.keys(REGIONS) as RegionId[];
+
+// ---------- Trials (docs/gdd/0.3/trials.md) ----------
+export type GodId = 'artio' | 'tvashtar';
+export type TrialRule = 'fury' | 'idols';
+export interface Trial extends Boss { rule: TrialRule }
+/** Fury: 3% more damage after each of its actions, up to 45%. Idols: 30% less damage taken while a helper stands. */
+export const TRIAL = { level: 55, fury: 0.03, furyMax: 0.45, idols: 0.3 };
+export const TRIAL_RULES: Record<TrialRule, { name: string; text: string }> = {
+  fury: { name: 'Fury', text: 'After each of its actions, it deals 3% more damage, up to 45%.' },
+  idols: { name: 'Idols', text: 'While any of its helpers stand, it takes 30% less damage.' },
+};
+export const TRIALS: Record<GodId, Trial> = {
+  artio: { name: 'The Bear Who Was Woken', icon: 'bear', guardian: true, type: 'primal', signature: 'primal', life: 1.1, damage: 1, effect: 'burn', chance: 0.25, pattern: ['attack', 'flurry', 'inflict', 'big', 'attack', 'mend', 'flurry', 'big'], hidden: ['inflict', 'mend'], line: 'I want you to know how well I was sleeping.', rule: 'fury' },
+  tvashtar: { name: 'The First Attempt', icon: 'totem', guardian: true, type: 'machina', signature: 'machina', life: 1, damage: 1, pattern: ['attack', 'summon', 'attack', 'big', 'ward', 'flurry', 'attack', 'big'], hidden: ['summon', 'ward'], line: 'I was made first. You can see what was learned.', rule: 'idols' },
+};
+
+// ---------- Invasion (docs/gdd/0.3/invasion.md) ----------
+export type InvaderId = 'surveyors' | 'stars' | 'grinders' | 'hounds';
+/** Heavenly groups: rare groups that appear nowhere else. */
+export const INVADERS: Record<InvaderId, Enemy> = {
+  surveyors: { name: 'Cloud Surveyors', icon: 'scroll', type: 'devotion', life: 1.05, damage: 0.9, pattern: HEALERS },
+  stars: { name: 'Fallen Stars', icon: 'star', type: 'primal', life: 0.9, damage: 1.1, effect: 'burn', chance: 0.35, pattern: AFFLICTERS },
+  grinders: { name: 'Moon Grinders', icon: 'moon', type: 'machina', life: 1.1, damage: 0.9, pattern: WARDERS },
+  hounds: { name: 'Eclipse Hounds', icon: 'fang', type: 'umbra', life: 0.95, damage: 1, effect: 'dread', chance: 0.5, pattern: AFFLICTERS },
+};
+export const INVADER_IDS = Object.keys(INVADERS) as InvaderId[];
+export const RETINUE: Enemy[] = [
+  { name: 'Feathered Porters', icon: 'claw', type: 'physical', life: 1.1, damage: 1 },
+  { name: 'Comet Slingers', icon: 'bow', type: 'physical', ranged: true, life: 0.85, damage: 1.2 },
+];

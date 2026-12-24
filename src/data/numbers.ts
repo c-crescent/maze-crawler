@@ -1,8 +1,8 @@
 /**
- * Every MVP 0.1 combat number, from docs/gdd. Codes such as "AR2" name the decision in the docs.
+ * Every combat number, from docs/gdd. Codes such as "AR2" name the decision in the docs.
  * Entries marked GAP belong to the test screens and aren't in the docs.
  */
-import { geo, lin, line, steps } from './curves';
+import { geo, lin, line, steps, type Curve } from './curves';
 
 // ---------- Your character (character.md) ----------
 export const CHARACTER = {
@@ -16,7 +16,7 @@ export const CHARACTER = {
   perStrength: { life: 0.5, meleePhysical: 0.002 },
   perDexterity: { accuracy: 2, evasion: 0.002 },
   perIntelligence: { mana: 0.5, ward: 0.001 },
-  maxLevel: 35,
+  maxLevel: 70,
   supportSlotLevels: [1, 1, 10, 25, 40],
   resistancePenaltyPerRegion: 0.1, // DF2 b
 };
@@ -99,22 +99,22 @@ export const NO_WEAPON_CRIT = 0.05;
 export type DefenceLine = 'armour' | 'evasion' | 'ward' | 'armour-evasion' | 'armour-ward' | 'evasion-ward';
 type Row = readonly [number, number, number, number, number];
 export interface DefenceTable { armour?: Row[]; evasion?: Row[]; ward?: Row[] }
-export const DEFENCE_ITEM_LEVELS = [1, 10, 20, 30];
+export const DEFENCE_ITEM_LEVELS = [1, 10, 20, 30, 40, 50, 60, 70];
 export const DEFENCES: Record<DefenceLine, DefenceTable> = {
-  armour: { armour: [[23, 11, 8, 8, 10], [78, 44, 38, 37, 42], [198, 104, 44, 73, 104], [302, 140, 86, 86, 248]] },
-  evasion: { evasion: [[35, 23, 16, 16, 17], [113, 61, 38, 16, 59], [199, 114, 38, 73, 139], [306, 161, 80, 83, 182]] },
-  ward: { ward: [[17, 9, 6, 6, 7], [17, 14, 10, 10, 13], [48, 23, 12, 17, 17], [66, 31, 21, 19, 27]] },
+  armour: { armour: [[23, 11, 8, 8, 10], [78, 44, 38, 37, 42], [198, 104, 44, 73, 104], [302, 140, 86, 86, 248], [401, 216, 142, 133, 249], [540, 254, 164, 176, 307], [646, 364, 187, 193, 417], [834, 406, 260, 260, 562]] },
+  evasion: { evasion: [[35, 23, 16, 16, 17], [113, 61, 38, 16, 59], [199, 114, 38, 73, 139], [306, 161, 80, 83, 182], [401, 161, 142, 139, 242], [535, 249, 156, 177, 330], [661, 364, 195, 198, 513], [918, 409, 260, 265, 513]] },
+  ward: { ward: [[17, 9, 6, 6, 7], [17, 14, 10, 10, 13], [48, 23, 12, 17, 17], [66, 31, 21, 19, 27], [85, 45, 30, 28, 38], [109, 52, 35, 37, 45], [135, 64, 49, 39, 58], [184, 86, 53, 55, 72]] },
   'armour-evasion': {
-    armour: [[33, 16, 11, 15, 16], [56, 16, 11, 15, 16], [109, 46, 33, 39, 52], [168, 72, 56, 59, 94]],
-    evasion: [[33, 16, 11, 15, 16], [56, 16, 11, 15, 16], [109, 46, 33, 39, 52], [168, 72, 56, 59, 94]],
+    armour: [[33, 16, 11, 15, 16], [56, 16, 11, 15, 16], [109, 46, 33, 39, 52], [168, 72, 56, 59, 94], [223, 107, 70, 70, 94], [300, 131, 96, 83, 167], [414, 175, 114, 114, 167], [409, 175, 130, 136, 225]],
+    evasion: [[33, 16, 11, 15, 16], [56, 16, 11, 15, 16], [109, 46, 33, 39, 52], [168, 72, 56, 59, 94], [223, 107, 70, 70, 94], [300, 131, 96, 83, 167], [414, 175, 114, 114, 167], [513, 251, 130, 136, 225]],
   },
   'armour-ward': {
-    armour: [[33, 19, 17, 13, 22], [56, 19, 17, 13, 22], [109, 46, 41, 29, 73], [168, 69, 41, 58, 73]],
-    ward: [[11, 6, 5, 4, 6], [15, 6, 5, 4, 6], [25, 11, 9, 7, 17], [37, 16, 9, 13, 17]],
+    armour: [[33, 19, 17, 13, 22], [56, 19, 17, 13, 22], [109, 46, 41, 29, 73], [168, 69, 41, 58, 73], [232, 110, 72, 80, 135], [279, 131, 85, 94, 157], [350, 175, 112, 112, 197], [470, 241, 130, 136, 231]],
+    ward: [[11, 6, 5, 4, 6], [15, 6, 5, 4, 6], [25, 11, 9, 7, 17], [37, 16, 9, 13, 17], [49, 23, 15, 17, 29], [58, 27, 18, 19, 33], [71, 36, 23, 23, 41], [81, 35, 27, 28, 47]],
   },
   'evasion-ward': {
-    evasion: [[33, 16, 13, 15, 16], [62, 34, 13, 15, 16], [115, 54, 35, 35, 63], [168, 83, 35, 54, 68]],
-    ward: [[11, 5, 4, 5, 5], [16, 9, 4, 5, 5], [27, 13, 8, 8, 15], [37, 18, 8, 12, 15]],
+    evasion: [[33, 16, 13, 15, 16], [62, 34, 13, 15, 16], [115, 54, 35, 35, 63], [168, 83, 35, 54, 68], [235, 112, 71, 67, 153], [284, 131, 96, 90, 153], [350, 171, 114, 108, 225], [459, 223, 130, 199, 260]],
+    ward: [[11, 5, 4, 5, 5], [16, 9, 4, 5, 5], [27, 13, 8, 8, 15], [37, 18, 8, 12, 15], [49, 24, 15, 14, 32], [59, 27, 20, 19, 32], [72, 35, 23, 22, 46], [100, 40, 27, 20, 53]],
   },
 };
 export const SHIELD_BLOCK = 0.25; // IW3: 22-29% by base, mostly 24-26%
@@ -124,16 +124,16 @@ export type GearQuality = 'poor' | 'normal' | 'good';
 export const GEAR_QUALITY: Record<GearQuality, number> = { poor: 0.3, normal: 1, good: 1.7 };
 /** What "normal" affixes add in total, by floor. Poor and good scale these. */
 export const GEAR_AFFIXES = {
-  weaponPhysical: line([[1, 0], [10, 0.25], [20, 0.4], [30, 0.5]]),
-  accuracy: line([[1, 0], [10, 60], [20, 100], [30, 130]]),
-  attackSpeed: line([[1, 0], [10, 0.06], [20, 0.09], [30, 0.12]]),
-  defences: line([[1, 0], [10, 0.15], [20, 0.25], [30, 0.3]]),
-  life: line([[1, 0], [10, 55], [20, 210], [30, 500]]),
-  mana: line([[1, 0], [10, 15], [20, 25], [30, 34]]),
-  resistance: line([[1, 0], [10, 0.1], [20, 0.25], [30, 0.4]]),
-  lifeRegen: line([[1, 0], [10, 3], [20, 7], [30, 10]]),
-  strength: line([[1, 0], [10, 5], [20, 10], [30, 20]]),
-  stunRecovery: line([[1, 0], [10, 0.12], [20, 0.15], [30, 0.18]]),
+  weaponPhysical: line([[1, 0], [10, 0.25], [20, 0.4], [30, 0.5], [50, 0.9], [70, 1.2]]),
+  accuracy: line([[1, 0], [10, 60], [20, 100], [30, 130], [50, 250], [70, 400]]),
+  attackSpeed: line([[1, 0], [10, 0.06], [20, 0.09], [30, 0.12], [50, 0.19], [70, 0.23]]),
+  defences: line([[1, 0], [10, 0.15], [20, 0.25], [30, 0.3], [50, 0.45], [70, 0.6]]),
+  life: line([[1, 0], [10, 55], [20, 210], [30, 500], [50, 750], [70, 950]]),
+  mana: line([[1, 0], [10, 15], [20, 25], [30, 34], [50, 45], [70, 60]]),
+  resistance: line([[1, 0], [10, 0.1], [20, 0.25], [30, 0.4], [50, 0.8], [70, 1.1]]),
+  lifeRegen: line([[1, 0], [10, 3], [20, 7], [30, 10], [50, 25], [70, 50]]),
+  strength: line([[1, 0], [10, 5], [20, 10], [30, 20], [50, 60], [70, 90]]),
+  stunRecovery: line([[1, 0], [10, 0.12], [20, 0.15], [30, 0.18], [50, 0.22], [70, 0.25]]),
 };
 
 // ---------- Flasks (gear.md) ----------
@@ -149,14 +149,17 @@ export const FLASK = {
   carried: (floor: number) => (floor < 5 ? { life: 1, mana: 1 } : floor < 10 ? { life: 2, mana: 1 } : { life: 3, mana: 2 }),
 };
 
-// ---------- Enemies (combat.md) ----------
+// ---------- Enemies (combat.md; past floor 30: 0.3/numbers-and-screens.md, placeholders) ----------
+/** Life grows 8% per floor from floor 30 (EN7 a). */
+const deeper = (upTo30: Curve): Curve => (floor) => upTo30(floor) * 1.08 ** Math.max(0, floor - 30);
+const early = (upTo30: Curve, after: Curve): Curve => (x) => (x <= 30 ? upTo30(x) : after(x));
 export type EnemyRank = 'normal' | 'rare' | 'elite' | 'boss';
 export const ENEMY = {
   life: {
-    normal: steps([[1, 12], [10, 70], [20, 260], [30, 800]]),
-    rare: steps([[1, 32], [10, 200], [20, 740], [30, 2300]]),
-    elite: steps([[1, 78], [10, 460], [20, 1750], [30, 5300]]),
-    boss: steps([[1, 120], [10, 2480], [20, 9380], [30, 28600]]),
+    normal: deeper(steps([[1, 12], [10, 70], [20, 260], [30, 800]])),
+    rare: deeper(steps([[1, 32], [10, 200], [20, 740], [30, 2300]])),
+    elite: deeper(steps([[1, 78], [10, 460], [20, 1750], [30, 5300]])),
+    boss: deeper(steps([[1, 120], [10, 2480], [20, 9380], [30, 28600]])),
   } as Record<EnemyRank, (floor: number) => number>, // BF1
   /** Share of your expected life per hit, before your defences (EN3). */
   damage: { normal: 0.02, rare: 0.04, elite: 0.12, boss: 0.15 } as Record<EnemyRank, number>,
@@ -165,8 +168,8 @@ export const ENEMY = {
   bossBigHitEvery: 4,
   damageSpread: 0.2, // FR2
   levelsAbove: { normal: 0, rare: 0, elite: 2, boss: 3 } as Record<EnemyRank, number>,
-  armour: line([[1, 0], [10, 28], [20, 230], [30, 1160], [70, 8000]]),
-  bossArmour: line([[1, 0], [10, 88], [20, 490], [30, 2090]]),
+  armour: early(line([[1, 0], [10, 28], [20, 230], [30, 1160]]), steps([[30, 1160], [40, 3600], [50, 10600], [60, 29900], [70, 82800]])),
+  bossArmour: early(line([[1, 0], [10, 88], [20, 490], [30, 2090]]), steps([[30, 2090], [40, 5970], [50, 16600], [60, 45600], [70, 124000]])),
   accuracy: line([[1, 14], [10, 23], [20, 37], [30, 59], [50, 140], [70, 314]]), // WE4
   evasion: line([[1, 34], [10, 130], [20, 280], [30, 500], [50, 1210], [70, 2540]]), // WE3
   resistance: (level: number) => Math.min(0.4, (0.4 * (level - 1)) / 69), // EN4
@@ -211,9 +214,19 @@ export const SKILL = {
   crushingFist: { share: geo(10, 20), time: 140, cooldown: 4, window: 2, area2At: 9 },
   anger: { min: geo(7, 109), max: geo(10, 155) },
   moltenShell: { armour: geo(115, 850), pool: 0.1, share: 0.75, explosion: geo(1, 30), cooldown: 6 },
+  holyFlameTotem: { share: 0.35, converted: 0.5, crit: 0.06, mana: geo(10, 40) },
+  ancestralWarchief: { share: geo(0.57, 1.8), speed: 0.9, melee: lin(0.08, 0.18), mana: geo(14, 26) },
+  fireball: { burn: 0.25, crit: 0.05 },
+  /** Each jump deals 25% less, and it stops below 10% of the first hit. */
+  chainLightning: { share: 0.9, jump: 0.75, until: 0.1, shock: 0.25, crit: 0.06, mana: geo(7, 29) },
+  clarity: { mana: line([[1, 3], [5, 10.5], [10, 19], [15, 26.5], [20, 33]]), reserve: line([[1, 34], [5, 89], [10, 154], [15, 214], [20, 279]]) },
   auraReserve: 0.5,
   buffMana: 2,
 };
+/** Attribute points a skill level asks for (AD2 a): Path of Exile's table for gems. */
+export const skillNeed = line([[1, 0], [5, 31], [10, 75], [15, 117], [20, 155]]);
+/** From White Heat or its support: cast speed, mana regeneration and how long. */
+export const ARCANE_SURGE = { castSpeed: 0.2, manaRegen: 0.3, turns: 4 };
 export const RAGE = { max: 20, perPoint: 0.01, turnsWithoutAttack: 2 };
 
 // ---------- Supports (skills.md) ----------
@@ -228,4 +241,10 @@ export const SUPPORT = {
   bloodlust: { damage: lin(0.35, 0.49) },
   cruelty: { hit: lin(0.15, 0.25), dot: lin(0.15, 0.2) },
   primalAttacks: { damage: lin(0.2, 0.34) },
+  spellTotem: { less: lin(0.55, 0.5), slower: 0.4 },
+  arcaneSurge: { after: geo(15, 60), damage: lin(0.14, 0.35) },
+  increasedCrit: { base: 0.02, chance: lin(0.6, 1.17) },
+  increasedCritDamage: { damage: lin(1, 1.38) },
+  archmage: { share: lin(0.01, 0.35), cost: 0.05 },
+  multipleTotems: { totems: 2, less: lin(0.4, 0.21) },
 };

@@ -5,7 +5,7 @@ import { MERCHANT, priceAt, resale } from '../data/economy';
 import { FLASK_AFFIXES, FLASK_KINDS, FLASKS, flaskAffix, type FlaskAffixId } from '../data/flasks';
 import { AFFIXES, BASES, RARE_NAMES } from '../data/items';
 import { Fight } from './fight';
-import { enterFloor, finishFight, goTo, leaveMaze, newGame, parseSave, setupFor } from './game';
+import { enterFloor, finishFight, goTo, leaveMaze, newGame, OLD_SAVE_KEY, parseSave, SAVE_KEY, setupFor, startTrial } from './game';
 import { chargesPerUse, fits, flaskAffixOptions, flaskFits, flaskName, flaskValue, maxCharges, newFlask, type Flask, type Item } from './items';
 import { addPurse, emptyPurse, rollPurse } from './purse';
 import { Rng } from './rng';
@@ -44,13 +44,13 @@ describe('the purse', () => {
       g.main = { skill: 'cleave', supports: [] };
       g.owned.cleave = 0;
       enterFloor(g, 1);
-      g.delve!.purse = { scraps: 5, material: 1, currencies: { seal: 1 } };
+      g.delve!.purse = { scraps: 5, material: 1, blueprints: 2, currencies: { seal: 1 } };
       if (die) {
         const f = goTo(g, 0)!;
         f.outcome = 'lost';
         expect(finishFight(g, f).lostPurse).toMatchObject({ scraps: 5 });
       } else leaveMaze(g);
-      expect(g.purse).toEqual(die ? emptyPurse() : { scraps: 5, material: 1, currencies: { seal: 1 } });
+      expect(g.purse).toEqual(die ? emptyPurse() : { scraps: 5, material: 1, blueprints: 2, currencies: { seal: 1 } });
     }
   });
 });
@@ -105,20 +105,20 @@ describe('names and new affixes', () => {
   });
 });
 
-it('a save from 0.1 opens with everything 0.2 needs', () => {
+it('characters from before 0.3 start over: their save is left alone, never read as a new one', () => {
+  const old = { ...JSON.parse(JSON.stringify(newGame(2))), v: 1, ravager: false };
+  expect(parseSave(JSON.stringify(old))).toBeNull();
+  expect(OLD_SAVE_KEY).not.toBe(SAVE_KEY);
+});
+it('a fight saved by an older build starts over, and a paid trial gives its Gold back', () => {
   const g = newGame(2);
   enterFloor(g, 1);
   goTo(g, 0);
-  const old = JSON.parse(JSON.stringify(g));
-  for (const k of ['purse', 'stock', 'restock']) delete old[k];
-  delete old.delve.purse;
-  delete old.delve.shrine;
-  for (const f of old.flasks) { delete f.rarity; delete f.affixes; }
-  // Fights play by new rules, so a fight from before starts over.
-  delete old.delve.fight.v;
-  g.delve!.fight = null;
-  old.bag = [{ id: 'x', base: 'ironBand', level: 5, rarity: 'magic', name: 'Iron Band of the Bear', innate: 20, affixes: [{ id: 'strength', tier: 0, values: [9] }] }];
-  const now = parseSave(JSON.stringify(old))!;
-  expect(now.bag[0]).toMatchObject({ name: 'Iron Band of the Buffalo' });
-  expect({ ...now, bag: [] }).toEqual(JSON.parse(JSON.stringify(g)));
+  g.delve!.fight!.v--;
+  expect(parseSave(JSON.stringify(g))!.delve!.fight).toBeNull();
+  const h = { ...newGame(2), level: 60, won: ['artio' as const], god: 'artio' as const, gold: 1e6 };
+  startTrial(h, 'tvashtar');
+  h.trial!.v--;
+  expect(h.gold).toBeLessThan(1e6);
+  expect(parseSave(JSON.stringify(h))).toMatchObject({ gold: 1e6, trial: null });
 });
