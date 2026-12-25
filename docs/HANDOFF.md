@@ -22,13 +22,11 @@ After testing 0.3, the designer wanted enemies more lethal. **Normal members now
 
 ## Waiting for the designer
 
-**The gaps of the 0.4 build**, in [gdd/0.4/gaps.md](gdd/0.4/gaps.md), are to approve.
-
-Nothing from 0.3. The gaps of its build are approved (2026-12-24), in [gdd/0.3/gaps.md](gdd/0.3/gaps.md).
+Nothing. The gaps of the 0.4 build, in [gdd/0.4/gaps.md](gdd/0.4/gaps.md), and of the new Inventory screen, in [skill-inventory.md](gdd/0.4/skill-inventory.md), are approved (2026-12-25). The gaps of its build are approved (2026-12-24), in [gdd/0.3/gaps.md](gdd/0.3/gaps.md).
 
 ### 0.4 is built (2026-12-25)
 
-- **Where things are:** scrolls, Overreach and Soul Cores in `src/rules/scrolls.ts`; several characters in `src/rules/characters.ts`; saves and save codes in `src/rules/save.ts`; boss rules in `src/rules/fight.ts`, with their numbers in `src/data/enemies.ts`; the ending in `src/data/ending.ts`. New screens: `Skills.tsx`, `Characters.tsx`, `Ending.tsx`, `SaveCode.tsx`.
+- **Where things are:** scrolls, Overreach and Soul Cores in `src/rules/scrolls.ts`; several characters in `src/rules/characters.ts`; saves and save codes in `src/rules/save.ts`; boss rules in `src/rules/fight.ts`, with their numbers in `src/data/enemies.ts`; the ending in `src/data/ending.ts`. The one screen for gear and skills is `Inventory.tsx` ([skill-inventory.md](gdd/0.4/skill-inventory.md)); `Skills.tsx` has the scroll preview and the merchant's list. New screens: `Characters.tsx`, `Ending.tsx`, `SaveCode.tsx`.
 - **Saves:** 0.4 uses a new save, so everyone starts over (SV5 c). The old save stays in the browser, unread. `REPLAY_VERSION` is 8.
 - **Tests:** what 0.4 adds is in `src/rules/deep.test.ts`. Whole games are in `src/rules/runs.test.ts`: Totems and Mana to the heart, Pure to floor 70, Rage to floor 30.
 - **For the better bot:** every number for floors 71-100, the remixes and the heart, two attacks at once, how often scrolls drop, and Pure, which gets stuck between floors 48 and 60 on some seeds. Results are in [gaps.md](gdd/0.4/gaps.md).

@@ -17,7 +17,7 @@ Status: **approved** (2026-12-21), U1–U11. Visual style and item management **
 - **Fights:** the three lanes are the three panels of a folding screen. Your main skill is a large round button, with the other actions fanned around it.
 - **Desktop:** the folding screen also holds the entrance stations and the path choices. Your numbers are a strip along the bottom of the entrance.
 - **Rarity:** blue edge for Magic, pearl edge and a small leaf in the corner for Rare, plain edge for Common.
-- **Skills** are picked from round icons. **Passives** show one branch at a time, picked from tabs, with the larger ones under "Bigger choices".
+- **Skills** are scrolls in the inventory, picked from squares like gear ([0.4/skill-inventory.md](0.4/skill-inventory.md)). **Passives** show one branch at a time, picked from tabs, with the larger ones under "Bigger choices".
 - The title, death, memories and settings screens, and skills, shop and loot on desktop, follow the same style.
 - The fonts are packed inside the built file, so it works offline.
 

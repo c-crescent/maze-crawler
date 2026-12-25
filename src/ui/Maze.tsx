@@ -11,7 +11,7 @@ import { ReachScreen } from './Skills';
 import { canGamble, dropsBlueprint, settleRitual } from '../rules/events';
 import { GEAR_SLOTS, usesLeft, type GearSlot } from '../rules/items';
 import { Fit, Head, Meter, n, Panel, PurseLine, purseText, SureButton, Willow } from './common';
-import { LevelLine, pointsToSpend, type Props } from './Hub';
+import { inventorySide, LevelLine, pointsToSpend, type Props } from './Hub';
 import { Icon } from './icons';
 import { Bag, LootRow, Preview, useGear } from './Items';
 import { Kbd, useHot } from './hotkeys';
@@ -131,8 +131,7 @@ export function FloorScreen({ g, commit, open, onGo, onLeave }: Props & { onGo: 
         {!d.bossBeaten && <p class="small">Returning is free, but this floor starts over with a new map.</p>}
       </div>
       <nav class="menu">
-        <button {...hot('gear')} onClick={() => open('gear')}><Icon name="body" size={26} />Gear ({g.bag.length})<Kbd id="gear" /></button>
-        <button {...hot('skills')} onClick={() => open('skills')}><Icon name="smite" size={26} />Skills<Kbd id="skills" /></button>
+        <button {...hot('gear', 'skills')} onClick={(e) => open(inventorySide(e))}><Icon name="body" size={26} />Inventory ({g.bag.length})<span class="keys"><Kbd id="gear" /><Kbd id="skills" /></span></button>
         <button {...hot('passives')} onClick={() => open('passives')}><Icon name="tree" size={26} />Passives{points > 0 && <b class="badge" aria-label={`${points} points to spend`}>{points}</b>}<Kbd id="passives" /></button>
       </nav>
     </main>

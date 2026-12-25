@@ -77,28 +77,28 @@ export const skillInfo = (id: SkillId): SkillInfo =>
 export type SupportId =
   | 'chanceToBleed' | 'addedFire' | 'lifeGainOnHit' | 'ruthless' | 'meleeSplash' | 'flamewood' | 'bloodMagic' | 'bloodlust'
   | 'cruelty' | 'primalAttacks' | 'spellTotem' | 'arcaneSurge' | 'increasedCrit' | 'increasedCritDamage' | 'archmage' | 'multipleTotems';
-export interface SupportInfo { name: string; tier: number; mana: number; supports: Tag[]; excludes: Tag[];
+export interface SupportInfo { name: string; /** The picture in its hexagon. */ icon: string; tier: number; mana: number; supports: Tag[]; excludes: Tag[];
   /** Skills it fits although their tags don't say so. */
   also?: SkillId[];
   text: (level: number) => string }
 const pc = (x: number) => `${Math.round(x * 100)}%`;
 export const SUPPORTS: Record<SupportId, SupportInfo> = {
-  chanceToBleed: { name: 'Chance to Bleed', tier: 1, mana: 1.2, supports: ['attack'], excludes: [], text: (l) => `${pc(SUPPORT.chanceToBleed.chance)} chance to bleed, ${pc(SUPPORT.chanceToBleed.damage(l))} more bleed damage` },
-  addedFire: { name: 'Added Fire', tier: 1, mana: 1.2, supports: ['attack'], excludes: [], also: ['holyFlameTotem'], text: (l) => `${pc(SUPPORT.addedFire.share(l))} of physical damage as extra fire` },
-  lifeGainOnHit: { name: 'Life Gain on Hit', tier: 5, mana: 1.3, supports: ['attack'], excludes: ['totem'], text: (l) => `${Math.round(SUPPORT.lifeGainOnHit.life(l))} life per enemy hit, up to 5` },
-  ruthless: { name: 'Ruthless', tier: 5, mana: 1.2, supports: ['melee'], excludes: [], text: (l) => `Every 3rd attack deals ${pc(SUPPORT.ruthless.damage(l))} more damage` },
-  meleeSplash: { name: 'Melee Splash', tier: 10, mana: 1.2, supports: ['strike'], excludes: [], text: (l) => `The rest of the pack takes ${pc(SUPPORT.meleeSplash.share(l))} of the hit` },
-  flamewood: { name: 'Flamewood', tier: 10, mana: 1.4, supports: ['totem'], excludes: [], text: (l) => `When the totem is hit, the attackers take ${pc(SUPPORT.flamewood.share(l))} of its life as fire` },
-  bloodMagic: { name: 'Blood Magic', tier: 20, mana: 1, supports: ['attack', 'spell'], excludes: [], text: (l) => `Costs ${pc(SUPPORT.bloodMagic.cost(l))} of the mana cost as life` },
-  bloodlust: { name: 'Bloodlust', tier: 20, mana: 1.4, supports: ['attack'], excludes: [], text: (l) => `${pc(SUPPORT.bloodlust.damage(l))} more damage to bleeding enemies, but can't cause bleeding` },
-  cruelty: { name: 'Cruelty', tier: 35, mana: 1.4, supports: ['attack', 'spell'], excludes: ['totem', 'summon'], text: (l) => `${pc(SUPPORT.cruelty.hit(l))} more hit damage, ${pc(SUPPORT.cruelty.dot(l))} more damage over time` },
-  primalAttacks: { name: 'Primal Damage with Attacks', tier: 35, mana: 1.3, supports: ['attack'], excludes: [], text: (l) => `${pc(SUPPORT.primalAttacks.damage(l))} more Primal damage` },
-  spellTotem: { name: 'Spell Totem', tier: 10, mana: 2, supports: ['spell'], excludes: ['totem', 'aura', 'guard', 'buff', 'battlecry'], text: (l) => `A totem casts it for you: ${pc(SUPPORT.spellTotem.less(l))} less damage, ${pc(SUPPORT.spellTotem.slower)} less cast speed. You pay once, when you place it` },
-  arcaneSurge: { name: 'Arcane Surge', tier: 10, mana: 1.3, supports: ['spell'], excludes: ['totem', 'aura', 'guard', 'buff', 'battlecry'], text: (l) => `Arcane Surge after spending ${Math.round(SUPPORT.arcaneSurge.after(l))} mana on it, and ${pc(SUPPORT.arcaneSurge.damage(l))} more damage during it` },
-  increasedCrit: { name: 'Increased Critical Strikes', tier: 10, mana: 1.2, supports: ['attack', 'spell'], excludes: ['aura', 'guard', 'buff', 'battlecry'], text: (l) => `+${pc(SUPPORT.increasedCrit.base)} base crit chance, ${pc(SUPPORT.increasedCrit.chance(l))} increased crit chance` },
-  increasedCritDamage: { name: 'Increased Critical Damage', tier: 20, mana: 1.3, supports: ['attack', 'spell'], excludes: ['aura', 'guard', 'buff', 'battlecry'], text: (l) => `+${pc(SUPPORT.increasedCritDamage.damage(l))} crit damage` },
-  archmage: { name: 'Archmage', tier: 35, mana: 1, supports: ['spell'], excludes: ['totem', 'aura', 'guard', 'buff', 'battlecry'], text: (l) => `Adds ${pc(SUPPORT.archmage.share(l))} of your unreserved max mana as lightning damage. Costs ${pc(SUPPORT.archmage.cost)} of that mana on top` },
-  multipleTotems: { name: 'Multiple Totems', tier: 35, mana: 1.4, supports: ['totem'], excludes: [], text: (l) => `+${SUPPORT.multipleTotems.totems} maximum totems, placed 2 at once. ${pc(SUPPORT.multipleTotems.less(l))} less damage` },
+  chanceToBleed: { name: 'Chance to Bleed', icon: 'blood', tier: 1, mana: 1.2, supports: ['attack'], excludes: [], text: (l) => `${pc(SUPPORT.chanceToBleed.chance)} chance to bleed, ${pc(SUPPORT.chanceToBleed.damage(l))} more bleed damage` },
+  addedFire: { name: 'Added Fire', icon: 'flame', tier: 1, mana: 1.2, supports: ['attack'], excludes: [], also: ['holyFlameTotem'], text: (l) => `${pc(SUPPORT.addedFire.share(l))} of physical damage as extra fire` },
+  lifeGainOnHit: { name: 'Life Gain on Hit', icon: 'fang', tier: 5, mana: 1.3, supports: ['attack'], excludes: ['totem'], text: (l) => `${Math.round(SUPPORT.lifeGainOnHit.life(l))} life per enemy hit, up to 5` },
+  ruthless: { name: 'Ruthless', icon: 'hammer', tier: 5, mana: 1.2, supports: ['melee'], excludes: [], text: (l) => `Every 3rd attack deals ${pc(SUPPORT.ruthless.damage(l))} more damage` },
+  meleeSplash: { name: 'Melee Splash', icon: 'cleave', tier: 10, mana: 1.2, supports: ['strike'], excludes: [], text: (l) => `The rest of the pack takes ${pc(SUPPORT.meleeSplash.share(l))} of the hit` },
+  flamewood: { name: 'Flamewood', icon: 'tree', tier: 10, mana: 1.4, supports: ['totem'], excludes: [], text: (l) => `When the totem is hit, the attackers take ${pc(SUPPORT.flamewood.share(l))} of its life as fire` },
+  bloodMagic: { name: 'Blood Magic', icon: 'gem', tier: 20, mana: 1, supports: ['attack', 'spell'], excludes: [], text: (l) => `Costs ${pc(SUPPORT.bloodMagic.cost(l))} of the mana cost as life` },
+  bloodlust: { name: 'Bloodlust', icon: 'claw', tier: 20, mana: 1.4, supports: ['attack'], excludes: [], text: (l) => `${pc(SUPPORT.bloodlust.damage(l))} more damage to bleeding enemies, but can't cause bleeding` },
+  cruelty: { name: 'Cruelty', icon: 'skull', tier: 35, mana: 1.4, supports: ['attack', 'spell'], excludes: ['totem', 'summon'], text: (l) => `${pc(SUPPORT.cruelty.hit(l))} more hit damage, ${pc(SUPPORT.cruelty.dot(l))} more damage over time` },
+  primalAttacks: { name: 'Primal Damage with Attacks', icon: 'bear', tier: 35, mana: 1.3, supports: ['attack'], excludes: [], text: (l) => `${pc(SUPPORT.primalAttacks.damage(l))} more Primal damage` },
+  spellTotem: { name: 'Spell Totem', icon: 'totem', tier: 10, mana: 2, supports: ['spell'], excludes: ['totem', 'aura', 'guard', 'buff', 'battlecry'], text: (l) => `A totem casts it for you: ${pc(SUPPORT.spellTotem.less(l))} less damage, ${pc(SUPPORT.spellTotem.slower)} less cast speed. You pay once, when you place it` },
+  arcaneSurge: { name: 'Arcane Surge', icon: 'comet', tier: 10, mana: 1.3, supports: ['spell'], excludes: ['totem', 'aura', 'guard', 'buff', 'battlecry'], text: (l) => `Arcane Surge after spending ${Math.round(SUPPORT.arcaneSurge.after(l))} mana on it, and ${pc(SUPPORT.arcaneSurge.damage(l))} more damage during it` },
+  increasedCrit: { name: 'Increased Critical Strikes', icon: 'star', tier: 10, mana: 1.2, supports: ['attack', 'spell'], excludes: ['aura', 'guard', 'buff', 'battlecry'], text: (l) => `+${pc(SUPPORT.increasedCrit.base)} base crit chance, ${pc(SUPPORT.increasedCrit.chance(l))} increased crit chance` },
+  increasedCritDamage: { name: 'Increased Critical Damage', icon: 'dagger', tier: 20, mana: 1.3, supports: ['attack', 'spell'], excludes: ['aura', 'guard', 'buff', 'battlecry'], text: (l) => `+${pc(SUPPORT.increasedCritDamage.damage(l))} crit damage` },
+  archmage: { name: 'Archmage', icon: 'staff', tier: 35, mana: 1, supports: ['spell'], excludes: ['totem', 'aura', 'guard', 'buff', 'battlecry'], text: (l) => `Adds ${pc(SUPPORT.archmage.share(l))} of your unreserved max mana as lightning damage. Costs ${pc(SUPPORT.archmage.cost)} of that mana on top` },
+  multipleTotems: { name: 'Multiple Totems', icon: 'idol', tier: 35, mana: 1.4, supports: ['totem'], excludes: [], text: (l) => `+${SUPPORT.multipleTotems.totems} maximum totems, placed 2 at once. ${pc(SUPPORT.multipleTotems.less(l))} less damage` },
 };
 
 /** A skill's tags. With Spell Totem among its supports, a spell counts as a totem. */

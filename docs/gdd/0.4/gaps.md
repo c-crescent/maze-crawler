@@ -1,13 +1,13 @@
 # Gaps filled while building 0.4
 
-Status: **to approve**. The designer's go-ahead was "all approved as a, build" (2026-12-25). Everything here is Claude's.
+Status: **approved** (2026-12-25). The designer's go-ahead was "all approved as a, build" (2026-12-25). Everything here is Claude's.
 
 ## Scrolls and the Skills screen
 
 1. A scroll can't go in a place while your level hasn't unlocked that skill or support, even if another character found it. A scroll that is only too high for you works at a lower level, as approved.
 2. Putting a skill that's in one place into another swaps the two, and their supports go along. Supports that don't fit the smaller place go to the bag, or to the stash at the entrance.
 3. Putting in a second copy of a support takes out the copy that's there.
-4. A replaced scroll goes to where the new one came from. One you only take out goes to a spare place first, then to the bag or stash.
+4. A replaced scroll goes to where the new one came from. One you only take out goes to a spare place first, then to the bag or stash. *Changed by [skill-inventory.md](skill-inventory.md): it goes to the stash or bag, unless you choose a spare place.*
 5. A scroll you buy goes to the first empty place (a support, to the first skill it fits), then to a spare place, then to the stash.
 6. In the maze you can discard a scroll, like gear.
 7. Each fight makes one extra roll for a scroll, next to the usual loot. The Shrine that doubles drops doubles it. Lockboxes and Rituals give none.

@@ -55,6 +55,7 @@ const PATHS: Record<string, string> = {
   reach: 'M12 21 L12 9 M7 13 L12 8 L17 13 M8 21 L16 21 M12 5 L12 2 M5.5 6.5 L3.5 4.5 M18.5 6.5 L20.5 4.5',
   people: 'M9 11 A3.5 3.5 0 1 0 9 4 A3.5 3.5 0 1 0 9 11 M3 20 C3 15 6 13 9 13 C12 13 15 15 15 20 M15.5 11 A3 3 0 1 0 15.5 5 M17 13.5 C19.5 14 21 16.5 21 20',
   keeper: 'M5 21 L5 10 C5 5 8 3 12 3 C16 3 19 5 19 10 L19 21 Z M9.5 9 L9.6 9 M14.4 9 L14.5 9 M12 13 A2 2 0 1 0 12.01 13 M12 17 L12 20',
+  plus: 'M12 6 L12 18 M6 12 L18 12',
   check: 'M4 13 L10 19 L20 6',
   support: 'M12 3 L20 7.5 L20 16.5 L12 21 L4 16.5 L4 7.5 Z M12 8 L12 16 M8 12 L16 12',
   flask: 'M9 3 L15 3 M10 3 L10 9 L5 18 A2 2 0 0 0 7 21 L17 21 A2 2 0 0 0 19 18 L14 9 L14 3 M7.5 14 L16.5 14',
@@ -97,7 +98,14 @@ const PATHS: Record<string, string> = {
   advance: 'M12 21 L12 4 M6 10 L12 4 L18 10 M7 21 L17 21',
   flee: 'M10 4 L4 4 L4 20 L10 20 M9 12 L20 12 M16 8 L20 12 L16 16',
 };
+/** `support:flame` puts that picture in a support's hexagon (IV3 a). */
 export function Icon({ name, size = 24 }: { name: string; size?: number }) {
+  const inner = name.startsWith('support:') ? PATHS[name.slice(8)] : undefined;
+  if (inner) return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 1 L21.5 6.5 L21.5 17.5 L12 23 L2.5 17.5 L2.5 6.5 Z" stroke-width="1.3" /><path d={inner} transform="translate(5.7 5.7) scale(0.525)" stroke-width="2.5" />
+    </svg>
+  );
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" class="icon">
       <path d={PATHS[name] ?? PATHS.sword} fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />

@@ -47,7 +47,10 @@ export function useHotkeys(keys: Keys) {
         : [...document.querySelectorAll<HTMLButtonElement>('button[data-key]')].find((b) => !b.disabled && b.getClientRects().length > 0 && b.dataset.key!.split(' ').some((id) => keys[id as KeyId] === key));
       if (!hit) return;
       e.preventDefault();
+      // A button with two keys can ask which one it was.
+      hit.dataset.by = hit.dataset.key?.split(' ').find((id) => keys[id as KeyId] === key) ?? '';
       hit.click();
+      delete hit.dataset.by;
     };
     addEventListener('keydown', onKey);
     addEventListener('pointerdown', onPointer);

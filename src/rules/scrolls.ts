@@ -32,7 +32,7 @@ export function levelFor(s: Scroll, characterLevel: number): number {
 }
 
 // ---------- Where scrolls are ----------
-export type Spot = { at: 'skill' | 'support'; place: number } | { at: 'spare' } | { at: 'bag' } | { at: 'stash' } | { at: 'loot' };
+export type Spot = { at: 'skill'; place: number } | { at: 'support'; place: number; /** The support it replaces, by id. */ instead?: string } | { at: 'spare' } | { at: 'bag' } | { at: 'stash' } | { at: 'loot' };
 export type FoundScroll = { scroll: Scroll; spot: Spot };
 const things = (g: GameState, place: Place): Thing[] => (place === 'bag' ? g.bag : place === 'stash' ? g.stash : g.result?.loot ?? []);
 /** Scrolls you fight with. */
@@ -88,8 +88,11 @@ export function moveProblem(g: GameState, id: string, to: Spot): string | null {
     return skillElsewhere(g, scroll.scroll as SkillId, to.place) ? 'Another place has this skill' : null;
   }
   if (!target.skill) return 'It needs a skill first';
-  if (!supportFitsPlace(g, to.place, scroll.scroll as SupportId)) return 'It doesn’t fit this skill';
+  const old = 'instead' in to ? target.supports.find((s) => s.id === to.instead) : undefined;
+  const others = beside(target, scroll.scroll as SupportId).filter((s) => s !== old?.scroll);
+  if (!supportFits(scroll.scroll as SupportId, target.skill.scroll as SkillId, others)) return 'It doesn’t fit this skill';
   if (target.supports.some((s) => s.scroll === scroll.scroll)) return null; // the two copies change places
+  if (old) return spot.at === 'support' && g.spare.length >= SPARE_PLACES && !room(g) ? 'Your bag is full' : null;
   return target.supports.length >= supportSlots(g.level, to.place) ? 'No free support slot' : null;
 }
 const room = (g: GameState) => (g.delve ? BAG_SIZE - g.bag.length : Infinity);
@@ -113,9 +116,11 @@ export function moveScroll(g: GameState, id: string, to: Spot): string | null {
   }
   let old: Scroll | null = null;
   if (to.at === 'skill') old = g.skills[to.place]!.skill;
-  else if (to.at === 'support') old = g.skills[to.place]!.supports.find((s) => s.scroll === scroll.scroll) ?? null;
+  else if (to.at === 'support') old = g.skills[to.place]!.supports.find((s) => s.scroll === scroll.scroll) ?? (to.instead ? g.skills[to.place]!.supports.find((s) => s.id === to.instead) : null) ?? null;
+  // From one skill to another, a different support it replaces is put away, as it may not fit there.
+  const away = old && spot.at === 'support' && old.scroll !== scroll.scroll ? old : null;
   // Out of its old place, which the replaced one takes.
-  const swap = <T extends Thing>(list: T[]) => { list.splice(list.findIndex((x) => x.id === id), 1, ...(old ? [old as unknown as T] : [])); };
+  const swap = <T extends Thing>(list: T[]) => { list.splice(list.findIndex((x) => x.id === id), 1, ...(old && !away ? [old as unknown as T] : [])); };
   if (spot.at === 'skill') g.skills[spot.place]!.skill = null;
   else if (spot.at === 'support') swap(g.skills[spot.place]!.supports);
   else if (spot.at === 'spare') swap(g.spare);
@@ -127,10 +132,18 @@ export function moveScroll(g: GameState, id: string, to: Spot): string | null {
     else supports.push(scroll);
   } else if (to.at === 'spare') g.spare.push(scroll);
   else things(g, to.at).push(scroll);
+  if (away) (g.spare.length < SPARE_PLACES ? g.spare : things(g, homeOf(g))).push(away);
   return null;
 }
 /** Out of use: to a spare place if one is free, else to the stash or the bag. */
 export const putAway = (g: GameState, id: string): string | null => (moveProblem(g, id, { at: 'spare' }) ? moveScroll(g, id, { at: homeOf(g) }) : moveScroll(g, id, { at: 'spare' }));
+
+/** Where a double click puts a scroll: the first empty place it fits, else a spare place (IV2 a). */
+export function firstSpot(g: GameState, s: Scroll): Spot {
+  const at = isSupport(s.scroll) ? 'support' : 'skill';
+  const place = g.skills.findIndex((p, i) => (at === 'skill' ? !p.skill : !p.supports.some((x) => x.scroll === s.scroll)) && !moveProblem(g, s.id, { at, place: i }));
+  return place < 0 ? { at: 'spare' } : { at, place };
+}
 
 // ---------- Fighting with them ----------
 /** Supports that work right now: fitting, and within the open slots. The rest stay in their place, inactive. */

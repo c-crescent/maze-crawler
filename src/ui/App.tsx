@@ -11,10 +11,9 @@ import { BenchScreen } from './Bench';
 import { PassivesScreen } from './Build';
 import { CharactersScreen } from './Characters';
 import { EndingScreen } from './Ending';
-import { SkillsScreen } from './Skills';
 import { dropBackup, isStale, keepBackup, loadSave, onStale, writeSave } from './storage';
 import { FightScreen } from './FightScreen';
-import { GearScreen } from './Items';
+import { InventoryScreen } from './Inventory';
 import { KeysContext, useHotkeys } from './hotkeys';
 import { loadKeys, saveKeys, type Keys } from './keys';
 import { HubScreen, type Page } from './Hub';
@@ -84,7 +83,7 @@ export function App() {
   else if (g.ending) screen = <EndingScreen g={g} onDone={() => { g.ending = false; leaveMaze(g); open(null); commit(); }} />;
   else {
     const props = { g, commit, onBack: () => open(null) };
-    screen = page === 'gear' ? <GearScreen {...props} /> : page === 'skills' ? <SkillsScreen {...props} /> : page === 'passives' ? <PassivesScreen {...props} />
+    screen = page === 'gear' || page === 'skills' ? <InventoryScreen {...props} first={page} /> : page === 'passives' ? <PassivesScreen {...props} />
       : page === 'shop' && !g.delve ? <MerchantScreen {...props} /> : page === 'bench' && !g.delve ? <BenchScreen {...props} /> : page === 'shrines' && !g.delve ? <ShrinesScreen g={g} onBack={() => open(null)} onTrial={(god) => { setFight(startTrial(g, god)); commit(); scrollTo(0, 0); }} />
       : page === 'characters' && !g.delve ? <CharactersScreen {...props} onPlay={() => { open(null); commit(); }} />
       : page === 'memories' ? <MemoriesScreen g={g} onBack={() => open(null)} />

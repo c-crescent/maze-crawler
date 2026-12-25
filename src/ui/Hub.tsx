@@ -3,7 +3,6 @@ import { BAG_SIZE, MAPPED_FLOORS, xpToNext } from '../data/economy';
 import { CHARACTER } from '../data/numbers';
 import { ASPECT_INFO, TRIAL_FROM } from '../data/passives';
 import { enterFloor, regionOf, startingFloors, type GameState } from '../rules/game';
-import { isScroll } from '../rules/items';
 import { nameOf } from '../rules/scrolls';
 import { pointsLeft } from './Build';
 import { skillWarning } from './Skills';
@@ -15,11 +14,13 @@ import type { SkillId } from '../data/skills';
 import type { KeyId } from './keys';
 
 export type Page = 'gear' | 'skills' | 'passives' | 'shop' | 'bench' | 'settings' | 'memories' | 'shrines' | 'characters';
+/** The inventory's button has two keys: one for gear, one for skills. */
+export const inventorySide = (e: MouseEvent): Page => ((e.currentTarget as HTMLElement).dataset.by === 'skills' ? 'skills' : 'gear');
 export type Props = { g: GameState; commit: () => void; open: (p: Page) => void };
 
-function Station({ icon, name, text, badge, hotkey, onClick }: { icon: string; name: string; text?: string; badge?: number; hotkey: KeyId; onClick: () => void }) {
+function Station({ icon, name, text, badge, hotkey, also, onClick }: { icon: string; name: string; text?: string; badge?: number; hotkey: KeyId; /** A second key. */ also?: KeyId; onClick: (e: MouseEvent) => void }) {
   const hot = useHot();
-  return <button class="station" {...hot(hotkey)} onClick={onClick}><Icon name={icon} size={30} /><span><b>{name}</b>{text && <span class="station-text">{text}</span>}</span>{!!badge && <b class="badge" aria-label={`${badge} points to spend`}>{badge}</b>}<Kbd id={hotkey} /></button>;
+  return <button class="station" {...hot(hotkey, also)} onClick={onClick}><Icon name={icon} size={30} /><span><b>{name}</b>{text && <span class="station-text">{text}</span>}</span>{!!badge && <b class="badge" aria-label={`${badge} points to spend`}>{badge}</b>}<Kbd id={hotkey} />{also && <Kbd id={also} />}</button>;
 }
 export function LevelLine({ g }: { g: GameState }) {
   const top = g.level >= CHARACTER.maxLevel;
@@ -45,8 +46,7 @@ export function HubScreen({ g, commit, open }: Props) {
         <Panel class="stations">
           <Station icon="shop" name="Merchant" hotkey="shop" text="“Everything here has been tested.”" onClick={() => open('shop')} />
           <Station icon="hammer" name="Crafting bench" hotkey="bench" text={`${n(g.purse.scraps)} Scraps, ${g.purse.material} boss material`} onClick={() => open('bench')} />
-          <Station icon="body" name="Gear and stash" hotkey="gear" text={`Bag ${g.bag.length} of ${BAG_SIZE}, stash ${g.stash.filter((x) => !isScroll(x)).length}`} onClick={() => open('gear')} />
-          <Station icon="smite" name="Skills" hotkey="skills" text={skills || 'None yet'} onClick={() => open('skills')} />
+          <Station icon="body" name="Inventory" hotkey="gear" also="skills" text={`Bag ${g.bag.length} of ${BAG_SIZE}. ${skills || 'No skills yet'}`} onClick={(e) => open(inventorySide(e))} />
           <Station icon="tree" name="Passives" hotkey="passives" text={points ? `${points} point${points === 1 ? '' : 's'} to spend` : 'All points spent'} badge={points} onClick={() => open('passives')} />
         </Panel>
         <Panel class="gate">

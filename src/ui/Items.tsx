@@ -10,11 +10,11 @@ import {
 import { rollText } from '../rules/crafting';
 import { flaskAffixLines, flaskText } from '../rules/flasks';
 import { bulkOf, buyLoot, buyLootProblem, partWith, partWithAll, priceOfLoot, worthOf, type Way } from '../rules/merchant';
-import { ScrollPreview, scrollFacts, scrollIcon, scrollLine } from './Skills';
-import { nameOf, moveScroll, SCROLL_IDS, scrollLevel } from '../rules/scrolls';
-import { baseOf, chargesPerUse, defencesOf, flaskName, flaskValue, GEAR_SLOTS, innateText, isFlask, isScroll, maxCharges, slotsFor, usesLeft, type Equipment, type Flask, type GearSlot, type Item, type Loot, type Thing } from '../rules/items';
+import { ScrollPreview, scrollFacts, scrollIcon, scrollLine, spotName } from './Skills';
+import { findScroll, firstSpot, homeOf, moveProblem, moveScroll, nameOf, scrollLevel, type Spot as ScrollSpot } from '../rules/scrolls';
+import { baseOf, chargesPerUse, defencesOf, flaskName, flaskValue, GEAR_SLOTS, innateText, isFlask, isScroll, maxCharges, slotsFor, usesLeft, type Equipment, type Flask, type GearSlot, type Item, type Loot, type Scroll, type Thing } from '../rules/items';
 import type { Stats } from '../rules/character';
-import { Fit, Head, n, SureButton } from './common';
+import { Fit, n, SureButton } from './common';
 import { Kbd, useHot } from './hotkeys';
 import { Icon } from './icons';
 
@@ -71,7 +71,7 @@ export function kindLine(x: Thing): string {
 }
 export const kindOf = (x: Thing) => (isScroll(x) ? 'scroll' : isFlask(x) ? 'flask' : baseOf(x).kind);
 /** Everything an item does, one line each. */
-const factLines = (x: Thing): string[] => isScroll(x) ? scrollFacts(x) : [...(x.unique ? [UNIQUES[x.unique].effect] : []), ...baseLines(x), ...(isFlask(x) ? flaskAffixLines(x) : x.affixes.map((a) => rollText(x, a)))];
+export const factLines = (x: Thing): string[] => isScroll(x) ? scrollFacts(x) : [...(x.unique ? [UNIQUES[x.unique].effect] : []), ...baseLines(x), ...(isFlask(x) ? flaskAffixLines(x) : x.affixes.map((a) => rollText(x, a)))];
 /** What the base gives, before affixes. */
 export function baseLines(x: Loot): string[] {
   if (isFlask(x)) return [flaskText(x)];
@@ -86,20 +86,22 @@ export function baseLines(x: Loot): string[] {
   ].filter(Boolean);
 }
 const needsOf = (x: Item) => Object.entries(baseOf(x).needs).map(([k, v]) => `${v} ${capital(k)}`).join(', ');
-function inactive(g: GameState, x: Item): boolean {
+export function inactive(g: GameState, x: Item): boolean {
   const s = statsFor(g);
   return (Object.entries(baseOf(x).needs) as ['strength' | 'dexterity' | 'intelligence', number][]).some(([k, v]) => s[k] < v);
 }
 
 // ---------- Picking, previewing and moving items ----------
-type Spot = { x: Thing; at: Place | 'stock' } | { x: Item; at: 'worn'; slot: GearSlot } | { x: Flask; at: 'flask'; index: number };
-type Target = { to: 'slot'; slot: GearSlot } | { to: 'flask'; index: number } | { to: 'bag' | 'stash' };
+type Spot = { x: Thing; at: Place | 'stock' } | { x: Item; at: 'worn'; slot: GearSlot } | { x: Flask; at: 'flask'; index: number } | { x: Scroll; at: 'used'; where: ScrollSpot };
+type Target = { to: 'slot'; slot: GearSlot } | { to: 'used'; where: ScrollSpot } | { to: 'flask'; index: number } | { to: 'bag' | 'stash' };
 
 function locate(g: GameState, id: string | null): Spot | null {
   if (!id) return null;
   for (const slot of GEAR_SLOTS) if (g.worn[slot]?.id === id) return { x: g.worn[slot], at: 'worn', slot };
   const index = g.flasks.findIndex((f) => f.id === id);
   if (index >= 0) return { x: g.flasks[index]!, at: 'flask', index };
+  const used = findScroll(g, id);
+  if (used && (used.spot.at === 'skill' || used.spot.at === 'support' || used.spot.at === 'spare')) return { x: used.scroll, at: 'used', where: used.spot };
   for (const [at, list] of [['bag', g.bag], ['stash', g.stash], ['loot', g.result?.loot ?? []], ['stock', g.stock ?? []]] as const) {
     const x = list.find((i) => i.id === id);
     if (x) return { x, at };
@@ -108,6 +110,8 @@ function locate(g: GameState, id: string | null): Spot | null {
 }
 function canDrop(g: GameState, s: Spot, t: Target): boolean {
   if (s.at === 'stock') return false;
+  if (t.to === 'used') return isScroll(s.x) && !moveProblem(g, s.x.id, t.where);
+  if (s.at === 'used') return t.to !== 'slot' && t.to !== 'flask' && !moveProblem(g, s.x.id, { at: t.to });
   if (t.to === 'slot') {
     if (isScroll(s.x) || isFlask(s.x) || s.at === 'flask') return false;
     if (s.at === 'worn') return s.slot !== t.slot && s.slot.startsWith('ring') && t.slot.startsWith('ring');
@@ -120,6 +124,8 @@ function canDrop(g: GameState, s: Spot, t: Target): boolean {
 function place(g: GameState, s: Spot, t: Target): string | null {
   const id = s.x.id;
   if (s.at === 'stock') return 'You haven’t bought it';
+  if (t.to === 'used') return moveScroll(g, id, t.where);
+  if (s.at === 'used') return t.to === 'slot' || t.to === 'flask' ? 'That doesn’t go there' : moveScroll(g, id, { at: t.to });
   if (t.to === 'slot') {
     if (s.at === 'worn') { swapRings(g); return null; }
     return s.at === 'flask' ? 'That doesn’t go there' : equip(g, s.at, id, t.slot);
@@ -136,27 +142,33 @@ function place(g: GameState, s: Spot, t: Target): string | null {
 export function useGear(g: GameState, commit: () => void, first: string | null) {
   const [pin, setPin] = useState(first);
   const [over, setOver] = useState<string | null>(null);
+  /** The skill place you picked first: what doesn't fit it dims (IV2 a). */
+  const [aim, setAim] = useState<ScrollSpot | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
   const [said, setSaid] = useState<{ text: string; bad?: boolean } | null>(null);
   const act = (f: () => string | null | void, text: string) => {
     const error = f();
     setOver(null);
     setSaid(error ? { text: `${error}.`, bad: true } : { text });
-    if (!error) commit();
+    if (!error) { setAim(null); commit(); }
   };
+  const fits = (x: Thing) => !!aim && isScroll(x) && !moveProblem(g, x.id, aim);
   const dragged = locate(g, drag);
   return {
-    g, pin, said, act, spot: locate(g, over) ?? locate(g, pin),
-    pick: (id: string) => { setPin(id); setOver(null); setSaid(null); },
+    g, pin, said, act, aim, fits, spot: locate(g, over) ?? locate(g, pin),
+    pick: (id: string) => { const s = locate(g, id); if (s && !fits(s.x)) setAim(null); setPin(id); setOver(null); setSaid(null); },
+    /** Picks a place, filled or empty. */
+    aimAt: (where: ScrollSpot | null, id: string | null = null) => { setAim(where); setPin(id); setOver(null); setSaid(null); },
     hover: (id: string) => setOver(id),
     leave: (id: string) => setOver((o) => (o === id ? null : o)),
-    lift: (id: string | null) => { setDrag(id); if (id) { setPin(id); setOver(null); setSaid(null); } },
+    lift: (id: string | null) => { setDrag(id); if (id) { setPin(id); setOver(null); setSaid(null); setAim(null); } },
     /** Double-click: equip it, or take it off. */
     quick: (id: string) => {
       const s = locate(g, id);
       if (!s || s.at === 'stock') return;
       if (s.at === 'worn' || s.at === 'flask') act(() => place(g, s, { to: g.delve ? 'bag' : 'stash' }), `${lootName(s.x)} is off.`);
-      else if (isScroll(s.x)) act(() => moveScroll(g, id, { at: 'spare' }), `${lootName(s.x)} is in a spare place, and gains XP there.`);
+      else if (s.at === 'used') act(() => moveScroll(g, id, { at: homeOf(g) }), `${lootName(s.x)} is in the ${homeOf(g)}.`);
+      else if (isScroll(s.x)) { const to = aim && fits(s.x) ? aim : firstSpot(g, s.x); act(() => moveScroll(g, id, to), `${lootName(s.x)} is ${spotName(to)}.`); }
       else if (isFlask(s.x)) act(() => equipFlask(g, s.at as Place, id, g.flasks.length), 'You carry this flask.');
       else act(() => equip(g, s.at as Place, id, slotsFor(s.x as Item, g.worn)[0]!), `${lootName(s.x)} is on.`);
     },
@@ -169,14 +181,14 @@ export function useGear(g: GameState, commit: () => void, first: string | null) 
         onDrop: (e: DragEvent) => {
           e.preventDefault();
           if (!ok) return;
-          act(() => place(g, dragged, t), `${lootName(dragged.x)} is ${t.to === 'slot' ? 'on' : t.to === 'flask' ? 'on your belt' : `in the ${t.to}`}.`);
+          act(() => place(g, dragged, t), `${lootName(dragged.x)} is ${t.to === 'used' ? spotName(t.where) : t.to === 'slot' ? 'on' : t.to === 'flask' ? 'on your belt' : `in the ${t.to}`}.`);
           setDrag(null);
         },
       };
     },
   };
 }
-type Gear = ReturnType<typeof useGear>;
+export type Gear = ReturnType<typeof useGear>;
 
 /** What every item button does: hover or keyboard focus previews, a click keeps, a double-click equips, dragging moves. */
 function handlers(gear: Gear, x: Thing) {
@@ -189,8 +201,9 @@ function handlers(gear: Gear, x: Thing) {
   };
 }
 type CellLook = { x: Thing; slot?: string; dim?: boolean; off?: boolean; poor?: boolean };
-function Cell({ gear, ...look }: CellLook & { gear: Gear }) {
-  return <ItemButton {...look} {...handlers(gear, look.x)} />;
+/** `aim`: a filled skill place, which clicking picks along with what's in it. */
+export function Cell({ gear, aim, ...look }: CellLook & { gear: Gear; aim?: ScrollSpot }) {
+  return <ItemButton {...look} {...handlers(gear, look.x)} {...(aim ? { onClick: () => gear.aimAt(aim, look.x.id) } : {})} />;
 }
 /** An item as a square: its icon, and under it a slot, a place or a price. */
 export function ItemButton({ x, slot, dim, off, poor, ...rest }: CellLook & Record<string, unknown>) {
@@ -265,9 +278,14 @@ export function Preview({ gear, look }: { gear: Gear; look?: boolean }) {
   const { g, spot, said, act } = gear;
   const hot = useHot();
   const note = said && <p class={`said ${said.bad ? 'problems' : ''}`} role="status">{said.text}</p>;
-  if (!spot) return <div class="preview-col none"><section class="preview empty"><p>Pick an item to see it here.</p>{note}</section></div>;
+  if (!spot) {
+    const { aim } = gear;
+    const any = aim && [...g.bag, ...(g.delve ? [] : g.stash), ...g.spare].some(gear.fits);
+    return <div class={`preview-col ${aim ? '' : 'none'}`}><section class="preview empty"><p>{!aim ? 'Pick an item to see it here.' : any ? `${aim.at === 'skill' ? `Place ${aim.place + 1} is empty.` : aim.at === 'support' ? 'This support slot is empty.' : 'This spare place is empty.'} Everything that fits it is still bright. Pick one.` : `Nothing ${g.delve ? 'you carry' : 'you own'} fits here. The merchant ${g.delve ? 'at the entrance ' : ''}sells scrolls.`}</p>{note}</section></div>;
+  }
   const { at } = spot;
-  if (isScroll(spot.x)) return <div class="preview-col"><ScrollPreview g={g} s={spot.x} at={at as Place} look={look} note={note} act={act} /><p class="hint">Hover to preview. Click to keep it here.{look ? '' : ' Double-click to keep it as a spare.'}</p></div>;
+  if (isScroll(spot.x)) return <div class="preview-col"><ScrollPreview g={g} s={spot.x} at={spot.at === 'used' ? spot.where.at as 'skill' : at as Place} aim={gear.fits(spot.x) ? gear.aim : null} look={look} note={note} act={act} /><p class="hint">Hover to preview. Click to keep it here.{look ? '' : spot.at === 'used' ? ' Double-click to take it out, or drag it.' : ' Double-click to use it, or drag it.'}</p></div>;
+  if (at === 'used') return null;
   const x = spot.x as Loot;
   const name = lootName(x);
   const gone = () => place(g, spot, { to: g.delve ? 'bag' : 'stash' });
@@ -343,43 +361,5 @@ export function Doll({ gear, dim }: { gear: Gear; dim?: (x: Thing) => boolean })
         return <div key={i} {...gear.target({ to: 'flask', index: i })}>{f ? <Cell gear={gear} x={f} dim={dim?.(f)} /> : <div class="slot-empty" role="img" aria-label="Empty flask slot"><Icon name="flask" size={24} /></div>}</div>;
       })}</section>
     </>
-  );
-}
-
-export function GearScreen({ g, commit, onBack }: { g: GameState; commit: () => void; onBack: () => void }) {
-  const gear = useGear(g, commit, (g.bag[0] ?? g.worn.weapon ?? g.stash[0])?.id ?? null);
-  const [side, setSide] = useState<'bag' | 'stash'>('bag');
-  const [kind, setKind] = useState('all');
-  const [find, setFind] = useState('');
-  const q = find.trim().toLowerCase();
-  const dim = (x: Thing) => !!q && !`${lootName(x)} ${kindLine(x)} ${factLines(x).join(' ')}`.toLowerCase().includes(q);
-  // Scrolls have their own tab and don't count toward the rest.
-  const gearOnly = g.stash.filter((x) => !isScroll(x));
-  const scrolls = g.stash.filter(isScroll).sort((a, b) => SCROLL_IDS.indexOf(a.scroll) - SCROLL_IDS.indexOf(b.scroll) || scrollLevel(b) - scrollLevel(a));
-  const stash: Thing[] = kind === 'scroll' ? scrolls : gearOnly.filter((x) => kind === 'all' || kindOf(x) === kind);
-  return (
-    <main class={`page gear ${g.delve ? 'delving' : `show-${side}`}`}>
-      <Head title="Gear" opener="gear" onBack={onBack}><b class="pill">{n(g.delve?.gold ?? g.gold)} Gold</b></Head>
-      <div class="gear-cols">
-        {g.delve ? <section class="tray numbers"><h2>Your numbers</h2><StatSheet g={g} /><p class="small">Your stash is at the entrance.</p></section> : (
-          <section class="tray stash" {...gear.target({ to: 'stash' })}>
-            <header class="line"><h2>Stash</h2><span>{gearOnly.length} item{gearOnly.length === 1 ? '' : 's'}, {scrolls.length} scroll{scrolls.length === 1 ? '' : 's'}</span></header>
-            <p class="small">“Everything you left is here. I only tried on the hat.”</p>
-            <input class="find" type="search" aria-label="Search your items" placeholder="Search names and effects" value={find} onInput={(e) => setFind(e.currentTarget.value)} />
-            <div class="kinds" role="group" aria-label="Show">{[...KINDS, ['scroll', 'Scrolls', 'scroll'] as const].map(([k, name, icon]) => <button key={k} aria-label={name} title={name} aria-pressed={kind === k} onClick={() => setKind(k)}><Icon name={icon} size={20} /></button>)}</div>
-            <div class="scroll"><Grid gear={gear} items={stash} fill={48} dim={dim} /></div>
-            {kind !== 'scroll' && <Bulk gear={gear} place="stash" />}
-          </section>
-        )}
-        <Preview gear={gear} />
-        <div class="tray inventory">
-          <Doll gear={gear} dim={dim} />
-          <Bag gear={gear} dim={dim} />
-        </div>
-        {!g.delve && <div class="switch" role="group" aria-label="Show">
-          <button aria-pressed={side === 'bag'} onClick={() => setSide('bag')}>Bag {g.bag.length} of {BAG_SIZE}</button><button aria-pressed={side === 'stash'} onClick={() => setSide('stash')}>Stash {gearOnly.length}</button></div>}
-        {!g.delve && <section class="numbers phone-only"><h2>Your numbers</h2><StatSheet g={g} /></section>}
-      </div>
-    </main>
   );
 }

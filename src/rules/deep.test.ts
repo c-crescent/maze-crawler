@@ -17,7 +17,7 @@ import { partWith, stockFor, worthOf } from './merchant';
 import { rollCurrency } from './purse';
 import { Rng } from './rng';
 import { exportCode, parseSave, readCode } from './save';
-import { activeSupports, buy, canOverreach, findScroll, levelFor, levelNeeded, moveProblem, moveScroll, rollScroll, scrollLevel, SCROLL_IDS, slotFor, supportFitsPlace, tierOf, useSoulCore, withYou } from './scrolls';
+import { activeSupports, buy, canOverreach, findScroll, firstSpot, levelFor, levelNeeded, moveProblem, moveScroll, newScroll, rollScroll, scrollLevel, SCROLL_IDS, slotFor, supportFitsPlace, tierOf, useSoulCore, withYou } from './scrolls';
 
 // Making a character is slow, so each one is made once and copied.
 const made = new Map<number, GameState>();
@@ -507,5 +507,49 @@ describe('save codes', () => {
     expect(parseSave(JSON.stringify(g))).toBeNull();
     const x = g.stash.find((y): y is Loot => !isScroll(y));
     expect(findScroll(g, x?.id ?? '')).toBeNull();
+  });
+});
+
+describe('putting scrolls in places from the inventory', () => {
+  const make = () => {
+    const g = newGame(5);
+    g.level = 40;
+    const rng = new Rng(9);
+    const add = (id: Parameters<typeof newScroll>[1]) => { const s = newScroll(rng, id); g.stash.push(s); return s; };
+    return { g, add };
+  };
+  it('finds the first empty place a scroll fits, else a spare one', () => {
+    const { g, add } = make();
+    const [cleave, smite, bleed, totem] = [add('cleave'), add('smite'), add('chanceToBleed'), add('multipleTotems')];
+    expect(firstSpot(g, cleave)).toEqual({ at: 'skill', place: 0 });
+    moveScroll(g, cleave.id, { at: 'skill', place: 0 });
+    expect(firstSpot(g, smite)).toEqual({ at: 'skill', place: 1 });
+    expect(firstSpot(g, bleed)).toEqual({ at: 'support', place: 0 });
+    expect(firstSpot(g, totem)).toEqual({ at: 'spare' });
+    moveScroll(g, bleed.id, { at: 'support', place: 0 });
+    moveScroll(g, smite.id, { at: 'skill', place: 1 });
+    // A second copy goes to the other skill, not over the first.
+    expect(firstSpot(g, add('chanceToBleed'))).toEqual({ at: 'support', place: 1 });
+  });
+  it('replaces the support you picked, even with every slot full', () => {
+    const { g, add } = make();
+    moveScroll(g, add('cleave').id, { at: 'skill', place: 1 });
+    const [a, b, c, d] = [add('chanceToBleed'), add('addedFire'), add('ruthless'), add('bloodlust')];
+    for (const s of [a, b, c]) expect(moveScroll(g, s.id, { at: 'support', place: 1 })).toBeNull();
+    expect(moveProblem(g, d.id, { at: 'support', place: 1 })).toBe('No free support slot');
+    expect(moveScroll(g, d.id, { at: 'support', place: 1, instead: b.id })).toBeNull();
+    expect(g.skills[1]!.supports).toEqual([a, d, c]);
+    expect(g.stash).toContain(b);
+  });
+  it('puts a replaced support away when the new one came from another skill', () => {
+    const { g, add } = make();
+    moveScroll(g, add('cleave').id, { at: 'skill', place: 0 });
+    moveScroll(g, add('smite').id, { at: 'skill', place: 1 });
+    const [a, b] = [add('chanceToBleed'), add('addedFire')];
+    moveScroll(g, a.id, { at: 'support', place: 0 });
+    moveScroll(g, b.id, { at: 'support', place: 1 });
+    expect(moveScroll(g, a.id, { at: 'support', place: 1, instead: b.id })).toBeNull();
+    expect(g.skills.map((p) => p.supports)).toEqual([[], [a], []]);
+    expect(g.spare).toEqual([b]);
   });
 });

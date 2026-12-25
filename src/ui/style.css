@@ -124,7 +124,7 @@ kbd { display: none; background: var(--ink); color: var(--jet); border-radius: 7
 .leave { display: grid; gap: 4px; justify-items: center; text-align: center; }
 .step-back { width: 100%; min-height: 54px; border-radius: 27px; display: flex; align-items: center; gap: 10px; padding: 0 20px; }
 .step-back b { font: 700 19px/1 var(--title); } .step-back span { margin-left: auto; font-size: 13px; }
-.floor .menu { margin-top: auto; padding-top: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.floor .menu { margin-top: auto; padding-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .menu button { position: relative; min-height: 74px; border-radius: 16px; padding: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 14px; }
 .menu .icon { color: var(--mint); } .menu .badge { position: absolute; right: 6px; top: 6px; }
 .beaten { display: grid; gap: 12px; padding: 20px; }
@@ -209,16 +209,11 @@ kbd { display: none; background: var(--ink); color: var(--jet); border-radius: 7
 .onward { order: 1; display: grid; gap: 9px; } .loot-bag { order: 2; margin-top: 10px; } .loot .bag { display: grid; gap: 8px; }
 
 /* Skills, shop, passives */
-.slots, .skills .slot { display: grid; gap: 11px; align-content: start; }
-.skill { display: flex; gap: 14px; align-items: center; } .skill > div { flex: 1; min-width: 0; } .skill p { font-size: 14px; font-weight: 600; margin-top: 5px; } .skill h3 { font-size: 24px; }
-.texts { display: grid; place-items: start stretch; } .skill .problems { font-weight: 700; }
 .progress { display: grid; gap: 4px; min-width: 62px; font-size: 14px; text-align: right; } .progress .bar { height: 5px; }
-.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px 4px; margin-top: 14px; }
-.picks button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; border-radius: 12px; font-size: 12px; font-weight: 700; }
 .supports { display: grid; gap: 7px; margin-top: 14px; }
 .supports button { display: flex; align-items: center; gap: 11px; text-align: left; border-radius: 14px; padding: 8px 12px; background: var(--jet); }
 .supports button[aria-pressed='true'] { border-color: transparent; background: linear-gradient(var(--jet), var(--jet)) padding-box, var(--shell) border-box; }
-.supports button .icon { color: var(--pink); } .supports b { display: block; } .supports button > span { flex: 1; min-width: 0; } .supports .line b { flex: none; } .supports .elsewhere { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .supports span span, .supports button > .small { font-size: 13px; font-weight: 600; }
+.supports button .icon { color: var(--pink); } .supports b { display: block; } .supports button > span { flex: 1; min-width: 0; } .supports .line b { flex: none; } .supports span span, .supports button > .small { font-size: 13px; font-weight: 600; }
 .choice { display: grid; gap: 8px; } .legend { font-weight: 800; }
 .choice > div { display: flex; flex-wrap: wrap; gap: 8px; } .choice button { flex: 1 1 0; min-width: 62px; }
 .node { display: flex; align-items: center; gap: 11px; padding: 11px 0; border-top: 1px solid var(--rule); }
@@ -352,14 +347,14 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
   .floor .doors.of-1 { grid-template-columns: minmax(0, 353px); } .floor .doors.of-2 { grid-template-columns: repeat(2, minmax(0, 353px)); } .floor .doors.of-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1240px; }
   .floor .door { height: 100%; border-width: 4px; border-radius: 150px 150px 14px 14px; padding: 0 24px 90px; gap: 14px; }
   .floor .door > .icon { width: min(120px, 14vh); height: min(120px, 14vh); } .floor .door > .icon path { stroke-width: 1.2; } .door b { font-size: 40px; } .door span { font-size: 17px; }
-  .body-line { grid-area: you; } .leave { grid-area: leave; align-content: center; } .floor .menu { grid-area: menu; margin: 0; padding: 0; justify-self: end; grid-template-columns: repeat(3, 118px); align-items: center; } .menu button { min-height: 92px; font-size: 15px; }
+  .body-line { grid-area: you; } .leave { grid-area: leave; align-content: center; } .floor .menu { grid-area: menu; margin: 0; padding: 0; justify-self: end; grid-template-columns: repeat(2, 140px); align-items: center; } .menu button { min-height: 92px; font-size: 15px; }
   .floor .flask { width: 72px; height: 72px; } .leave .step-back { max-width: 420px; } .leave .step-back span { font-size: 14px; }
 
   .gear { height: 100dvh; min-height: 620px; padding: 16px 24px 20px; gap: 14px; }
   .gear .gear-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(380px, 452px) minmax(320px, 1fr) minmax(380px, 452px); gap: 20px; }
   .gear .gear-cols > * { order: 0; min-height: 0; } .gear .inventory { grid-column: 3; grid-row: 1; display: flex; flex-direction: column; gap: 13px; overflow-y: auto; scrollbar-gutter: stable; } .gear .switch, .phone-only { display: none; }
   .gear .worn { display: grid; gap: 10px; } .gear .worn h2 { display: block; } .gear .worn, .gear .bag, .gear .belt-flasks { order: 0; }
-  .gear .stash { display: flex; flex-direction: column; gap: 12px; } .gear .stash .scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; margin: -6px; } .gear .stash .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .gear .stash { display: flex; flex-direction: column; gap: 12px; } .gear .stash .scroll-area { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; margin: -6px; } .gear .stash .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .gear .stash .cell, .gear .stash .cell-empty { height: 62px; } .gear .bag .cell, .gear .bag .cell-empty { height: 60px; }
   .kinds { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; overflow: visible; padding: 0; } .kinds button { width: auto; min-height: 36px; }
   .doll { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 72px 100px 64px; gap: 8px; } .doll > div > * { height: 100%; } .slot-name { display: block; }
@@ -380,7 +375,7 @@ details > button { margin: 4px 8px 4px 0; } .setup .slot { display: block; margi
   .loot { display: grid; grid-template: 'won look bag' 1fr 'on look bag' auto / 1fr 1.1fr 1fr; gap: 20px 24px; align-items: start; } .loot .won { grid-area: won; } .loot .preview-col { grid-area: look; min-height: 100%; } .loot-bag { grid-area: bag; margin: 0; } .onward { grid-area: on; }
   .won h1 { padding-top: 0; }
 
-  .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } .skills .choice > div { max-width: 460px; }
+ 
   .wares { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); column-gap: 36px; padding: 6px 22px; } .wares .node { border-top: 0; }
   .page.passives, .page.shrines { max-width: 1440px; }
   .passives .find { max-width: 420px; } .passives .tree .switch { max-width: 420px; } .passives .groups { display: none; }
