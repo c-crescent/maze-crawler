@@ -1,5 +1,7 @@
 # Narrative
 
+> **Changed in 0.4:** the ending and the new lines are in [0.4/texts-and-screens.md](0.4/texts-and-screens.md).
+
 > **Changed in 0.3:** the new texts and the first two identities are in [0.3/texts.md](0.3/texts.md). There are 7 regions, not 10.
 
 Status: **approved** (2026-12-21), N1–N12.

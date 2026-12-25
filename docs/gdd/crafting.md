@@ -1,5 +1,7 @@
 # Crafting
 
+> **Changed in 0.4:** skills and supports are never reset (CO1 a), and Soul Cores are in ([0.4/past-level-20.md](0.4/past-level-20.md)).
+
 Status: **approved** (2026-12-23), CS1–CS7, RC1–RC6 and the designer's own words. It replaces CR1–CR3, CR6 and CR12. Costs: see [Costs and drop rates](#costs-and-drop-rates).
 
 Crafting is done **at the entrance**; **Uniques can't be crafted** (G9 c). The specific base never changes (G13 a).

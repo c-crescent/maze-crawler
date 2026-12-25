@@ -1,5 +1,7 @@
 # Edge cases
 
+> **Changed in 0.4:** skills drop as scrolls and never merge ([0.4/skill-items.md](0.4/skill-items.md)).
+
 Status: **approved** (2026-12-21), X1–X11.
 
 ## Skills

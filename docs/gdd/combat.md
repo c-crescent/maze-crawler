@@ -1,5 +1,7 @@
 # Combat
 
+> **Changed in 0.4:** enemy numbers past floor 70 are in [0.4/climb.md](0.4/climb.md) (life grows 3% per floor, not on the same curve).
+
 > **Changed in 0.3:** enemy life and armour past floor 30 grow 8% per floor (EN7 a), up to 2 totems stand in a lane. See [0.3/numbers-and-screens.md](0.3/numbers-and-screens.md).
 
 Status: **approved** (2026-12-21), C1–C11. Elements: [elements.md](elements.md).

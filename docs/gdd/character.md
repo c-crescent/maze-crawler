@@ -1,5 +1,7 @@
 # Character and Build
 
+> **Changed in 0.4:** levels slow down after 70 ([0.4/climb.md](0.4/climb.md)), and skills and supports are scrolls: any skill fits any place, with 5 supports in the first and 3 in the others ([0.4/skill-items.md](0.4/skill-items.md)).
+
 > **Changed in 0.3:** the passive tree and the skills are shared by every class, and the first two trials are designed. See [0.3/](0.3/README.md).
 
 Status: **approved** (2026-12-21), B1–B9 and P1–P6.

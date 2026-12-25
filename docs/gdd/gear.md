@@ -1,5 +1,7 @@
 # Gear and Loot
 
+> **Changed in 0.4:** affix tiers go on to item level 86 ([0.4/items-71-86.md](0.4/items-71-86.md)), and skills and supports drop again as scrolls ([0.4/skill-items.md](0.4/skill-items.md)).
+
 > **Changed in 0.3:** affixes and bases go up to item level 70, and Uniques drop. See [0.3/items-31-70.md](0.3/items-31-70.md) and [0.3/uniques.md](0.3/uniques.md).
 
 Status: **approved** (2026-12-21), G1–G16. Gear and supports are shared by all classes (character.md).

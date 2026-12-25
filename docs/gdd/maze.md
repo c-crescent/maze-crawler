@@ -1,5 +1,7 @@
 # The maze
 
+> **Changed in 0.4:** floors 71-100 are in [0.4/climb.md](0.4/climb.md), and their bosses in [0.4/bosses.md](0.4/bosses.md) and [0.4/heart.md](0.4/heart.md).
+
 Status: **approved** (2026-12-21), M1–M15.
 
 ## Floors and levels
