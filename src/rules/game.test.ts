@@ -8,12 +8,13 @@ import { characterAt } from './bot';
 import { Fight, type FightAction } from './fight';
 import { shockSize } from './formulas';
 import {
-  bagFull, buy, buyProblem, choices, enterFloor, equip, equipProblem, finishFight, goTo, isRare, leaveMaze, makeFloor, move, newGame, parseSave, resumeFight,
-  setSkill, setupFor, statsFor, stepBack, swapRings, toggleSupport, withItem, type GameState,
+  bagFull, choices, enterFloor, equip, equipProblem, finishFight, goTo, isRare, leaveMaze, makeFloor, move, newGame, resumeFight, setupFor, statsFor, stepBack, swapRings, withItem, type GameState,
 } from './game';
 import { baseOf, defencesOf, fits, isFlask, rollItem, rollLoot, statsOf, type Item } from './items';
 import { emptyPurse } from './purse';
 import { Rng } from './rng';
+import { parseSave } from './save';
+import { buy, buyProblem } from './scrolls';
 
 const item = (base: string, over: Partial<Item> = {}): Item => ({ id: `${base}-${Math.random()}`, base, level: 30, rarity: 'common', name: BASES[base]!.name, innate: 0, affixes: [], ...over });
 const win = (g: GameState, id: number) => {
@@ -35,7 +36,7 @@ describe('items', () => {
     const rng = new Rng(5);
     const seen = new Set<AffixId>();
     for (let i = 0; i < 5000; i++) {
-      const level = rng.int(1, 70);
+      const level = rng.int(1, 100);
       const rarity = (['common', 'magic', 'rare'] as const)[i % 3]!;
       const x = rollItem(rng, level, rarity);
       const kinds = x.affixes.map((a) => affix(a.id).kind);
@@ -219,23 +220,12 @@ describe('dying, fleeing and leaving', () => {
 describe('skills, the shop and the shrines', () => {
   it('a new character can buy its level 1 skills, and no more', () => {
     const g = newGame(1);
-    for (const id of ['cleave', 'smite', 'steelskin', 'determination'] as const) expect(buy(g, id)).toBe(true);
+    for (const id of ['cleave', 'smite', 'steelskin', 'determination'] as const) expect(buy(g, id)).not.toBeNull();
     expect(g.gold).toBe(0);
-    expect(buyProblem(g, 'cleave')).toBe('Owned');
+    expect(buyProblem(g, 'cleave')).toBe('Not enough Gold');
     expect(buyProblem(g, 'iceCrash')).toBe('Level 35');
-    expect(g.main?.skill).toBe('cleave');
-  });
-  it('one support sits in one skill at a time, and goes quiet on a skill it doesn’t fit', () => {
-    const g = characterAt(20, 'rage', 1);
-    g.main = { skill: 'smite', supports: [] };
-    g.secondary = [{ skill: 'meatHook', supports: [] }, null];
-    toggleSupport(g, 'main', 'addedFire');
-    toggleSupport(g, 0, 'addedFire');
-    expect([g.main.supports, g.secondary[0]!.supports]).toEqual([[], ['addedFire']]);
-    toggleSupport(g, 'main', 'meleeSplash');
-    setSkill(g, 'main', 'exsanguinate');
-    expect(g.main.supports).toEqual(['meleeSplash']);
-    expect(setupFor(g).main!.supports).toEqual([]);
+    expect(g.skills.map((p) => p.skill?.scroll)).toEqual(['cleave', 'smite', 'steelskin']);
+    expect(g.spare.map((s) => s.scroll)).toEqual(['determination']);
   });
   it('the shrines open on returning to the entrance at level 50, once', () => {
     const g = newGame(1);

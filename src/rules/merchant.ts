@@ -1,17 +1,18 @@
 /** The merchant's gear and flasks, selling, salvaging, and paid passive refunds (docs/gdd/entrance.md). */
 import { REFUND, STOCK, UNIQUE_SALVAGE } from '../data/crafting';
-import { MERCHANT, priceAt, resale } from '../data/economy';
+import { MERCHANT, priceAt, resale, SCROLL_RESALE } from '../data/economy';
 import { allPassives, canRemovePassive, move, rngFor, setPassive, type GameState, type Place } from './game';
+import { priceOf } from './scrolls';
 import { UNIQUES, type UniqueId } from '../data/uniques';
-import { isFlask, newFlask, newUnique, rollItem, rollUtility, type Loot } from './items';
+import { isFlask, isScroll, newFlask, newUnique, rollItem, rollUtility, type Loot, type Thing } from './items';
 import type { Rarity } from '../data/items';
 import type { PassiveId } from '../data/passives';
 import type { Rng } from './rng';
 
 export type Way = 'sell' | 'salvage';
 export const priceOfLoot = (x: Loot) => priceAt(isFlask(x) ? MERCHANT.flask : x.rarity === 'rare' ? MERCHANT.rare : MERCHANT.magic, x.level);
-/** What an item is worth: as much Gold sold as Scraps salvaged. A Unique leaves boss material instead of Scraps. */
-export const worthOf = (x: Loot) => resale(x.unique ? 'unique' : isFlask(x) ? 'flask' : x.rarity, x.level);
+/** What an item is worth. A scroll sells for a quarter of its price. Gear gives as much Gold sold as Scraps salvaged; a Unique leaves boss material instead of Scraps. */
+export const worthOf = (x: Thing) => isScroll(x) ? Math.round(priceOf(x.scroll) * SCROLL_RESALE) : resale(x.unique ? 'unique' : isFlask(x) ? 'flask' : x.rarity, x.level);
 
 /** 10 pieces of gear, a life, a mana and a utility flask, up to your deepest beaten floor (GL3 b, UF4 a). */
 export function makeStock(rng: Rng, deepest: number): Loot[] {
@@ -25,10 +26,12 @@ export function restock(g: GameState): boolean {
   g.stock = makeStock(rngFor(g), g.deepest);
   return true;
 }
+/** What this character may see: nothing past their own deepest floor. */
+export const stockFor = (g: GameState): Loot[] => (g.stock ?? []).filter((x) => x.level <= Math.max(1, g.deepest));
 export const buyLootProblem = (g: GameState, x: Loot) => (g.gold < priceOfLoot(x) ? 'Not enough Gold' : null);
 /** What you buy goes in the bag, or in the stash when the bag is full. */
 export function buyLoot(g: GameState, id: string): string | null {
-  const x = g.stock?.find((i) => i.id === id);
+  const x = stockFor(g).find((i) => i.id === id);
   if (!x || g.delve) return 'It’s gone';
   const problem = buyLootProblem(g, x);
   if (problem) return problem;
@@ -39,17 +42,18 @@ export function buyLoot(g: GameState, id: string): string | null {
   return null;
 }
 
-const listAt = (g: GameState, place: Place): Loot[] => (place === 'bag' ? g.bag : place === 'stash' ? g.stash : g.result?.loot ?? []);
+const listAt = (g: GameState, place: Place): Thing[] => (place === 'bag' ? g.bag : place === 'stash' ? g.stash : g.result?.loot ?? []);
 /** Selling happens at the entrance; salvaging anywhere, and in the maze the Scraps are only carried (E3 a). */
-function part(g: GameState, place: Place, gone: readonly Loot[], way: Way): string | null {
+function part(g: GameState, place: Place, gone: readonly Thing[], way: Way): string | null {
   if (way === 'sell' && g.delve) return 'The merchant is at the entrance';
+  if (way === 'salvage' && gone.some(isScroll)) return 'Scrolls can’t be salvaged';
   const from = listAt(g, place);
   const total = gone.reduce((a, x) => a + worthOf(x), 0);
   for (const x of gone) from.splice(from.indexOf(x), 1);
   if (way === 'sell') g.gold += total;
   else {
     const purse = g.delve?.purse ?? g.purse;
-    for (const x of gone) if (x.unique) purse.material += UNIQUE_SALVAGE; else purse.scraps += worthOf(x);
+    for (const x of gone) if (!isScroll(x) && x.unique) purse.material += UNIQUE_SALVAGE; else purse.scraps += worthOf(x);
   }
   return null;
 }
@@ -58,7 +62,7 @@ export function partWith(g: GameState, place: Place, id: string, way: Way): stri
   return x ? part(g, place, [x], way) : 'It’s gone';
 }
 /** Every Common or every Magic piece of gear in the bag or the stash. Never flasks, copies or halves. */
-export const bulkOf = (g: GameState, place: Place, rarity: Rarity) => listAt(g, place).filter((x) => !isFlask(x) && !x.fixed && x.rarity === rarity);
+export const bulkOf = (g: GameState, place: Place, rarity: Rarity) => listAt(g, place).filter((x) => !isScroll(x) && !isFlask(x) && !x.fixed && x.rarity === rarity);
 export const partWithAll = (g: GameState, place: Place, rarity: Rarity, way: Way) => part(g, place, bulkOf(g, place, rarity), way);
 
 // ---------- Blueprints ----------

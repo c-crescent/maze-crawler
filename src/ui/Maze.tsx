@@ -2,9 +2,12 @@ import { useState } from 'preact/hooks';
 import { BAG_SIZE, MAX_FLOOR, resale } from '../data/economy';
 import { INVADERS } from '../data/enemies';
 import { BOXES, EVENTS, RITUAL_ITEMS, SHRINE_FIGHTS, SHRINES, type FloorEvent } from '../data/events';
-import { choices, currentLife, drinkLife, drinkProblem, enterFloor, hereId, isRare, bagFull, move, nameOf, regionOf, statsFor, stepBack, walkPast, type FloorNode, type GameState } from '../rules/game';
+import { choices, currentLife, drinkLife, drinkProblem, enterFloor, hereId, isRare, bagFull, move, regionOf, statsFor, stepBack, walkPast, type FloorNode, type GameState } from '../rules/game';
 import { CURRENCIES, CURRENCY_IDS } from '../data/currencies';
 import { purseEmpty, type Purse } from '../rules/purse';
+import { HEART_BEATEN } from '../data/enemies';
+import { nameOf, overreachable, scrollLevel } from '../rules/scrolls';
+import { ReachScreen } from './Skills';
 import { canGamble, dropsBlueprint, settleRitual } from '../rules/events';
 import { GEAR_SLOTS, usesLeft, type GearSlot } from '../rules/items';
 import { Fit, Head, Meter, n, Panel, PurseLine, purseText, SureButton, Willow } from './common';
@@ -27,6 +30,7 @@ function offerText(e: FloorEvent, floor: number, deepest: number): string {
   if (e.kind === 'ritual') return `Take 1 of ${RITUAL_ITEMS} items with a boss’s odds, instead of the usual loot.`;
   if (e.kind === 'shrine') return `${SHRINES[e.shrine].text} for your next ${SHRINE_FIGHTS} fights on this floor.`;
   if (e.kind === 'invasion') return `${INVADERS[e.group].name} and their retinue. ${dropsBlueprint(floor, deepest) ? 'A blueprint, on top of the usual loot.' : 'Too shallow for blueprints: the usual loot.'}`;
+  if (e.kind === 'overreach') return 'Stake a level 20 scroll: it becomes level 21, or loses 1 to 3 levels. Corrupted either way.';
   return 'Stake something you wear: it’s copied, or destroyed.';
 }
 /** What a door shows: its icon, name and one line. */
@@ -61,12 +65,12 @@ function StakeScreen({ g, commit, onStake, onBack }: { g: GameState; commit: () 
   );
 }
 
-export function FloorScreen({ g, commit, open, onGo, onLeave }: Props & { onGo: (id: number, stake?: GearSlot) => void; onLeave: () => void }) {
+export function FloorScreen({ g, commit, open, onGo, onLeave }: Props & { onGo: (id: number, stake?: string) => void; onLeave: () => void }) {
   const hot = useHot();
   const [passing, setPassing] = useState(false);
   const [staking, setStaking] = useState<number | null>(null);
   const d = g.delve!;
-  const region = regionOf(g, d.floor);
+  const region = regionOf(g, d.floor)!;
   const s = statsFor(g);
   const life = currentLife(g);
   const here = hereId(d);
@@ -80,8 +84,9 @@ export function FloorScreen({ g, commit, open, onGo, onLeave }: Props & { onGo: 
   const enter = (x: FloorNode) => {
     const event = x.cleared ? undefined : x.event;
     if (event && passing) return pass(x);
-    if (event?.kind === 'gambler') { setStaking(x.id); scrollTo(0, 0); } else onGo(x.id);
+    if (event?.kind === 'gambler' || event?.kind === 'overreach') { setStaking(x.id); scrollTo(0, 0); } else onGo(x.id);
   };
+  if (staking !== null && d.nodes[staking]!.event?.kind === 'overreach') return <ReachScreen g={g} options={overreachable(g)} onBack={() => setStaking(null)} onStake={(id) => onGo(staking, id)} />;
   if (staking !== null) return <StakeScreen g={g} commit={commit} onBack={() => setStaking(null)} onStake={(slot) => onGo(staking, slot)} />;
   return (
     <main class="page floor">
@@ -99,7 +104,7 @@ export function FloorScreen({ g, commit, open, onGo, onLeave }: Props & { onGo: 
       {d.bossBeaten ? (
         <section class="card beaten">
           <h2>The boss is beaten</h2>
-          <p>{d.floor >= MAX_FLOOR ? 'This is as deep as the maze goes for now. You can go back and replay any floor for loot and levels.' : 'You’re healed, and your flasks are full.'}</p>
+          <p>{d.floor >= MAX_FLOOR ? 'There is nothing below this. You can come back as often as you like.' : 'You’re healed, and your flasks are full.'}</p>
           {d.floor < MAX_FLOOR && <button class="primary big" {...hot('go')} onClick={() => { enterFloor(g, d.floor + 1); commit(); }}>Go down to floor {d.floor + 1}<Kbd id="go" /></button>}
         </section>
       ) : (
@@ -149,6 +154,10 @@ function Found({ purse }: { purse: Purse }) {
 /** What an event did, in words. */
 function EventNote({ r }: { r: NonNullable<GameState['result']> }) {
   if (r.gamble) return <p class="card found"><b>{r.gamble.item.name}</b>{r.gamble.copied ? 'The Gambler sighs and hands you a copy.' : 'The Gambler wins. It’s gone.'}</p>;
+  if (r.overreach) {
+    const { scroll, worked, lost } = r.overreach;
+    return <p class="card found"><b class={worked ? 'gold' : ''}>{nameOf(scroll.scroll)}, level {scrollLevel(scroll)}</b>{worked ? '“It has learned something it shouldn’t have.”' : '“It has forgotten something. It won’t say what.”'} {worked ? 'It’s corrupted now.' : `It lost ${lost} level${lost === 1 ? '' : 's'}, and is corrupted now.`}</p>;
+  }
   if (r.event?.kind === 'shrine') return <p class="card found"><b>{SHRINES[r.event.shrine].text}</b>For your next {SHRINE_FIGHTS} fights on this floor.</p>;
   return null;
 }
@@ -180,6 +189,7 @@ export function LootScreen({ g, commit: save, onDone }: { g: GameState; commit: 
     <main class="page loot">
       <section class="won">
         <h1>{r.node === 'boss' ? 'The boss is beaten' : 'You won'}</h1>
+        {r.heart && <p class="lead">“{HEART_BEATEN}”</p>}
         <p>In {r.turns} turn{r.turns === 1 ? '' : 's'}</p>
         <p class="gains"><b class="pill">{n(r.xp)} XP</b><b class="pill">{n(r.gold)} Gold</b></p>
         <EventNote r={r} />

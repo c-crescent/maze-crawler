@@ -1,8 +1,8 @@
 /** Keyboard bindings, kept apart from the save (U7 c). */
 export const KEY_NAMES = {
-  main: 'Main skill', second1: 'Secondary skill 1', second2: 'Secondary skill 2', attack: 'Attack', advance: 'Advance', wait: 'Wait',
+  main: 'Skill in the first place', second1: 'Skill in the second place', second2: 'Skill in the third place', attack: 'Attack', advance: 'Advance', wait: 'Wait',
   flask1: 'Flask 1', flask2: 'Flask 2', flask3: 'Flask 3', flask4: 'Flask 4', flask5: 'Flask 5', prevTarget: 'Previous enemy', nextTarget: 'Next enemy', totem: 'Totem in front or behind', log: 'Open the log', flee: 'Flee',
-  go: 'Main button: enter, go on', close: 'Close a menu', gear: 'Gear', skills: 'Skills', passives: 'Passives', shop: 'Merchant', memories: 'Memories', settings: 'Settings', bench: 'Crafting bench', shrines: 'Shrines',
+  go: 'Main button: enter, go on', close: 'Close a menu', gear: 'Gear', skills: 'Skills', passives: 'Passives', shop: 'Merchant', memories: 'Memories', settings: 'Settings', bench: 'Crafting bench', shrines: 'Shrines', characters: 'Characters',
   path1: 'Choice 1', path2: 'Choice 2', path3: 'Choice 3', path4: 'Choice 4', path5: 'Choice 5', path6: 'Choice 6', path7: 'Choice 7', path8: 'Choice 8', life: 'Drink a life flask', back: 'Step back', walk: 'Walk past an event', leave: 'Return to the entrance',
   equip: 'Buy, equip or take off', equip2: 'Equip in the second slot', move: 'Take, or move to bag or stash', all: 'Take or store everything', salvage: 'Salvage', sell: 'Sell',
 };
@@ -10,7 +10,7 @@ export type KeyId = keyof typeof KEY_NAMES;
 export type Keys = Record<KeyId, string>;
 export const DEFAULT_KEYS: Keys = {
   main: 'q', second1: 'e', second2: 'r', attack: 't', advance: 'a', wait: 'w', flask1: '1', flask2: '2', flask3: '3', flask4: '4', flask5: '5', prevTarget: 'ArrowLeft', nextTarget: 'ArrowRight', totem: 'z', log: 'l', flee: 'f',
-  go: 'Enter', close: 'Escape', gear: 'g', skills: 's', passives: 'p', shop: 'h', memories: 'm', settings: 'o', bench: 'c', shrines: 'b',
+  go: 'Enter', close: 'Escape', gear: 'g', skills: 's', passives: 'p', shop: 'h', memories: 'm', settings: 'o', bench: 'c', shrines: 'b', characters: 'n',
   path1: '1', path2: '2', path3: '3', path4: '4', path5: '5', path6: '6', path7: '7', path8: '8', life: 'q', back: 'b', walk: 'w', leave: 'x',
   equip: 'e', equip2: 'r', move: 't', all: 'a', salvage: 'x', sell: 'v',
 };
@@ -21,7 +21,7 @@ export const FLASK_KEYS = ['flask1', 'flask2', 'flask3', 'flask4', 'flask5'] as 
 /** How the settings list the keys. */
 export const KEY_GROUPS: [string, KeyId[]][] = [
   ['Fights', ['main', 'second1', 'second2', 'attack', 'advance', 'wait', ...FLASK_KEYS, 'prevTarget', 'nextTarget', 'totem', 'log', 'flee']],
-  ['Menus', ['go', 'close', 'gear', 'skills', 'passives', 'shop', 'memories', 'settings', 'bench', 'shrines']],
+  ['Menus', ['go', 'close', 'gear', 'skills', 'passives', 'shop', 'memories', 'settings', 'bench', 'shrines', 'characters']],
   ['Maze and choices', [...CHOICE_KEYS, 'life', 'back', 'walk', 'leave']],
   ['Items', ['equip', 'equip2', 'move', 'all', 'salvage', 'sell']],
 ];

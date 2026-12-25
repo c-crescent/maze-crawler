@@ -1,6 +1,6 @@
 # Version 0.4: the approved design
 
-Status: **approved** (2026-12-25). Where a sheet here differs from an older design doc, 0.3's included, the sheet wins.
+Status: **approved** (2026-12-25), and **built**. What Claude filled in while building is in [gaps.md](gaps.md), **to approve**. Where a sheet here differs from an older design doc, 0.3's included, the sheet wins.
 
 | Sheet | What's in it | Changes in |
 |---|---|---|

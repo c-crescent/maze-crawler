@@ -1,4 +1,4 @@
-import { TRIAL, TRIAL_RULES, TRIALS, type GodId } from '../data/enemies';
+import { TRIAL, BOSS_RULES, TRIALS, type GodId } from '../data/enemies';
 import { ASPECT_INFO, GOD_IDS, LATER_GODS, TRIAL_FROM } from '../data/passives';
 import { attemptPrice, trialProblem, type GameState } from '../rules/game';
 import { Head, n, SureButton } from './common';
@@ -23,7 +23,7 @@ export function ShrinesScreen({ g, onBack, onTrial }: { g: GameState; onBack: ()
         <header><Icon name={GOD_ICONS[god]} size={64} /><div><h2>{a.god}</h2><p>{capital(a.type)}. The {a.name}.</p></div>{yours && <b class="badge">Your god</b>}</header>
         {won && <p class="card identity"><span class="small">{a.image}</span><i>{a.words}</i></p>}
         {!yours && (won ? <p>You’ve won this trial, so there’s no fight. {a.god} still wants the Gold.</p> : (
-          <p><b>{boss.name}</b>, level {TRIAL.level}. {TRIAL_RULES[boss.rule].name}: {TRIAL_RULES[boss.rule].text}</p>
+          <p><b>{boss.name}</b>, level {TRIAL.level}. {BOSS_RULES[boss.rule].name}: {BOSS_RULES[boss.rule].text}</p>
         ))}
         {!yours && g.level >= TRIAL_FROM && (price ? (
           <SureButton class="primary" sure={won ? `Pay and follow ${a.god}?` : 'Pay for one attempt?'} onClick={() => { if (!why) onTrial(god); }}>{won ? 'Go back' : 'Face the trial'} for {n(price)} Gold</SureButton>

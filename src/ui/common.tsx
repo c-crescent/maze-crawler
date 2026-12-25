@@ -8,11 +8,12 @@ import type { KeyId } from './keys';
 
 export const n = (x: number) => Math.round(x).toLocaleString('en');
 
-export function Bar({ value, max, kind, label, held = 0 }: { value: number; max: number; kind: string; label: string; held?: number }) {
+export function Bar({ value, max, kind, label, held = 0, marks }: { /** Lines across it, as shares. */ marks?: number[]; value: number; max: number; kind: string; label: string; held?: number }) {
   const w = (x: number) => `${max > 0 ? Math.max(0, Math.min(100, (x / max) * 100)) : 0}%`;
   return (
     <div class={`bar ${kind}`} role="meter" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={Math.round(max)}>
       <i style={{ width: w(value) }} />
+      {marks?.map((x) => <u key={x} style={{ left: w(x * max) }} />)}
       {held > 0 && <b style={{ width: w(held) }} />}
     </div>
   );

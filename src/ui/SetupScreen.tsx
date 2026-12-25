@@ -1,9 +1,10 @@
 import { useState } from 'preact/hooks';
-import { BUILDS, godOf, makeBuild, supportSlots, type BuildId, type FightType, type Setup, type Slot } from '../data/builds';
+import { BUILDS, godOf, levelAt, makeBuild, supportSlots, type BuildId, type FightType, type Setup, type Slot } from '../data/builds';
+import { MAX_FLOOR } from '../data/economy';
 import { CHARACTER, WEAPONS, expectedSkillLevel, type DefenceLine, type GearQuality, type WeaponType } from '../data/numbers';
 import { ASPECT_INFO, ASPECT_LEVELS, aspectPoints, canAdd, canRemove, GOD_IDS, mainPoints, passive, problems, spent, type PassiveId } from '../data/passives';
 import type { GodId } from '../data/enemies';
-import { MAIN_SKILLS, SECONDARY_SKILLS, skillInfo, supportFits, SUPPORTS, type MainSkillId, type SecondarySkillId, type SkillId, type SupportId } from '../data/skills';
+import { MAIN_SKILLS, SECONDARY_SKILLS, skillInfo, supportFits, SUPPORTS, type SkillId, type SupportId } from '../data/skills';
 import { makeStats } from '../rules/character';
 import { REPLAY_VERSION, type Replay } from '../rules/fight';
 import { PassiveTree } from './PassiveTree';
@@ -23,15 +24,15 @@ function Choice<T extends string | number>({ label, value, options, onPick }: { 
   );
 }
 
-function SlotEditor<T extends SkillId>({ title, slot, options, level, skillLevel, onChange }: { title: string; slot: Slot<T> | undefined; options: T[]; level: number; skillLevel: number; onChange: (s: Slot<T> | undefined) => void }) {
-  const slots = supportSlots(level);
+function SlotEditor({ title, place, slot, options, level, skillLevel, onChange }: { title: string; place: number; slot: Slot | undefined; options: SkillId[]; level: number; skillLevel: number; onChange: (s: Slot | undefined) => void }) {
+  const slots = supportSlots(level, place);
   const fits = slot ? (Object.keys(SUPPORTS) as SupportId[]).filter((s) => SUPPORTS[s].tier <= level && supportFits(s, slot.skill, slot.supports.filter((x) => x !== s))) : [];
   const toggle = (s: SupportId) => slot && onChange({ ...slot, supports: slot.supports.includes(s) ? slot.supports.filter((x) => x !== s) : [...slot.supports, s] });
   return (
     <div class="slot">
       <label>{title}
-        <select value={slot?.skill ?? ''} onChange={(e) => { const v = e.currentTarget.value as T; onChange(v ? { skill: v, supports: (slot?.supports ?? []).filter((s) => supportFits(s, v)) } : undefined); }}>
-          {title !== 'Main skill' && <option value="">Empty</option>}
+        <select value={slot?.skill ?? ''} onChange={(e) => { const v = e.currentTarget.value as SkillId; onChange(v ? { skill: v, supports: (slot?.supports ?? []).filter((s) => supportFits(s, v)) } : undefined); }}>
+          {place > 0 && <option value="">Empty</option>}
           {options.map((id) => <option key={id} value={id} disabled={skillInfo(id).tier > level}>{skillInfo(id).name}{skillInfo(id).tier > level ? ` (level ${skillInfo(id).tier})` : ''}</option>)}
         </select>
       </label>
@@ -65,7 +66,7 @@ export function SetupScreen({ setup, custom, onChange, onStart, onNumbers, onRep
   const basics = (over: Partial<Setup>) => {
     if (!custom) return preset(build, over);
     const floor = over.floor ?? setup.floor;
-    onChange({ ...setup, ...over, ...(over.floor ? { level: Math.min(CHARACTER.maxLevel, floor), skillLevel: Math.round(expectedSkillLevel(floor)) } : {}) }, true);
+    onChange({ ...setup, ...over, ...(over.floor ? { level: levelAt(floor), skillLevel: Math.round(expectedSkillLevel(floor)) } : {}) }, true);
   };
   const tune = (over: Partial<Setup['tuning']>) => onChange({ ...setup, tuning: { ...setup.tuning, ...over } }, custom);
 
@@ -73,20 +74,22 @@ export function SetupScreen({ setup, custom, onChange, onStart, onNumbers, onRep
   const stats = makeStats(setup);
   const used = spent(setup.passives);
   const wrong = [...problems(setup.passives, setup.level)];
-  for (const s of [main, ...setup.secondary]) {
+  for (const [place, s] of [main, ...setup.secondary].entries()) {
     if (skillInfo(s.skill).tier > setup.level) wrong.push(`${skillInfo(s.skill).name} needs level ${skillInfo(s.skill).tier}`);
-    if (s.supports.length > supportSlots(setup.level)) wrong.push(`${skillInfo(s.skill).name} has too many supports`);
+    if (s.supports.length > supportSlots(setup.level, place)) wrong.push(`${skillInfo(s.skill).name} has too many supports`);
     for (const x of s.supports) if (SUPPORTS[x].tier > setup.level) wrong.push(`Support: ${SUPPORTS[x].name} needs level ${SUPPORTS[x].tier}`);
   }
   const info = skillInfo(main.skill);
   const warn = info.needsShield && !stats.hasShield ? `${info.name} needs a shield. You can fight, but only with your other skills.`
     : info.weapons && !stats.weapons.every((w) => info.weapons!.includes(w.type)) ? `${info.name} doesn’t work with this weapon. You can fight, but only with your other skills.` : null;
   const one = (Object.keys(WEAPONS) as WeaponType[]).filter((w) => WEAPONS[w].hands === 1);
-  const secondary = (index: number, s: Slot<SecondarySkillId> | undefined) => {
-    const list: (Slot<SecondarySkillId> | undefined)[] = [setup.secondary[0], setup.secondary[1]];
+  const secondary = (index: number, s: Slot | undefined) => {
+    const list: (Slot | undefined)[] = [setup.secondary[0], setup.secondary[1]];
     list[index] = s;
-    edit({ secondary: list.filter((x): x is Slot<SecondarySkillId> => !!x) });
+    edit({ secondary: list.filter((x): x is Slot => !!x) });
   };
+  /** Any skill fits any place, but not two. */
+  const skillsFor = (place: number) => ([...Object.keys(MAIN_SKILLS), ...Object.keys(SECONDARY_SKILLS)] as SkillId[]).filter((id) => ![main, setup.secondary[0], setup.secondary[1]].some((s, i) => i !== place && s?.skill === id));
   const loadReplay = () => {
     try {
       const r = JSON.parse(decodeURIComponent(escape(atob(code.trim())))) as Replay;
@@ -100,8 +103,8 @@ export function SetupScreen({ setup, custom, onChange, onStart, onNumbers, onRep
   return (
     <main class="page narrow setup">
       <h1>Test a fight</h1>
-      <Choice label="Floor" value={setup.floor} options={[1, 10, 30, 50, 70].map((f) => [f, String(f)])} onPick={(floor) => basics({ floor })} />
-      <label class="slider">Any floor <output>{setup.floor}</output><input type="range" min={1} max={70} value={setup.floor} onInput={(e) => basics({ floor: +e.currentTarget.value })} /></label>
+      <Choice label="Floor" value={setup.floor} options={[1, 10, 30, 50, 70, 85, 100].map((f) => [f, String(f)])} onPick={(floor) => basics({ floor })} />
+      <label class="slider">Any floor <output>{setup.floor}</output><input type="range" min={1} max={MAX_FLOOR} value={setup.floor} onInput={(e) => basics({ floor: +e.currentTarget.value })} /></label>
       <Choice label="Fight" value={setup.fight} options={Object.entries(FIGHTS) as [FightType, string][]} onPick={(fight) => basics({ fight })} />
       <Choice label="Build" value={custom ? '' : build} options={(Object.keys(BUILDS) as BuildId[]).map((b) => [b as string, BUILDS[b].name])} onPick={(b) => preset(b as BuildId)} />
       <p class="small">{custom ? 'Your own changes. Pick a build to start over from it.' : BUILDS[build].text}</p>
@@ -111,7 +114,7 @@ export function SetupScreen({ setup, custom, onChange, onStart, onNumbers, onRep
       <dl class="summary">
         <div class="row"><dt>Level, skill level</dt><dd>{setup.level}, {setup.skillLevel}</dd></div>
         <div class="row"><dt>Life, mana</dt><dd>{n(stats.maxLife)}, {n(stats.maxMana)}</dd></div>
-        <div class="row"><dt>Main skill</dt><dd>{info.name}</dd></div>
+        <div class="row"><dt>First skill</dt><dd>{info.name}</dd></div>
       </dl>
 
       {wrong.length > 0 && <ul class="problems">{wrong.map((w) => <li key={w}>{w}</li>)}</ul>}
@@ -120,11 +123,11 @@ export function SetupScreen({ setup, custom, onChange, onStart, onNumbers, onRep
 
       <details>
         <summary>Skills and supports</summary>
-        <label class="slider">Skill and support level <output>{setup.skillLevel}</output><input type="range" min={1} max={20} value={setup.skillLevel} onInput={(e) => edit({ skillLevel: +e.currentTarget.value })} /></label>
-        <SlotEditor title="Main skill" slot={main} options={Object.keys(MAIN_SKILLS) as MainSkillId[]} level={setup.level} skillLevel={setup.skillLevel} onChange={(s) => s && edit({ main: s })} />
+        <label class="slider">Skill and support level <output>{setup.skillLevel}</output><input type="range" min={1} max={22} value={setup.skillLevel} onInput={(e) => edit({ skillLevel: +e.currentTarget.value })} /></label>
+        <SlotEditor title="First place" place={0} slot={main} options={skillsFor(0)} level={setup.level} skillLevel={setup.skillLevel} onChange={(s) => s && edit({ main: s })} />
         {[0, 1].map((i) => (
-          <SlotEditor key={i} title={`Secondary skill ${i + 1}`} slot={setup.secondary[i]} level={setup.level} skillLevel={setup.skillLevel}
-            options={(Object.keys(SECONDARY_SKILLS) as SecondarySkillId[]).filter((id) => setup.secondary[1 - i]?.skill !== id)} onChange={(s) => secondary(i, s)} />
+          <SlotEditor key={i} title={i ? 'Third place' : 'Second place'} place={i + 1} slot={setup.secondary[i]} level={setup.level} skillLevel={setup.skillLevel}
+            options={skillsFor(i + 1)} onChange={(s) => secondary(i, s)} />
         ))}
       </details>
 

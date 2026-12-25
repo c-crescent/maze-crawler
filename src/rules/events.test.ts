@@ -4,8 +4,9 @@ import { BOX_IDS, BOXES, type FloorEvent } from '../data/events';
 import { resale } from '../data/economy';
 import { characterAt } from './bot';
 import { settleRitual } from './events';
-import { choices, enterFloor, finishFight, goTo, makeFloor, move, parseSave, resumeFight, stepBack, walkPast, type FightResult, type FloorNode, type GameState } from './game';
-import { baseOf, isFlask, type GearSlot, type Item } from './items';
+import { choices, enterFloor, finishFight, goTo, makeFloor, move, resumeFight, stepBack, walkPast, type FightResult, type FloorNode, type GameState } from './game';
+import { baseOf, isFlask, type GearSlot, type Item, type Loot } from './items';
+import { parseSave } from './save';
 import { Rng } from './rng';
 
 const eventStep = (nodes: FloorNode[]) => [...new Set(nodes.filter((n) => n.event).map((n) => n.layer))];
@@ -94,13 +95,13 @@ describe('what events give', () => {
         continue;
       }
       expect(r.loot).toHaveLength(2);
-      for (const x of r.loot) expect(isFlask(x) ? box === 'flask' : BOXES[box].kinds!.includes(baseOf(x).kind)).toBe(true);
+      for (const x of r.loot as Loot[]) expect(isFlask(x) ? box === 'flask' : BOXES[box].kinds!.includes(baseOf(x).kind)).toBe(true);
     }
   });
   it('Ritual: 5 items, Magic or Rare, and only one is yours', () => {
     const { g, r } = play({ kind: 'ritual' });
     expect(r.loot).toHaveLength(5);
-    expect(r.loot.every((x) => x.rarity !== 'common')).toBe(true);
+    expect((r.loot as Loot[]).every((x) => x.rarity !== 'common')).toBe(true);
     settleRitual(g);
     expect(r.loot).toHaveLength(5);
     g.bag = [];

@@ -48,6 +48,8 @@ export interface Boss extends Elite {
   /** Shown as "?" until the boss has used them once (C2 d, HB1 a). */
   hidden: Move[];
   line: string;
+  /** A rule of its own, shown from the start of the fight (BR1 a). */
+  rule?: RuleId;
 }
 export interface Region {
   name: string; text: string;
@@ -286,18 +288,73 @@ export const REGION_IDS = Object.keys(REGIONS) as RegionId[];
 
 // ---------- Trials (docs/gdd/0.3/trials.md) ----------
 export type GodId = 'artio' | 'tvashtar';
-export type TrialRule = 'fury' | 'idols';
-export interface Trial extends Boss { rule: TrialRule }
+export type RuleId = 'fury' | 'idols' | 'pressure' | 'glaze' | 'recruiting' | 'triplicate' | 'sentence' | 'tolling' | 'tangled' | 'stale' | 'seconds' | 'balance' | 'rewind' | 'deepCold' | 'redrawn' | 'packed';
+export interface Trial extends Boss { rule: RuleId }
 /** Fury: 3% more damage after each of its actions, up to 45%. Idols: 30% less damage taken while a helper stands. */
 export const TRIAL = { level: 55, fury: 0.03, furyMax: 0.45, idols: 0.3 };
-export const TRIAL_RULES: Record<TrialRule, { name: string; text: string }> = {
+/** The remixes' rules (docs/gdd/0.4/bosses.md). */
+export const RULE = {
+  pressure: 0.1, pressureMax: 3, glaze: 0.2, recruits: 2, recruitLimit: 6, triplicate: 0.2, sentence: 1.2, sentenceBelow: 0.5, stale: 0.5, seconds: 0.02, balance: 1.2, rewind: 0.25, deepCold: 1.15,
+  redrawn: 0.15, packedFlasks: 3, packedBelow: 0.4, packedHeal: 0.1,
+};
+export const BOSS_RULES: Record<RuleId, { name: string; text: string }> = {
   fury: { name: 'Fury', text: 'After each of its actions, it deals 3% more damage, up to 45%.' },
   idols: { name: 'Idols', text: 'While any of its helpers stand, it takes 30% less damage.' },
+  pressure: { name: 'Pressure', text: 'Each of its Big hits is 10% stronger than the last, up to 30%.' },
+  glaze: { name: 'Glaze', text: 'It starts with ward worth 20% of its life.' },
+  recruiting: { name: 'Recruiting', text: 'Two of its packs can stand at once, and it can call six per fight.' },
+  triplicate: { name: 'In triplicate', text: 'Using the same skill twice in a row deals 20% less damage.' },
+  sentence: { name: 'Sentence', text: 'Below half its life, it acts 20% faster.' },
+  tolling: { name: 'Tolling', text: 'Its Big hit comes every 3rd action instead of every 4th.' },
+  tangled: { name: 'Tangled', text: 'After its Big hit lands, you can’t use flasks until you’ve acted once.' },
+  stale: { name: 'Stale air', text: 'Your life regeneration and lifesteal are halved.' },
+  seconds: { name: 'Seconds', text: 'Each flask you drink also heals it for 2% of its life.' },
+  balance: { name: 'Balance', text: 'Whichever of you has the smaller share of life left deals 20% more damage.' },
+  rewind: { name: 'Rewind', text: 'The first time it dies, it comes back with 25% of its life.' },
+  deepCold: { name: 'Deep cold', text: 'While you’re chilled, it deals 15% more damage to you.' },
+  redrawn: { name: 'Redrawn', text: 'With each Big hit, it starts taking 15% less damage from the type that has hurt it most since the last one.' },
+  packed: { name: 'Packed for the trip', text: 'It carries 3 flasks. Below 40% life, it drinks one before it acts and regains 10% of its life.' },
 };
 export const TRIALS: Record<GodId, Trial> = {
   artio: { name: 'The Bear Who Was Woken', icon: 'bear', guardian: true, type: 'primal', signature: 'primal', life: 1.1, damage: 1, effect: 'burn', chance: 0.25, pattern: ['attack', 'flurry', 'inflict', 'big', 'attack', 'mend', 'flurry', 'big'], hidden: ['inflict', 'mend'], line: 'I want you to know how well I was sleeping.', rule: 'fury' },
   tvashtar: { name: 'The First Attempt', icon: 'totem', guardian: true, type: 'machina', signature: 'machina', life: 1, damage: 1, pattern: ['attack', 'summon', 'attack', 'big', 'ward', 'flurry', 'attack', 'big'], hidden: ['summon', 'ward'], line: 'I was made first. You can see what was learned.', rule: 'idols' },
 };
+
+// ---------- Floors 71-100 (docs/gdd/0.4/bosses.md, heart.md) ----------
+/** Older bosses, changed: any of them can wait on any floor from 71 on. */
+export const REMIXES = {
+  kettles: { name: 'Mother of Kettles, Boiled Dry', icon: 'kettle', type: 'primal', signature: 'primal', life: 1, damage: 0.95, effect: 'burn', chance: 0.25, pattern: ['attack', 'inflict', 'flurry', 'big'], hidden: ['inflict'], line: 'There was soup. Then there was steam. Now there’s me.', rule: 'pressure' },
+  glazier: { name: 'The Glazier, Twice Fired', icon: 'mask', type: 'physical', signature: 'machina', life: 0.85, damage: 1, pattern: ['attack', 'guard', 'flurry', 'big'], hidden: ['guard'], line: 'The first firing was for strength. The second was personal.', rule: 'glaze' },
+  bricks: { name: 'Nine Hundred and Ninety-Nine Bricks', icon: 'brick', type: 'physical', signature: 'primal', life: 1.05, damage: 0.95, pattern: ['attack', 'summon', 'attack', 'big'], hidden: [], line: 'Recruitment went well.', rule: 'recruiting' },
+  secretary: { name: 'The Acting Secretary', icon: 'scroll', type: 'devotion', signature: 'devotion', life: 1, damage: 0.95, pattern: ['attack', 'drain', 'flurry', 'big'], hidden: ['drain'], line: 'The Under-Secretary is away. I have all of the forms and none of the patience.', rule: 'triplicate' },
+  judge: { name: 'Judge Fullmoon', icon: 'seal', type: 'physical', signature: 'devotion', life: 1.05, damage: 1, pattern: ['attack', 'flurry', 'mend', 'big'], hidden: ['mend'], line: 'I read your appeal. It was very moving. Guilty.', rule: 'sentence' },
+  bell: { name: 'The Bell Above Water', icon: 'kettle', type: 'machina', signature: 'machina', life: 1.05, damage: 0.95, pattern: ['attack', 'guard', 'big'], hidden: ['guard'], line: 'Sorry. Was that loud?', rule: 'tolling' },
+  net: { name: 'Old Net and a Bigger Catch', icon: 'hook', type: 'physical', signature: 'umbra', life: 1, damage: 1, effect: 'bleed', chance: 0.25, pattern: ['attack', 'summon', 'flurry', 'big'], hidden: ['summon'], line: 'Bigger than the last one. I might keep it.', rule: 'tangled' },
+  room: { name: 'The Room Next Door', icon: 'mask', type: 'umbra', signature: 'umbra', life: 1, damage: 0.95, effect: 'dread', chance: 0.4, pattern: ['attack', 'inflict', 'flurry', 'big'], hidden: ['inflict'], line: 'You’ll find it’s just the same in here. Breathe in.', rule: 'stale' },
+  grandmother: { name: 'Grandmother Third Helping', icon: 'kettle', type: 'devotion', signature: 'devotion', life: 1.05, damage: 0.95, pattern: ['attack', 'mend', 'flurry', 'big'], hidden: ['mend'], line: 'Back already, and still so thin. Nobody counts in this house.', rule: 'seconds' },
+  scale: { name: 'The Corrected Scale', icon: 'scale', type: 'physical', signature: 'machina', life: 1, damage: 1, pattern: ['attack', 'flurry', 'guard', 'big'], hidden: ['guard'], line: 'There was one mistake. It has been found. It was you.', rule: 'balance' },
+  rewound: { name: 'The Rewound', icon: 'snake', type: 'umbra', signature: 'umbra', life: 0.8, damage: 1, effect: 'poison', chance: 0.25, pattern: ['attack', 'flurry', 'inflict', 'big'], hidden: ['inflict'], line: 'We’ve done this before. You were better the first time.', rule: 'rewind' },
+  winter: { name: 'The Second Winter', icon: 'ice', type: 'primal', signature: 'primal', life: 0.95, damage: 0.95, effect: 'chill', chance: 0.3, pattern: ['attack', 'attack', 'inflict', 'big'], hidden: ['inflict'], line: 'The first one was practice.', rule: 'deepCold' },
+} satisfies Record<string, Boss>;
+export type RemixId = keyof typeof REMIXES;
+export const REMIX_IDS = Object.keys(REMIXES) as RemixId[];
+/** Never one of the last few you beat (BR4 a). */
+export const REMIX_MEMORY = 5;
+export const DEEP_GUARDIANS = {
+  mapmaker: { name: 'The Mapmaker', icon: 'scroll', guardian: true, type: 'machina', signature: 'machina', life: 1.1, damage: 1, pattern: ['attack', 'flurry', 'guard', 'big', 'attack', 'summon', 'attack', 'big'], hidden: ['guard', 'summon'], line: 'You’re standing on a part I haven’t drawn.', rule: 'redrawn' },
+  ahead: { name: 'The One Who Went Ahead', icon: 'you', guardian: true, type: 'umbra', signature: 'umbra', life: 1.1, damage: 1, effect: 'dread', chance: 0.5, pattern: ['attack', 'drain', 'flurry', 'big', 'attack', 'inflict', 'flurry', 'big'], hidden: ['drain', 'inflict'], line: 'I got this far too. The trick is not getting any further.', rule: 'packed' },
+} satisfies Record<string, Boss>;
+/** The heart's guardian: one boss in three phases, each a third of its life (HG1 a, HG2 a). */
+export const HEART: readonly [Boss, Boss, Boss] = [
+  { name: 'The Safekeeper', icon: 'keeper', guardian: true, type: 'machina', signature: 'machina', life: 1.5, damage: 1, pattern: ['attack', 'guard', 'flurry', 'big'], hidden: [], line: 'You told me to let nobody in. You were very clear about you.', rule: 'glaze' },
+  { name: 'The Safekeeper', icon: 'keeper', guardian: true, type: 'devotion', signature: 'devotion', life: 1.5, damage: 1, pattern: ['summon', 'attack', 'mend', 'big'], hidden: [], line: 'I’ve asked some people to help you leave.', rule: 'idols' },
+  { name: 'The Safekeeper', icon: 'keeper', guardian: true, type: 'umbra', signature: 'umbra', life: 1.5, damage: 1, effect: 'dread', chance: 0.5, pattern: ['attack', 'inflict', 'flurry', 'big'], hidden: [], line: 'Fine. Take it. See if it still fits.', rule: 'fury' },
+];
+export const HEART_BEATEN = 'I kept it dry. I want that written down.';
+export type DeepBossId = RemixId | keyof typeof DEEP_GUARDIANS | 'heart';
+export const deepBoss = (id: DeepBossId): Boss => (id === 'heart' ? HEART[0] : ({ ...REMIXES, ...DEEP_GUARDIANS } as Record<string, Boss>)[id]!);
+/** The bosses that never change floors. */
+export const FIXED_BOSS: Partial<Record<number, DeepBossId>> = { 80: 'mapmaker', 90: 'ahead', 100: 'heart' };
 
 // ---------- Invasion (docs/gdd/0.3/invasion.md) ----------
 export type InvaderId = 'surveyors' | 'stars' | 'grinders' | 'hounds';

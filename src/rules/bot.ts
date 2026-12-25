@@ -1,33 +1,35 @@
 /** A simple player for whole runs: used by the tests, and by the "jump to a floor" test tool. */
-import { allocate, godOf, supportSlots, type BuildId } from '../data/builds';
-import { FLASK_SLOTS, MAX_FLOOR, skillXpAt } from '../data/economy';
-import { attackShare, CHARACTER, expectedSkillLevel, NO_WEAPON_CRIT, SKILL, spellBenchmark, SUPPORT, type WeaponType } from '../data/numbers';
+import { allocate, godOf, levelAt, supportSlots, type BuildId } from '../data/builds';
+import { BAG_SIZE, FLASK_SLOTS, MAX_FLOOR, SPARE_PLACES, skillXpAt } from '../data/economy';
+import { attackShare, expectedSkillLevel, NO_WEAPON_CRIT, SKILL, spellBenchmark, SUPPORT, type WeaponType } from '../data/numbers';
 import { ASPECT_LEVELS, passive, TRIAL_FROM, type PassiveId } from '../data/passives';
-import { MAIN_SKILLS, SECONDARY_SKILLS, skillInfo, SUPPORTS, supportFits, workingLevel, type SkillId, type SupportId } from '../data/skills';
+import { extraLevels } from './character';
+import { skillInfo, supportFits, workingLevel, type SkillId, type SupportId } from '../data/skills';
 import { suggest } from './autoplay';
 import type { Fight } from './fight';
 import {
-  attackPower, buy, buyProblem, choices, currentLife, discard, drinkLife, enterFloor, equip, equipFlask, equipProblem, finishFight, finishTrial, goTo, leaveMaze, levelOf, move, newGame, priceOf, setSkill, startTrial, statsFor, tierOf,
-  toggleSupport, walkPast, withItem, type GameState, type Place, type SkillSlot,
+  attackPower, choices, currentLife, discard, drinkLife, enterFloor, equip, equipFlask, equipProblem, finishFight, finishTrial, goTo, leaveMaze, move, newGame, startTrial, statsFor, walkPast, withItem, type GameState, type Place,
 } from './game';
+import { buy, buyProblem, moveScroll, newScroll, overreachable, priceOf, scrollLevel, SCROLL_IDS, slotFor, tierOf, withYou } from './scrolls';
 import type { BenchId } from '../data/crafting';
 import { FLASKS, type FlaskKind } from '../data/flasks';
 import { change, chosenPool, choiceProblem, craft, craftCost, craftProblem, payProblem, type AnyAffix } from './crafting';
 import { armourReduction } from './formulas';
-import { baseOf, chargesPerUse, flaskValue, GEAR_SLOTS, isFlask, maxCharges, rollLoot, slotsFor, type Equipment, type Flask, type GearSlot, type Item, type Loot } from './items';
+import { baseOf, chargesPerUse, flaskValue, GEAR_SLOTS, isFlask, isScroll, maxCharges, rollLoot, slotsFor, type Equipment, type Flask, type GearSlot, type Item, type Scroll, type Thing } from './items';
 import { buyLoot, partWith, priceOfLoot, restock, worthOf } from './merchant';
 import { Rng } from './rng';
 
 /** Damage of your main skill per 100 time, roughly: enough to compare gear. */
 function power(g: GameState, s: ReturnType<typeof statsFor>): number {
-  const skill = g.main?.skill;
-  if (!skill) return attackPower(s);
-  const l = workingLevel(skill, levelOf(g, skill), s);
+  const main = slotFor(g, 0);
+  if (!main) return attackPower(s);
+  const { skill } = main;
+  const l = workingLevel(skill, main.level, s) + extraLevels(s, skill);
   if (!skillInfo(skill).tags.includes('spell')) return attackPower(s) * attackShare(l);
   const totem = skillInfo(skill).tags.includes('totem');
   const m = s.mods;
   const share = totem ? SKILL.holyFlameTotem.share : 1;
-  const added = s.spellAdded.reduce((a, x) => a + (x.min + x.max) / 2, 0) * share + (g.main!.supports.includes('archmage') ? SUPPORT.archmage.share(levelOf(g, 'archmage')) * s.maxMana : 0);
+  const added = s.spellAdded.reduce((a, x) => a + (x.min + x.max) / 2, 0) * share + (main.supports.includes('archmage') ? SUPPORT.archmage.share(main.levels!.archmage!) * s.maxMana : 0);
   const inc = 1 + s.spellInc + m.spellDamage + s.typeInc.primal + m.primalDamage + m.fireDamage + (totem ? m.totemDamage : 0);
   const crit = Math.min(1, NO_WEAPON_CRIT * (1 + s.critInc + s.spellCritInc + m.critChance + m.spellCrit)) * (0.5 + s.critDamage + m.critDamage);
   return (spellBenchmark(l) * share + added) * inc * (1 + crit) * (1 + s.castSpeedInc + m.castSpeed) * (s.maxMana * (1 + s.manaRegenInc)) ** 0.15;
@@ -83,6 +85,7 @@ export function wearBest(g: GameState, place: Place, weapons: readonly WeaponTyp
   const source = place === 'bag' ? g.bag : place === 'stash' ? g.stash : g.result!.loot;
   for (const x of [...source]) {
     if (!source.includes(x)) continue; // a Ritual takes the rest away once you've picked
+    if (isScroll(x)) continue;
     if (isFlask(x)) carryFlask(g, place, x);
     else if (wearable(x, weapons)) {
       const best = bestSlot(g, x);
@@ -103,12 +106,12 @@ const SAMPLES = 6;
  */
 export function spend(g: GameState, weapons: readonly WeaponType[], log: Spending, reserve = 0) {
   const dice = new Rng(g.seed ^ Math.imul(g.rolls + 1, 0x2545f491));
-  const usable = (x: Loot): x is Item => !isFlask(x) && !x.fixed && wearable(x, weapons) && x.level >= g.deepest - 4;
+  const usable = (x: Thing): x is Item => !isScroll(x) && !isFlask(x) && !x.fixed && wearable(x, weapons) && x.level >= g.deepest - 4;
   const newest = g.stash.filter(usable).sort((a, b) => baseOf(b).at - baseOf(a).at || b.level - a.level);
-  const keep = new Set<Loot>([...newest.filter((x) => baseOf(x).weapon).slice(0, 3), ...newest.filter((x) => !baseOf(x).weapon).slice(0, 5)]);
+  const keep = new Set<Thing>([...newest.filter((x) => baseOf(x).weapon).slice(0, 3), ...newest.filter((x) => !baseOf(x).weapon).slice(0, 5)]);
   const clear = () => {
     for (const x of g.stash.filter((y) => !keep.has(y))) {
-      const way = g.gold > g.purse.scraps ? 'salvage' : 'sell';
+      const way = !isScroll(x) && g.gold > g.purse.scraps ? 'salvage' : 'sell';
       log[way === 'sell' ? 'sold' : 'salvaged'] += worthOf(x);
       partWith(g, 'stash', x.id, way);
     }
@@ -173,21 +176,27 @@ const WANTED: Record<BuildId, { weapons: WeaponType[]; main: SkillId[]; secondar
 };
 const FIRST: Record<BuildId, WeaponType> = { rage: 'axe', pure: 'hammer', totems: 'sceptre', mana: 'sceptre' };
 
-/** Shops, slots skills and spends points for one of the two builds. */
+const wantedBy = (build: BuildId): (SkillId | SupportId)[] => { const w = WANTED[build]; return [...w.main, ...w.secondary, ...w.supports]; };
+const isHeld = (g: GameState, id: SkillId | SupportId) => [...withYou(g), ...g.bag, ...g.stash].some((x) => isScroll(x) && x.scroll === id);
+
+/** Shops, puts its best scrolls in place and spends points for one of the builds. */
 export function prepare(g: GameState, build: BuildId) {
   const want = WANTED[build];
-  const affordable = (id: SkillId | SupportId) => !g.delve && !buyProblem(g, id) && buy(g, id);
-  for (const id of [...want.main, ...want.secondary, ...want.supports]) affordable(id);
-  const has = (id: SkillId) => g.owned[id] !== undefined;
-  const main = want.main.find(has);
-  if (main && g.main?.skill !== main) setSkill(g, 'main', main);
-  const second = want.secondary.filter(has).slice(0, 2);
-  second.forEach((id, i) => { if (g.secondary[i]?.skill !== id) setSkill(g, i as SkillSlot, id); });
-  if (g.main) {
-    const fit = want.supports.filter((s) => g.owned[s] !== undefined && supportFits(s, g.main!.skill)).slice(0, supportSlots(g.level));
-    for (const s of [...g.main.supports]) if (!fit.includes(s)) toggleSupport(g, 'main', s);
-    for (const s of fit) if (!g.main.supports.includes(s)) toggleSupport(g, 'main', s);
-  }
+  if (!g.delve) for (const id of wantedBy(build)) if (!isHeld(g, id) && !buyProblem(g, id)) buy(g, id);
+  // Everything out of its place, then the best copy of each back in.
+  const all = [...withYou(g), ...[...g.bag, ...(g.delve ? [] : g.stash)].filter(isScroll)].sort((a, b) => scrollLevel(b) - scrollLevel(a));
+  const best = (id: SkillId | SupportId) => all.find((s) => s.scroll === id && tierOf(id) <= g.level);
+  const [main, second] = [best(want.main.find(best) ?? want.main[0]!), want.secondary.flatMap((id) => best(id) ?? []).slice(0, 2)];
+  const fit = main ? want.supports.filter((s) => supportFits(s, main.scroll as SkillId)).flatMap((id) => best(id) ?? []).slice(0, supportSlots(g.level)) : [];
+  const used = [...(main ? [main] : []), ...second, ...fit];
+  const spare = wantedBy(build).flatMap((id) => best(id) ?? []).filter((s) => !used.includes(s)).slice(0, SPARE_PLACES);
+  const rest = all.filter((s) => !used.includes(s) && !spare.includes(s));
+  g.bag = g.bag.filter((x) => !isScroll(x));
+  if (!g.delve) g.stash = g.stash.filter((x) => !isScroll(x));
+  g.skills = [{ skill: main ?? null, supports: fit }, ...[0, 1].map((i) => ({ skill: second[i] ?? null, supports: [] }))];
+  g.spare = spare;
+  if (g.delve) g.bag.push(...rest.slice(0, BAG_SIZE - g.bag.length));
+  else g.stash.push(...rest);
   g.passives = {};
   const blessed = g.god === godOf(build);
   const aspect = (g.aspects[godOf(build)] = {} as GameState['passives']);
@@ -198,7 +207,8 @@ export function prepare(g: GameState, build: BuildId) {
 /** Fights for its aspect at the shrine, once it's strong enough to spend the points. Returns whether it won. */
 export function tryTrial(g: GameState, build: BuildId): boolean {
   // Artio's boss resists Primal, so Infernal Blow stays at home.
-  if (godOf(build) === 'artio' && g.main?.skill === 'infernalBlow' && g.owned.cleave !== undefined) setSkill(g, 'main', 'cleave');
+  const cleave = g.spare.find((s) => s.scroll === 'cleave');
+  if (godOf(build) === 'artio' && g.skills[0]!.skill?.scroll === 'infernalBlow' && cleave) moveScroll(g, cleave.id, { at: 'skill', place: 0 });
   const f = startTrial(g, godOf(build));
   if (!f) return false;
   play(f);
@@ -214,9 +224,11 @@ function play(f: Fight) {
 
 /** Gold it keeps back for the skills and supports of the next few levels. */
 const savings = (g: GameState, build: BuildId) => {
-  const { main, secondary, supports } = WANTED[build];
-  return [...main, ...secondary, ...supports].filter((id) => g.owned[id] === undefined && tierOf(id) <= g.level + 3).reduce((a, id) => a + priceOf(id), 0);
+  return wantedBy(build).filter((id) => !isHeld(g, id) && tierOf(id) <= g.level + 3).reduce((a, id) => a + priceOf(id), 0);
 };
+
+/** What it risks at Overreach: a spare copy it isn't using, or a support of its main skill. */
+const stakeOf = (g: GameState) => { const open = overreachable(g); return (open.find((s) => g.spare.includes(s)) ?? open.find((s: Scroll) => g.skills[0]!.supports.includes(s)))?.id; };
 
 export interface FloorLog { floor: number; tries: number; deaths: number; level: number; normal: number[]; elite: number[]; boss: number[]; lost: number[]; gold: number; life: number }
 export interface TrialLog { level: number; tries: number; won: boolean }
@@ -259,10 +271,12 @@ export function playThrough(seed: number, build: BuildId, options: { tries?: num
       if (currentLife(g) < 0.35 * statsFor(g).maxLife) { leaveMaze(g); break; }
       const ways = choices(g.delve);
       // Events: a Ritual first, then a Lockbox, then a Shrine. It never gambles.
-      const events = (['ritual', 'lockbox', 'shrine'] as const).flatMap((kind) => ways.filter((n) => n.event?.kind === kind));
+      const events = (['ritual', 'lockbox', 'overreach', 'shrine'] as const).flatMap((kind) => ways.filter((n) => n.event?.kind === kind));
       const node = events[0] ?? ways.find((n) => n.type === 'fight') ?? ways[0]!;
       if (node.event && !events.length && !node.cleared) { walkPast(g, node.id); continue; }
-      const f = goTo(g, node.id);
+      const stake = node.event?.kind === 'overreach' ? stakeOf(g) : undefined;
+      if (node.event?.kind === 'overreach' && !node.cleared && !stake) { walkPast(g, node.id); continue; }
+      const f = goTo(g, node.id, stake);
       if (!f) continue;
       play(f);
       const r = finishFight(g, f);
@@ -271,7 +285,7 @@ export function playThrough(seed: number, build: BuildId, options: { tries?: num
       if (r.node === 'fight') row.lost.push(r.lifeLost / f.stats.maxLife);
       row.gold += r.gold;
       wearBest(g, 'loot', weapons);
-      if (!options.thrifty) for (const x of [...g.result!.loot].sort((a, b) => worthOf(b) - worthOf(a))) if (g.result!.loot.includes(x) && move(g, 'loot', 'bag', x.id)) partWith(g, 'loot', x.id, 'salvage');
+      if (!options.thrifty) for (const x of [...g.result!.loot].sort((a, b) => worthOf(b) - worthOf(a))) if (g.result!.loot.includes(x) && move(g, 'loot', 'bag', x.id) && !isScroll(x)) partWith(g, 'loot', x.id, 'salvage');
       if (r.levels) prepare(g, build);
       g.result = null;
     }
@@ -284,20 +298,20 @@ export function playThrough(seed: number, build: BuildId, options: { tries?: num
 export function characterAt(floor: number, build: BuildId, seed: number): GameState {
   const g = newGame(seed, FIRST[build]);
   const rng = new Rng(seed ^ 0x5bd1e995);
-  g.level = Math.min(CHARACTER.maxLevel, floor);
+  g.level = levelAt(floor);
   g.deepest = floor - 1;
   g.shrinesOpen = g.level >= TRIAL_FROM;
   if (g.level > ASPECT_LEVELS[0]!) { g.god = godOf(build); g.won = [g.god]; }
   const xp = skillXpAt(Math.max(1, Math.round(expectedSkillLevel(floor))));
-  for (const id of [...Object.keys(MAIN_SKILLS), ...Object.keys(SECONDARY_SKILLS), ...Object.keys(SUPPORTS)] as (SkillId | SupportId)[]) if (tierOf(id) <= g.level) g.owned[id] = xp;
+  for (const id of SCROLL_IDS) if (tierOf(id) <= g.level) g.stash.push({ ...newScroll(rng, id), xp });
   g.gold = 0;
   prepare(g, build);
   for (let f = 1; f < floor; f++) for (const kind of ['normal', 'normal', 'normal', 'normal', 'normal', 'normal', 'elite', 'boss'] as const) {
     g.stash.push(...rollLoot(rng, kind, f, kind === 'normal' ? 2 : 1));
     wearBest(g, 'stash', WANTED[build].weapons);
-    for (const x of [...g.stash]) if (isFlask(x) || x.level < floor - 8 || x.rarity === 'common') discard(g, 'stash', x.id);
+    for (const x of [...g.stash]) if (!isScroll(x) && (isFlask(x) || x.level < floor - 8 || x.rarity === 'common')) discard(g, 'stash', x.id);
   }
-  g.stash.splice(0, Math.max(0, g.stash.length - 30));
+  g.stash = [...g.stash.filter(isScroll), ...g.stash.filter((x) => !isScroll(x)).slice(-30)];
   for (const f of g.flasks) f.charges = maxCharges(f);
   return g;
 }

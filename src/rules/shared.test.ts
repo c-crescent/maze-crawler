@@ -5,9 +5,10 @@ import { MERCHANT, priceAt, resale } from '../data/economy';
 import { FLASK_AFFIXES, FLASK_KINDS, FLASKS, flaskAffix, type FlaskAffixId } from '../data/flasks';
 import { AFFIXES, BASES, RARE_NAMES } from '../data/items';
 import { Fight } from './fight';
-import { enterFloor, finishFight, goTo, leaveMaze, newGame, OLD_SAVE_KEY, parseSave, SAVE_KEY, setupFor, startTrial } from './game';
+import { enterFloor, finishFight, goTo, leaveMaze, newGame, setupFor, startTrial } from './game';
 import { chargesPerUse, fits, flaskAffixOptions, flaskFits, flaskName, flaskValue, maxCharges, newFlask, type Flask, type Item } from './items';
 import { addPurse, emptyPurse, rollPurse } from './purse';
+import { OLD_SAVE_KEYS, parseSave, SAVE_KEY } from './save';
 import { Rng } from './rng';
 
 describe('prices', () => {
@@ -41,8 +42,6 @@ describe('the purse', () => {
   it('is carried on a delve: yours when you leave, gone when you die', () => {
     for (const die of [false, true]) {
       const g = newGame(1);
-      g.main = { skill: 'cleave', supports: [] };
-      g.owned.cleave = 0;
       enterFloor(g, 1);
       g.delve!.purse = { scraps: 5, material: 1, blueprints: 2, currencies: { seal: 1 } };
       if (die) {
@@ -105,10 +104,10 @@ describe('names and new affixes', () => {
   });
 });
 
-it('characters from before 0.3 start over: their save is left alone, never read as a new one', () => {
-  const old = { ...JSON.parse(JSON.stringify(newGame(2))), v: 1, ravager: false };
+it('characters from before 0.4 start over: their save is left alone, never read as a new one', () => {
+  const old = { ...JSON.parse(JSON.stringify(newGame(2))), v: 2, owned: {} };
   expect(parseSave(JSON.stringify(old))).toBeNull();
-  expect(OLD_SAVE_KEY).not.toBe(SAVE_KEY);
+  expect(OLD_SAVE_KEYS).not.toContain(SAVE_KEY);
 });
 it('a fight saved by an older build starts over, and a paid trial gives its Gold back', () => {
   const g = newGame(2);

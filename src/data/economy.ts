@@ -1,7 +1,9 @@
 import { expectedSkillLevel } from './numbers';
 
 /** XP, Gold and prices. XP1-XP7, PC2 and SH fix the shape; the exact amounts are EC1-EC3 (mvp.md). */
-export const MAX_FLOOR = 70;
+export const MAX_FLOOR = 100;
+/** The seven regions end here. Below it every floor is a random one of them (RG2). */
+export const MAPPED_FLOORS = 70;
 export const BAG_SIZE = 20;
 export const FLASK_SLOTS = 5;
 export const STARTING_GOLD = 80; // four level 1 skills at 20 each (SH4 c)
@@ -12,7 +14,9 @@ export const unitAt = (level: number) => 1.08 ** (level - 1);
 /** Units in one floor at matching depth: about 6 normal fights, 1-2 elites and the boss (XP1 a). */
 const UNITS_PER_FLOOR = 44;
 export const xpForUnits = (units: number, enemyLevel: number) => units * XP_PER_UNIT * unitAt(enemyLevel);
-export const xpToNext = (level: number) => Math.round(UNITS_PER_FLOOR * XP_PER_UNIT * unitAt(level));
+/** One floor's XP up to level 70, rising evenly to three floors' at level 99 (CL1 a). */
+export const floorsPerLevel = (level: number) => 1 + (2 * Math.max(0, level - 70)) / 29;
+export const xpToNext = (level: number) => Math.round(UNITS_PER_FLOOR * XP_PER_UNIT * unitAt(level) * floorsPerLevel(level));
 /** 10% less XP per level the enemy is below you, down to 20% (XP3 a). */
 export const xpShare = (level: number, enemyLevel: number) => Math.max(0.2, 1 - 0.1 * Math.max(0, level - enemyLevel));
 export const DEATH_XP = 0.1;
@@ -35,6 +39,12 @@ export const skillXpAt = (level: number) => SKILL_XP[level - 1] ?? Infinity;
 
 /** Gold drops per unit; a floor at matching depth buys about 5 skills or supports of its tier. */
 export const goldForUnits = (units: number, enemyLevel: number) => units * 2.2 * unitAt(enemyLevel);
+/** A sold scroll gives a quarter of its merchant price. */
+export const SCROLL_RESALE = 0.25;
+/** One roll per fight won, and the share of the expected skill level it has (SB4 a). */
+export const SCROLL_DROPS = { normal: 0.04, elite: 0.12, boss: 0.25, from: 0.5, to: 0.75 };
+/** Places for scrolls that travel with you and gain XP unused (SB3 a). */
+export const SPARE_PLACES = 5;
 export const PRICES: Record<number, number> = { 1: 20, 5: 27, 10: 40, 20: 85, 35: 180 };
 
 /** Prices and sale values rise 8% per item level, like Gold drops (GL5 b, CP1 a). */

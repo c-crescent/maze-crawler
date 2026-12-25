@@ -1,6 +1,7 @@
 import { AFFIXES, BASES, DROPS, RARE_NAMES, affix, tiersOn, type AffixId, type Attributes, type Base, type Kind, type Rarity, type StatKey, type StatRoll } from '../data/items';
 import { FLASK, WEAPONS } from '../data/numbers';
 import { FLASK_AFFIXES, FLASK_KINDS, FLASK_SPLIT, FLASKS, flaskAffix, NEW_FLASKS, type FlaskAffixId, type FlaskGroup, type FlaskKind, type FlaskStat } from '../data/flasks';
+import type { SkillId, SupportId } from '../data/skills';
 import { UNIQUE_IDS, UNIQUES, type UniqueId } from '../data/uniques';
 import type { Rng } from './rng';
 
@@ -27,7 +28,12 @@ export interface FlaskAffixRoll { id: FlaskAffixId; tier: number; values: number
 /** Never Rare, but one is Unique. */
 export interface Flask { id: string; flask: FlaskKind; level: number; charges: number; rarity: 'common' | 'magic' | 'unique'; affixes: FlaskAffixRoll[]; fixed?: true; holds?: ('prefix' | 'suffix')[]; foreseen?: number; unique?: UniqueId }
 export type Loot = Item | Flask;
-export const isFlask = (x: Loot): x is Flask => 'flask' in x;
+/** A skill or a support. `over`: Overreach took it to level 21. `core`: the support a Soul Core gave it. */
+export interface Scroll { id: string; scroll: SkillId | SupportId; xp: number; corrupted?: true; over?: true; core?: SupportId }
+/** Anything your bag can hold. Only gear and flasks can be crafted. */
+export type Thing = Loot | Scroll;
+export const isFlask = (x: Thing): x is Flask => 'flask' in x;
+export const isScroll = (x: Thing): x is Scroll => 'scroll' in x;
 
 export type GearSlot = 'weapon' | 'offhand' | 'helmet' | 'body' | 'gloves' | 'boots' | 'belt' | 'amulet' | 'ring1' | 'ring2';
 export const GEAR_SLOTS: GearSlot[] = ['weapon', 'offhand', 'helmet', 'body', 'gloves', 'boots', 'belt', 'amulet', 'ring1', 'ring2'];
@@ -73,6 +79,10 @@ function rollValue(rng: Rng, [min, max]: readonly [number, number]): number {
 
 /** The tiers of an affix that an item level opens. */
 export const openTiers = <T extends { at: number }>(tiers: readonly T[], level: number): T[] => tiers.filter((t) => t.at <= level);
+/** Random rolls leave out the lowest tiers from item level 87: one, and one more every 2 levels. The best 2 always stay (AT1 c). */
+export const firstTier = (open: number, level: number) => Math.min(Math.max(0, open - 2), level < DROPS.tiersFade ? 0 : 1 + Math.floor((level - DROPS.tiersFade) / 2));
+/** A random open tier, every one that still drops equally likely (AF3 e). */
+export const randomTier = (rng: Rng, open: number, level: number) => rng.int(firstTier(open, level), open - 1);
 /** Affixes that could still be added to an item: they fit the base and level, their family is new, and their side has a free place. */
 export function affixOptions(base: Base, level: number, taken: readonly AffixRoll[], perKind: { prefix: number; suffix: number }): AffixId[] {
   return (Object.keys(AFFIXES) as AffixId[]).filter((id) => {
@@ -80,8 +90,8 @@ export function affixOptions(base: Base, level: number, taken: readonly AffixRol
     return fits(id, base) && tiersOn(id, base)[0]!.at <= level && !taken.some((o) => affix(o.id).family === a.family) && taken.filter((o) => affix(o.id).kind === a.kind).length < perKind[a.kind];
   });
 }
-/** An affix at a random tier, every open tier equally likely (AF3 e), or at the one you name. */
-export function rollAffix(rng: Rng, id: AffixId, base: Base, level: number, tier = rng.int(0, openTiers(tiersOn(id, base), level).length - 1)): AffixRoll {
+/** An affix at a random tier, or at the one you name. */
+export function rollAffix(rng: Rng, id: AffixId, base: Base, level: number, tier = randomTier(rng, openTiers(tiersOn(id, base), level).length, level)): AffixRoll {
   return { id, tier, values: affix(id).tiers[tier]!.ranges.map((r) => rollValue(rng, r)) };
 }
 
@@ -140,7 +150,7 @@ export const flaskFits = (id: FlaskAffixId, flask: FlaskKind) => flaskAffix(id).
 /** Affixes that could still be added: at most 1 prefix and 1 suffix. */
 export const flaskAffixOptions = (flask: FlaskKind, level: number, taken: readonly FlaskAffixRoll[]): FlaskAffixId[] =>
   (Object.keys(FLASK_AFFIXES) as FlaskAffixId[]).filter((id) => flaskFits(id, flask) && flaskAffix(id).tiers[0]!.at <= level && !taken.some((o) => flaskAffix(o.id).kind === flaskAffix(id).kind));
-export function rollFlaskAffix(rng: Rng, id: FlaskAffixId, level: number, tier = rng.int(0, openTiers(flaskAffix(id).tiers, level).length - 1)): FlaskAffixRoll {
+export function rollFlaskAffix(rng: Rng, id: FlaskAffixId, level: number, tier = randomTier(rng, openTiers(flaskAffix(id).tiers, level).length, level)): FlaskAffixRoll {
   return { id, tier, values: flaskAffix(id).tiers[tier]!.ranges.map((r) => rollValue(rng, r)) };
 }
 /** A full flask. A Magic one gets 1 or 2 affixes, like other Magic items. */

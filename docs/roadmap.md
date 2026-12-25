@@ -51,7 +51,7 @@ The systems around the fights, on the 30 floors that already exist.
 - **Adds:** floors 71–100, where every floor is a random region with a boss from a pool of 12 remixes; two new guardians; the heart guardian and the ending; levels up to 100, slower after 70; affix tiers to item level 86 with 6 new affixes; Overreach, which corrupts a scroll to push it past level 20; and Soul Cores.
 - **Changes:** skills and supports become **scrolls**, items that drop and can be owned twice (the designer's idea, 2026-12-25). Any skill fits any place. **Everyone starts over** (SV5 c).
 - **Also:** save export and import, and several characters per save with a shared stash, ready for the new classes.
-- **Design: approved** (2026-12-25), in [gdd/0.4/](gdd/0.4/README.md).
+- **Design: approved** (2026-12-25), in [gdd/0.4/](gdd/0.4/README.md). **Built**; [its gaps](gdd/0.4/gaps.md) are to approve.
 - **Watch:** aspect points stop at 70, and gear at item level 86. After that only passives and corrupted scrolls are left.
 - **Done when:** a new Vanguard can go from level 1 to beating floor 100, and Gold and path choices still matter at the end.
 

@@ -6,7 +6,7 @@ import {
   affixInfo, choiceProblem, chosenPool, chosenTier, craft, craftCost, craftProblem, findOwned, foresee, isCurrency, payProblem, possibleAffixes, rangeText, rollsOf, rollText, sideCap, sideCount,
   type AnyAffix, type AnyRoll, type Side,
 } from '../rules/crafting';
-import { GEAR_SLOTS, isFlask, type Loot } from '../rules/items';
+import { GEAR_SLOTS, isFlask, isScroll, type Loot } from '../rules/items';
 import { UNIQUES } from '../data/uniques';
 import { Fit, Head, n, SureButton } from './common';
 import { Kbd, useHot } from './hotkeys';
@@ -25,7 +25,7 @@ const costText = (c: Cost) => [...(c.gold ? [`${n(c.gold)} Gold`] : []), ...(c.s
 function owned(g: GameState): { x: Loot; where?: string }[] {
   return [
     ...GEAR_SLOTS.flatMap((s) => (g.worn[s] ? [{ x: g.worn[s] as Loot, where: 'Worn' }] : [])), ...g.flasks.map((x) => ({ x: x as Loot, where: 'Belt' })),
-    ...g.bag.map((x) => ({ x, where: 'Bag' })), ...g.stash.map((x) => ({ x })),
+    ...g.bag.flatMap((x) => (isScroll(x) ? [] : [{ x, where: 'Bag' }])), ...g.stash.flatMap((x) => (isScroll(x) ? [] : [{ x }])),
   ];
 }
 const same = (a: AnyRoll, b: AnyRoll) => a.id === b.id && a.tier === b.tier && a.values.join() === b.values.join() && a.sealed === b.sealed;
@@ -163,7 +163,7 @@ export function BenchScreen({ g, commit, onBack }: { g: GameState; commit: () =>
                 )}</>
             ))}</div>
           ))}
-          <div class="group"><h3>Rare currencies</h3>{CURRENCY_IDS.map((a) => row(a, CURRENCIES[a].text))}</div>
+          <div class="group"><h3>Rare currencies</h3>{CURRENCY_IDS.filter((a) => a !== 'soulCore').map((a) => row(a, CURRENCIES[a].text))}</div>
         </section>
       </div>
     </main>

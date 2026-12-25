@@ -1,20 +1,20 @@
 import { useState } from 'preact/hooks';
 import { BAG_SIZE } from '../data/economy';
 import type { GameState } from '../rules/game';
-import { SkillWares } from './Build';
+import { SkillWares } from './Skills';
 import { Head, n, SureButton } from './common';
 import { UNIQUE_IDS, UNIQUES } from '../data/uniques';
-import { redeem, redeemProblem } from '../rules/merchant';
-import { uniqueBase, uniqueLines } from '../rules/items';
+import { redeem, redeemProblem, stockFor } from '../rules/merchant';
+import { isScroll, uniqueBase, uniqueLines } from '../rules/items';
 import { Icon } from './icons';
 import { Bag, Bulk, Doll, Grid, Preview, useGear } from './Items';
 import './bench.css';
 
 /** Gear and flasks on one tab, skills and supports on the other (SR1 a). */
 export function MerchantScreen({ g, commit, onBack }: { g: GameState; commit: () => void; onBack: () => void }) {
-  const [tab, setTab] = useState<'gear' | 'skills' | 'blueprints'>(Object.keys(g.owned).length ? 'gear' : 'skills');
+  const [tab, setTab] = useState<'gear' | 'skills' | 'blueprints'>(g.skills.some((p) => p.skill) ? 'gear' : 'skills');
   const [side, setSide] = useState<'bag' | 'stash'>('bag');
-  const stock = g.stock ?? [];
+  const stock = stockFor(g);
   const gear = useGear(g, commit, stock[0]?.id ?? null);
   return (
     <main class={`page market ${tab === 'gear' ? 'gear' : ''}`}>
@@ -62,7 +62,7 @@ function Blueprints({ g, commit }: { g: GameState; commit: () => void }) {
             <span class="coin unique" style={{ width: '52px', height: '52px' }}><Icon name={icon} size={26} /></span>
             <span class="grow"><b class="name-unique">{u.name}</b><span class="kind">{name}, from floor {u.at}</span><span class="effect">{u.effect}</span><span class="small">{uniqueLines(id).join('; ')}</span></span>
             {g.deepest < u.at ? <span class="why">Beat floor {u.at}<br />{u.price} blueprints</span>
-              : <SureButton class={why ? '' : 'primary'} label={why ? `${why}: ${u.name} costs ${u.price}` : undefined} sure={why ? 'Not enough' : 'Sure?'} onClick={() => { const error = redeem(g, id); setSaid(error ? `${error}.` : `${u.name} is in your ${g.bag.some((x) => x.unique === id) ? 'bag' : 'stash'}.`); commit(); }}>{u.price} prints</SureButton>}
+              : <SureButton class={why ? '' : 'primary'} label={why ? `${why}: ${u.name} costs ${u.price}` : undefined} sure={why ? 'Not enough' : 'Sure?'} onClick={() => { const error = redeem(g, id); setSaid(error ? `${error}.` : `${u.name} is in your ${g.bag.some((x) => !isScroll(x) && x.unique === id) ? 'bag' : 'stash'}.`); commit(); }}>{u.price} prints</SureButton>}
           </div>
         );
       })}</div>

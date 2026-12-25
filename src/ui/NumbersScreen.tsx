@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { ENEMY, FLASK, RULES, SKILL, WEAPONS, WEAPON_DAMAGE, attackShare, expectedLife, expectedSkillLevel, spellBenchmark, type EnemyRank, type WeaponType } from '../data/numbers';
+import { MAX_FLOOR } from '../data/economy';
 import { ASPECT_INFO, BRANCHES, GOD_IDS, passive, PASSIVE_IDS, type Branch } from '../data/passives';
 import { MAIN_SKILLS, SECONDARY_SKILLS, SUPPORTS, type SkillId, type SupportId } from '../data/skills';
 
@@ -52,8 +53,8 @@ export function NumbersScreen({ onBack }: { onBack: () => void }) {
       <h1>All numbers</h1>
       <p class="lead">These are the numbers the game uses. Compare them with the docs.</p>
       <div class="sticky">
-        <label class="slider">Floor <output>{floor}</output><input type="range" min={1} max={70} value={floor} onInput={(e) => { const f = +e.currentTarget.value; setFloor(f); setLevel(Math.round(expectedSkillLevel(f))); }} /></label>
-        <label class="slider">Skill level <output>{level}</output><input type="range" min={1} max={20} value={level} onInput={(e) => setLevel(+e.currentTarget.value)} /></label>
+        <label class="slider">Floor <output>{floor}</output><input type="range" min={1} max={MAX_FLOOR} value={floor} onInput={(e) => { const f = +e.currentTarget.value; setFloor(f); setLevel(Math.round(expectedSkillLevel(f))); }} /></label>
+        <label class="slider">Skill level <output>{level}</output><input type="range" min={1} max={22} value={level} onInput={(e) => setLevel(+e.currentTarget.value)} /></label>
       </div>
       <Section title="Enemy life">{ranks.map(([r, t]) => <Row key={r} label={t} value={n(ENEMY.life[r](floor))} />)}</Section>
       <Section title="Enemy damage per hit, before your defences">

@@ -10,9 +10,10 @@ import { UNIQUE_IDS, UNIQUES, type UniqueId } from '../data/uniques';
 import { suggest } from './autoplay';
 import { characterAt } from './bot';
 import { Fight, TOTEMS_PER_LANE } from './fight';
-import { attemptPrice, canAddPassive, canRemovePassive, enterFloor, finishFight, finishTrial, goTo, newGame, parseSave, resumeTrial, setPassive, setupFor, startTrial, statsFor, trialProblem } from './game';
+import { attemptPrice, canAddPassive, canRemovePassive, enterFloor, finishFight, finishTrial, goTo, newGame, resumeTrial, setPassive, setupFor, startTrial, statsFor, trialProblem } from './game';
 import { baseOf, isFlask, newUnique, rollDrop, slotsFor, uniqueLines, type Equipment, type Item } from './items';
 import { redeem, redeemProblem, refundPassive } from './merchant';
+import { parseSave } from './save';
 import { Rng } from './rng';
 
 const plain = (over: Partial<Setup> = {}, kind: FightType = 'boss', floor = 50): Setup => ({ ...makeBuild('mana', floor, kind, 'normal', { buildTest: false, life: 1, damage: 0 }), secondary: [], passives: {}, ...over });
@@ -120,7 +121,7 @@ describe('spells and their supports', () => {
   });
   it('Increased Critical Strikes and Critical Damage do what they say', () => {
     const f = fight();
-    const crit = (supports: ('increasedCrit')[]) => f.critChance(['spell'], SKILL.fireball.crit, supports);
+    const crit = (supports: ('increasedCrit')[]) => f.critChance(['spell'], SKILL.fireball.crit, { supports });
     expect(crit(['increasedCrit']) / crit([])).toBeCloseTo((0.07 * (1 + SUPPORT.increasedCrit.chance(f.level('increasedCrit')))) / 0.05, 1);
     expect(average({ main: { skill: 'fireball', supports: ['increasedCritDamage'] }, passives: { critChance: 10, spellCrit: 10 } })).toBeGreaterThan(average({ main: { skill: 'fireball', supports: [] }, passives: { critChance: 10, spellCrit: 10 } }));
   });

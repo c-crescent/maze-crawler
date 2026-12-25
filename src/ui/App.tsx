@@ -1,14 +1,18 @@
 import type { ComponentChildren } from 'preact';
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { BuildId } from '../data/builds';
 import { ASPECT_INFO } from '../data/passives';
 import type { WeaponType } from '../data/numbers';
 import { characterAt } from '../rules/bot';
 import type { Fight } from '../rules/fight';
-import { enterFloor, finishFight, finishTrial, goTo, leaveMaze, newGame, OLD_SAVE_KEY, parseSave, regionOf, resumeFight, resumeTrial, SAVE_KEY, startTrial, type GameState } from '../rules/game';
+import { enterFloor, finishFight, finishTrial, goTo, leaveMaze, newGame, regionOf, resumeFight, resumeTrial, startTrial, type GameState } from '../rules/game';
 import { restock } from '../rules/merchant';
 import { BenchScreen } from './Bench';
-import { PassivesScreen, SkillsScreen } from './Build';
+import { PassivesScreen } from './Build';
+import { CharactersScreen } from './Characters';
+import { EndingScreen } from './Ending';
+import { SkillsScreen } from './Skills';
+import { dropBackup, isStale, keepBackup, loadSave, onStale, writeSave } from './storage';
 import { FightScreen } from './FightScreen';
 import { GearScreen } from './Items';
 import { KeysContext, useHotkeys } from './hotkeys';
@@ -20,23 +24,12 @@ import { ShrinesScreen, TrialEnd } from './Shrines';
 import { MemoriesScreen, SettingsScreen, TitleScreen } from './Settings';
 import { TestFights } from './TestFights';
 
+import './deep.css';
+
 export const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
-/** `old`: there's a game from before 0.3 that can't come along (UC5 d). */
-function load(): { g: GameState | null; broken: boolean; old: boolean } {
-  try {
-    const text = localStorage.getItem(SAVE_KEY);
-    if (!text) return { g: null, broken: false, old: localStorage.getItem(OLD_SAVE_KEY) !== null };
-    const g = parseSave(text);
-    if (!g) localStorage.setItem(`${SAVE_KEY}-unreadable`, text);
-    return { g, broken: !g, old: false };
-  } catch {
-    return { g: null, broken: false, old: false };
-  }
-}
-
 export function App() {
-  const first = useMemo(load, []);
+  const first = useMemo(loadSave, []);
   const [g, setGame] = useState<GameState | null>(first.g);
   const [fight, setFight] = useState<Fight | null>(() => {
     try { return first.g ? resumeTrial(first.g) ?? resumeFight(first.g) : null; } catch { if (first.g?.delve) first.g.delve.fight = null; if (first.g) first.g.trial = null; return null; }
@@ -44,25 +37,26 @@ export function App() {
   const [page, setPage] = useState<Page | 'test' | null>(null);
   const [keys, setKeyState] = useState<Keys>(loadKeys);
   const [unsaved, setUnsaved] = useState(false);
+  const [stale, setStale] = useState(false);
+  useEffect(() => onStale(() => setStale(true)), []);
   const [, redraw] = useState(0);
   useHotkeys(keys);
 
   const save = (s: GameState) => {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(s));
-      setUnsaved(false);
-    } catch {
-      setUnsaved(true);
-    }
+    // Another tab has the game now: saving here would undo what happens there.
+    if (isStale()) setStale(true);
+    else setUnsaved(!writeSave(s));
   };
   const commit = () => { if (g) save(g); redraw((x) => x + 1); };
   const start = (s: GameState | null) => {
     setGame(s);
-    setFight(null);
+    setFight(s ? resumeTrial(s) ?? resumeFight(s) : null);
     setPage(null);
     if (s) save(s);
     scrollTo(0, 0);
   };
+  /** The replaced save stays as a backup, which can come back once (SV4 a). */
+  const bringIn = (s: GameState) => { if (g) keepBackup(g); else dropBackup(); start(s); };
   const open = (p: Page | null) => {
     if (p === 'shop' && g && restock(g)) save(g);
     setPage(p);
@@ -71,14 +65,15 @@ export function App() {
   const setKeys = (k: Keys) => { setKeyState(k); saveKeys(k); };
 
   const withKeys = (x: ComponentChildren) => <KeysContext.Provider value={keys}>{x}</KeysContext.Provider>;
+  if (stale) return <main class="page narrow ended"><h1>The game is open in another tab</h1><p class="lead">Only one of them can keep your save. Everything up to now is safe. To play here instead, reload this page.</p><button class="primary big" onClick={() => location.reload()}>Reload and play here</button></main>;
   if (page === 'test') return withKeys(<TestFights onBack={() => setPage('settings')} />);
-  if (!g) return withKeys(<TitleScreen broken={first.broken} old={first.old} onStart={(w: WeaponType) => start(newGame(newSeed(), w))} />);
+  if (!g) return withKeys(<TitleScreen broken={first.broken} old={first.old} onImport={bringIn} onStart={(w: WeaponType, name: string) => start(newGame(newSeed(), w, name))} />);
 
   let screen: ComponentChildren;
   if (fight) {
     const { trial } = g;
     screen = (
-      <FightScreen key={fight.seed} fight={fight} title={trial ? `${ASPECT_INFO[trial.god].god}’s trial` : undefined} place={trial ? 'The shrine' : regionOf(g, g.delve!.floor).name} shrineLeft={g.delve?.shrine?.left}
+      <FightScreen key={fight.seed} fight={fight} title={trial ? `${ASPECT_INFO[trial.god].god}’s trial` : undefined} place={trial ? 'The shrine' : regionOf(g, g.delve!.floor)!.name} phasesSeen={g.heartSeen} shrineLeft={g.delve?.shrine?.left}
         onAct={() => { (trial ?? g.delve!.fight!).actions = [...fight.actions]; save(g); }}
         onEnd={() => { if (trial) finishTrial(g, fight); else finishFight(g, fight); setFight(null); commit(); scrollTo(0, 0); }} />
     );
@@ -86,12 +81,14 @@ export function App() {
     const onDone = () => { g.result = null; open(null); commit(); };
     screen = g.result.trial ? <TrialEnd g={g} onDone={onDone} /> : <LootScreen g={g} commit={commit} onDone={onDone} />;
   }
+  else if (g.ending) screen = <EndingScreen g={g} onDone={() => { g.ending = false; leaveMaze(g); open(null); commit(); }} />;
   else {
     const props = { g, commit, onBack: () => open(null) };
     screen = page === 'gear' ? <GearScreen {...props} /> : page === 'skills' ? <SkillsScreen {...props} /> : page === 'passives' ? <PassivesScreen {...props} />
       : page === 'shop' && !g.delve ? <MerchantScreen {...props} /> : page === 'bench' && !g.delve ? <BenchScreen {...props} /> : page === 'shrines' && !g.delve ? <ShrinesScreen g={g} onBack={() => open(null)} onTrial={(god) => { setFight(startTrial(g, god)); commit(); scrollTo(0, 0); }} />
+      : page === 'characters' && !g.delve ? <CharactersScreen {...props} onPlay={() => { open(null); commit(); }} />
       : page === 'memories' ? <MemoriesScreen g={g} onBack={() => open(null)} />
-      : page === 'settings' ? <SettingsScreen {...props} keys={keys} setKeys={setKeys} onNew={() => start(null)} onTest={() => { setPage('test'); scrollTo(0, 0); }} onJump={(floor: number, build: BuildId) => { const s = characterAt(floor, build, newSeed()); enterFloor(s, floor); start(s); }} />
+      : page === 'settings' ? <SettingsScreen {...props} keys={keys} setKeys={setKeys} onImport={bringIn} onRestore={start} onNew={() => start(null)} onTest={() => { setPage('test'); scrollTo(0, 0); }} onJump={(floor: number, build: BuildId) => { const s = characterAt(floor, build, newSeed()); enterFloor(s, floor); start(s); }} />
       : g.delve ? <FloorScreen g={g} commit={commit} open={open} onGo={(id, stake) => { const f = goTo(g, id, stake); setFight(f); commit(); scrollTo(0, 0); }} onLeave={() => { leaveMaze(g); commit(); scrollTo(0, 0); }} />
       : <HubScreen g={g} commit={commit} open={open} />;
   }

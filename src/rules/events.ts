@@ -1,9 +1,10 @@
 /** Events: which ones a floor has, and what winning one gives (docs/gdd/events.md). */
-import { BOX_IDS, BOX_ITEMS, BOXES, EVENT_KINDS, GAMBLE_CHANCE, INVASION_FROM, RITUAL_ITEMS, SHRINE_FIGHTS, SHRINE_IDS, type FloorEvent } from '../data/events';
+import { BOX_IDS, BOX_ITEMS, BOXES, EVENT_KINDS, GAMBLE_CHANCE, INVASION_FROM, RITUAL_ITEMS, SHRINE_FIGHTS, SHRINE_IDS, OVERREACH, type FloorEvent } from '../data/events';
 import { CURRENCY_REACH } from '../data/currencies';
 import { resale } from '../data/economy';
 import { INVADER_IDS } from '../data/enemies';
 import type { FightResult, FloorNode, GameState } from './game';
+import { overreach, withYou } from './scrolls';
 import { rollDrop, rollFlask, type GearSlot, type Item } from './items';
 import type { Rng } from './rng';
 
@@ -13,11 +14,11 @@ function shuffled<T>(rng: Rng, xs: readonly T[]): T[] {
   return xs.map(() => left.splice(rng.int(0, left.length - 1), 1)[0]!);
 }
 
-/** Turns one step of a floor into events, never the first or the last before the boss. Returns which. */
-export function rollEvents(rng: Rng, layers: FloorNode[][], floor: number): number {
+/** Turns one step of a floor into events, never the first or the last before the boss. Returns which. `reach`: you have a scroll for Overreach. */
+export function rollEvents(rng: Rng, layers: FloorNode[][], floor: number, reach = false): number {
   const layer = rng.int(1, layers.length - 2);
   // At most four lanes, so the events on a step are always different.
-  const kinds = shuffled(rng, EVENT_KINDS.filter((k) => k !== 'invasion' || floor >= INVASION_FROM));
+  const kinds = shuffled(rng, EVENT_KINDS.filter((k) => (k !== 'invasion' || floor >= INVASION_FROM) && (k !== 'overreach' || (reach && floor >= OVERREACH.from))));
   layers[layer]!.forEach((n, i) => {
     const kind = kinds[i % kinds.length]!;
     n.type = 'fight';
@@ -33,7 +34,7 @@ export const dropsBlueprint = (floor: number, deepest: number) => floor >= deepe
 export const canGamble = (x: Item | undefined): x is Item => !!x && !x.fixed;
 
 /** Adds what a won event gives, and clears the floor's other events. */
-export function eventLoot(g: GameState, rng: Rng, event: FloorEvent, result: FightResult, gamble?: GearSlot) {
+export function eventLoot(g: GameState, rng: Rng, event: FloorEvent, result: FightResult, stake?: string) {
   const d = g.delve!;
   for (const n of d.nodes) if (n.event) n.cleared = true;
   if (event.kind === 'lockbox') {
@@ -46,14 +47,18 @@ export function eventLoot(g: GameState, rng: Rng, event: FloorEvent, result: Fig
   } else if (event.kind === 'shrine') d.shrine = { id: event.shrine, left: SHRINE_FIGHTS };
   else if (event.kind === 'invasion') {
     if (dropsBlueprint(d.floor, g.deepest)) result.purse.blueprints++;
+  } else if (event.kind === 'overreach') {
+    const scroll = withYou(g).find((s) => s.id === stake);
+    if (scroll) result.overreach = { ...overreach(rng, scroll), scroll: { ...scroll } };
   } else {
-    const item = g.worn[gamble!]!;
+    const gamble = stake as GearSlot;
+    const item = g.worn[gamble]!;
     const copied = rng.chance(GAMBLE_CHANCE);
     if (copied) {
       const copy = structuredClone(item);
       delete copy.foreseen;
       result.loot.unshift({ ...copy, id: `${item.id}-${Math.floor(rng.next() * 2 ** 30).toString(36)}`, fixed: true });
-    } else delete g.worn[gamble!];
+    } else delete g.worn[gamble];
     result.gamble = { item, copied };
   }
 }

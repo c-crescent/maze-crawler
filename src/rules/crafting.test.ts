@@ -5,7 +5,8 @@ import { CURRENCY_IDS } from '../data/currencies';
 import { FLASK_KINDS } from '../data/flasks';
 import { AFFIXES, BASES, type AffixId, type Rarity } from '../data/items';
 import { affixCount, affixInfo, change, choiceProblem, chosenPool, chosenTier, craft, craftCost, craftProblem, foresee, isCurrency, possibleAffixes, rangeText, rollsOf, rollText, sideCount, tierRanges, type AnyRoll } from './crafting';
-import { newGame, parseSave, statsFor, type GameState } from './game';
+import { newGame, statsFor, type GameState } from './game';
+import { parseSave } from './save';
 import { isFlask, newFlask, rollItem, type AffixRoll, type Flask, type Item, type Loot } from './items';
 import { Rng } from './rng';
 
@@ -22,6 +23,7 @@ const rich = (x: Loot): GameState => {
   g.stash = [x];
   return g;
 };
+const kept = (g: GameState, i = 0) => g.stash[i] as Loot;
 const ids = (x: Loot) => rollsOf(x).map((a) => a.id);
 
 describe('costs', () => {
@@ -66,7 +68,7 @@ describe('an affix you choose', () => {
     const before = g.purse.scraps;
     expect(craft(g, 'x', 'add', 'dexterity')).toBeNull();
     expect(before - g.purse.scraps).toBe(75);
-    expect(ids(g.stash[0]!)).toEqual(['life', 'strength', 'dexterity']);
+    expect(ids(kept(g))).toEqual(['life', 'strength', 'dexterity']);
     expect(craft(g, 'x', 'clear')).toBeNull();
     expect(g.stash[0]).toMatchObject({ rarity: 'magic', name: 'Hale Coral Ring of the Buffalo' });
   });
@@ -83,11 +85,11 @@ describe('holds and seals', () => {
     const g = rich(item([roll('life'), roll('mana'), roll('addFire'), roll('strength'), roll('accuracy')]));
     expect(craftProblem(FULL(), 'holdPrefixes')).toBe('No free suffix');
     expect(craft(g, 'x', 'holdPrefixes')).toBeNull();
-    expect(sideCount(g.stash[0]!, 'suffix')).toBe(3);
-    expect(craftProblem(g.stash[0]!, 'extend')).toBe('It’s full');
+    expect(sideCount(kept(g), 'suffix')).toBe(3);
+    expect(craftProblem(kept(g), 'extend')).toBe('It’s full');
     expect(craft(g, 'x', 'wipe')).toBeNull();
-    expect(ids(g.stash[0]!)).toEqual(['life', 'mana', 'addFire']);
-    expect(g.stash[0]!.holds).toBeUndefined();
+    expect(ids(kept(g))).toEqual(['life', 'mana', 'addFire']);
+    expect(kept(g).holds).toBeUndefined();
   });
   it('a held side survives Reroll and Strip; a sealed affix survives everything', () => {
     const held = { ...item([roll('life', 5), roll('mana', 4), roll('strength'), roll('accuracy')]), holds: ['prefix' as const] };
@@ -106,7 +108,7 @@ describe('holds and seals', () => {
 describe('every action on every kind of item', () => {
   it('keeps the limits: rarity by count, places per side, one of each family, tiers the level allows', () => {
     const rng = new Rng(77);
-    const actions = [...(Object.keys(BENCH) as ActionId[]), ...CURRENCY_IDS];
+    const actions = [...(Object.keys(BENCH) as ActionId[]), ...CURRENCY_IDS.filter((id) => id !== 'soulCore')];
     const done = new Map<ActionId, number>();
     for (let i = 0; i < 2500; i++) {
       const level = rng.int(1, 30);
@@ -117,6 +119,7 @@ describe('every action on every kind of item', () => {
         const choice = chosenPool(x).filter((id) => !choiceProblem(x, id))[0];
         const { item: y, extra } = change(x, action, rng, choice);
         done.set(action, (done.get(action) ?? 0) + 1);
+        if (y.unique) break; // Gamble, 1 time in 100
         const why = `${action} on ${x.rarity} ${isFlask(x) ? x.flask : x.base} ${level}`;
         const count = affixCount(y);
         expect(y.rarity, why).toBe(count === 0 ? 'common' : count < 3 ? 'magic' : 'rare');
@@ -184,10 +187,10 @@ describe('rare currencies', () => {
   it('Copy leaves the original craftable; Seal needs 4 affixes and works once', () => {
     const g = rich(FULL());
     craft(g, 'x', 'copy');
-    expect(g.stash.map((x) => !!x.fixed)).toEqual([false, true]);
+    expect([0, 1].map((i) => !!kept(g, i).fixed)).toEqual([false, true]);
     expect(craft(g, g.stash[1]!.id, 'copy')).toMatch(/can’t be crafted/);
     expect(craft(g, 'x', 'seal')).toBeNull();
-    expect(rollsOf(g.stash[0]!).filter((a) => a.sealed)).toHaveLength(1);
+    expect(rollsOf(kept(g)).filter((a) => a.sealed)).toHaveLength(1);
     expect(craft(g, 'x', 'seal')).toMatch(/already/);
     expect(craftProblem(item([roll('life'), roll('strength'), roll('mana')]), 'seal')).toMatch(/4 or more/);
   });
@@ -196,11 +199,11 @@ describe('rare currencies', () => {
       let g = rich(item([roll('life'), roll('mana'), roll('strength'), roll('accuracy')]));
       craft(g, 'x', 'foresee');
       g = parseSave(JSON.stringify(g))!;
-      const seen = foresee(g.stash[0]!, action, 'resPrimal')!;
-      expect(foresee(g.stash[0]!, action, 'resPrimal')).toEqual(seen);
+      const seen = foresee(kept(g), action, 'resPrimal')!;
+      expect(foresee(kept(g), action, 'resPrimal')).toEqual(seen);
       expect(craft(g, 'x', action, 'resPrimal')).toBeNull();
       expect(g.stash).toEqual([seen.item, ...(seen.extra ? [seen.extra] : [])]);
-      expect(g.stash[0]!.foreseen).toBeUndefined();
+      expect(kept(g).foreseen).toBeUndefined();
     }
   });
 });

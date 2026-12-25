@@ -3,11 +3,12 @@ import { SHRINES } from '../data/events';
 import { FLASKS } from '../data/flasks';
 import { RAGE, SKILL } from '../data/numbers';
 import { skillInfo, tagsOf, type SkillId } from '../data/skills';
+import type { Slot } from '../data/builds';
 import { suggest } from '../rules/autoplay';
 import type { Fight, FightAction, Pack } from '../rules/fight';
 import { bonusName, flaskAffixLines, flaskText, shownBonuses } from '../rules/flasks';
 import { flaskName, usesLeft } from '../rules/items';
-import { MOVE, MOVES, TRIAL_RULES, TRIALS, type Boss } from '../data/enemies';
+import { BOSS_RULES, HEART, MOVE, MOVES, RULE, type Boss } from '../data/enemies';
 import { Bar, Fit, Meter, n, Panel, SureButton, Willow } from './common';
 import { Icon } from './icons';
 import { Kbd, useHot } from './hotkeys';
@@ -55,7 +56,7 @@ function PackCard({ f, now, p, selected, gone, hotkeys, onPick }: { f: Fight; no
       <Icon name={p.icon} size={single ? 60 : 46} />
       <span class="name">{p.name}{p.members.length > 1 ? ` ×${p.members.length}` : ''}</span>
       <span class="members">
-        {p.members.map((m) => <Bar key={m.id} value={m.life} max={m.maxLife} kind="foe" label={`${p.name} life`} />)}
+        {p.members.map((m) => <Bar key={m.id} marks={p.heart ? [1 / 3, 2 / 3] : undefined} value={m.life} max={m.maxLife} kind="foe" label={`${p.name} life`} />)}
       </span>
       {single && <span class="life-text">{n(p.members[0]!.life)} / {n(p.members[0]!.maxLife)}</span>}
       {ward >= 1 && <span class="chip">Ward {n(ward)}</span>}
@@ -74,7 +75,19 @@ function resistText(resists: number[]) {
   return `resists ${[...(usual === undefined ? [] : [`${usual}%`]), ...own].join(', ')}`;
 }
 
-export function FightScreen({ fight: f, title, place, shrineLeft = 1, onAct, onEnd, onQuit }: { fight: Fight; title?: string; place?: string; shrineLeft?: number; onAct?: () => void; onEnd: () => void; onQuit?: () => void }) {
+/** What a boss's rule has come to by now. */
+function ruleNow(p: Pack): string {
+  switch ((p.enemy as Boss).rule) {
+    case 'fury': return p.fury > 0 ? ` Now ${n(p.fury * 100)}%.` : '';
+    case 'pressure': return p.bigs > 0 ? ` Now ${Math.min(RULE.pressureMax, p.bigs) * RULE.pressure * 100}%.` : '';
+    case 'rewind': return p.rewound ? ' It has.' : '';
+    case 'packed': return ` ${p.flasks} left.`;
+    case 'redrawn': return p.drawn ? ` Now: ${p.drawn[0]!.toUpperCase()}${p.drawn.slice(1)}.` : '';
+    default: return '';
+  }
+}
+
+export function FightScreen({ fight: f, title, place, shrineLeft = 1, phasesSeen = 0, onAct, onEnd, onQuit }: { fight: Fight; title?: string; place?: string; shrineLeft?: number; /** Phases of the heart met on earlier attempts. */ phasesSeen?: number; onAct?: () => void; onEnd: () => void; onQuit?: () => void }) {
   const hot = useHot();
   const [, redraw] = useState(0);
   const [target, setTarget] = useState<string | undefined>();
@@ -108,16 +121,20 @@ export function FightScreen({ fight: f, title, place, shrineLeft = 1, onAct, onE
   const inOrder = (packs: Pack[], lane: number) => packs.filter((p) => p.lane === lane).sort((a, b) => (b.ranged ? 3 : b.distance) - (a.ranged ? 3 : a.distance));
   const row = [0, 1, 2].flatMap((lane) => inOrder(f.packs, lane));
   const beside = (step: number) => (row.length > 1 && chosen ? row[(row.indexOf(chosen) + step + row.length) % row.length]!.id : null);
-  const isTotem = !!s.main && tagsOf(s.main.skill, s.main.supports).includes('totem');
+  const placesTotem = (x: Slot | null | undefined) => !!x && tagsOf(x.skill, x.supports).includes('totem');
+  const isTotem = f.slots.some(placesTotem);
   const actions = useMemo(() => {
     const list: { key: KeyId; label: string; icon: string; action: FightAction; skill?: SkillId }[] = [];
     if (s.main) list.push({ key: 'main', label: skillInfo(s.main.skill).name, icon: skillInfo(s.main.skill).icon, skill: s.main.skill, action: { kind: 'main' } });
-    s.secondary.forEach((x, index) => list.push({ key: index ? 'second2' : 'second1', label: skillInfo(x.skill).name, icon: skillInfo(x.skill).icon, skill: x.skill, action: { kind: 'secondary', index } }));
+    s.secondary.forEach((x, index) => list.push({ key: (x.place ?? index + 1) === 2 ? 'second2' : 'second1', label: skillInfo(x.skill).name, icon: skillInfo(x.skill).icon, skill: x.skill, action: { kind: 'secondary', index } }));
     list.push({ key: 'attack', label: 'Attack', icon: 'sword', action: { kind: 'attack' } });
     return list;
   }, [f]);
-  const withTarget = (a: FightAction): FightAction =>
-    a.kind === 'main' ? { ...a, target: chosen?.id, ...(isTotem ? { front, lane: chosen?.lane ?? 1 } : {}) } : a.kind === 'secondary' || a.kind === 'attack' ? { ...a, target: chosen?.id } : a;
+  const withTarget = (a: FightAction): FightAction => {
+    if (a.kind === 'attack') return { ...a, target: chosen?.id };
+    if (a.kind !== 'main' && a.kind !== 'secondary') return a;
+    return { ...a, target: chosen?.id, ...(placesTotem(a.kind === 'main' ? s.main : s.secondary[a.index]) ? { front, lane: chosen?.lane ?? 1 } : {}) };
+  };
 
   // The results open shortly after the end; leaving the screen first cancels that.
   useEffect(() => {
@@ -141,7 +158,7 @@ export function FightScreen({ fight: f, title, place, shrineLeft = 1, onAct, onE
     ...Object.entries(f.buffs).map(([k, t]) => `${skillInfo(k as SkillId).name}${Number.isFinite(t) ? ` ${t}` : ''}`),
     ...(f.steelskin > 0 ? [`Steelskin ${n(f.steelskin)}`] : []), ...(f.molten > 0 ? [`Molten Shell ${n(f.molten)}`] : []),
     ...(f.rage ? [`Rage ${f.rage}/${RAGE.max}`] : []), ...(f.zeal ? [`Zeal ${f.zeal}/${SKILL.smite.zealMax}`] : []),
-    ...(f.surge > 0 ? [`Arcane Surge ${f.surge}`] : []), ...(f.lifesteal.length ? ['Lifesteal'] : []), ...(f.fistWindow > 0 && s.secondary.some((x) => x.skill === 'crushingFist') ? ['Crushing Fist ready'] : []),
+    ...(f.surge > 0 ? [`Arcane Surge ${f.surge}`] : []), ...(f.lifesteal.length ? ['Lifesteal'] : []), ...(f.fistWindow > 0 && f.slots.some((x) => x.skill === 'crushingFist') ? ['Crushing Fist ready'] : []),
     ...shownBonuses(f.bonuses).map((b) => `${bonusName(b)} ${b.turns}`),
     ...(s.shrine ? [`${SHRINES[s.shrine].text}: ${shrineLeft > 1 ? `${shrineLeft} fights` : 'this fight'}`] : []),
   ];
@@ -151,8 +168,15 @@ export function FightScreen({ fight: f, title, place, shrineLeft = 1, onAct, onE
     ...(a.shock ? [`Shocked: ${n(a.shock.size * 100)}% more damage taken`] : []), ...(a.dread.length ? [`Dread ${a.dread.length}`] : []),
   ];
   const boss = f.packs.find((p) => p.rank === 'boss');
-  const rule = s.trial ? TRIAL_RULES[TRIALS[s.trial].rule] : null;
-  const fury = boss && boss.fury > 0 ? ` Now ${n(boss.fury * 100)}%.` : '';
+  const lastBoss = useRef(boss);
+  if (boss) lastBoss.current = boss;
+  const ruled = boss ?? lastBoss.current;
+  const ruleId = ruled && (ruled.enemy as Boss).rule;
+  const rule = ruleId ? BOSS_RULES[ruleId] : null;
+  const seen = Math.max(phasesSeen, f.phasesMet);
+  /** The heart's phase changes come with a new line. */
+  const phase = useRef({ now: 0, turn: 0 });
+  if (ruled && ruled.phase !== phase.current.now) phase.current = { now: ruled.phase, turn: f.tally.turns };
   /** After the last enemy falls, its line keeps its room. */
   const last = useRef(chosen);
   if (chosen) last.current = chosen;
@@ -211,9 +235,9 @@ export function FightScreen({ fight: f, title, place, shrineLeft = 1, onAct, onE
         ))}
       </ol>
 
-      {boss && <p class={`speech ${f.tally.turns === 0 ? '' : 'spare'}`}><b>{boss.name}</b> “{(boss.enemy as Boss).line}”</p>}
+      {boss && <p class={`speech ${f.tally.turns === phase.current.turn ? '' : 'spare'}`}><b>{boss.name}</b> “{(boss.enemy as Boss).line}”</p>}
 
-      {rule && boss && <p class="rule"><b>{rule.name}:</b> {rule.text}{fury}</p>}
+      {rule && ruled && <p class="rule"><b>{rule.name}:</b> {rule.text}{ruleNow(ruled)}{ruled.heart && <span class="phases"> {HEART.map((x, i) => <span key={i} class={i === ruled.phase ? 'now' : i < ruled.phase ? 'done' : ''}>{i + 1}. {i < seen ? BOSS_RULES[x.rule!].name : '?'}</span>)}</span>}</p>}
 
       <section class="lanes fold" aria-label="Enemies">
         {[0, 1, 2].map((lane) => {

@@ -1,19 +1,20 @@
 /** The whole game outside a fight: your character, the maze, the entrance. Everything in GameState can be saved as text. */
-import { supportSlots, type Setup, type Slot, type Tuning } from '../data/builds';
-import { BAG_SIZE, DEATH_XP, FLASK_SLOTS, goldForUnits, MAP, MAX_FLOOR, PRICES, skillLevel, STARTING_GOLD, trialPrice, UNITS, xpForUnits, xpShare, xpToNext } from '../data/economy';
-import { REGION_IDS, REGIONS, TRIAL, type GodId, type Region, type RegionId } from '../data/enemies';
+import type { Setup, Tuning } from '../data/builds';
+import { BAG_SIZE, DEATH_XP, FLASK_SLOTS, goldForUnits, MAP, MAPPED_FLOORS, MAX_FLOOR, STARTING_GOLD, trialPrice, UNITS, xpForUnits, xpShare, xpToNext } from '../data/economy';
+import { FIXED_BOSS, REGION_IDS, REGIONS, REMIX_IDS, REMIX_MEMORY, TRIAL, type DeepBossId, type GodId, type Region, type RegionId, type RemixId } from '../data/enemies';
 import { LOW_LIFE } from '../data/flasks';
 import { CHARACTER, ENEMY, type WeaponType } from '../data/numbers';
-import { canAdd, canRemove, GOD_IDS, passive, removeProblem, TRIAL_FROM, type Allocation, type PassiveId } from '../data/passives';
-import { MAIN_SKILLS, SECONDARY_SKILLS, skillInfo, SUPPORTS, supportFits, type MainSkillId, type SecondarySkillId, type SkillId, type SupportId } from '../data/skills';
+import { canAdd, canRemove, passive, removeProblem, TRIAL_FROM, type Allocation, type PassiveId } from '../data/passives';
+import type { SkillId, SupportId } from '../data/skills';
 import { makeStats, ownAttributes, type Stats } from './character';
 import type { FloorEvent, ShrineId } from '../data/events';
 import { canGamble, eventLoot, rollEvents } from './events';
 import { Fight, REPLAY_VERSION, type FightAction, type Outcome } from './fight';
 import { restores } from './flasks';
-import { activeGear, baseOf, chargesPerUse, flaskStat, GEAR_SLOTS, isFlask, maxCharges, newFlask, rollItem, rollLoot, slotsFor, twoHanded, type Equipment, type Flask, type GearSlot, type Item, type Loot } from './items';
-import { addPurse, emptyPurse, rollPurse, type Purse } from './purse';
+import { activeGear, baseOf, chargesPerUse, flaskStat, isFlask, isScroll, maxCharges, newFlask, rollItem, rollLoot, slotsFor, twoHanded, type Equipment, type Flask, type GearSlot, type Item, type Loot, type Scroll, type Thing } from './items';
+import { addPurse, emptyPurse, rollCurrency, rollPurse, type Purse } from './purse';
 import { Rng } from './rng';
+import { canOverreach, emptyPlaces, gainScrollXp, overreachable, rollScroll, slotFor, withYou, type SkillPlace } from './scrolls';
 
 export type NodeType = 'fight' | 'elite' | 'boss';
 export interface FloorNode { id: number; layer: number; lane: number; type: NodeType; next: number[]; seed: number; cleared: boolean;
@@ -22,7 +23,9 @@ export interface FloorNode { id: number; layer: number; lane: number; type: Node
 }
 export interface FightResult {
   outcome: Outcome; node: NodeType; xp: number; gold: number; levels: number; skillUps: { id: SkillId | SupportId; level: number }[];
-  loot: Loot[]; purse: Purse; memory?: string;
+  loot: Thing[]; purse: Purse; memory?: string;
+  /** The heart's guardian is beaten. */
+  heart?: true;
   /** The gatekeeper has news: the shrines are open. */
   shrines?: boolean;
   /** The god whose trial this was. `identity`: you just won it for the first time. */
@@ -33,6 +36,8 @@ export interface FightResult {
   offers?: string[];
   /** What the Gambler did with your item. */
   gamble?: { item: Item; copied: boolean };
+  /** What Overreach did, with the scroll as it is now. */
+  overreach?: { scroll: Scroll; worked: boolean; lost: number };
   /** On death: what the maze kept. */
   lostItems?: number; lostGold?: number; lostXp?: number; lostPurse?: Purse;
 }
@@ -49,64 +54,83 @@ export interface Delve {
   rage: number;
   /** The Shrine bonus you carry on this floor, and how many fights it still lasts. */
   shrine: { id: ShrineId; left: number } | null;
-  /** `v` is the replay version it was started with; `gamble` is the worn item at stake. */
-  fight: { v: number; node: number; seed: number; setup: Setup; actions: FightAction[]; gamble?: GearSlot } | null;
+  /** `v` is the replay version it was started with; `stake` is the worn slot the Gambler wants, or the scroll for Overreach. */
+  fight: { v: number; node: number; seed: number; setup: Setup; actions: FightAction[]; stake?: string } | null;
+  /** Past floor 70: this floor's region, rolled as you enter (CL3 a). */
+  region?: RegionId;
 }
 export interface TrialFight { v: number; god: GodId; seed: number; setup: Setup; actions: FightAction[] }
-export interface GameState {
-  v: 2; seed: number; rolls: number;
-  level: number; xp: number; gold: number; deepest: number; finished: boolean;
+/** Everything one of your characters has of their own. */
+export interface Character {
+  id: number; name: string;
+  level: number; xp: number; deepest: number; finished: boolean;
+  /** The ending is waiting to be shown. */
+  ending: boolean;
+  /** How many phases of the heart's guardian you've met. */
+  heartSeen: number;
   /** You've been told that the shrines are open. */
   shrinesOpen: boolean;
   /** Whose aspect you have now, whose trials you've won, and your points in each tree (P2 b). */
   god: GodId | null; won: GodId[]; aspects: Partial<Record<GodId, Allocation>>;
   trial: TrialFight | null;
   /** The last floor boss you beat, so the next floor brings another one (EB5 a). */
-  lastBoss?: string;
-  regions: RegionId[];
-  /** XP of every skill and support you own. */
-  owned: Partial<Record<SkillId | SupportId, number>>;
-  main: Slot<MainSkillId> | null;
-  secondary: [Slot<SecondarySkillId> | null, Slot<SecondarySkillId> | null];
+  lastBoss: string | null;
+  /** The last few beaten past floor 70, newest last (BR4 a). */
+  lastBosses: RemixId[];
+  /** Three places for skills, each with its supports. The first holds the most (SB2 b). */
+  skills: SkillPlace[];
+  /** Scrolls that travel with you and gain XP unused (SB3 a). */
+  spare: Scroll[];
   aurasOff: SkillId[];
   start: 0 | 2;
   /** Points in the tree every class shares; aspect points are in `aspects`. */
   passives: Allocation;
-  worn: Equipment; flasks: Flask[]; bag: Loot[]; stash: Loot[];
-  purse: Purse;
-  /** The merchant's gear and flasks. Null means new stock is due. */
-  stock: Loot[] | null;
-  /** You beat a floor boss on this delve, so the merchant restocks when you're back (GL4 a). */
-  restock: boolean;
+  worn: Equipment; flasks: Flask[]; bag: Thing[];
   memories: string[];
   delve: Delve | null;
   /** The last fight's result, until you leave the loot screen. */
   result: FightResult | null;
+}
+/** The character you're playing, and what they all share. The ones at rest are in `others`. */
+export interface GameState extends Character {
+  v: 3; seed: number; rolls: number;
+  others: Character[]; nextCharacter: number;
+  gold: number; purse: Purse; stash: Thing[];
+  regions: RegionId[];
+  /** The merchant's gear and flasks. Null means new stock is due. */
+  stock: Loot[] | null;
+  /** You beat a floor boss on this delve, so the merchant restocks when you're back (GL4 a). */
+  restock: boolean;
   tuning: Tuning;
 }
 export const NO_TUNING: Tuning = { buildTest: false, life: 1, damage: 1 };
 
-export function rngFor(g: GameState): Rng {
+export function rngFor(g: { seed: number; rolls: number }): Rng {
   return new Rng((g.seed + Math.imul(++g.rolls, 0x9e3779b1)) >>> 0);
 }
 
 export const STARTING_WEAPONS: WeaponType[] = ['axe', 'hammer', 'sceptre', 'dao'];
-export function newGame(seed: number, weapon: WeaponType = 'axe'): GameState {
-  const g: GameState = {
-    v: 2, seed, rolls: 0, level: 1, xp: 0, gold: STARTING_GOLD, deepest: 0, finished: false, shrinesOpen: false, god: null, won: [], aspects: {}, trial: null, regions: [], owned: {}, main: null, secondary: [null, null],
-    aurasOff: [], start: 0, passives: {}, worn: {}, flasks: [], bag: [], stash: [], purse: emptyPurse(), stock: null, restock: false, memories: [], delve: null, result: null, tuning: NO_TUNING,
+/** Someone new at the entrance, with a weapon and two flasks (E8 a). */
+export function newCharacter(rng: Rng, id: number, name: string, weapon: WeaponType): Character {
+  return {
+    id, name, level: 1, xp: 0, deepest: 0, finished: false, ending: false, heartSeen: 0, shrinesOpen: false, god: null, won: [], aspects: {}, trial: null, lastBoss: null, lastBosses: [],
+    skills: emptyPlaces(), spare: [], aurasOff: [], start: 0, passives: {}, worn: { weapon: rollItem(rng, 1, 'common', `${weapon}0`) }, flasks: [newFlask(rng, 'life', 1), newFlask(rng, 'mana', 1)], bag: [], memories: [], delve: null, result: null,
   };
-  const rng = rngFor(g);
+}
+export const DEFAULT_NAME = 'Someone';
+export function newGame(seed: number, weapon: WeaponType = 'axe', name = DEFAULT_NAME): GameState {
+  const shared = { v: 3 as const, seed, rolls: 0, others: [], nextCharacter: 2, gold: STARTING_GOLD, purse: emptyPurse(), stash: [], regions: [] as RegionId[], stock: null, restock: false, tuning: NO_TUNING };
+  const rng = rngFor(shared);
   const left = [...REGION_IDS];
-  while (left.length) g.regions.push(...left.splice(rng.int(0, left.length - 1), 1));
-  g.worn.weapon = rollItem(rng, 1, 'common', `${weapon}0`);
-  g.flasks = [newFlask(rng, 'life', 1), newFlask(rng, 'mana', 1)];
-  return g;
+  while (left.length) shared.regions.push(...left.splice(rng.int(0, left.length - 1), 1));
+  return { ...shared, ...newCharacter(rng, 1, name, weapon) };
 }
 
 // ---------- Your character ----------
-export const regionOf = (g: GameState, floor: number) => REGIONS[g.regions[Math.min(g.regions.length - 1, Math.floor((floor - 1) / 10))]!];
-export const levelOf = (g: GameState, id: SkillId | SupportId) => skillLevel(g.owned[id] ?? 0);
+/** The region of a floor. Past the mapped floors only the one you're on has any. */
+export const regionIdOf = (g: GameState, floor: number): RegionId | null =>
+  floor <= MAPPED_FLOORS ? g.regions[Math.floor((floor - 1) / 10)]! : (g.delve?.floor === floor && g.delve.region) || null;
+export const regionOf = (g: GameState, floor: number): Region | null => { const id = regionIdOf(g, floor); return id && REGIONS[id]; };
 /** Every point that counts now: the shared tree and your current god's. */
 export const allPassives = (g: GameState): Allocation => ({ ...g.passives, ...(g.god ? g.aspects[g.god] : {}) });
 /** Aspect nodes only work while you have their god. */
@@ -121,21 +145,14 @@ export function setPassive(g: GameState, id: PassiveId, ranks: number) {
   else delete tree[id];
 }
 
-/** Supports that work on this skill right now: owned, fitting, and within the open slots. The rest stay slotted, inactive. */
-export function activeSupports(g: GameState, slot: Slot<SkillId>): SupportId[] {
-  const open = slot.supports.slice(0, supportSlots(g.level)).filter((s) => g.owned[s] !== undefined);
-  return open.filter((s) => supportFits(s, slot.skill, open));
-}
-const live = <T extends SkillId>(g: GameState, slot: Slot<T> | null): Slot<T> | null => (slot && g.owned[slot.skill] !== undefined ? { skill: slot.skill, supports: activeSupports(g, slot) } : null);
-
 export function setupFor(g: GameState, over: Partial<Setup> = {}): Setup {
   const floor = g.delve?.floor ?? Math.max(1, g.deepest);
-  const levels: Setup['levels'] = {};
-  for (const id of Object.keys(g.owned) as (SkillId | SupportId)[]) levels[id] = levelOf(g, id);
+  const slots = [0, 1, 2].map((i) => slotFor(g, i));
+  const slot = (i: number) => { const s = slots[i]; if (!s) return []; const { level, ...rest } = s; return [rest]; };
   return {
     floor, fight: 'normal', start: g.start, level: g.level, skillLevel: 1, gear: 'normal', defence: 'armour', weapon: 'axe', offhand: 'none',
-    main: live(g, g.main), secondary: g.secondary.map((s) => live(g, s)).filter((s): s is Slot<SecondarySkillId> => !!s), passives: allPassives(g), tuning: g.tuning,
-    worn: g.worn, flasks: g.flasks, levels, aurasOff: g.aurasOff, region: g.regions[Math.min(g.regions.length - 1, Math.floor((floor - 1) / 10))]!,
+    main: slot(0)[0] ?? null, secondary: [...slot(1), ...slot(2)], passives: allPassives(g), tuning: g.tuning,
+    worn: g.worn, flasks: g.flasks, levels: Object.fromEntries(slots.flatMap((s) => (s ? [[s.skill, s.level]] : []))), aurasOff: g.aurasOff, region: regionIdOf(g, floor) ?? g.regions[0]!,
     regionsBeaten: Math.floor(g.deepest / 10), ...over,
   };
 }
@@ -182,14 +199,14 @@ export function equipProblem(g: GameState, item: Item, slot: GearSlot): string |
   return `Needs ${missing.join(' and ') || 'more attributes'}`;
 }
 export type Place = 'bag' | 'stash' | 'loot';
-const list = (g: GameState, place: Place): Loot[] => (place === 'bag' ? g.bag : place === 'stash' ? g.stash : g.result?.loot ?? []);
+const list = (g: GameState, place: Place): Thing[] => (place === 'bag' ? g.bag : place === 'stash' ? g.stash : g.result?.loot ?? []);
 export const bagFull = (g: GameState) => g.bag.length >= BAG_SIZE;
 
 export function equip(g: GameState, place: Place, id: string, slot: GearSlot): string | null {
   const from = list(g, place);
   const i = from.findIndex((x) => x.id === id);
   const item = from[i];
-  if (!item || isFlask(item) || !slotsFor(item, g.worn).includes(slot)) return 'That doesn’t go there';
+  if (!item || isScroll(item) || isFlask(item) || !slotsFor(item, g.worn).includes(slot)) return 'That doesn’t go there';
   const problem = equipProblem(g, item, slot);
   if (problem) return problem;
   const { worn, off } = withItem(g.worn, item, slot);
@@ -249,61 +266,10 @@ export function discard(g: GameState, place: Place, id: string) {
   if (i >= 0) a.splice(i, 1);
 }
 
-// ---------- Skills and the shop ----------
-export const priceOf = (id: SkillId | SupportId) => PRICES[id in SUPPORTS ? SUPPORTS[id as SupportId].tier : skillInfo(id as SkillId).tier]!;
-export const tierOf = (id: SkillId | SupportId) => (id in SUPPORTS ? SUPPORTS[id as SupportId].tier : skillInfo(id as SkillId).tier);
-export const nameOf = (id: SkillId | SupportId) => (id in SUPPORTS ? `Support: ${SUPPORTS[id as SupportId].name}` : skillInfo(id as SkillId).name);
-export function buyProblem(g: GameState, id: SkillId | SupportId): string | null {
-  if (g.owned[id] !== undefined) return 'Owned';
-  if (tierOf(id) > g.level) return `Level ${tierOf(id)}`;
-  if (g.gold < priceOf(id)) return 'Not enough Gold';
-  return null;
-}
-/** Buying a skill puts it in the first free slot, so a new character can fight right away. */
-export function buy(g: GameState, id: SkillId | SupportId): boolean {
-  if (g.delve || buyProblem(g, id)) return false;
-  g.gold -= priceOf(id);
-  g.owned[id] = 0;
-  if (id in MAIN_SKILLS && !g.main) g.main = { skill: id as MainSkillId, supports: [] };
-  if (id in SECONDARY_SKILLS) {
-    const i = g.secondary.findIndex((s) => !s);
-    if (i >= 0) g.secondary[i] = { skill: id as SecondarySkillId, supports: [] };
-  }
-  return true;
-}
-export type SkillSlot = 'main' | 0 | 1;
-const slotOf = (g: GameState, at: SkillSlot): Slot<SkillId> | null => (at === 'main' ? g.main : g.secondary[at]);
-/** Supports stay slotted when you change the skill (character.md). */
-export function setSkill(g: GameState, at: SkillSlot, skill: SkillId | null) {
-  const supports = slotOf(g, at)?.supports ?? [];
-  if (at === 'main') g.main = skill ? { skill: skill as MainSkillId, supports } : null;
-  else {
-    const other = g.secondary[at === 0 ? 1 : 0];
-    if (skill && other?.skill === skill) g.secondary[at === 0 ? 1 : 0] = g.secondary[at] ?? null;
-    g.secondary[at] = skill ? { skill: skill as SecondarySkillId, supports } : null;
-  }
-}
-/** The supports a skill would see beside a new one, so Spell Totem opens the totem supports. */
-export const supportFitsSlot = (g: GameState, at: SkillSlot, id: SupportId): boolean => {
-  const slot = slotOf(g, at);
-  return !!slot && supportFits(id, slot.skill, slot.supports.filter((s) => s !== id));
-};
-/** You own one copy of each support, so it sits in one skill at a time. */
-export function toggleSupport(g: GameState, at: SkillSlot, id: SupportId) {
-  const slot = slotOf(g, at);
-  if (!slot || g.owned[id] === undefined) return;
-  if (slot.supports.includes(id)) slot.supports = slot.supports.filter((s) => s !== id);
-  else {
-    if (slot.supports.length >= supportSlots(g.level)) return;
-    for (const s of [g.main, ...g.secondary]) if (s) s.supports = s.supports.filter((x) => x !== id);
-    slot.supports = [...slot.supports, id];
-  }
-}
-
 // ---------- The maze ----------
 export const startingFloors = (g: GameState) => (g.deepest === 0 ? [1] : Array.from({ length: g.deepest }, (_, i) => i + 1));
 
-export function makeFloor(rng: Rng, floor: number): FloorNode[] {
+export function makeFloor(rng: Rng, floor: number, reach = false): FloorNode[] {
   const length = rng.int(MAP.minLength, MAP.maxLength) - 1;
   const layers: FloorNode[][] = [];
   let id = 0;
@@ -332,7 +298,7 @@ export function makeFloor(rng: Rng, floor: number): FloorNode[] {
     for (const n of row) n.next = i === length - 1 ? [boss.id] : n.next.map((lane) => layers[i + 1]!.find((m) => m.lane === lane)!.id);
   });
   // One step of every floor is all events, so each path crosses exactly one (LG2 d).
-  const eventLayer = rollEvents(rng, layers, floor);
+  const eventLayer = rollEvents(rng, layers, floor, reach);
   // Every floor has at least one elite to find.
   const all = layers.flat();
   if (!all.some((n) => n.type === 'elite')) {
@@ -344,7 +310,14 @@ export function makeFloor(rng: Rng, floor: number): FloorNode[] {
 
 export function enterFloor(g: GameState, floor: number) {
   const { life, gold, purse, rage } = g.delve ?? { life: null, gold: 0, purse: emptyPurse(), rage: 0 };
-  g.delve = { floor, nodes: makeFloor(rngFor(g), floor), path: [], life, gold, purse, rage, bossBeaten: false, shrine: null, fight: null };
+  const above = floor > MAPPED_FLOORS ? regionIdOf(g, floor - 1) : null;
+  const nodes = makeFloor(rngFor(g), floor, overreachable(g).length > 0);
+  g.delve = { floor, nodes, path: [], life, gold, purse, rage, bossBeaten: false, shrine: null, fight: null };
+  if (floor > MAPPED_FLOORS) {
+    // Never the region of the floor above.
+    const open = REGION_IDS.filter((r) => r !== above);
+    g.delve.region = open[rngFor(g).int(0, open.length - 1)]!;
+  }
 }
 export const hereId = (d: Delve): number | null => d.path[d.path.length - 1] ?? null;
 export function choices(d: Delve): FloorNode[] {
@@ -364,8 +337,8 @@ export function walkPast(g: GameState, id: number): boolean {
   g.delve!.path.push(id);
   return true;
 }
-/** Walks to a node: a cleared one is free, any other starts its fight. The Gambler also needs to know which worn item is at stake. */
-export function goTo(g: GameState, id: number, gamble?: GearSlot): Fight | null {
+/** Walks to a node: a cleared one is free, any other starts its fight. The Gambler also needs the worn slot at stake, and Overreach the scroll. */
+export function goTo(g: GameState, id: number, stake?: string): Fight | null {
   const d = g.delve!;
   const node = d.nodes[id];
   if (!node || !choices(d).includes(node)) return null;
@@ -373,23 +346,31 @@ export function goTo(g: GameState, id: number, gamble?: GearSlot): Fight | null 
     d.path.push(id);
     return null;
   }
-  if (node.event?.kind === 'gambler' && !(gamble && canGamble(g.worn[gamble]))) return null;
+  if (node.event?.kind === 'gambler' && !(stake && canGamble(g.worn[stake as GearSlot]))) return null;
+  if (node.event?.kind === 'overreach' && !withYou(g).some((s) => s.id === stake && canOverreach(s))) return null;
+  const staked = node.event?.kind === 'gambler' || node.event?.kind === 'overreach';
   const rng = new Rng(node.seed);
-  const region = regionOf(g, d.floor);
+  const region = regionOf(g, d.floor)!;
+  const boss = node.type === 'boss' && d.floor > MAPPED_FLOORS ? deepBossFor(rng, g, d.floor) : null;
   const setup = setupFor(g, {
     fight: node.event || isRare(node) ? 'rare' : node.type === 'fight' ? 'normal' : node.type,
-    foe: node.type === 'boss' ? (d.floor % 10 === 0 ? -1 : pickBoss(rng, region, g.lastBoss)) : rng.int(0, region.elites.length - 1),
-    ...(d.life === null ? {} : { life: d.life }), ...(d.shrine ? { shrine: d.shrine.id } : {}),
+    foe: boss ? 0 : node.type === 'boss' ? (d.floor % 10 === 0 ? -1 : pickBoss(rng, region, g.lastBoss)) : rng.int(0, region.elites.length - 1),
+    ...(boss ? { boss } : {}), ...(d.life === null ? {} : { life: d.life }), ...(d.shrine ? { shrine: d.shrine.id } : {}),
     ...(node.event?.kind === 'invasion' ? { invader: node.event.group } : {}), ...(d.rage ? { rage: d.rage } : {}),
   });
   // A copy, so nothing you change later can alter a saved fight.
-  d.fight = { v: REPLAY_VERSION, node: id, seed: node.seed, setup: JSON.parse(JSON.stringify(setup)) as Setup, actions: [], ...(node.event?.kind === 'gambler' ? { gamble } : {}) };
+  d.fight = { v: REPLAY_VERSION, node: id, seed: node.seed, setup: JSON.parse(JSON.stringify(setup)) as Setup, actions: [], ...(staked ? { stake } : {}) };
   return resumeFight(g);
 }
 /** Never the floor boss you beat last (EB5 a). */
-function pickBoss(rng: Rng, region: Region, last?: string): number {
+function pickBoss(rng: Rng, region: Region, last: string | null): number {
   const open = region.bosses.flatMap((b, i) => (b.name === last ? [] : [i]));
   return open[rng.int(0, open.length - 1)]!;
+}
+/** Past floor 70: any remix but the last few you beat, and the same guardians on 80, 90 and 100. */
+function deepBossFor(rng: Rng, g: GameState, floor: number): DeepBossId {
+  const open = REMIX_IDS.filter((id) => !g.lastBosses.includes(id));
+  return FIXED_BOSS[floor] ?? open[rng.int(0, open.length - 1)]!;
 }
 export function resumeFight(g: GameState): Fight | null {
   const f = g.delve?.fight;
@@ -469,12 +450,13 @@ function gainXp(g: GameState, amount: number): number {
 export function finishFight(g: GameState, f: Fight): FightResult {
   const d = g.delve!;
   const node = d.nodes[d.fight!.node]!;
-  const { gamble } = d.fight!;
+  const { stake } = d.fight!;
   const result: FightResult = { outcome: f.outcome!, node: node.type, xp: 0, gold: 0, levels: 0, skillUps: [], loot: [], purse: emptyPurse(), turns: f.tally.turns, lifeLost: f.tally.taken, ...(node.event ? { event: node.event } : {}) };
   d.fight = null;
   g.result = result;
   for (const flask of g.flasks) flask.charges = f.flasks.find((x) => x.id === flask.id)?.charges ?? flask.charges;
-  g.aurasOff = f.setup.secondary.map((s) => s.skill).filter((id) => f.auras[id] === false);
+  g.aurasOff = f.slots.map((s) => s.skill).filter((id) => f.auras[id] === false);
+  g.heartSeen = Math.max(g.heartSeen, f.phasesMet);
 
   if (f.outcome === 'lost') {
     result.lostItems = g.bag.length;
@@ -498,11 +480,7 @@ export function finishFight(g: GameState, f: Fight): FightResult {
   }
   result.xp = Math.round(result.xp);
   result.gold = Math.round(result.gold);
-  for (const id of Object.keys(g.owned) as (SkillId | SupportId)[]) {
-    const before = levelOf(g, id);
-    g.owned[id]! += result.xp;
-    if (levelOf(g, id) > before) result.skillUps.push({ id, level: levelOf(g, id) });
-  }
+  result.skillUps = gainScrollXp(g, result.xp);
   result.levels = gainXp(g, result.xp);
   d.gold += result.gold;
   d.life = f.life;
@@ -510,27 +488,39 @@ export function finishFight(g: GameState, f: Fight): FightResult {
   node.cleared = true;
   d.path.push(node.id);
   const kind = node.type === 'fight' ? 'normal' : node.type;
-  const loot = () => rollLoot(rngFor(g), kind, d.floor, f.spoils.length);
+  const loot = (): Thing[] => { const rng = rngFor(g); return [...rollLoot(rng, kind, d.floor, f.spoils.length), ...rollScroll(rng, kind, d.floor, g.level)]; };
   if (node.event?.kind !== 'lockbox' && node.event?.kind !== 'ritual') result.loot = loot();
   if (f.setup.shrine === 'drops') result.loot.push(...loot());
   result.purse = rollPurse(rngFor(g), node.type === 'boss' && d.floor % 10 === 0 ? 'guardian' : kind, d.floor, g.deepest);
   if (d.shrine && --d.shrine.left <= 0) d.shrine = null;
-  if (node.event) eventLoot(g, rngFor(g), node.event, result, gamble);
+  if (node.event) eventLoot(g, rngFor(g), node.event, result, stake);
+  if (node.type === 'boss' && d.floor > MAPPED_FLOORS && d.floor > g.deepest) firstWin(g, d.floor, result.purse);
   addPurse(d.purse, result.purse);
   if (node.type === 'boss') {
     d.bossBeaten = true;
     g.restock = true;
-    if (f.setup.foe !== undefined && f.setup.foe >= 0) g.lastBoss = regionOf(g, d.floor).bosses[f.setup.foe]!.name;
+    const { boss, foe = -1 } = f.setup;
+    if (boss === 'heart') result.heart = true;
+    if (boss && REMIX_IDS.includes(boss as RemixId)) g.lastBosses = [...g.lastBosses, boss as RemixId].slice(-REMIX_MEMORY);
+    else if (!boss && foe >= 0) g.lastBoss = regionOf(g, d.floor)!.bosses[foe]!.name;
     d.life = null; // beating a boss heals you fully (M12 a)
     refill(g);
     if (d.floor > g.deepest) {
       g.deepest = d.floor;
-      result.memory = regionOf(g, d.floor).memories[(d.floor - 1) % 10]!;
-      g.memories.push(result.memory);
-      if (d.floor === MAX_FLOOR) g.finished = true;
+      if (d.floor <= MAPPED_FLOORS) {
+        result.memory = regionOf(g, d.floor)!.memories[(d.floor - 1) % 10]!;
+        g.memories.push(result.memory);
+      }
+      if (d.floor === MAX_FLOOR) g.finished = g.ending = true;
     }
   }
   return result;
+}
+
+/** The first win on each floor past 70 gives one rare currency, and the heart a Copy (CL4 a, HG4 b). */
+function firstWin(g: GameState, floor: number, purse: Purse) {
+  const id = floor === MAX_FLOOR ? 'copy' : rollCurrency(rngFor(g), floor);
+  purse.currencies[id] = (purse.currencies[id] ?? 0) + 1;
 }
 
 /** Drinking between fights. Mana is always full there, so only life flasks matter. */
@@ -550,29 +540,4 @@ export function drinkLife(g: GameState): boolean {
   g.delve.life = Math.min(max, currentLife(g) + drinkable(g, flask));
   flask.charges -= chargesPerUse(flask);
   return true;
-}
-
-// ---------- Saving ----------
-export const SAVE_KEY = 'maze-crawler-0.3-save';
-/** Where games from before 0.3 are. They stay there, but nothing uses them any more (UC5 d). */
-export const OLD_SAVE_KEY = 'maze-crawler-mvp-save';
-export function parseSave(text: string): GameState | null {
-  try {
-    const g = JSON.parse(text) as GameState;
-    if (g.v !== 2 || !Array.isArray(g.bag) || !Array.isArray(g.flasks) || typeof g.level !== 'number') return null;
-    // Anything from an older build that no longer exists would break the screens.
-    const known = (x: Loot) => isFlask(x) || !!baseOf(x);
-    if (![...g.bag, ...g.stash, ...GEAR_SLOTS.flatMap((s) => g.worn[s] ?? [])].every(known)) return null;
-    if (g.god && !GOD_IDS.includes(g.god)) return null;
-    if (g.stock && !g.stock.every(known)) g.stock = null;
-    // A fight saved by an older build would play out differently: you're back in front of it instead. A trial you paid for is free to start again.
-    if (g.delve && g.delve.fight?.v !== REPLAY_VERSION) g.delve.fight = null;
-    if (g.trial && g.trial.v !== REPLAY_VERSION) {
-      if (g.won.length) g.gold += attemptPrice(g);
-      g.trial = null;
-    }
-    return g;
-  } catch {
-    return null;
-  }
 }

@@ -6,7 +6,7 @@ import { FLASK_AFFIXES, flaskAffix, type FlaskAffixId } from '../data/flasks';
 import { affix, AFFIXES, DROPS, tiersOn, type AffixId, type Rarity } from '../data/items';
 import { WEAPONS } from '../data/numbers';
 import { rngFor, type GameState } from './game';
-import { affixText, baseOf, fits, flaskAffixText, flaskFits, GEAR_SLOTS, isFlask, itemName, maxCharges, newUnique, openTiers, uniquesAt, type AffixRoll, type FlaskAffixRoll, type Loot } from './items';
+import { affixText, baseOf, firstTier, fits, flaskAffixText, flaskFits, GEAR_SLOTS, isFlask, isScroll, itemName, maxCharges, newUnique, openTiers, uniquesAt, type AffixRoll, type FlaskAffixRoll, type Loot, type Thing } from './items';
 import { UNIQUES } from '../data/uniques';
 import { Rng } from './rng';
 
@@ -145,6 +145,7 @@ export function craftProblem(x: Loot, action: ActionId): string | null {
     case 'ascend': return count < 2 ? 'Needs 2 or more affixes' : ascents(x).length ? null : 'No affix can rise further';
     case 'foresee': return x.foreseen !== undefined ? 'Its next result is showing already' : null;
     case 'copy': return null;
+    case 'soulCore': return 'Only works on skills';
   }
 }
 
@@ -177,7 +178,7 @@ function addRandom(rng: Rng, x: Loot, count: number, rarity: Rarity, tiers = Inf
     if (!open.length) return;
     const id = pick(rng, open);
     const best = bestTier(x, id);
-    setRolls(x, [...rollsOf(x), rollAt(rng, x, id, rng.int(Math.max(0, best + 1 - tiers), best))]);
+    setRolls(x, [...rollsOf(x), rollAt(rng, x, id, rng.int(Math.max(firstTier(best + 1, x.level), best + 1 - tiers), best))]);
   }
 }
 /** Rarity follows the number of affixes. An item that becomes Rare gets a new name, one that stays Rare keeps it. */
@@ -281,9 +282,10 @@ export function findOwned(g: GameState, id: string): { item: Loot; replace: (x: 
     const item = g.worn[slot];
     if (item?.id === id) return { item, replace: (x) => { if (!isFlask(x)) g.worn = { ...g.worn, [slot]: x }; } };
   }
-  for (const list of [g.flasks, g.bag, g.stash] as Loot[][]) {
+  for (const list of [g.flasks, g.bag, g.stash] as Thing[][]) {
     const i = list.findIndex((x) => x.id === id);
-    if (i >= 0) return { item: list[i]!, replace: (x) => { list[i] = x; } };
+    const item = list[i];
+    if (item && !isScroll(item)) return { item, replace: (x) => { list[i] = x; } };
   }
   return null;
 }

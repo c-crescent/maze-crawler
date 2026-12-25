@@ -2,14 +2,16 @@
 import type { InvaderId } from './enemies';
 import type { Kind } from './items';
 
-export type EventKind = 'lockbox' | 'ritual' | 'shrine' | 'gambler' | 'invasion';
-export const EVENT_KINDS: EventKind[] = ['lockbox', 'ritual', 'shrine', 'gambler', 'invasion'];
+export type EventKind = 'lockbox' | 'ritual' | 'shrine' | 'gambler' | 'invasion' | 'overreach';
+export const EVENT_KINDS: EventKind[] = ['lockbox', 'ritual', 'shrine', 'gambler', 'invasion', 'overreach'];
 /** Invasions start here, where the first Uniques do. */
 export const INVASION_FROM = 10;
+/** From here on, and only while you carry a scroll it can be used on (OV2 a). */
+export const OVERREACH = { from: 71, chance: 0.5, loses: [1, 3] } as const;
 export type BoxId = 'weapon' | 'armour' | 'jewellery' | 'flask' | 'scraps';
 export type ShrineId = 'damage' | 'guard' | 'speed' | 'charges' | 'life' | 'drops';
 /** What waits at an event node. A Lockbox's category and a Shrine's bonus are settled before you see them. */
-export type FloorEvent = { kind: 'lockbox'; box: BoxId } | { kind: 'ritual' } | { kind: 'shrine'; shrine: ShrineId } | { kind: 'gambler' } | { kind: 'invasion'; group: InvaderId };
+export type FloorEvent = { kind: 'lockbox'; box: BoxId } | { kind: 'ritual' } | { kind: 'shrine'; shrine: ShrineId } | { kind: 'gambler' } | { kind: 'invasion'; group: InvaderId } | { kind: 'overreach' };
 
 export const EVENTS: Record<EventKind, { name: string; icon: string }> = {
   lockbox: { name: 'Lockbox', icon: 'chest' },
@@ -17,6 +19,7 @@ export const EVENTS: Record<EventKind, { name: string; icon: string }> = {
   shrine: { name: 'Shrine', icon: 'shrine' },
   gambler: { name: 'Gambler', icon: 'dice' },
   invasion: { name: 'Invasion', icon: 'comet' },
+  overreach: { name: 'Overreach', icon: 'reach' },
 };
 
 /** LG5 c: 2 items of one kind at elite odds, or the Scraps of 2 Rares. */
